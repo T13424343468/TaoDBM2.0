@@ -304,7 +304,9 @@
       "action": "tree-context",
       "prefix": "__CONN_NAME__",
       "itemName": "看板管理",
-      "critical": true
+      "critical": true,
+      "group": "工具与向导",
+      "note": "页签化改造（2026-11-28 老板令）：该项移入「工具与向导」二级分组，先展开分组再点项"
     },
     {
       "id": "S32",
@@ -339,7 +341,9 @@
       "action": "tree-context",
       "prefix": "__CONN_NAME__",
       "itemName": "智能工具",
-      "critical": true
+      "critical": true,
+      "group": "工具与向导",
+      "note": "页签化改造（2026-11-28 老板令）：该项移入「工具与向导」二级分组，先展开分组再点项"
     },
     {
       "id": "S35",
@@ -415,7 +419,9 @@
       "action": "tree-context",
       "prefix": "__CONN_NAME__",
       "itemName": "任务中心",
-      "critical": true
+      "critical": true,
+      "group": "工具与向导",
+      "note": "页签化改造（2026-11-28 老板令）：该项移入「工具与向导」二级分组，先展开分组再点项"
     },
     {
       "id": "S42",
@@ -471,7 +477,9 @@
       "action": "tree-context",
       "prefix": "__CONN_NAME__",
       "itemName": "部署向导",
-      "critical": true
+      "critical": true,
+      "group": "工具与向导",
+      "note": "页签化改造（2026-11-28 老板令）：该项移入「工具与向导」二级分组，先展开分组再点项"
     },
     {
       "id": "S48",
@@ -935,16 +943,18 @@
       "id": "S69",
       "feature": "P1-格5 改表弹窗断言",
       "action": "window-contains",
-      "value": "改表结构 · __TBL1__",
+      "value": "设计 · __TBL1__",
       "critical": true,
-      "shot": "shot-p1-designer.png"
+      "shot": "shot-p1-designer.png",
+      "note": "页签化改造：设计器内嵌主窗口页签，页签头为「设计 · 表名」"
     },
     {
       "id": "S70",
       "feature": "P1-格5 索引外键区可见",
       "action": "window-contains",
-      "value": "索引（勾选删除）",
-      "critical": true
+      "value": "＋ 加索引",
+      "critical": true,
+      "note": "页签化改造：设计器三分区改 Pivot（列/索引/外键），断言工具栏「＋ 加索引」按钮文本"
     },
     {
       "id": "S71",
@@ -1020,9 +1030,10 @@
       "id": "S80",
       "feature": "P1-格10 备份-弹窗断言",
       "action": "window-contains",
-      "value": "备份 / 恢复向导",
+      "value": "步骤 1/4 · 选库/表",
       "critical": true,
-      "shot": "shot-p1-backup.png"
+      "shot": "shot-p1-backup.png",
+      "note": "页签化改造：备份向导入页签（页签头「备份 / 恢复 · 连接名」随选中节点变化），断言步骤条首步文本"
     },
     {
       "id": "S81",
@@ -1040,11 +1051,20 @@
     },
     {
       "id": "S83",
-      "feature": "P1-格11 同步-追加模式断言",
+      "feature": "P1-格11 同步-页签打开断言",
       "action": "window-contains",
-      "value": "追加写入",
+      "value": "数据传输与结构同步",
       "critical": true,
-      "shot": "shot-p1-sync.png"
+      "shot": "shot-p1-sync.png",
+      "note": "页签化改造：传输入页签，断言页签头；单连接场景下模式单选钮不出现，追加模式断言移步 S83b"
+    },
+    {
+      "id": "S83b",
+      "feature": "P1-格11 同步-单连接守卫断言",
+      "action": "window-contains",
+      "value": "需要至少两个关系型连接",
+      "critical": true,
+      "note": "页签化改造：连接不足不再弹窗，面板内给指引——单连接场景断言守卫文案（实装 DataSyncDialog.BuildPanel 口径）"
     },
     {
       "id": "S84",
@@ -1079,15 +1099,18 @@
       "action": "tree-context",
       "prefix": "__CONN_NAME__",
       "itemName": "权限审计",
-      "critical": true
+      "critical": true,
+      "group": "工具与向导",
+      "note": "页签化改造（2026-11-28 老板令）：该项移入「工具与向导」二级分组，先展开分组再点项"
     },
     {
       "id": "S86b",
       "feature": "P1-格16 权限-弹窗断言",
       "action": "window-contains",
-      "value": "用户与权限审计",
+      "value": "用户与权限",
       "critical": true,
-      "shot": "shot-p1-perm.png"
+      "shot": "shot-p1-perm.png",
+      "note": "页签化改造：权限审计入页签，面板标题行为「用户与权限」（504 原型口径）"
     },
     {
       "id": "S86c",
