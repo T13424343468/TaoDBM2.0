@@ -553,7 +553,9 @@
       "action": "press-esc",
       "critical": true,
       "expectDialog": "另存 SQL",
-      "note": "云441修红（seg4a S66b/c/f/g 再红实锤）：另存框冷启慢过 40s+20s 扫描窗且类名扫描不可靠——expectDialog 声明框标题「另存 SQL」，UIA 按窗口名找框等待 90s，清扫同步补标题通道"
+      "expectOpenLog": "[另存] 对话框打开",
+      "expectCloseLog": "[另存] 对话框关闭",
+      "note": "云444修红（S66b/S66g 红场截图定谳：另存框全程开着，Win32 类名+pid 与 UIA 窗名双通道三轮全盲）——弹层等待改 applog 地面真值：等 [另存] 对话框打开（60s）→ ESC → 等 [另存] 对话框关闭（240s 内每 5s 补发 ESC），超时诚实红不再 sweep-anyway"
     },
     {
       "id": "S65e",

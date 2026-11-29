@@ -1193,27 +1193,17 @@ foreach ($s in $plan.steps) {
         if ($sr.IsEmpty) { throw "work-stop empty rect" }
         $sx = [int]($sr.X + $sr.Width / 2)
         $sy = [int]($sr.Y + $sr.Height / 2)
+        # 云444修红（seg2 S20 四红定谳）：长查执行中 UI 线程忙，UIA 读在忙窗完全不可用（0x80131505）——
+        # 「点停前 UIA 断言停止钮可用」循环在忙窗每次阻塞 ~9s，95 秒全程读不到 IsEnabled，查询完成后如实报错。
+        # 拆掉 UIA 前置断言，改纯 applog 竞态判定：记 [执行账] 基数 → Invoke run → sleep 2s → ESC →
+        # 按缓存坐标实体点停 → 20s 内等回执（cancelled=1 / stop-sqlite-noninterruptible=1）；
+        # 无回执且出现新 [执行账] → 诚实报错 query completed before stop click；无回执无新账 → no stop receipt。
+        # 流式默认开（DBM_STREAMING 未设=on），SQLite 走流式通道 _cancelable=true，点停必有回执。
+        $beforeSql = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
         Invoke-El $run
         Push-Evidence "$id run-invoked-before-stop"
         Start-Sleep -Seconds 2
-        # 云441修红（seg2 S20 实锤）：点停前先断言查询在执行中（停止钮可用）——置文耗时过长查询先跑完，
-        # 盲点停止钮（禁用态）无回执必红；8 秒内停止钮仍不可用＝查询已结束，如实留证报错
-        $stopReady = $false
-        for ($wi = 0; $wi -lt 10; $wi++) {
-          $stop2 = Find-ElWait @{ automationId = 'work-stop' } 3 $mainRoot
-          if ($null -ne $stop2) {
-            try { if ($stop2.Current.IsEnabled) { $stop = $stop2; $stopReady = $true; break } } catch { }
-          }
-          Start-Sleep -Milliseconds 800
-        }
-        if (-not $stopReady) { Push-Evidence "$id stop-never-enabled"; throw "stop button never enabled (query completed before stop click)" }
-        $sr = $stop.Current.BoundingRectangle
-        if ($sr.IsEmpty) { throw "work-stop empty rect after enable" }
-        $sx = [int]($sr.X + $sr.Width / 2)
-        $sy = [int]($sr.Y + $sr.Height / 2)
-        $beforeSql = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
-        # 云438修红（主班降级自查，seg2 S20 实锤）：连接树右键菜单仍开着，停止键实体点击被菜单吃掉——
-        # 点停前先发 {ESC} 关菜单再点（S21 work-editor、S22 网格列头找不到均为菜单挡 UIA 的连锁）
+        # 云438修红（seg2 S20 实锤）：连接树右键菜单仍开着，停止键实体点击被菜单吃掉——点停前先发 {ESC} 关菜单再点
         [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
         Start-Sleep -Milliseconds 400
         [MouseNative]::Click($sx, $sy, $false, $false)
@@ -1227,7 +1217,12 @@ foreach ($s in $plan.steps) {
           if ($tail.Contains('[执行账] cancelled=1') -or $tail.Contains('[执行账] stop-sqlite-noninterruptible=1')) { $hit = $true; break }
           Start-Sleep -Seconds 1
         } while ((Get-Date) -lt $deadline)
-        if (-not $hit) { throw "stop not effective: no stop receipt in applog" }
+        if (-not $hit) {
+          # 云444修红：无回执时分流定谳——出现新 [执行账]＝查询先跑完（点停落在完成窗），否则＝点停无回执
+          $afterSqlNow = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
+          if ($afterSqlNow -gt $beforeSql) { Push-Evidence "$id query-completed-before-stop"; throw "query completed before stop click (new execution ledger, no stop receipt)" }
+          throw "stop not effective: no stop receipt in applog"
+        }
         Push-Evidence "$id stop-receipt-hit"
         $deadline = (Get-Date).AddSeconds(90)
         $hit = $false
@@ -1250,11 +1245,23 @@ foreach ($s in $plan.steps) {
         # 仍不行由 allowMiss 弃步记 miss 续链（100s 守卫不变）
         $sw17 = [System.Diagnostics.Stopwatch]::StartNew()
         Push-Evidence "S17a start"
-        $btn = Find-ElWait @{ automationId = 'work-csv' } 6 $mainRoot
+        $btn = Find-ElWait @{ automationId = 'work-export' } 6 $mainRoot
+        if ($null -eq $btn) { $btn = Find-ElWait @{ name = '导出 ▾' } 4 $mainRoot }
         Push-Evidence "S17a btn-found=$($null -ne $btn)"
-        if ($null -eq $btn) { throw "work-csv not found" }
+        # 云444修红（seg4b S78 实锤）：D⑤ 改造把「导出 CSV」收进「导出 ▾」菜单，work-csv 不再进工具栏
+        # （UIA 树找不到）→ export-csv 动作 miss。改：点 work-export（_exportMoreBtn 新增 automationId，
+        # name=导出 ▾ 兜底）开菜单 → 找 ExportCsv 菜单项（mainRoot 兜底桌面根）invoke → 后续保存对话框处理不变
+        if ($null -eq $btn) { throw "work-export not found (导出 ▾)" }
         if ($sw17.Elapsed.TotalSeconds -gt 100) { throw "S17 guard exceeded before invoke" }
         Invoke-El $btn
+        Push-Evidence "S17b export-menu-open"
+        Start-Sleep -Seconds 1
+        $miCsv = Find-ElWait @{ automationId = 'ExportCsv' } 6 $mainRoot
+        if ($null -eq $miCsv) { $miCsv = Find-ElWait @{ automationId = 'ExportCsv' } 4 $desktop }
+        Push-Evidence "S17b menuitem-found=$($null -ne $miCsv)"
+        if ($null -eq $miCsv) { throw "ExportCsv menu item not found" }
+        if ($sw17.Elapsed.TotalSeconds -gt 100) { throw "S17 guard exceeded before menu invoke" }
+        Invoke-El $miCsv
         Push-Evidence "S17b invoked"
         Start-Sleep -Seconds 2
         if ($sw17.Elapsed.TotalSeconds -gt 100) { throw "S17 guard exceeded before dialog scan" }
@@ -1675,54 +1682,79 @@ foreach ($s in $plan.steps) {
       }
       'press-esc' {
         # 弹层收场：ESC 关 ContentDialog/MenuFlyout，恢复主窗可操作
-        # 云440修红（主班降级自查，seg4a S66b/c/f/g 实锤）：另存 SQL 对话框冷机首启慢过 20s 扫描窗——
-        # press-esc 无框不记日志＝没等到框就收工，后到无人关，模态挡 S66 确认链（红场截图实锤 Save 对话框开着）。
-        # 补可选 expectDialog：声明时先等框出现（扫 #32770/Picker 且 pid=本进程，最多 40s、0.8s 间隔），
-        # 框到位（或超时留痕）再发 ESC 进现有清扫
+        # 云444修红（seg4a S66b/c/f/g 定谳）：另存框全程开着而 Win32/UIA 扫描三轮全盲——expectDialog
+        # 弹层等待改 applog 地面真值（expectOpenLog/expectCloseLog，见下方实现）；未声明账时退回标题等待
         $appPid = $script:proc.Id
-        # 云441修红（主班降级自查，seg4a S66b/c/f/g 再红实锤）：expectDialog 40s 超时＋20s 清扫都无框，
-        # 红场截图实锤「另存 SQL」框开着——框在 40s+20s 扫描窗之后才出现（云机冷启比上轮更慢），
-        # 且 #32770 类名扫描通道不可靠。改：expectDialog 声明框标题（如「另存 SQL」），UIA 按窗口名找框，
-        # 等待窗拉长到 90s；类名扫描保留并行
         $dlgTitle = $null
         if ($s.PSObject.Properties['expectDialog'] -and $s.expectDialog) {
           $ev = [string]$s.expectDialog
           if ($ev -ne 'True' -and $ev -ne 'true') { $dlgTitle = (Tpl $ev) }
-          $waitDeadline = (Get-Date).AddSeconds(90)
-          $seenDlg = $false
-          while ((Get-Date) -lt $waitDeadline) {
-            if (-not $seenDlg) {
-              $hWait = [IntPtr]::Zero
-              try {
-                do {
-                  $hWait = [WinNative]::FindWindowExW([IntPtr]::Zero, $hWait, $null, $null)
-                  if ($hWait -ne [IntPtr]::Zero -and [WinNative]::IsWindowVisible($hWait)) {
-                    $clsW = New-Object System.Text.StringBuilder 256
-                    [void][WinNative]::GetClassNameW($hWait, $clsW, 256)
-                    $wpidW = [uint32]0
-                    [void][WinNative]::GetWindowThreadProcessId($hWait, [ref]$wpidW)
-                    $clsWs = $clsW.ToString()
-                    if (($clsWs -eq '#32770' -or $clsWs -match 'Picker') -and $wpidW -eq $appPid) { $seenDlg = $true; break }
-                  }
-                } while ($hWait -ne [IntPtr]::Zero)
-              } catch { }
+          # 云444修红（seg4a S66b/c/f/g 定谳）：另存框全程开着（S66b/S66g 红场截图实锤），而 Win32 类名+pid
+          # 与 UIA 窗名双通道 90s 全盲（437/441/444 三轮同签名）——视觉扫描通道对该框不可靠，弃。
+          # 改 applog 地面真值：计划声明 expectOpenLog/expectCloseLog 时，先等打开账（60s），见账发 ESC，
+          # 再等关闭账（240s 内每 5s 补发 ESC）；打开账超时＝诚实红（另存框没开，上游 ^s 落空）；
+          # 关闭账超时＝诚实红（ESC 关不掉），不再 sweep-anyway 毒化下游确认链。
+          $openLog = $null; $closeLog = $null
+          if ($s.PSObject.Properties['expectOpenLog']) { $openLog = (Tpl ([string]$s.expectOpenLog)) }
+          if ($s.PSObject.Properties['expectCloseLog']) { $closeLog = (Tpl ([string]$s.expectCloseLog)) }
+          if ($openLog) {
+            $dlOpen = (Get-Date).AddSeconds(60); $opened = $false
+            while ((Get-Date) -lt $dlOpen) {
+              if (((Get-AppLogTail 200) -join "`n").Contains($openLog)) { $opened = $true; break }
+              Start-Sleep -Milliseconds 800
             }
-            if (-not $seenDlg -and $dlgTitle) {
-              try {
-                $deskW = [System.Windows.Automation.AutomationElement]::RootElement
-                $winsW = $deskW.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)
-                foreach ($wW in $winsW) {
-                  try {
-                    if ($wW.Current.Name -like "*$dlgTitle*") { $seenDlg = $true; break }
-                  } catch { }
-                }
-              } catch { }
-            }
-            if ($seenDlg) { break }
-            Start-Sleep -Milliseconds 800
+            if (-not $opened) { Push-Evidence "$id expect-open-timeout"; throw "expectDialog: open log not seen: $openLog" }
+            Push-Evidence "$id expect-open-seen"
           }
-          if ($seenDlg) { Log "$id press-esc: expectDialog seen, proceed to sweep"; Push-Evidence "$id esc-expect-dialog-seen" }
-          else { Log "$id press-esc: expectDialog timeout 90s, sweep anyway"; Push-Evidence "$id esc-expect-dialog-timeout" }
+          if ($closeLog) {
+            $dlClose = (Get-Date).AddSeconds(240); $closedDlg = $false; $escN = 0
+            while ((Get-Date) -lt $dlClose) {
+              if (((Get-AppLogTail 200) -join "`n").Contains($closeLog)) { $closedDlg = $true; break }
+              $escN++
+              [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+              Start-Sleep -Seconds 5
+            }
+            if (-not $closedDlg) { Push-Evidence "$id expect-close-timeout esc=$escN"; throw "expectDialog: close log not seen after ESC retries: $closeLog" }
+            Push-Evidence "$id expect-close-seen esc=$escN"
+          }
+          if (-not $openLog -and -not $closeLog) {
+            # 无 applog 账声明时退回标题等待（保留旧通道兜底，等待窗 90s）
+            $waitDeadline = (Get-Date).AddSeconds(90)
+            $seenDlg = $false
+            while ((Get-Date) -lt $waitDeadline) {
+              if (-not $seenDlg) {
+                $hWait = [IntPtr]::Zero
+                try {
+                  do {
+                    $hWait = [WinNative]::FindWindowExW([IntPtr]::Zero, $hWait, $null, $null)
+                    if ($hWait -ne [IntPtr]::Zero -and [WinNative]::IsWindowVisible($hWait)) {
+                      $clsW = New-Object System.Text.StringBuilder 256
+                      [void][WinNative]::GetClassNameW($hWait, $clsW, 256)
+                      $wpidW = [uint32]0
+                      [void][WinNative]::GetWindowThreadProcessId($hWait, [ref]$wpidW)
+                      $clsWs = $clsW.ToString()
+                      if (($clsWs -eq '#32770' -or $clsWs -match 'Picker') -and $wpidW -eq $appPid) { $seenDlg = $true; break }
+                    }
+                  } while ($hWait -ne [IntPtr]::Zero)
+                } catch { }
+              }
+              if (-not $seenDlg -and $dlgTitle) {
+                try {
+                  $deskW = [System.Windows.Automation.AutomationElement]::RootElement
+                  $winsW = $deskW.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)
+                  foreach ($wW in $winsW) {
+                    try {
+                      if ($wW.Current.Name -like "*$dlgTitle*") { $seenDlg = $true; break }
+                    } catch { }
+                  }
+                } catch { }
+              }
+              if ($seenDlg) { break }
+              Start-Sleep -Milliseconds 800
+            }
+            if ($seenDlg) { Log "$id press-esc: expectDialog seen, proceed to sweep"; Push-Evidence "$id esc-expect-dialog-seen" }
+            else { Log "$id press-esc: expectDialog timeout 90s, sweep anyway"; Push-Evidence "$id esc-expect-dialog-timeout" }
+          }
         }
         [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
         Start-Sleep -Seconds 1

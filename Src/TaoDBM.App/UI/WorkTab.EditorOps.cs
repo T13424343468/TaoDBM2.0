@@ -220,12 +220,18 @@ public partial class WorkTab
 
     private async void ShowClipboardStack()
     {
+        // 云444修红（S61c 定谳用）：S61b 菜单 Invoke pass 而 S61c 断言失败且空堆栈消息盒路径也没出现——
+        // ShowClipboardStack 压根没跑或 ShowAsync 抛异常（已有 ContentDialog 异常被 UnhandledException 吞）。
+        // 入口/空堆栈/异常全落账，下一轮定点跑即定谳
+        AppLog.Write("[堆栈] 入口");
         var items = ClipboardStack.Snapshot();
         if (items.Count == 0)
         {
+            AppLog.Write("[堆栈] 空");
             _messageBox.Text = "剪贴板堆栈为空：复制 SQL 片段后会自动入栈（保留最近 20 条）。";
             return;
         }
+        AppLog.Write($"[堆栈] 打开 items={items.Count}");
         var lv = new ListView { SelectionMode = ListViewSelectionMode.Single, Height = 300 };
         foreach (var t in items)
         {
@@ -242,7 +248,17 @@ public partial class WorkTab
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = EditorXamlRoot,
         };
-        var result = await dlg.ShowThemedAsync();
+        ContentDialogResult result;
+        try
+        {
+            result = await dlg.ShowThemedAsync();
+        }
+        catch (Exception ex)
+        {
+            // 云444修红（S61c 定谳用）：已有弹层时 ShowAsync 抛异常被 UnhandledException 吞——落账定谳
+            AppLog.Write("[堆栈] 异常 " + ex.GetType().Name + " " + ex.Message.Replace('\r', ' ').Replace('\n', ' '));
+            return;
+        }
         if (result == ContentDialogResult.Primary && lv.SelectedIndex >= 0 && lv.SelectedIndex < items.Count)
         {
             int caret = EditorCaret;

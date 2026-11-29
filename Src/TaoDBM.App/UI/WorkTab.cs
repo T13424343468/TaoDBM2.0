@@ -540,6 +540,8 @@ public partial class WorkTab : Grid
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_runBtn, "work-run");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_stopBtn, "work-stop");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_csvBtn, "work-csv");
+        // 云444修红（S78 实锤）：D⑤ 把导出收进「导出 ▾」菜单后 _exportMoreBtn 无标识，走查找不到入口——补 automationId
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_exportMoreBtn, "work-export");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_messageBox, "work-message");
         // 发现72：TextBox 的 UIA Name 默认只暴露 PlaceholderText（「消息」），消息正文读屏与走查断言都拿不到——文本变化同步到 Name
         _messageBox.TextChanged += (_, _) => Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(
@@ -726,7 +728,15 @@ public partial class WorkTab : Grid
                 Filter = "SQL 文件 (*.sql)|*.sql",
                 FileName = "未命名.sql",
             };
-            if (picker.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+            // 云444修红（S66 链定谳）：另存框在云机上 Win32/UIA 扫描三轮全盲——落账作地面真值，
+            // 走查按 [另存] 对话框打开/关闭 回执判定弹层状态，不再依赖窗口扫描
+            AppLog.Write("[另存] 对话框打开");
+            if (picker.ShowDialog() != System.Windows.Forms.DialogResult.OK)
+            {
+                AppLog.Write("[另存] 对话框关闭 result=取消");
+                return;
+            }
+            AppLog.Write("[另存] 对话框关闭 result=保存");
             var savePath = picker.FileName;
 
             // 编码选择：UTF-8（默认）/ UTF-8(BOM) / GBK
@@ -2549,21 +2559,38 @@ public partial class WorkTab : Grid
 
     private void ShowComplete()
     {
-        int caret = _editor.Document?.Selection?.StartPosition ?? 0;
-        var candidates = ComputeCandidates(EditorText, caret, out int start, out string word);
-        if (candidates is null || candidates.Count == 0) { CloseCompletePopup(); return; }
-        _completeStart = start;
-        _completeAll = candidates;
-        OpenCompletePopup();
-        AppLog.Write($"[补全] 打开 候选={candidates.Count} 词={word}");
+        // 云444修红（S76 定谳用）：三条触发路径 applog 零新增行——ShowComplete 内任何异常被
+        // UnhandledException（e.Handled=true，写 crash.log 不进 applog）吞成「无日志无弹层应用不死」。
+        // 入口/无候选/异常全落账，下一轮定点跑即定谳；定谳后可降频
+        try
+        {
+            int caret = _editor.Document?.Selection?.StartPosition ?? 0;
+            var candidates = ComputeCandidates(EditorText, caret, out int start, out string word);
+            AppLog.Write($"[补全] 触发 词={word} caret={caret} 候选={(candidates is null ? "装载中" : candidates.Count.ToString())}");
+            if (candidates is null || candidates.Count == 0) { CloseCompletePopup(); return; }
+            _completeStart = start;
+            _completeAll = candidates;
+            OpenCompletePopup();
+            AppLog.Write($"[补全] 打开 候选={candidates.Count} 词={word}");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("[补全] 异常 " + ex.GetType().Name + " " + ex.Message.Replace('\r', ' ').Replace('\n', ' '));
+            CloseCompletePopup();
+        }
     }
 
     /// <summary>输入即弹（㉔）：弹层未开时，光标前是词根字符或限定点才弹；开关关、程序写文本、插入中一律不弹。</summary>
     private void OnAutoCompleteTextChanged(object? sender, RoutedEventArgs e)
     {
-        if (_applying || _inserting || _mode != WorkMode.Query) return;
+        if (_applying || _inserting || _mode != WorkMode.Query)
+        {
+            // 云444修红（S76 定谳用）：抑制路径落账（常见字符检查保持静默防刷屏）
+            AppLog.Write($"[补全] 抑制 applying={_applying} inserting={_inserting} mode={_mode}");
+            return;
+        }
         if (_completePopup is { IsOpen: true }) return;   // 已开：走 OnCompleteTextChanged 重过滤
-        if (!SqlCompletePrefs.Load()) return;
+        if (!SqlCompletePrefs.Load()) { AppLog.Write("[补全] 抑制 开关关"); return; }
         int caret = _editor.Document?.Selection?.StartPosition ?? 0;
         string text = EditorText;
         if (caret < 1 || caret > text.Length) return;
