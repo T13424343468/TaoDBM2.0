@@ -14,6 +14,8 @@ permissions:
 jobs:
   # 多开并行（2026-11-18 老板令：多开云真机，把免费额度榨干）：LogicTest Debug+Release 双档各占一台云真机同时跑
   logic-test:
+    # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
+    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
     strategy:
       fail-fast: false
       matrix:
@@ -108,6 +110,8 @@ jobs:
   # 独立 job 独立连接串，互不串账；ProviderTestHarness 段一切片（连接/对象树/查询流式），
   # 后续波次按库型各起独立 job（PG/Mongo/Redis → MSSQL），老版本沿免费兼容路线
   realdb-matrix-mysql:
+    # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
+    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -171,6 +175,8 @@ jobs:
   # ubuntu-latest 预装 PG 免装机，LogicTest 仅引用 Core/Infrastructure 跨平台可跑；
   # 独立 job 独立连接串，与 MySQL 互不串账；谁红修谁的，不连坐其他库型
   realdb-matrix-postgresql:
+    # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
+    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -221,6 +227,8 @@ jobs:
           exit ${PIPESTATUS[0]}
 
   realdb-matrix-mongodb:
+    # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
+    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
     # 真库矩阵·MongoDB（2026-11-20 老板令：其它全部补上）：段一 NoSQL 7 例真连真用真对比
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -266,6 +274,8 @@ jobs:
           exit ${PIPESTATUS[0]}
 
   realdb-matrix-redis:
+    # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
+    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
     # 真库矩阵·Redis（2026-11-20 老板令：其它全部补上）：段一 NoSQL 8 例真连真用真对比
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -311,6 +321,8 @@ jobs:
           exit ${PIPESTATUS[0]}
 
   realdb-matrix-mssql:
+    # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
+    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
     # 真库矩阵·SQL Server（2026-11-20 老板令：其它全部补上）：段一~四全量，装机走 ui-smoke-servers 已验证的官方介质直装流程
     runs-on: windows-latest
     timeout-minutes: 40
@@ -573,6 +585,8 @@ jobs:
     # MSI 唯一安装交付形态：WiX 5 收割 publish 产物，静默装卸链真机验证（复用一期同口径）
     runs-on: windows-latest
     timeout-minutes: 30
+    # 云441修红（老板令）：定点验证轮 logic-test 跳过，app-build 成功即出包供定点段走查
+    if: ${{ always() && needs.app-build.result == 'success' && (needs.logic-test.result == 'success' || needs.logic-test.result == 'skipped') }}
     needs: [app-build, logic-test]
     steps:
       - uses: actions/checkout@v4
@@ -731,6 +745,9 @@ jobs:
           if (-not $alive) { exit 1 }
 
   ui-smoke:
+    # 云441修红（老板令）：修红先各自定点测试——提交信息含 [targeted: seg2,seg4a] 时只跑点名段，
+    # 全部修完的整轮推送不带标记，五段照常全跑
+    if: ${{ !contains(github.event.head_commit.message, '[targeted:') || contains(github.event.head_commit.message, matrix.seg.name) }}
     # 真机实况截图：装 MSI -> 真启动 TaoDBM -> 截真实窗口 -> 推公开分支供查看
     # 三段并行拆段走查（2026-11-20 老板令：每次一小段，每段压进免费 runner 随机回收窗口内完赛；
     # 三段互不依赖同时开跑，谁红修谁的；各段取证分支独立避免互相覆盖）
@@ -918,6 +935,8 @@ jobs:
             install-smoke.log
 
   ui-smoke-servers:
+    # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
+    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
     # 真库并行走查·服务器双库（2026-11-19 老板令：抓紧真库测试）：MySQL/SQL Server 各占一台免费 runner，
     # 同一份 SQLite 数据口径（同 5000/1200 行同期望值），各库本机装机、真连接真执行真对比；
     # 矩阵隔离：谁红修谁的；装机失败红在装库分支，不连坐其他库型。
@@ -1370,6 +1389,8 @@ jobs:
             install-smoke.log
 
   kill-restart-drill:
+    # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
+    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
     # R2 进程级 kill/重启演练（2026-11-21 盲区补齐令）：seed 进程落状态后强杀，verify 新进程回读对账。
     # 独立短作业（Linux 便宜快），不占 Windows 真机额度；全量 LogicTest 里同批新增 INJ-* 引擎侧半场。
     runs-on: ubuntu-latest
@@ -1402,6 +1423,8 @@ jobs:
           if-no-files-found: ignore
 
   ui-smoke-newuser:
+    # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
+    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
     # R10 新用户全流程走查（2026-11-21 盲区补齐令）：清空用户配置模拟全新安装，
     # 走 ui-walk-plan-newuser.json（首次启动→建连接→浏览→查询→导出），三段拆分压进免费 runner 回收窗口。
     runs-on: windows-latest
@@ -1488,6 +1511,8 @@ jobs:
             ui-walk-log.txt
 
   ux-sweep:
+    # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
+    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
     # 全页面截图巡检（2026-11-24 老板令：按真机问题思路全页面走一遍，逐页截图带方案汇总）
     # 只动测试工具链：-ShotAll 每步落盘 sweep-*.png；步骤全部 critical:false（导航步除外），单步失败不拦场
     needs: msi

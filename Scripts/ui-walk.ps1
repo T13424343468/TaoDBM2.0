@@ -491,17 +491,29 @@ function Set-TextValue([System.Windows.Automation.AutomationElement]$el, [string
   }
   return $ok
 }
+function Read-ElTextOwn([System.Windows.Automation.AutomationElement]$el) {
+  # 云441修红（主班降级自查，seg2 S20 实锤）：红场截图两个查询页签并存——Read-EditorTextSafe 的
+  # root 重找兜底可能落到非焦点页签的编辑器，置文重试全在错页签上叠（回读 got-len 每轮增长）。
+  # 本助手只读传入元素自身（ValuePattern→TextPattern），绝不跨元素重找；全路拿不到返回 $null
+  foreach ($round in 1..3) {
+    try { $v = ($el.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).Current.Value; if ($null -ne $v) { return $v } } catch { }
+    try { $tp = $el.GetCurrentPattern([System.Windows.Automation.TextPattern]::Pattern); $v = $tp.DocumentRange.GetText(-1); if ($v) { return $v } } catch { }
+    Start-Sleep -Milliseconds 500
+  }
+  return $null
+}
 function Set-EditorSqlRobust([System.Windows.Automation.AutomationElement]$ed, [string]$want, [System.Windows.Automation.AutomationElement]$root, [string]$id) {
   # 云440修红（主班降级自查，seg2 S20 实锤）：stop-query 置文在脏编辑器上追加（回读 got-len 每轮 +119，
   # #313 同型「脏编辑器 SetValue 回读不一致」）——原地重试 3 轮全在脏底上叠，必红。
   # 改 editor-set 同口径：清空（ValuePattern 先行＋^a DEL 兜底）＋剪贴板整段粘贴重试；
+  # 云441 追修：回读改 Read-ElTextOwn 只读本元素（两页签并存时 root 重找会读到错页签）；
   # null 读回＝脚本不可验证，放行交账本裁决；读到错内容才硬红
   foreach ($attempt in 1..3) {
     try { $ed.SetFocus() } catch { }
     Start-Sleep -Milliseconds 400
     if (-not (Set-TextValue $ed $want)) { Log "$id stop-query set attempt $attempt Set-TextValue failed, fall into retry" }
     Start-Sleep -Milliseconds 600
-    $got = Read-EditorTextSafe $ed $root
+    $got = Read-ElTextOwn $ed
     if ($null -eq $got) { Log "$id stop-query editor unreadable, accept set and defer to ledger"; return $true }
     if ($got.Trim() -eq $want.Trim()) { return $true }
     Log "$id stop-query set verify retry $attempt (got-len=$($got.Length) want-len=$($want.Length))"
@@ -509,7 +521,7 @@ function Set-EditorSqlRobust([System.Windows.Automation.AutomationElement]$ed, [
     # 云345 追修同口径：先 ValuePattern 清空并回读确空，再 ^a+DEL 兜底，最后剪贴板整段粘贴
     try { ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue('') } catch { }
     Start-Sleep -Milliseconds 400
-    $curClr = Read-EditorTextSafe $ed $root
+    $curClr = Read-ElTextOwn $ed
     if ($null -ne $curClr -and $curClr.Trim().Length -gt 0) {
       try {
         $ed.SetFocus()
@@ -528,7 +540,7 @@ function Set-EditorSqlRobust([System.Windows.Automation.AutomationElement]$ed, [
     } catch { }
     Start-Sleep -Milliseconds 600
   }
-  $got = Read-EditorTextSafe $ed $root
+  $got = Read-ElTextOwn $ed
   if ($null -eq $got) { Log "$id stop-query final unreadable, deferring to ledger check"; return $true }
   if ($got.Trim() -ne $want.Trim()) { throw "stop-query editor set verify failed (readback mismatch got-len=$($got.Length))" }
   return $true
@@ -1161,6 +1173,15 @@ foreach ($s in $plan.steps) {
         # 语法错横幅→执行即败→_cancelable=false (WorkTab.cs:808)→点停走 stop-unsupported 分支无回执。
         # 云440 追修（seg2 S20 再红实锤）：原地重试在脏编辑器上追加（回读每轮 +119）——改 Set-EditorSqlRobust
         # 助手（清空＋剪贴板整段粘贴重试，editor-set 同口径；null 读回=放行交账本裁决）
+        # 云441 追修（seg2 S20 三红实锤）：红场截图两个查询页签并存——回读兜底跨元素重找落到错页签，
+        # 置文重试全在错页签上叠，置文耗时过长查询先跑完（停止钮已禁用、结果 5000 行落账），点停自然无回执。
+        # 改：置文前编辑器有内容先开新查询页签（editor-set 同口径）拿干净编辑器；回读已改 Read-ElTextOwn 只读本元素
+        $curEd = Read-ElTextOwn $ed
+        if ($null -ne $curEd -and $curEd.Trim().Length -gt 0) {
+          Push-Evidence "$id editor-dirty, fresh tab"
+          $fresh = Open-FreshQueryTab $mainRoot
+          if ($null -ne $fresh) { $ed = $fresh }
+        }
         $wantSql = (Tpl $s.sql)
         $null = Set-EditorSqlRobust $ed $wantSql $mainRoot $id
         Start-Sleep -Milliseconds 600
@@ -1175,6 +1196,21 @@ foreach ($s in $plan.steps) {
         Invoke-El $run
         Push-Evidence "$id run-invoked-before-stop"
         Start-Sleep -Seconds 2
+        # 云441修红（seg2 S20 实锤）：点停前先断言查询在执行中（停止钮可用）——置文耗时过长查询先跑完，
+        # 盲点停止钮（禁用态）无回执必红；8 秒内停止钮仍不可用＝查询已结束，如实留证报错
+        $stopReady = $false
+        for ($wi = 0; $wi -lt 10; $wi++) {
+          $stop2 = Find-ElWait @{ automationId = 'work-stop' } 3 $mainRoot
+          if ($null -ne $stop2) {
+            try { if ($stop2.Current.IsEnabled) { $stop = $stop2; $stopReady = $true; break } } catch { }
+          }
+          Start-Sleep -Milliseconds 800
+        }
+        if (-not $stopReady) { Push-Evidence "$id stop-never-enabled"; throw "stop button never enabled (query completed before stop click)" }
+        $sr = $stop.Current.BoundingRectangle
+        if ($sr.IsEmpty) { throw "work-stop empty rect after enable" }
+        $sx = [int]($sr.X + $sr.Width / 2)
+        $sy = [int]($sr.Y + $sr.Height / 2)
         $beforeSql = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
         # 云438修红（主班降级自查，seg2 S20 实锤）：连接树右键菜单仍开着，停止键实体点击被菜单吃掉——
         # 点停前先发 {ESC} 关菜单再点（S21 work-editor、S22 网格列头找不到均为菜单挡 UIA 的连锁）
@@ -1644,29 +1680,49 @@ foreach ($s in $plan.steps) {
         # 补可选 expectDialog：声明时先等框出现（扫 #32770/Picker 且 pid=本进程，最多 40s、0.8s 间隔），
         # 框到位（或超时留痕）再发 ESC 进现有清扫
         $appPid = $script:proc.Id
+        # 云441修红（主班降级自查，seg4a S66b/c/f/g 再红实锤）：expectDialog 40s 超时＋20s 清扫都无框，
+        # 红场截图实锤「另存 SQL」框开着——框在 40s+20s 扫描窗之后才出现（云机冷启比上轮更慢），
+        # 且 #32770 类名扫描通道不可靠。改：expectDialog 声明框标题（如「另存 SQL」），UIA 按窗口名找框，
+        # 等待窗拉长到 90s；类名扫描保留并行
+        $dlgTitle = $null
         if ($s.PSObject.Properties['expectDialog'] -and $s.expectDialog) {
-          $waitDeadline = (Get-Date).AddSeconds(40)
+          $ev = [string]$s.expectDialog
+          if ($ev -ne 'True' -and $ev -ne 'true') { $dlgTitle = (Tpl $ev) }
+          $waitDeadline = (Get-Date).AddSeconds(90)
           $seenDlg = $false
           while ((Get-Date) -lt $waitDeadline) {
-            $hWait = [IntPtr]::Zero
-            try {
-              do {
-                $hWait = [WinNative]::FindWindowExW([IntPtr]::Zero, $hWait, $null, $null)
-                if ($hWait -ne [IntPtr]::Zero -and [WinNative]::IsWindowVisible($hWait)) {
-                  $clsW = New-Object System.Text.StringBuilder 256
-                  [void][WinNative]::GetClassNameW($hWait, $clsW, 256)
-                  $wpidW = [uint32]0
-                  [void][WinNative]::GetWindowThreadProcessId($hWait, [ref]$wpidW)
-                  $clsWs = $clsW.ToString()
-                  if (($clsWs -eq '#32770' -or $clsWs -match 'Picker') -and $wpidW -eq $appPid) { $seenDlg = $true; break }
+            if (-not $seenDlg) {
+              $hWait = [IntPtr]::Zero
+              try {
+                do {
+                  $hWait = [WinNative]::FindWindowExW([IntPtr]::Zero, $hWait, $null, $null)
+                  if ($hWait -ne [IntPtr]::Zero -and [WinNative]::IsWindowVisible($hWait)) {
+                    $clsW = New-Object System.Text.StringBuilder 256
+                    [void][WinNative]::GetClassNameW($hWait, $clsW, 256)
+                    $wpidW = [uint32]0
+                    [void][WinNative]::GetWindowThreadProcessId($hWait, [ref]$wpidW)
+                    $clsWs = $clsW.ToString()
+                    if (($clsWs -eq '#32770' -or $clsWs -match 'Picker') -and $wpidW -eq $appPid) { $seenDlg = $true; break }
+                  }
+                } while ($hWait -ne [IntPtr]::Zero)
+              } catch { }
+            }
+            if (-not $seenDlg -and $dlgTitle) {
+              try {
+                $deskW = [System.Windows.Automation.AutomationElement]::RootElement
+                $winsW = $deskW.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)
+                foreach ($wW in $winsW) {
+                  try {
+                    if ($wW.Current.Name -like "*$dlgTitle*") { $seenDlg = $true; break }
+                  } catch { }
                 }
-              } while ($hWait -ne [IntPtr]::Zero)
-            } catch { }
+              } catch { }
+            }
             if ($seenDlg) { break }
             Start-Sleep -Milliseconds 800
           }
           if ($seenDlg) { Log "$id press-esc: expectDialog seen, proceed to sweep"; Push-Evidence "$id esc-expect-dialog-seen" }
-          else { Log "$id press-esc: expectDialog timeout 40s, sweep anyway"; Push-Evidence "$id esc-expect-dialog-timeout" }
+          else { Log "$id press-esc: expectDialog timeout 90s, sweep anyway"; Push-Evidence "$id esc-expect-dialog-timeout" }
         }
         [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
         Start-Sleep -Seconds 1
@@ -1695,6 +1751,25 @@ foreach ($s in $plan.steps) {
               }
             } while ($hScan -ne [IntPtr]::Zero)
           } catch { }
+          # 云441修红：类名扫不中时按标题补扫（expectDialog 声明的框标题），见框取句柄走同一 WM_CLOSE 通道
+          if ($dlgHwnd -eq [IntPtr]::Zero -and $dlgTitle) {
+            try {
+              $deskT = [System.Windows.Automation.AutomationElement]::RootElement
+              $winsT = $deskT.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)
+              foreach ($wT in $winsT) {
+                try {
+                  if ($wT.Current.Name -notlike "*$dlgTitle*") { continue }
+                  $hT = [IntPtr]$wT.Current.NativeWindowHandle
+                  if ($hT -eq [IntPtr]::Zero) { continue }
+                  $wpidT = [uint32]0
+                  [void][WinNative]::GetWindowThreadProcessId($hT, [ref]$wpidT)
+                  if ($wpidT -ne $appPid) { continue }
+                  $dlgHwnd = $hT
+                  break
+                } catch { }
+              }
+            } catch { }
+          }
           if ($dlgHwnd -eq [IntPtr]::Zero) {
             $quietScans++
             if ($closedCount -gt 0 -and $quietScans -ge 8) { break }
@@ -1723,7 +1798,10 @@ foreach ($s in $plan.steps) {
               if ($wpid3 -ne $appPid) { continue }
               $cls3 = New-Object System.Text.StringBuilder 256
               [void][WinNative]::GetClassNameW($h3, $cls3, 256)
-              if ($cls3.ToString() -notmatch '32770|Picker') { continue }
+              # 云441修红：类名不匹配时按标题放行（expectDialog 声明的框标题），兜底点取消覆盖标题通道
+              $cls3ok = $cls3.ToString() -match '32770|Picker'
+              if (-not $cls3ok -and $dlgTitle) { $cls3ok = $w3.Current.Name -like "*$dlgTitle*" }
+              if (-not $cls3ok) { continue }
               $cancel3 = $null
               foreach ($nm in @('Cancel','取消')) {
                 $cancel3 = $w3.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $nm)))

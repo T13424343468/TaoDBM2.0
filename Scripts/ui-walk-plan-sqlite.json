@@ -835,8 +835,8 @@
       "feature": "P1-02 脏标记-取消另存",
       "action": "press-esc",
       "critical": true,
-      "expectDialog": true,
-      "note": "云440修红（seg4a S66b/c/f/g 实锤）：另存 SQL 对话框冷机首启慢过 20s 扫描窗——先等框出现（最多 40s）再进清扫，杜绝后到无人关模态挡 S66 确认链"
+      "expectDialog": "另存 SQL",
+      "note": "云441修红（seg4a S66b/c/f/g 再红实锤）：另存框冷启慢过 40s+20s 扫描窗且类名扫描不可靠——expectDialog 声明框标题「另存 SQL」，UIA 按窗口名找框等待 90s，清扫同步补标题通道"
     },
     {
       "id": "S65e",
