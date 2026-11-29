@@ -586,7 +586,12 @@ function Open-FreshQueryTab([System.Windows.Automation.AutomationElement]$root) 
     if ($null -eq $item) { $item = Find-ElWait @{ name = '新建查询' } 4 $null }
     if ($null -eq $item) { return $null }
     $null = Invoke-El $item
-    Start-Sleep -Seconds 3
+    # 云466修红（seg2 S20 七红定谳，run b7f3ef8 现场）：logo 菜单经 UIA Invoke 调「新建查询」后浮层不散——
+    # 红场截图实锤整个 20s 点停窗都开着，XAML 浮层轻消散层吃掉后续全部实体输入（4 次坐标点击＋ESC 全落空，
+    # S22 排序点击同被吞→S23 无锚连带）。开完新页签立即 ESC 收浮层再返回，防下游实体输入被吞
+    Start-Sleep -Milliseconds 300
+    try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
+    Start-Sleep -Milliseconds 300
     $ed2 = Find-ElWait @{ automationId = 'work-editor' } 15 $root
     # #246 定谳：Invoke-El 布尔返回值未吸收→函数输出成 Object[]，下游单元素参数类型转换崩（S12/N12 全红段同型）；数组取末个（最新页签）
     if ($ed2 -is [System.Array]) { $ed2 = $ed2[-1] }
@@ -1237,6 +1242,19 @@ foreach ($s in $plan.steps) {
         # 改重试通道：每轮 夺前台→缓存坐标直点→3s 等回执，无回执再点，20s 窗内多轮；点前前台 pid 落证据可查。
         $deadline = (Get-Date).AddSeconds(20)
         $hit = $false; $clickN = 0
+        # 云466修红（seg2 S20 七红定谳）：实体点击被残留浮层轻消散层吞（红场截图实锤）——补 UIA InvokePattern
+        # 程序化直调通道：对缓存停止钮直接触发 Click，不吃浮层/焦点/前台；3s 等回执，命中即收，未命中再进坐标点击环
+        try {
+          $inv = $stop.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+          $inv.Invoke()
+          Push-Evidence "$id stop-invoke-sent"
+        } catch { Push-Evidence "$id stop-invoke-failed" }
+        $dlHit = (Get-Date).AddSeconds(3)
+        do {
+          $tail = (Get-AppLogTail 400) -join "`n"
+          if ($tail.Contains('[执行账] cancelled=1') -or $tail.Contains('[执行账] stop-sqlite-noninterruptible=1')) { $hit = $true; break }
+          Start-Sleep -Milliseconds 500
+        } while ((Get-Date) -lt $dlHit)
         while ((Get-Date) -lt $deadline) {
           $fgH = [WinNative]::GetForegroundWindow()
           $fgPid = [uint32]0
