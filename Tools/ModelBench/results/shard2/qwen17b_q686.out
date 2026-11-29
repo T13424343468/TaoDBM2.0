@@ -34,9 +34,9 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT u.name, COUNT(o.id) AS order_count
 FROM users u
 JOIN orders o ON u.id = o.user_id
-GROUP BY u.name;
+GROUP BY u.id, u.name;
 
-[ Prompt: 67.0 t/s | Generation: 15.6 t/s ]
+[ Prompt: 16.5 t/s | Generation: 6.1 t/s ]
 
 
 Exiting...

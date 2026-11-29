@@ -35,7 +35,7 @@ SELECT unit_price
 FROM order_items
 WHERE unit_price = SQRT(unit_price);
 
-[ Prompt: 74.0 t/s | Generation: 16.3 t/s ]
+[ Prompt: 21.9 t/s | Generation: 7.7 t/s ]
 
 
 Exiting...

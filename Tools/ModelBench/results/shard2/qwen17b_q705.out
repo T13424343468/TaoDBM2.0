@@ -36,7 +36,7 @@ FROM users u
 JOIN orders o ON u.id = o.user_id
 WHERE u.id = o.user_id;
 
-[ Prompt: 67.0 t/s | Generation: 15.1 t/s ]
+[ Prompt: 14.3 t/s | Generation: 6.0 t/s ]
 
 
 Exiting...

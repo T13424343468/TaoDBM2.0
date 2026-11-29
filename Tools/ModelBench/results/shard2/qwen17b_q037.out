@@ -37,7 +37,7 @@ JOIN orders o ON u.id = o.user_id
 JOIN payments p ON o.id = p.order_id
 WHERE p.method = '支付宝';
 
-[ Prompt: 68.1 t/s | Generation: 17.1 t/s ]
+[ Prompt: 21.2 t/s | Generation: 8.0 t/s ]
 
 
 Exiting...

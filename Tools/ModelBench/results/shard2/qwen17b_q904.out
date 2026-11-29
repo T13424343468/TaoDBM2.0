@@ -31,17 +31,9 @@ CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50), city VARCHAR(50), crea
 CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(50), price DECIMAL(10,2), stock INT);
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (id INT ... (truncated)
-CREATE EVENT archive_orders
-ON SCHEDULE EVERY 1 DAY
-STARTS CURRENT_TIME + INTERVAL '30' DAY
-DO
-BEGIN
-  INSERT INTO archive_orders
-  SELECT * FROM orders
-  WHERE created_at < CURRENT_TIMESTAMP - INTERVAL '30' DAY;
-END;
+DELETE FROM orders WHERE created_at < DATE_SUB(NOW(), INTERVAL 30 DAY) AND created_at >= DATE_ADD(NOW(), INTERVAL -1 HOUR);
 
-[ Prompt: 90.6 t/s | Generation: 17.3 t/s ]
+[ Prompt: 21.0 t/s | Generation: 7.5 t/s ]
 
 
 Exiting...
