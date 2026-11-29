@@ -39,6 +39,7 @@ public static class ReportPageDialog
             BorderThickness = new Thickness(1),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
             Height = 560,
+            Background = (Brush?)Application.Current.Resources["AntCard"],
         });
 
         // 时间范围下拉：切换即落盘到每张卡并整页重刷（发现67 同款摘钩，防重入）
@@ -191,6 +192,7 @@ public static class ReportPageDialog
             BorderThickness = new Thickness(1),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
             Padding = new Thickness(12, 8, 12, 8),
+            Background = (Brush?)Application.Current.Resources["AntCard"],
         };
     }
 

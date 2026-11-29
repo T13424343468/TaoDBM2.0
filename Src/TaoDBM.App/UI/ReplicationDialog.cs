@@ -32,7 +32,7 @@ public static class ReplicationDialog
 
         // 图形化拓扑节点框（设计稿 §14）：主库框 + 「══ 状态 · 延迟 ══▶」连线 + 从库框；右键向导化操作。
         // 发现304原型：节点框加角色徽标行（PRIMARY · 主库 / REPLICA · 从库），一眼分清角色。
-        Border NodeBox(string role, string title, string sub, SolidColorBrush border, SolidColorBrush bg, SolidColorBrush roleColor)
+        Border NodeBox(string role, string title, string sub, SolidColorBrush border, Brush? bg, SolidColorBrush roleColor)
         {
             var b = new Border
             {
@@ -155,7 +155,7 @@ public static class ReplicationDialog
                         n.Name,
                         $"{n.Role} · {n.Detail}" + (broken ? "\n排查：网络/端口、复制账号权限、位点是否过期" : ""),
                         broken ? Ant.Error : Ant.Border,
-                        broken ? Ant.ErrorBg : Ant.Card,
+                        broken ? (Brush?)Ant.ErrorBg : (Brush?)Application.Current.Resources["AntCard"],
                         broken ? Ant.Error : Ant.TextSub);
                     replicaBox.RightTapped += (s, _) => { if (s is Border b) NodeMenu(n.Name).ShowAt(b, new Windows.Foundation.Point(40, 20)); };
                     var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
