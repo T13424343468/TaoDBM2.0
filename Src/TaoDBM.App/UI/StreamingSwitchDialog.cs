@@ -46,12 +46,16 @@ public static class StreamingSwitchDialog
         return panel;
     }
 
-    /// <summary>发现311原型：主开关卡——标题+说明+当前通道状态徽标（开启绿/关闭灰）。</summary>
+    /// <summary>发现311原型：主开关卡——标题+说明+当前通道状态徽标（开启绿/关闭灰）。
+    /// 视觉对齐批（2026-11-29）：留白放宽至 16×12，标题前加齿轮图标（Segoe Fluent Icons 系统字体，零第三方包）。</summary>
     private static Border MasterCard(bool enabled)
     {
         var body = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         var txt = new StackPanel { Spacing = 2 };
-        txt.Children.Add(new TextBlock { Text = "启用流式读取", FontSize = AntTokens.FontBody, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        txt.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
+            new FontIcon { Glyph = "\uE713", FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = AntTokens.FontBody, Foreground = Ant.Primary },
+            new TextBlock { Text = "启用流式读取", FontSize = AntTokens.FontBody, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center },
+        } });
         txt.Children.Add(new TextBlock
         {
             Text = "超过阈值的结果集不再一次性载入内存，改为逐批拉取、边读边渲染",
@@ -68,7 +72,7 @@ public static class StreamingSwitchDialog
         });
         return new Border
         {
-            Padding = new Thickness(12, 8, 12, 8),
+            Padding = new Thickness(16, 12, 16, 12),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
             BorderThickness = new Thickness(1),
             BorderBrush = Ant.Border,
@@ -77,7 +81,8 @@ public static class StreamingSwitchDialog
         };
     }
 
-    /// <summary>发现311原型：对比卡——两列并排，优劣项 ✓ 绿 / ✕ 红。</summary>
+    /// <summary>发现311原型：对比卡——两列并排，优劣项 ✓ 绿 / ✕ 红。
+    /// 视觉对齐批（2026-11-29）：补釉面卡底（AntCard 资源，换肤时为纵向釉面渐变）、列头加分栏图标、留白对齐原型（列头 8×12、列表 10×12）。</summary>
     private static StackPanel CompareRow()
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
@@ -98,40 +103,48 @@ public static class StreamingSwitchDialog
 
     private static Border CompareCol(string header, bool on, (string Icon, string Text, bool Good)[] items)
     {
-        var col = new StackPanel { Spacing = 4 };
+        var col = new StackPanel { Spacing = 6, Padding = new Thickness(0, 0, 0, 10) };
         col.Children.Add(new Border
         {
-            Padding = new Thickness(10, 6, 10, 6),
+            Padding = new Thickness(12, 8, 12, 8),
             Background = (Brush?)Application.Current.Resources["AntHeadBg"],
-            Child = new TextBlock
-            {
-                Text = header,
-                FontSize = AntTokens.FontMinor,
-                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                Foreground = on ? Ant.Primary : Ant.TextSub,
-            },
+            Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
+                new FontIcon { Glyph = "\uE78C", FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = AntTokens.FontMinor, Foreground = on ? Ant.Primary : Ant.TextSub },
+                new TextBlock
+                {
+                    Text = header,
+                    FontSize = AntTokens.FontMinor,
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                    Foreground = on ? Ant.Primary : Ant.TextSub,
+                    VerticalAlignment = VerticalAlignment.Center,
+                },
+            } },
         });
+        var list = new StackPanel { Spacing = 4, Padding = new Thickness(12, 10, 12, 0) };
         foreach (var it in items)
         {
-            col.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
+            list.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
                 new TextBlock { Text = it.Icon, FontSize = AntTokens.FontMinor, Foreground = it.Good ? Ant.Success : Ant.Error },
                 new TextBlock { Text = it.Text, FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap },
             } });
         }
+        col.Children.Add(list);
         return new Border
         {
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
             BorderThickness = new Thickness(1),
             BorderBrush = Ant.Border,
+            Background = (Brush?)Application.Current.Resources["AntCard"],
             Child = col,
         };
     }
 
-    /// <summary>发现311原型：提示条——PrimaryBg 底色、主色描边。</summary>
+    /// <summary>发现311原型：提示条——PrimaryBg 底色、主色描边。视觉对齐批（2026-11-29）：加信息图标、留白放宽至 12×10。</summary>
     private static Border NoteBar()
     {
         var body = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        body.Children.Add(new TextBlock { Text = "提示", FontSize = AntTokens.FontMinor, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ant.Primary });
+        body.Children.Add(new FontIcon { Glyph = "\uE7BA", FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = AntTokens.FontMinor, Foreground = Ant.Primary });
+        body.Children.Add(new TextBlock { Text = "提示", FontSize = AntTokens.FontMinor, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ant.Primary, VerticalAlignment = VerticalAlignment.Center });
         body.Children.Add(new TextBlock
         {
             Text = "阈值改动即时生效，不影响正在执行的查询；导出任务始终走流式，不受此开关影响。",
@@ -139,7 +152,7 @@ public static class StreamingSwitchDialog
         });
         return new Border
         {
-            Padding = new Thickness(10, 8, 10, 8),
+            Padding = new Thickness(12, 10, 12, 10),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusSm),
             Background = Ant.PrimaryBg,
             BorderThickness = new Thickness(1),
@@ -220,6 +233,11 @@ public static class StreamingSwitchDialog
         };
 
         var body = new StackPanel { Spacing = 6 };
+        // 视觉对齐批（2026-11-29）：设置卡补标题行（齿轮图标，Segoe Fluent Icons 系统字体），对齐原型卡片标题层级
+        body.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
+            new FontIcon { Glyph = "\uE713", FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = AntTokens.FontBody, Foreground = Ant.Primary },
+            new TextBlock { Text = "流式参数", FontSize = AntTokens.FontBody, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center },
+        } });
         body.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { slider, sliderVal } });
         body.Children.Add(ticks);
         body.Children.Add(new TextBlock { Text = "流式触发阈值（结果集行数）", FontSize = AntTokens.FontCaption, Foreground = Ant.TextSub });
@@ -235,7 +253,7 @@ public static class StreamingSwitchDialog
 
         return new Border
         {
-            Padding = new Thickness(12, 10, 12, 10),
+            Padding = new Thickness(16, 12, 16, 12),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
             BorderThickness = new Thickness(1),
             BorderBrush = Ant.Border,
