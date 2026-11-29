@@ -377,11 +377,10 @@
     {
       "id": "S37",
       "feature": "P0-05 回访-登记（异步不卡界面）",
-      "action": "mouse-click",
+      "action": "invoke",
       "find": {
         "automationId": "smart-register"
       },
-      "button": "left",
       "shot": "shot-19-followup-register.png",
       "critical": true
     },
@@ -398,11 +397,10 @@
     {
       "id": "S39",
       "feature": "P0-05 回访-并入任务中心",
-      "action": "mouse-click",
+      "action": "invoke",
       "find": {
         "automationId": "smart-center"
       },
-      "button": "left",
       "critical": true
     },
     {
@@ -782,6 +780,7 @@
       "feature": "P1-01 错误横幅-成功执行",
       "action": "press-keys",
       "keys": "{F6}",
+      "caretEnd": "^{END}",
       "critical": true,
       "arrivalLog": "[编辑器] run-selection",
       "fallbackInvokeId": "work-run"

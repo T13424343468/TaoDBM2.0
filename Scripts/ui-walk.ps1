@@ -372,6 +372,28 @@ function Invoke-El([System.Windows.Automation.AutomationElement]$el) {
   try { $el.SetFocus(); return $true } catch { }
   return $false
 }
+function Split-SendKeysTokens([string]$keys) {
+  # 云438修红（主班降级自查，seg4b S60f 实锤）：SendKeys 不认 "^a^c" 连写（is not valid）——
+  # 按「修饰符串 + 单字符 / 花括号键」拆成单序列数组，逐发 SendWait（"^a" "^c" 各一发）
+  $tokens = @()
+  $i = 0
+  while ($i -lt $keys.Length) {
+    $mods = ''
+    while ($i -lt $keys.Length -and ('^%+'.IndexOf($keys[$i]) -ge 0)) { $mods += $keys[$i]; $i++ }
+    if ($i -ge $keys.Length) { break }
+    if ($keys[$i] -eq '{') {
+      $j = $keys.IndexOf('}', $i)
+      if ($j -lt 0) { throw "unbalanced brace in keys [$keys]" }
+      $tokens += ($mods + $keys.Substring($i, $j - $i + 1))
+      $i = $j + 1
+    } else {
+      $tokens += ($mods + $keys[$i])
+      $i++
+    }
+  }
+  if ($tokens.Count -eq 0) { throw "empty keys [$keys]" }
+  return $tokens
+}
 function Get-WalkDiagnostics {
   # 红场诊断（#77 教训：云端日志锁在登录侧、runner 还会在红后回收）：当场把屏上窗口与程序日志写成注解，注解在取消后仍公开可见
   $out = New-Object System.Collections.Generic.List[string]
@@ -1074,6 +1096,16 @@ foreach ($s in $plan.steps) {
         Start-Sleep -Seconds 2
         if ($s.shot) { Save-Shot (Tpl $s.shot) }
       }
+      'invoke' {
+        # 云438修红（主班降级自查，seg3 S37/S39 实锤）：智能工具页签内 smart-register/smart-center
+        # 按钮在折叠区下方屏外，空矩形沿祖先链滚动修复未生效——改 UIA InvokePattern 直调
+        # （按钮有 Click 事件，Invoke 可用且不受屏外影响）
+        $el = Find-ElWait $s.find 10 $mainRoot
+        if ($null -eq $el) { throw "invoke target not found" }
+        if (-not (Invoke-El $el)) { throw "invoke pattern failed" }
+        Start-Sleep -Seconds 2
+        if ($s.shot) { Save-Shot (Tpl $s.shot) }
+      }
       'stop-query' {
         # #01 停止按钮实效断言 v3（2026-11-28 二次修红，run 46026058698 实锤）：长查执行中 UI 线程忙，
         # UIA FindFirst 找 work-stop 阻塞 100s+（0x80131505），停止根本没点上。改为执行前先定位停止钮
@@ -1111,6 +1143,10 @@ foreach ($s in $plan.steps) {
         Push-Evidence "$id run-invoked-before-stop"
         Start-Sleep -Seconds 2
         $beforeSql = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
+        # 云438修红（主班降级自查，seg2 S20 实锤）：连接树右键菜单仍开着，停止键实体点击被菜单吃掉——
+        # 点停前先发 {ESC} 关菜单再点（S21 work-editor、S22 网格列头找不到均为菜单挡 UIA 的连锁）
+        [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+        Start-Sleep -Milliseconds 400
         [MouseNative]::Click($sx, $sy, $false, $false)
         Push-Evidence "$id stop-invoked"
         # 发现175拍板方案2（2026-11-28 老板令）：SQLite 驱动不支持中断运行中的命令——停止实效口径改为
@@ -1370,7 +1406,13 @@ foreach ($s in $plan.steps) {
             }
           } catch { Push-Evidence "$id focus-guard fallback failed" }
         }
-        [System.Windows.Forms.SendKeys]::SendWait((Tpl $s.keys))
+        # 云438修红（主班降级自查）：拆单序列逐发；可选 caretEnd 先发定位键再发主键——
+        # S63f 实锤 editor-set 走 ValuePattern 后光标在位 0，F6 走 RunSelectionOrCurrent 光标前无语句不执行
+        # （WorkTab.EditorOps.cs:86 l<=0 不落账），caretEnd="^{END}" 先把光标移到文末再 F6
+        $sendTokens = @()
+        if ($s.caretEnd) { $sendTokens += Split-SendKeysTokens (Tpl ([string]$s.caretEnd)) }
+        $sendTokens += Split-SendKeysTokens (Tpl ([string]$s.keys))
+        foreach ($tk in $sendTokens) { [System.Windows.Forms.SendKeys]::SendWait($tk) }
         Start-Sleep -Seconds 1
         # #320 到达复核：计划声明 arrivalLog 时轮询 applog，未到达则回前台＋回焦点补发一发（只补一次，杜绝静默落空）
         if ($s.arrivalLog) {
@@ -1387,7 +1429,7 @@ foreach ($s in $plan.steps) {
             Start-Sleep -Milliseconds 300
             try { $el.SetFocus() } catch { }
             Start-Sleep -Milliseconds 300
-            [System.Windows.Forms.SendKeys]::SendWait((Tpl $s.keys))
+            foreach ($tk in $sendTokens) { [System.Windows.Forms.SendKeys]::SendWait($tk) }
             Start-Sleep -Seconds 1
           }
           # #321 仍零到达：改走确定性通道——UIA 直点执行按钮（计划声明 fallbackInvokeId），键入降级如实留痕
