@@ -6,6 +6,11 @@ name: windows-build
 on:
   push:
   workflow_dispatch:
+    inputs:
+      segs:
+        description: '定点走查段名（逗号分隔，如 seg2,seg4a）；留空=整轮五段'
+        required: false
+        default: ''
 
 # 失败现场要推公开分支，token 需要写权限（匿名取证通道）
 permissions:
@@ -15,7 +20,7 @@ jobs:
   # 多开并行（2026-11-18 老板令：多开云真机，把免费额度榨干）：LogicTest Debug+Release 双档各占一台云真机同时跑
   logic-test:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
+    if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -111,7 +116,7 @@ jobs:
   # 后续波次按库型各起独立 job（PG/Mongo/Redis → MSSQL），老版本沿免费兼容路线
   realdb-matrix-mysql:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
+    if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -176,7 +181,7 @@ jobs:
   # 独立 job 独立连接串，与 MySQL 互不串账；谁红修谁的，不连坐其他库型
   realdb-matrix-postgresql:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
+    if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -228,7 +233,7 @@ jobs:
 
   realdb-matrix-mongodb:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
+    if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
     # 真库矩阵·MongoDB（2026-11-20 老板令：其它全部补上）：段一 NoSQL 7 例真连真用真对比
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -275,7 +280,7 @@ jobs:
 
   realdb-matrix-redis:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
+    if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
     # 真库矩阵·Redis（2026-11-20 老板令：其它全部补上）：段一 NoSQL 8 例真连真用真对比
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -322,7 +327,7 @@ jobs:
 
   realdb-matrix-mssql:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
+    if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
     # 真库矩阵·SQL Server（2026-11-20 老板令：其它全部补上）：段一~四全量，装机走 ui-smoke-servers 已验证的官方介质直装流程
     runs-on: windows-latest
     timeout-minutes: 40
@@ -744,56 +749,72 @@ jobs:
           if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
           if (-not $alive) { exit 1 }
 
+  targeted-setup:
+    # 定点/整轮计划作业：解析提交信息 [targeted: ...] 或手动 inputs.segs，产出 ui-smoke 动态矩阵。
+    # 整轮（无标记且无 inputs）输出全五段，行为与原静态矩阵完全一致。
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      targeted: ${{ steps.plan.outputs.targeted }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Plan segments
+        id: plan
+        shell: pwsh
+        env:
+          HEAD_MSG: ${{ github.event.head_commit.message }}
+          INPUT_SEGS: ${{ github.event.inputs.segs }}
+        run: |
+          $all = ConvertFrom-Json '[{"name":"seg1","skip":"S10,S11,S12,S13,S14,S15,S16,S17,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33,S33b,S34,S35,S36,S37,S38,S39,S40,S40b,S41,S42,S43,S44,S45,S46,S47,S48,S49,S50,S51,S52,S55,S56,S56b,S56c,S57,S57b,S58,S58b,S58c,S59,S59b,S59c,S60,S60b,S60c,S60d,S60e,S60f,S61,S61b,S61c,S61d,S62,S62b,S62c,S63a,S63b,S63c,S63d,S63e,S63f,S63g,S63h,S63z,S64a,S64b,S64c,S65a,S65b,S65c,S65d,S65e,S66a,S66b,S66c,S66d,S66e,S66f,S66g,S68,S69,S70,S71,S72,S73,S74,S75,S76,S77,S78"},{"name":"seg2","skip":"S00A,S06,S06A,S07,S08,S09,S15,S16,S17,S18,S19,S27,S28,S29,S30,S31,S32,S33,S33b,S34,S35,S36,S37,S38,S39,S40,S40b,S41,S42,S43,S44,S45,S46,S47,S48,S49,S50,S51,S52,S55,S56,S56b,S56c,S57,S57b,S58,S58b,S58c,S59,S59b,S59c,S60,S60b,S60c,S60d,S60e,S60f,S61,S61b,S61c,S61d,S62,S62b,S62c,S63a,S63b,S63c,S63d,S63e,S63f,S63g,S63h,S63z,S64a,S64b,S64c,S65a,S65b,S65c,S65d,S65e,S66a,S66b,S66c,S66d,S66e,S66f,S66g,S68,S69,S70,S71,S72,S73,S78,S79,S80,S81,S82,S83,S83b,S84,S85,S85b,S85c,S86,S86b,S86c,S99A"},{"name":"seg3","skip":"S00A,S06,S06A,S07,S08,S09,S13,S14,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S55,S56,S56b,S56c,S57,S57b,S58,S58b,S58c,S59,S59b,S59c,S60,S60b,S60c,S60d,S60e,S60f,S61,S61b,S61c,S61d,S62,S62b,S62c,S63a,S63b,S63c,S63d,S63e,S63f,S63g,S63h,S63z,S64a,S64b,S64c,S65a,S65b,S65c,S65d,S65e,S66a,S66b,S66c,S66d,S66e,S66f,S66g,S68,S69,S70,S71,S72,S73,S74,S75,S76,S77,S78,S79,S80,S81,S82,S83,S83b,S84,S85,S85b,S85c,S86,S86b,S86c,S99A"},{"name":"seg4a","skip":"S00A,S06,S06A,S07,S08,S09,S13,S14,S15,S16,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33,S33b,S34,S35,S36,S37,S38,S39,S40,S40b,S41,S42,S43,S44,S45,S46,S47,S48,S49,S50,S51,S52,S55,S56,S56b,S56c,S57,S57b,S58,S58b,S58c,S59,S59b,S59c,S60,S60b,S60c,S60d,S60e,S60f,S61,S61b,S61c,S61d,S62,S62b,S62c,S68,S69,S70,S71,S72,S73,S74,S75,S76,S77,S79,S80,S81,S82,S83,S83b,S84,S85,S85b,S85c,S86,S86b,S86c,S99A"},{"name":"seg4b","skip":"S00A,S06,S06A,S07,S08,S09,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33,S33b,S34,S35,S36,S37,S38,S39,S40,S40b,S41,S42,S43,S44,S45,S46,S47,S48,S49,S50,S51,S52,S63a,S63b,S63c,S63d,S63e,S63f,S63g,S63h,S63z,S64a,S64b,S64c,S65a,S65b,S65c,S65d,S65e,S66a,S66b,S66c,S66d,S66e,S66f,S66g,S68,S69,S70,S71,S72,S73,S74,S75,S76,S77,S78,S79,S80,S81,S82,S83,S83b,S84,S85,S85b,S85c,S86,S86b,S86c,S99A"}]'
+          $want = @()
+          if ($env:INPUT_SEGS -and $env:INPUT_SEGS.Trim() -ne '') {
+            $want = $env:INPUT_SEGS -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }
+          }
+          elseif ($env:HEAD_MSG -match '\[targeted:\s*([^\]]+)\]') {
+            $want = $Matches[1] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }
+          }
+          if ($want.Count -eq 0) {
+            $sel = @($all)
+          } else {
+            $unknown = @($want | Where-Object { @($all | ForEach-Object { $_.name }) -notcontains $_ })
+            if ($unknown.Count -gt 0) { Write-Host "::error::unknown segs: $($unknown -join ',')"; exit 1 }
+            $sel = @($all | Where-Object { $want -contains $_.name })
+          }
+          $json = ConvertTo-Json -Compress -InputObject $sel
+          Write-Host "targeted=$($want.Count -gt 0) segs=$($sel | ForEach-Object { $_.name })"
+          "targeted=$($want.Count -gt 0)" | Add-Content $env:GITHUB_OUTPUT
+          "matrix=$json" | Add-Content $env:GITHUB_OUTPUT
+
   ui-smoke:
-    # 云441修红（老板令）：修红先各自定点测试——提交信息含 [targeted: seg2,seg4a] 时只跑点名段，
-    # 未点名段在 Targeted gate 步零耗早退；全部修完的整轮推送不带标记，五段照常全跑
-    # 真机实况截图：装 MSI -> 真启动 TaoDBM -> 截真实窗口 -> 推公开分支供查看
+    # 云445定谳（三连败收口）：步级 Targeted gate 版下 ui-smoke 矩阵作业仍被 GitHub 整体跳过
+    # （run442/run445 单条 skipped、0 步骤、矩阵未展开；run441 作业级 if 引 matrix 上下文直接 startup_failure）。
+    # 修式：作业表达式里不再出现提交信息——矩阵由 targeted-setup 小作业动态产出，整轮给全五段，定点轮只给点名段；
+    # 手动触发可用 inputs.segs 点名。真机实况截图：装 MSI -> 真启动 TaoDBM -> 截真实窗口 -> 推公开分支供查看
     # 三段并行拆段走查（2026-11-20 老板令：每次一小段，每段压进免费 runner 随机回收窗口内完赛；
     # 三段互不依赖同时开跑，谁红修谁的；各段取证分支独立避免互相覆盖）
     runs-on: windows-latest
     timeout-minutes: 20
-    needs: msi
+    needs: [msi, targeted-setup]
     strategy:
       fail-fast: false
       matrix:
-        seg:
-          # 尾簇归属重排（2026-11-28 二次修红，run 46026058698 实锤）：计划扩到 129 步后五段 skip 名单只盖到 S19，
-          # 尾簇 S20 起无人认领、五段全跑，各自拖过作业级 timeout-minutes:20（五段均整 20 分钟被掐）。
-          # 按前置依赖重新认领：树段带表设计器/菜单尾页，编辑器段带各自 P0/P1 簇，每段压回窗口内。
-          - { name: seg1, skip: "S10,S11,S12,S13,S14,S15,S16,S17,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33,S33b,S34,S35,S36,S37,S38,S39,S40,S40b,S41,S42,S43,S44,S45,S46,S47,S48,S49,S50,S51,S52,S55,S56,S56b,S56c,S57,S57b,S58,S58b,S58c,S59,S59b,S59c,S60,S60b,S60c,S60d,S60e,S60f,S61,S61b,S61c,S61d,S62,S62b,S62c,S63a,S63b,S63c,S63d,S63e,S63f,S63g,S63h,S63z,S64a,S64b,S64c,S65a,S65b,S65c,S65d,S65e,S66a,S66b,S66c,S66d,S66e,S66f,S66g,S68,S69,S70,S71,S72,S73,S74,S75,S76,S77,S78" }  # S00A-S09 建连接+对象树 + S18/S19 尾页 + S79-S86c 菜单尾页 + S99A
-          - { name: seg2, skip: "S00A,S06,S06A,S07,S08,S09,S15,S16,S17,S18,S19,S27,S28,S29,S30,S31,S32,S33,S33b,S34,S35,S36,S37,S38,S39,S40,S40b,S41,S42,S43,S44,S45,S46,S47,S48,S49,S50,S51,S52,S55,S56,S56b,S56c,S57,S57b,S58,S58b,S58c,S59,S59b,S59c,S60,S60b,S60c,S60d,S60e,S60f,S61,S61b,S61c,S61d,S62,S62b,S62c,S63a,S63b,S63c,S63d,S63e,S63f,S63g,S63h,S63z,S64a,S64b,S64c,S65a,S65b,S65c,S65d,S65e,S66a,S66b,S66c,S66d,S66e,S66f,S66g,S68,S69,S70,S71,S72,S73,S78,S79,S80,S81,S82,S83,S83b,S84,S85,S85b,S85c,S86,S86b,S86c,S99A" }  # S01-S05 前缀 + S10-S14 SQL真执行 + S20-S26 停止/网格P0-03 + S74-S77 补全
-          - { name: seg3, skip: "S00A,S06,S06A,S07,S08,S09,S13,S14,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S55,S56,S56b,S56c,S57,S57b,S58,S58b,S58c,S59,S59b,S59c,S60,S60b,S60c,S60d,S60e,S60f,S61,S61b,S61c,S61d,S62,S62b,S62c,S63a,S63b,S63c,S63d,S63e,S63f,S63g,S63h,S63z,S64a,S64b,S64c,S65a,S65b,S65c,S65d,S65e,S66a,S66b,S66c,S66d,S66e,S66f,S66g,S68,S69,S70,S71,S72,S73,S74,S75,S76,S77,S78,S79,S80,S81,S82,S83,S83b,S84,S85,S85b,S85c,S86,S86b,S86c,S99A" }  # S01-S05+S10-S12 前缀 + S15-S16 + S27-S52 看板/智能工具/任务中心/部署向导
-          # #219 定谳: seg4 十一步走查超免费 runner ~6min 回收窗, 拆两段各带编辑器前置压回窗口内
-          - { name: seg4a, skip: "S00A,S06,S06A,S07,S08,S09,S13,S14,S15,S16,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33,S33b,S34,S35,S36,S37,S38,S39,S40,S40b,S41,S42,S43,S44,S45,S46,S47,S48,S49,S50,S51,S52,S55,S56,S56b,S56c,S57,S57b,S58,S58b,S58c,S59,S59b,S59c,S60,S60b,S60c,S60d,S60e,S60f,S61,S61b,S61c,S61d,S62,S62b,S62c,S68,S69,S70,S71,S72,S73,S74,S75,S76,S77,S79,S80,S81,S82,S83,S83b,S84,S85,S85b,S85c,S86,S86b,S86c,S99A" }  # S01-S05 前缀 + S10-S12 编辑器 + S17 导出 + S63a-S66g P1-01/02 + S78 导出流式
-          - { name: seg4b, skip: "S00A,S06,S06A,S07,S08,S09,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33,S33b,S34,S35,S36,S37,S38,S39,S40,S40b,S41,S42,S43,S44,S45,S46,S47,S48,S49,S50,S51,S52,S63a,S63b,S63c,S63d,S63e,S63f,S63g,S63h,S63z,S64a,S64b,S64c,S65a,S65b,S65c,S65d,S65e,S66a,S66b,S66c,S66d,S66e,S66f,S66g,S68,S69,S70,S71,S72,S73,S74,S75,S76,S77,S78,S79,S80,S81,S82,S83,S83b,S84,S85,S85b,S85c,S86,S86b,S86c,S99A" }  # S01-S05 前缀 + S10-S12 编辑器 + S55-S62c 批次一编辑器菜单簇
+        seg: ${{ fromJSON(needs.targeted-setup.outputs.matrix) }}
+          # 五段 skip 名单已迁至 targeted-setup 作业内嵌 JSON（含各段尾簇归属，2026-11-28 二次修红口径）：
+          # seg1: S00A-S09 建连接+对象树 + S18/S19 尾页 + S79-S86c 菜单尾页 + S99A
+          # seg2: S01-S05 前缀 + S10-S14 SQL真执行 + S20-S26 停止/网格P0-03 + S74-S77 补全
+          # seg3: S01-S05+S10-S12 前缀 + S15-S16 + S27-S52 看板/智能工具/任务中心/部署向导
+          # seg4a: S01-S05 前缀 + S10-S12 编辑器 + S17 导出 + S63a-S66g P1-01/02 + S78 导出流式
+          # seg4b: S01-S05 前缀 + S10-S12 编辑器 + S55-S62c 批次一编辑器菜单簇
     steps:
-      - name: Targeted gate (老板令：修红先各自定点测试)
-        id: tgt
-        shell: pwsh
-        env:
-          SEG: ${{ matrix.seg.name }}
-        run: |
-          $msg = "${{ github.event.head_commit.message }}"
-          $run = $true
-          if ($msg -match '\[targeted:') {
-            $want = [regex]::Match($msg, '\[targeted:\s*([^\]]+)\]').Groups[1].Value
-            $segs = $want -split ',' | ForEach-Object { $_.Trim() }
-            $run = ($segs -contains $env:SEG)
-          }
-          Write-Host "targeted gate: seg=$env:SEG run=$run"
-          "run=$run" | Add-Content $env:GITHUB_OUTPUT
       - name: Checkout (walk script from source)
-        if: steps.tgt.outputs.run == 'true'
         uses: actions/checkout@v4
 
       - name: Download MSI artifact
-        if: steps.tgt.outputs.run == 'true'
         uses: actions/download-artifact@v4
         with:
           name: taodbm-phase2-msi
 
       - name: Silent install
-        if: steps.tgt.outputs.run == 'true'
         shell: pwsh
         run: |
           [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -853,7 +874,6 @@ jobs:
           "TaoDBMExe=$exe" | Out-File -FilePath ui-smoke-env.txt -Encoding utf8
 
       - name: Generate real SQLite test DB (dirty data + expected values)
-        if: steps.tgt.outputs.run == 'true'
         shell: pwsh
         run: |
           python Scripts/gen-testdb.py --out-dir testdb
@@ -862,7 +882,7 @@ jobs:
           "EXPECTFILE=$(Resolve-Path testdb/expected.json)" | Add-Content $env:GITHUB_ENV
 
       - name: Push pre-walk evidence (always, #222 取证前移)
-        if: always() && steps.tgt.outputs.run == 'true'
+        if: always()
         shell: pwsh
         run: |
           # #222 定谳: seg4b/c2b ~1m10s 即 canceled, 公开分支零现场; 取证前移:
@@ -890,7 +910,6 @@ jobs:
           exit 0
 
       - name: Launch and walk real UI (v3.13 real-db, checklist-driven)
-        if: steps.tgt.outputs.run == 'true'
         shell: pwsh
         env:
           # #154 定谳：矩阵作业共用取证分支 --force 互相覆盖，按段独立分支（先取证后定谳的通道前提）
@@ -902,7 +921,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::ui-walk hard gate failed"; exit 1 }
 
       - name: Uninstall (restore clean state)
-        if: always() && steps.tgt.outputs.run == 'true'
+        if: always()
         shell: pwsh
         run: |
           Get-Process | Where-Object { $_.ProcessName -eq "TaoDBM" } | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -913,7 +932,7 @@ jobs:
           }
 
       - name: Push screenshot to public branch
-        if: always() && steps.tgt.outputs.run == 'true'
+        if: always()
         shell: pwsh
         run: |
           git config --global user.email "ci@taodbm.local"
@@ -938,7 +957,7 @@ jobs:
           Write-Host "[PUSHED] raw URL: https://raw.githubusercontent.com/${{ github.repository }}/ui-smoke-${{ matrix.seg.name }}-latest/ui-smoke.png"
 
       - name: Upload UI smoke files (always, 供无凭据侧读取现场)
-        if: always() && steps.tgt.outputs.run == 'true'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: taodbm-ui-smoke-${{ matrix.seg.name }}
@@ -955,7 +974,7 @@ jobs:
 
   ui-smoke-servers:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
+    if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
     # 真库并行走查·服务器双库（2026-11-19 老板令：抓紧真库测试）：MySQL/SQL Server 各占一台免费 runner，
     # 同一份 SQLite 数据口径（同 5000/1200 行同期望值），各库本机装机、真连接真执行真对比；
     # 矩阵隔离：谁红修谁的；装机失败红在装库分支，不连坐其他库型。
@@ -1409,7 +1428,7 @@ jobs:
 
   kill-restart-drill:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
+    if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
     # R2 进程级 kill/重启演练（2026-11-21 盲区补齐令）：seed 进程落状态后强杀，verify 新进程回读对账。
     # 独立短作业（Linux 便宜快），不占 Windows 真机额度；全量 LogicTest 里同批新增 INJ-* 引擎侧半场。
     runs-on: ubuntu-latest
@@ -1443,7 +1462,7 @@ jobs:
 
   ui-smoke-newuser:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
+    if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
     # R10 新用户全流程走查（2026-11-21 盲区补齐令）：清空用户配置模拟全新安装，
     # 走 ui-walk-plan-newuser.json（首次启动→建连接→浏览→查询→导出），三段拆分压进免费 runner 回收窗口。
     runs-on: windows-latest
@@ -1531,7 +1550,7 @@ jobs:
 
   ux-sweep:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: ${{ !contains(github.event.head_commit.message, '[targeted:') }}
+    if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
     # 全页面截图巡检（2026-11-24 老板令：按真机问题思路全页面走一遍，逐页截图带方案汇总）
     # 只动测试工具链：-ShotAll 每步落盘 sweep-*.png；步骤全部 critical:false（导航步除外），单步失败不拦场
     needs: msi
