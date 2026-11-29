@@ -518,19 +518,28 @@ function Set-EditorSqlRobust([System.Windows.Automation.AutomationElement]$ed, [
     if ($got.Trim() -eq $want.Trim()) { return $true }
     Log "$id stop-query set verify retry $attempt (got-len=$($got.Length) want-len=$($want.Length))"
     Push-Evidence "$id editor-set-mismatch"
-    # 云345 追修同口径：先 ValuePattern 清空并回读确空，再 ^a+DEL 兜底，最后剪贴板整段粘贴
-    try { ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue('') } catch { }
-    Start-Sleep -Milliseconds 400
-    $curClr = Read-ElTextOwn $ed
-    if ($null -ne $curClr -and $curClr.Trim().Length -gt 0) {
-      try {
-        $ed.SetFocus()
-        Start-Sleep -Milliseconds 300
-        [System.Windows.Forms.SendKeys]::SendWait("^a")
-        Start-Sleep -Milliseconds 150
-        [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
-        Start-Sleep -Milliseconds 300
-      } catch { }
+    # 云462修红（seg2 S20 实锤，got-len=591≈5×119 叠加）：置文全程补全浮层反复打开（applog [补全] 打开/触发实锤），
+    # 原地清空 ^a/DEL 被浮层吞掉、剪贴板粘贴变追加——重试口径对齐 editor-set：先 {ESC} 收浮层，
+    # 再开新查询页签拿干净编辑器；开不出新页签才退回原地清空（ValuePattern 先行＋^a DEL 兜底），最后剪贴板整段粘贴
+    try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
+    Start-Sleep -Milliseconds 300
+    $fresh = Open-FreshQueryTab $root
+    if ($null -ne $fresh) {
+      $ed = $fresh
+    } else {
+      try { ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue('') } catch { }
+      Start-Sleep -Milliseconds 400
+      $curClr = Read-ElTextOwn $ed
+      if ($null -ne $curClr -and $curClr.Trim().Length -gt 0) {
+        try {
+          $ed.SetFocus()
+          Start-Sleep -Milliseconds 300
+          [System.Windows.Forms.SendKeys]::SendWait("^a")
+          Start-Sleep -Milliseconds 150
+          [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
+          Start-Sleep -Milliseconds 300
+        } catch { }
+      }
     }
     try {
       Set-Clipboard -Value $want
