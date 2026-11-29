@@ -490,44 +490,11 @@
     },
     {
       "id": "S48",
-      "feature": "P0-06 向导-下一步单步",
-      "action": "mouse-click",
-      "find": {
-        "automationId": "wiz-next"
-      },
-      "button": "left",
-      "critical": true
-    },
-    {
-      "id": "S49",
-      "feature": "P0-06 单步导航断言（停在步骤2不跳步）",
+      "feature": "P0-06 部署向导-非MySQL提示",
       "action": "window-contains",
-      "value": "步骤 2/5",
-      "notContains": [
-        "步骤 3/5"
-      ],
-      "critical": true
-    },
-    {
-      "id": "S50",
-      "feature": "P0-06 向导-上一步单步",
-      "action": "mouse-click",
-      "find": {
-        "automationId": "wiz-prev"
-      },
-      "button": "left",
-      "shot": "shot-21-wizard-back.png",
-      "critical": true
-    },
-    {
-      "id": "S51",
-      "feature": "P0-06 回退断言（停在步骤1）",
-      "action": "window-contains",
-      "value": "步骤 1/5",
-      "notContains": [
-        "步骤 2/5"
-      ],
-      "critical": true
+      "value": "当前支持 MySQL 主从",
+      "critical": true,
+      "note": "云440修红（seg4a S48-51 实锤）：部署向导只支持 MySQL 主从（DeploymentWizardDialog.cs:23 非 MySQL 只返回提示文字，无按钮）——SQLite 连接上跑向导导航结构性必红，改断言提示文字"
     },
     {
       "id": "S52",
@@ -867,7 +834,9 @@
       "id": "S65d",
       "feature": "P1-02 脏标记-取消另存",
       "action": "press-esc",
-      "critical": true
+      "critical": true,
+      "expectDialog": true,
+      "note": "云440修红（seg4a S66b/c/f/g 实锤）：另存 SQL 对话框冷机首启慢过 20s 扫描窗——先等框出现（最多 40s）再进清扫，杜绝后到无人关模态挡 S66 确认链"
     },
     {
       "id": "S65e",

@@ -491,6 +491,48 @@ function Set-TextValue([System.Windows.Automation.AutomationElement]$el, [string
   }
   return $ok
 }
+function Set-EditorSqlRobust([System.Windows.Automation.AutomationElement]$ed, [string]$want, [System.Windows.Automation.AutomationElement]$root, [string]$id) {
+  # 云440修红（主班降级自查，seg2 S20 实锤）：stop-query 置文在脏编辑器上追加（回读 got-len 每轮 +119，
+  # #313 同型「脏编辑器 SetValue 回读不一致」）——原地重试 3 轮全在脏底上叠，必红。
+  # 改 editor-set 同口径：清空（ValuePattern 先行＋^a DEL 兜底）＋剪贴板整段粘贴重试；
+  # null 读回＝脚本不可验证，放行交账本裁决；读到错内容才硬红
+  foreach ($attempt in 1..3) {
+    try { $ed.SetFocus() } catch { }
+    Start-Sleep -Milliseconds 400
+    if (-not (Set-TextValue $ed $want)) { Log "$id stop-query set attempt $attempt Set-TextValue failed, fall into retry" }
+    Start-Sleep -Milliseconds 600
+    $got = Read-EditorTextSafe $ed $root
+    if ($null -eq $got) { Log "$id stop-query editor unreadable, accept set and defer to ledger"; return $true }
+    if ($got.Trim() -eq $want.Trim()) { return $true }
+    Log "$id stop-query set verify retry $attempt (got-len=$($got.Length) want-len=$($want.Length))"
+    Push-Evidence "$id editor-set-mismatch"
+    # 云345 追修同口径：先 ValuePattern 清空并回读确空，再 ^a+DEL 兜底，最后剪贴板整段粘贴
+    try { ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue('') } catch { }
+    Start-Sleep -Milliseconds 400
+    $curClr = Read-EditorTextSafe $ed $root
+    if ($null -ne $curClr -and $curClr.Trim().Length -gt 0) {
+      try {
+        $ed.SetFocus()
+        Start-Sleep -Milliseconds 300
+        [System.Windows.Forms.SendKeys]::SendWait("^a")
+        Start-Sleep -Milliseconds 150
+        [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
+        Start-Sleep -Milliseconds 300
+      } catch { }
+    }
+    try {
+      Set-Clipboard -Value $want
+      $ed.SetFocus()
+      Start-Sleep -Milliseconds 300
+      [System.Windows.Forms.SendKeys]::SendWait("^v")
+    } catch { }
+    Start-Sleep -Milliseconds 600
+  }
+  $got = Read-EditorTextSafe $ed $root
+  if ($null -eq $got) { Log "$id stop-query final unreadable, deferring to ledger check"; return $true }
+  if ($got.Trim() -ne $want.Trim()) { throw "stop-query editor set verify failed (readback mismatch got-len=$($got.Length))" }
+  return $true
+}
 function Read-EditorTextSafe([System.Windows.Automation.AutomationElement]$el, [System.Windows.Automation.AutomationElement]$root) {
   # #244 追修：并行高负载下 ValuePattern 回读偶发拿空——多路回读＋重试，全路拿不到返回 $null（读不回≠读到错）
   foreach ($round in 1..3) {
@@ -1117,19 +1159,10 @@ foreach ($s in $plan.steps) {
         Start-Sleep -Milliseconds 400
         # 云437 修红（测试岗，seg2 S20 实锤）：置文后不回读，编辑器实际内容被截断（只剩 SQL 尾段）→
         # 语法错横幅→执行即败→_cancelable=false (WorkTab.cs:808)→点停走 stop-unsupported 分支无回执。
-        # 改置文后回读校验＋重试 3 轮（editor-set 同口径），读不回才放行交账本裁决
+        # 云440 追修（seg2 S20 再红实锤）：原地重试在脏编辑器上追加（回读每轮 +119）——改 Set-EditorSqlRobust
+        # 助手（清空＋剪贴板整段粘贴重试，editor-set 同口径；null 读回=放行交账本裁决）
         $wantSql = (Tpl $s.sql)
-        $setOk = $false
-        foreach ($setAttempt in 1..3) {
-          if (-not (Set-TextValue $ed $wantSql)) { Log "$id stop-query set attempt $setAttempt Set-TextValue failed"; Start-Sleep -Milliseconds 600; continue }
-          Start-Sleep -Milliseconds 600
-          $gotSql = Read-EditorTextSafe $ed $mainRoot
-          if ($null -eq $gotSql) { Log "$id stop-query editor unreadable, accept set and defer to ledger"; $setOk = $true; break }
-          if ($gotSql.Trim() -eq $wantSql.Trim()) { $setOk = $true; break }
-          Log "$id stop-query set verify retry $setAttempt (got-len=$($gotSql.Length) want-len=$($wantSql.Length))"
-          Push-Evidence "$id editor-set-mismatch"
-        }
-        if (-not $setOk) { throw "stop-query editor set verify failed (readback mismatch after retries)" }
+        $null = Set-EditorSqlRobust $ed $wantSql $mainRoot $id
         Start-Sleep -Milliseconds 600
         $run = Find-ElWait @{ automationId = 'work-run' } 6 $mainRoot
         if ($null -eq $run) { throw "work-run not found" }
@@ -1412,14 +1445,21 @@ foreach ($s in $plan.steps) {
         $sendTokens = @()
         if ($s.caretEnd) { $sendTokens += Split-SendKeysTokens (Tpl ([string]$s.caretEnd)) }
         $sendTokens += Split-SendKeysTokens (Tpl ([string]$s.keys))
+        # 云440修红（seg4a S63f 实锤）：到达锚点改计数比对——tail 里残留上一步的同名锚点（S63b 的 run-selection）
+        # 会假到达吞掉 fallback；发键前先记锚点基数，轮询只在计数增长时算到达
+        $needle = $null
+        $needleBase = 0
+        if ($s.arrivalLog) {
+          $needle = Tpl ([string]$s.arrivalLog)
+          $needleBase = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape($needle))).Count
+        }
         foreach ($tk in $sendTokens) { [System.Windows.Forms.SendKeys]::SendWait($tk) }
         Start-Sleep -Seconds 1
         # #320 到达复核：计划声明 arrivalLog 时轮询 applog，未到达则回前台＋回焦点补发一发（只补一次，杜绝静默落空）
         if ($s.arrivalLog) {
-          $needle = Tpl ([string]$s.arrivalLog)
           $arrived = $false
           for ($ai = 0; $ai -lt 6; $ai++) {
-            if (((Get-AppLogTail 60) -join "`n").Contains($needle)) { $arrived = $true; break }
+            if (([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape($needle))).Count -gt $needleBase) { $arrived = $true; break }
             Start-Sleep -Seconds 1
           }
           if (-not $arrived) {
@@ -1599,6 +1639,35 @@ foreach ($s in $plan.steps) {
       }
       'press-esc' {
         # 弹层收场：ESC 关 ContentDialog/MenuFlyout，恢复主窗可操作
+        # 云440修红（主班降级自查，seg4a S66b/c/f/g 实锤）：另存 SQL 对话框冷机首启慢过 20s 扫描窗——
+        # press-esc 无框不记日志＝没等到框就收工，后到无人关，模态挡 S66 确认链（红场截图实锤 Save 对话框开着）。
+        # 补可选 expectDialog：声明时先等框出现（扫 #32770/Picker 且 pid=本进程，最多 40s、0.8s 间隔），
+        # 框到位（或超时留痕）再发 ESC 进现有清扫
+        $appPid = $script:proc.Id
+        if ($s.PSObject.Properties['expectDialog'] -and $s.expectDialog) {
+          $waitDeadline = (Get-Date).AddSeconds(40)
+          $seenDlg = $false
+          while ((Get-Date) -lt $waitDeadline) {
+            $hWait = [IntPtr]::Zero
+            try {
+              do {
+                $hWait = [WinNative]::FindWindowExW([IntPtr]::Zero, $hWait, $null, $null)
+                if ($hWait -ne [IntPtr]::Zero -and [WinNative]::IsWindowVisible($hWait)) {
+                  $clsW = New-Object System.Text.StringBuilder 256
+                  [void][WinNative]::GetClassNameW($hWait, $clsW, 256)
+                  $wpidW = [uint32]0
+                  [void][WinNative]::GetWindowThreadProcessId($hWait, [ref]$wpidW)
+                  $clsWs = $clsW.ToString()
+                  if (($clsWs -eq '#32770' -or $clsWs -match 'Picker') -and $wpidW -eq $appPid) { $seenDlg = $true; break }
+                }
+              } while ($hWait -ne [IntPtr]::Zero)
+            } catch { }
+            if ($seenDlg) { break }
+            Start-Sleep -Milliseconds 800
+          }
+          if ($seenDlg) { Log "$id press-esc: expectDialog seen, proceed to sweep"; Push-Evidence "$id esc-expect-dialog-seen" }
+          else { Log "$id press-esc: expectDialog timeout 40s, sweep anyway"; Push-Evidence "$id esc-expect-dialog-timeout" }
+        }
         [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
         Start-Sleep -Seconds 1
         Close-ExtraWindows $handle
@@ -1607,7 +1676,6 @@ foreach ($s in $plan.steps) {
         # 云346 追修（346 十段同因，红场截图实锤另存框仍开）：另存对话框冷机首启慢，固定 3 轮扫完即退＝
         # 对话框还没出现就收工，弹出后无人再关。改为持续清扫窗：15 秒内每 0.8 秒扫一次，
         # 见框即关；连续 5 扫无框且已关过至少一个才收工，超时仍开则留红账注记
-        $appPid = $script:proc.Id
         $scanDeadline = (Get-Date).AddSeconds(20)   # 云437 修红（测试岗）：冷机首启慢，15s→20s 扫满窗
         $closedCount = 0
         $quietScans = 0

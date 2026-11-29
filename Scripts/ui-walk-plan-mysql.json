@@ -212,6 +212,63 @@
       "shot": "shot-15-about.png"
     },
     {
+      "id": "S47",
+      "feature": "P0-06 部署向导-打开",
+      "action": "tree-context",
+      "prefix": "__CONN_NAME__",
+      "itemName": "部署向导",
+      "critical": true,
+      "group": "工具与向导",
+      "note": "页签化改造（2026-11-28 老板令）：该项移入「工具与向导」二级分组，先展开分组再点项；云440修红：向导导航块自 sqlite 计划整体挪入（向导只支持 MySQL 主从，SQLite 上结构性必红）"
+    },
+    {
+      "id": "S48",
+      "feature": "P0-06 向导-下一步单步",
+      "action": "mouse-click",
+      "find": {
+        "automationId": "wiz-next"
+      },
+      "button": "left",
+      "critical": true
+    },
+    {
+      "id": "S49",
+      "feature": "P0-06 单步导航断言（停在步骤2不跳步）",
+      "action": "window-contains",
+      "value": "步骤 2/5",
+      "notContains": [
+        "步骤 3/5"
+      ],
+      "critical": true
+    },
+    {
+      "id": "S50",
+      "feature": "P0-06 向导-上一步单步",
+      "action": "mouse-click",
+      "find": {
+        "automationId": "wiz-prev"
+      },
+      "button": "left",
+      "shot": "shot-21-wizard-back.png",
+      "critical": true
+    },
+    {
+      "id": "S51",
+      "feature": "P0-06 回退断言（停在步骤1）",
+      "action": "window-contains",
+      "value": "步骤 1/5",
+      "notContains": [
+        "步骤 2/5"
+      ],
+      "critical": true
+    },
+    {
+      "id": "S52",
+      "feature": "P0-06 向导收场",
+      "action": "press-esc",
+      "critical": true
+    },
+    {
       "id": "S54",
       "feature": "批次一-前置-重开查询页签",
       "action": "menu",
