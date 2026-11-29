@@ -13,6 +13,15 @@ namespace TaoDBM.UI;
 
 public enum WorkMode { Query, TableData }
 
+/// <summary>WinForms 文件对话框属主包装（云445 S66 链修红）：把主窗 HWND 包成 IWin32Window，
+/// 文件框 ShowDialog 挂属主后模态置顶、ESC 必达，云机无属主弹出不保证前台的同签名红根除。</summary>
+public sealed class OwnerWindow : System.Windows.Forms.IWin32Window
+{
+    private readonly IntPtr _hwnd;
+    public OwnerWindow(IntPtr hwnd) { _hwnd = hwnd; }
+    public IntPtr Handle => _hwnd;
+}
+
 /// <summary>右侧工作区的一个标签页：查询编辑器或表数据浏览。</summary>
 public partial class WorkTab : Grid
 {
@@ -733,7 +742,9 @@ public partial class WorkTab : Grid
             // 云444修红（S66 链定谳）：另存框在云机上 Win32/UIA 扫描三轮全盲——落账作地面真值，
             // 走查按 [另存] 对话框打开/关闭 回执判定弹层状态，不再依赖窗口扫描
             AppLog.Write("[另存] 对话框打开");
-            if (picker.ShowDialog() != System.Windows.Forms.DialogResult.OK)
+            // 云445修红（S66 链定谳）：无属主 ShowDialog 在云机不保证前台——测试侧 ESC 落不到框上，
+            // 关闭账 240s 等不到，11 个作业同签名红。挂主窗属主后对话框模态置顶，ESC 必达。
+            if (picker.ShowDialog(new OwnerWindow(WinRT.Interop.WindowNative.GetWindowHandle(_owner))) != System.Windows.Forms.DialogResult.OK)
             {
                 AppLog.Write("[另存] 对话框关闭 result=取消");
                 return;
@@ -1102,7 +1113,8 @@ public partial class WorkTab : Grid
                 FileName = d.FileName,
                 InitialDirectory = lastDir.Length > 0 ? lastDir : "",
             };
-            if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+            // 云445修红（S66 链同因）：导出/导入文件框同挂主窗属主，保证前台模态
+            if (dlg.ShowDialog(new OwnerWindow(WinRT.Interop.WindowNative.GetWindowHandle(_owner))) != System.Windows.Forms.DialogResult.OK) return;
             var savePath = dlg.FileName;
             // 格6：多结果集先选导出对象（单个 / 全部各存一个文件，文件名 _r2/_r3 序号）
             List<int> picks;
@@ -1965,7 +1977,8 @@ public partial class WorkTab : Grid
                 Title = "选择导入文件",
                 Filter = "数据文件 (*.csv;*.json;*.xlsx;*.txt)|*.csv;*.json;*.xlsx;*.txt|所有文件 (*.*)|*.*",
             };
-            if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+            // 云445修红（S66 链同因）：导入文件框同挂主窗属主，保证前台模态
+            if (dlg.ShowDialog(new OwnerWindow(WinRT.Interop.WindowNative.GetWindowHandle(_owner))) != System.Windows.Forms.DialogResult.OK) return;
             var path = dlg.FileName;
             var file = new System.IO.FileInfo(path);
 
