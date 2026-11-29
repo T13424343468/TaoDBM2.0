@@ -12,8 +12,9 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- 顶栏 -->
-        <Border x:Name="HeadBorder" Grid.Row="0" Background="{ThemeResource AntPrimary}">
+        <!-- 顶栏（还原度对齐批·顶栏站）：釉面渐变浮卡对齐原型 topbar——glaze 渐变底＋釉缘描边＋圆角，文字随 AntText -->
+        <Border x:Name="HeadBorder" Grid.Row="0" Background="{ThemeResource AntHeadGlaze}"
+                CornerRadius="14" BorderThickness="1" BorderBrush="{ThemeResource AntGlazeEdge}" Margin="8,4,8,0">
             <Grid>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0" Spacing="10">
                     <Button x:Name="BtnLogo" Background="Transparent" BorderThickness="0" Padding="4" AutomationProperties.AutomationId="BtnLogo">
@@ -39,8 +40,8 @@
                         <Image x:Name="LogoImg" Width="26" Height="26"/>
                     </Button>
                     <TextBlock x:Name="AppTitleText" Text="TaoDBM" FontSize="16" FontWeight="SemiBold"
-                               Foreground="{ThemeResource AntOnPrimary}" VerticalAlignment="Center"/>
-                    <!-- 发现132：顶部功能域直达——按钮由 MainWindow.LayoutBatch.cs 按域清单生成，当前域 3px 品牌条 -->
+                               Foreground="{ThemeResource AntText}" VerticalAlignment="Center"/>
+                    <!-- 发现132：顶部功能域直达——按钮由 MainWindow.LayoutBatch.cs 按域清单生成，当前域左侧 3px 品牌条 -->
                     <StackPanel x:Name="HeadNav" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0" Spacing="2"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" Spacing="8">
@@ -48,7 +49,7 @@
                             Background="{ThemeResource AntCard}" Foreground="{ThemeResource AntPrimary}" BorderThickness="0"
                             CornerRadius="4" Padding="12,5"/>
                     <Button x:Name="BtnTheme" Content="主题" ClickMode="Press" AutomationProperties.AutomationId="BtnTheme"
-                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="{ThemeResource AntOnPrimaryBorder}" CornerRadius="4" Padding="10,5">
+                            Background="Transparent" Foreground="{ThemeResource AntText}" BorderBrush="{ThemeResource AntGlazeEdge}" CornerRadius="4" Padding="10,5">
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
                                 <ToggleMenuFlyoutItem x:Name="ThemeInk" Text="水墨" Click="OnThemeInk"/>
@@ -58,11 +59,11 @@
                         </Button.Flyout>
                     </Button>
                     <Button x:Name="BtnRefresh" Content="刷新" Click="OnRefreshSel" AutomationProperties.AutomationId="BtnRefresh"
-                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="{ThemeResource AntOnPrimaryBorder}" CornerRadius="4" Padding="10,5"/>
+                            Background="Transparent" Foreground="{ThemeResource AntText}" BorderBrush="{ThemeResource AntGlazeEdge}" CornerRadius="4" Padding="10,5"/>
                     <Button x:Name="BtnManual" Content="手册" Click="OnManual" AutomationProperties.AutomationId="BtnManual"
-                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="{ThemeResource AntOnPrimaryBorder}" CornerRadius="4" Padding="10,5"/>
+                            Background="Transparent" Foreground="{ThemeResource AntText}" BorderBrush="{ThemeResource AntGlazeEdge}" CornerRadius="4" Padding="10,5"/>
                     <Button x:Name="BtnAbout" Content="关于" Click="OnAbout" ClickMode="Press" AutomationProperties.AutomationId="BtnAbout"
-                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="{ThemeResource AntOnPrimaryBorder}" CornerRadius="4" Padding="10,5"/>
+                            Background="Transparent" Foreground="{ThemeResource AntText}" BorderBrush="{ThemeResource AntGlazeEdge}" CornerRadius="4" Padding="10,5"/>
                 </StackPanel>
             </Grid>
         </Border>

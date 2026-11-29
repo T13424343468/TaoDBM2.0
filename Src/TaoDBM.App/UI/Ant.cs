@@ -112,6 +112,7 @@ public static class Ant
         HeadBg.Color = Color(pal["AntHeadBg"]);
         AltRow.Color = Color(pal["AntAltRow"]);
         ApplyCeramicCard(pal);
+        ApplyHeadGlaze(pal);
         OnPrimary.Color = ThemePalette.Normalize(name) == "night" ? Color("#131211") : Color("#FFFFFF");
         OnPrimaryBorder.Color = ThemePalette.Normalize(name) == "night" ? Color("#66131211") : Color("#66FFFFFF");
         ElementTheme = ThemePalette.Normalize(name) == "night" ? ElementTheme.Dark : ElementTheme.Light;
@@ -145,6 +146,35 @@ public static class Ant
         catch
         {
             Application.Current.Resources["AntCard"] = Card;
+        }
+    }
+
+    /// <summary>顶栏釉面（还原度对齐批·顶栏站，对齐全保真原型 topbar）：头部底色由品牌纯色改为
+    /// 纵向釉面微渐变（glaze-hi → glaze-lo）＋釉缘描边，三套主题随色板生效；
+    /// 文字与按钮描边由 OnPrimary 族改随 AntText/AntGlazeEdge。任一异常退回纯色，不阻断换肤。</summary>
+    private static void ApplyHeadGlaze(IReadOnlyDictionary<string, string> pal)
+    {
+        try
+        {
+            var hi = Color(pal["AntGlazeHi"]);
+            var lo = Color(pal["AntGlazeLo"]);
+            var brush = new LinearGradientBrush
+            {
+                StartPoint = new Windows.Foundation.Point(0, 0),
+                EndPoint = new Windows.Foundation.Point(0, 1),
+                GradientStops =
+                {
+                    new GradientStop { Color = hi, Offset = 0.0 },
+                    new GradientStop { Color = lo, Offset = 1.0 },
+                }
+            };
+            Application.Current.Resources["AntHeadGlaze"] = brush;
+            Application.Current.Resources["AntGlazeEdge"] = Brush(pal["AntGlazeEdge"]);
+        }
+        catch
+        {
+            Application.Current.Resources["AntHeadGlaze"] = HeadBg;
+            Application.Current.Resources["AntGlazeEdge"] = Border;
         }
     }
 }

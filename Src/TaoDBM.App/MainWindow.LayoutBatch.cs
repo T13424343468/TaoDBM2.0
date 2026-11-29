@@ -17,8 +17,8 @@ public partial class MainWindow
     private string _navLastMode = "";      // 最近打开的工作页签模式（Query / TableData）
     private bool _navBackupOpen, _navTaskOpen, _navErdOpen;
 
-    /// <summary>按 DomainNav.Items 清单生成 5 个域按钮；当前域 3px 品牌条。
-    /// 原型条色为品牌蓝，实装头部底色即品牌蓝，条色按对比度适配为 OnPrimary（白），提示语不变。</summary>
+    /// <summary>按 DomainNav.Items 清单生成 5 个域按钮；当前域左侧 3px 品牌条（对齐原型「当前功能域名高亮＋左侧 3px 色条」）。
+    /// 顶栏改釉面浮卡后头部底色为浅釉面，条色用品牌主色、文字随 AntText。</summary>
     private void BuildDomainNav()
     {
         HeadNav.Children.Clear();
@@ -27,25 +27,25 @@ public partial class MainWindow
         {
             var bar = new Border
             {
-                Height = 3,
-                Width = 28,
+                Height = 14,
+                Width = 3,
                 CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusBadge),
                 Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
-                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Center,
             };
             var label = new TextBlock
             {
                 Text = item.Label,
                 FontSize = AntTokens.FontMinor,
-                Foreground = Ant.OnPrimary,
-                Margin = new Thickness(2, 0, 2, 2),
+                Foreground = Ant.Text,
+                VerticalAlignment = VerticalAlignment.Center,
             };
             var btn = new Button
             {
                 Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
                 BorderThickness = new Thickness(0),
-                Padding = new Thickness(8, 4, 8, 0),
-                Content = new StackPanel { Children = { label, bar } },
+                Padding = new Thickness(8, 4, 8, 4),
+                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { bar, label } },
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(btn, $"nav-{item.Key}");
             Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(btn, item.Tooltip);
@@ -98,7 +98,7 @@ public partial class MainWindow
     {
         var active = DomainNav.ActiveKey(_navLastMode, _navBackupOpen, _navTaskOpen, _navErdOpen);
         foreach (var (key, bar) in _navBars)
-            bar.Background = key == active ? Ant.OnPrimary : new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            bar.Background = key == active ? Ant.Primary : new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
     }
 
     // ---------- 发现133：对象联动操作栏 ----------

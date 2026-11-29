@@ -3171,7 +3171,13 @@ Layer("系统");
     }
     Check("界面层无写死旧蓝与死白字（首违规: " + uiHit + "）", uiHit == "");
     var mwXaml = File.ReadAllText(Path.Combine(root, "Src", "TaoDBM.App", "MainWindow.xaml"));
-    Check("顶栏文字随象（AntOnPrimary 资源在位）", mwXaml.Contains("AntOnPrimary") && !mwXaml.Contains("Foreground=\"White\""));
+    Check("顶栏釉面浮卡（还原度对齐批·顶栏站：glaze 渐变底＋釉缘描边，文字随 AntText）",
+        mwXaml.Contains("AntHeadGlaze") && mwXaml.Contains("AntGlazeEdge")
+        && mwXaml.Contains("CornerRadius=\"14\"") && !mwXaml.Contains("Foreground=\"White\""));
+    var palCs = File.ReadAllText(Path.Combine(root, "Src", "TaoDBM.Infrastructure", "ThemePalette.cs"));
+    Check("釉面色板三主题齐备（GlazeHi/Lo/Edge 入 Keys 且三套主题各有值）",
+        palCs.Contains("\"AntGlazeHi\"") && palCs.Contains("\"AntGlazeLo\"") && palCs.Contains("\"AntGlazeEdge\"")
+        && palCs.Contains("#FDFCF8") && palCs.Contains("#FCFEFD") && palCs.Contains("#2A2620"));
     var wtCs = File.ReadAllText(Path.Combine(root, "Src", "TaoDBM.App", "UI", "WorkTab.cs"));
     Check("SQL 高亮关键字取主题主色且换肤重刷", wtCs.Contains("Ant.Primary.Color") && wtCs.Contains("Ant.Text.Color") && wtCs.Contains("ThemeApplied"));
     var rb = File.ReadAllText(Path.Combine(root, "Src", "TaoDBM.Core", "ReportBuilder.cs"));

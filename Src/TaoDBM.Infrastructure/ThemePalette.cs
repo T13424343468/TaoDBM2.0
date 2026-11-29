@@ -17,6 +17,7 @@ public static class ThemePalette
         "AntPrimary", "AntPrimaryDark", "AntBg", "AntCard", "AntBorder",
         "AntText", "AntTextSub", "AntSuccess", "AntWarn", "AntError",
         "AntHeadBg", "AntAltRow",
+        "AntGlazeHi", "AntGlazeLo", "AntGlazeEdge",
     };
 
     /// <summary>主题名全集：0=水墨 1=天青 2=墨夜（系列编号语义统一；内部名沿用历史 "gray"，落盘兼容）。</summary>
@@ -37,6 +38,9 @@ public static class ThemePalette
         ["AntError"] = "#B5484D",
         ["AntHeadBg"] = "#EFECE3",
         ["AntAltRow"] = "#F8F6F0",
+        ["AntGlazeHi"] = "#FDFCF8",
+        ["AntGlazeLo"] = "#F1EDE2",
+        ["AntGlazeEdge"] = "#FBF9F4",
     };
 
     /// <summary>天青（釉底浅调，TaoAgent 天青色板同源 2026-11-06）：天青釉底 #EDF2EF（G&gt;B&gt;R）、
@@ -56,6 +60,9 @@ public static class ThemePalette
         ["AntError"] = "#A83030",
         ["AntHeadBg"] = "#E1E9E4",
         ["AntAltRow"] = "#F3F8F4",
+        ["AntGlazeHi"] = "#FCFEFD",
+        ["AntGlazeLo"] = "#E7EEEA",
+        ["AntGlazeEdge"] = "#F4FAF6",
     };
 
     /// <summary>墨夜（以黑为主，TaoZip v59 母本）：近黑底 #131211（R&gt;G&gt;B 暖序）、暖炭控件面 #211E1B、
@@ -74,6 +81,9 @@ public static class ThemePalette
         ["AntError"] = "#C4716B",
         ["AntHeadBg"] = "#181614",
         ["AntAltRow"] = "#1B1917",
+        ["AntGlazeHi"] = "#2A2620",
+        ["AntGlazeLo"] = "#191612",
+        ["AntGlazeEdge"] = "#393733",
     };
 
     /// <summary>按主题名取配色；未知名字一律回落水墨默认。</summary>
