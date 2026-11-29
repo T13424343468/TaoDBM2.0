@@ -746,8 +746,7 @@ jobs:
 
   ui-smoke:
     # 云441修红（老板令）：修红先各自定点测试——提交信息含 [targeted: seg2,seg4a] 时只跑点名段，
-    # 全部修完的整轮推送不带标记，五段照常全跑
-    if: ${{ !contains(github.event.head_commit.message, '[targeted:') || contains(github.event.head_commit.message, matrix.seg.name) }}
+    # 未点名段在 Targeted gate 步零耗早退；全部修完的整轮推送不带标记，五段照常全跑
     # 真机实况截图：装 MSI -> 真启动 TaoDBM -> 截真实窗口 -> 推公开分支供查看
     # 三段并行拆段走查（2026-11-20 老板令：每次一小段，每段压进免费 runner 随机回收窗口内完赛；
     # 三段互不依赖同时开跑，谁红修谁的；各段取证分支独立避免互相覆盖）
@@ -768,15 +767,33 @@ jobs:
           - { name: seg4a, skip: "S00A,S06,S06A,S07,S08,S09,S13,S14,S15,S16,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33,S33b,S34,S35,S36,S37,S38,S39,S40,S40b,S41,S42,S43,S44,S45,S46,S47,S48,S49,S50,S51,S52,S55,S56,S56b,S56c,S57,S57b,S58,S58b,S58c,S59,S59b,S59c,S60,S60b,S60c,S60d,S60e,S60f,S61,S61b,S61c,S61d,S62,S62b,S62c,S68,S69,S70,S71,S72,S73,S74,S75,S76,S77,S79,S80,S81,S82,S83,S83b,S84,S85,S85b,S85c,S86,S86b,S86c,S99A" }  # S01-S05 前缀 + S10-S12 编辑器 + S17 导出 + S63a-S66g P1-01/02 + S78 导出流式
           - { name: seg4b, skip: "S00A,S06,S06A,S07,S08,S09,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33,S33b,S34,S35,S36,S37,S38,S39,S40,S40b,S41,S42,S43,S44,S45,S46,S47,S48,S49,S50,S51,S52,S63a,S63b,S63c,S63d,S63e,S63f,S63g,S63h,S63z,S64a,S64b,S64c,S65a,S65b,S65c,S65d,S65e,S66a,S66b,S66c,S66d,S66e,S66f,S66g,S68,S69,S70,S71,S72,S73,S74,S75,S76,S77,S78,S79,S80,S81,S82,S83,S83b,S84,S85,S85b,S85c,S86,S86b,S86c,S99A" }  # S01-S05 前缀 + S10-S12 编辑器 + S55-S62c 批次一编辑器菜单簇
     steps:
+      - name: Targeted gate (老板令：修红先各自定点测试)
+        id: tgt
+        shell: pwsh
+        env:
+          SEG: ${{ matrix.seg.name }}
+        run: |
+          $msg = "${{ github.event.head_commit.message }}"
+          $run = $true
+          if ($msg -match '\[targeted:') {
+            $want = [regex]::Match($msg, '\[targeted:\s*([^\]]+)\]').Groups[1].Value
+            $segs = $want -split ',' | ForEach-Object { $_.Trim() }
+            $run = ($segs -contains $env:SEG)
+          }
+          Write-Host "targeted gate: seg=$env:SEG run=$run"
+          "run=$run" | Add-Content $env:GITHUB_OUTPUT
       - name: Checkout (walk script from source)
+        if: steps.tgt.outputs.run == 'true'
         uses: actions/checkout@v4
 
       - name: Download MSI artifact
+        if: steps.tgt.outputs.run == 'true'
         uses: actions/download-artifact@v4
         with:
           name: taodbm-phase2-msi
 
       - name: Silent install
+        if: steps.tgt.outputs.run == 'true'
         shell: pwsh
         run: |
           [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -836,6 +853,7 @@ jobs:
           "TaoDBMExe=$exe" | Out-File -FilePath ui-smoke-env.txt -Encoding utf8
 
       - name: Generate real SQLite test DB (dirty data + expected values)
+        if: steps.tgt.outputs.run == 'true'
         shell: pwsh
         run: |
           python Scripts/gen-testdb.py --out-dir testdb
@@ -844,7 +862,7 @@ jobs:
           "EXPECTFILE=$(Resolve-Path testdb/expected.json)" | Add-Content $env:GITHUB_ENV
 
       - name: Push pre-walk evidence (always, #222 取证前移)
-        if: always()
+        if: always() && steps.tgt.outputs.run == 'true'
         shell: pwsh
         run: |
           # #222 定谳: seg4b/c2b ~1m10s 即 canceled, 公开分支零现场; 取证前移:
@@ -872,6 +890,7 @@ jobs:
           exit 0
 
       - name: Launch and walk real UI (v3.13 real-db, checklist-driven)
+        if: steps.tgt.outputs.run == 'true'
         shell: pwsh
         env:
           # #154 定谳：矩阵作业共用取证分支 --force 互相覆盖，按段独立分支（先取证后定谳的通道前提）
@@ -883,7 +902,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::ui-walk hard gate failed"; exit 1 }
 
       - name: Uninstall (restore clean state)
-        if: always()
+        if: always() && steps.tgt.outputs.run == 'true'
         shell: pwsh
         run: |
           Get-Process | Where-Object { $_.ProcessName -eq "TaoDBM" } | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -894,7 +913,7 @@ jobs:
           }
 
       - name: Push screenshot to public branch
-        if: always()
+        if: always() && steps.tgt.outputs.run == 'true'
         shell: pwsh
         run: |
           git config --global user.email "ci@taodbm.local"
@@ -919,7 +938,7 @@ jobs:
           Write-Host "[PUSHED] raw URL: https://raw.githubusercontent.com/${{ github.repository }}/ui-smoke-${{ matrix.seg.name }}-latest/ui-smoke.png"
 
       - name: Upload UI smoke files (always, 供无凭据侧读取现场)
-        if: always()
+        if: always() && steps.tgt.outputs.run == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: taodbm-ui-smoke-${{ matrix.seg.name }}
