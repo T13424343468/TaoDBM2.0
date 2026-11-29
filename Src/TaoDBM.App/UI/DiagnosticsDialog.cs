@@ -298,7 +298,7 @@ public static class DiagnosticsDialog
         panel.Children.Add(HeaderRow(new[] { ("时间", 70.0), ("库", 90.0), ("SQL 摘要", 240.0), ("级别", 50.0), ("建议", 0.0) }));
         foreach (var (e, f) in hits.Take(20))
         {
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Padding = new Thickness(10, 4, 10, 4) };
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Padding = new Thickness(12, 6, 12, 6) };
             row.Children.Add(new TextBlock { Text = e.Time.ToString("HH:mm:ss"), Width = 70, FontSize = AntTokens.FontMinor, FontFamily = new FontFamily("Consolas") });
             row.Children.Add(new TextBlock { Text = e.Database.Length > 0 ? e.Database : "—", Width = 90, FontSize = AntTokens.FontMinor, TextWrapping = TextWrapping.Wrap });
             var sql1 = e.Sql.Split('\n', 2)[0];
@@ -328,7 +328,7 @@ public static class DiagnosticsDialog
             Orientation = Orientation.Horizontal,
             Spacing = 12,
             Background = (Brush?)Application.Current.Resources["AntHeadBg"],
-            Padding = new Thickness(10, 5, 10, 5),
+            Padding = new Thickness(12, 6, 12, 6),
         };
         foreach (var (t, w) in cells)
             header.Children.Add(new TextBlock
@@ -406,7 +406,7 @@ public static class DiagnosticsDialog
     {
         return new Border
         {
-            Padding = new Thickness(10, 5, 10, 5),
+            Padding = new Thickness(12, 6, 12, 6),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusSm),
             BorderThickness = new Thickness(1),
             BorderBrush = victim ? Ant.Error : Ant.Border,
@@ -462,7 +462,7 @@ public static class DiagnosticsDialog
         });
         return new Border
         {
-            Padding = new Thickness(12, 8, 12, 8),
+            Padding = new Thickness(14, 10, 14, 10),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
             BorderThickness = new Thickness(1),
             BorderBrush = Ant.Border,
@@ -506,16 +506,25 @@ public static class DiagnosticsDialog
         });
     }
 
+    /// <summary>区块标题——视觉对齐批（2026-11-29）：按关键词配系统图标（Segoe Fluent Icons，零第三方包）：
+    /// 锁→E72E、体检/诊断→E9D9、会话/连接池→E78C、其余→E7C3，主色着色对齐原型标题层级。</summary>
     private static void AddSection(StackPanel p, string title)
     {
-        p.Children.Add(new TextBlock
+        string glyph = title.Contains("锁") ? "\uE72E"
+            : title.Contains("体检") || title.Contains("诊断") ? "\uE9D9"
+            : title.Contains("会话") || title.Contains("连接池") ? "\uE78C"
+            : "\uE7C3";
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 6, 0, 0) };
+        row.Children.Add(new FontIcon { Glyph = glyph, FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = AntTokens.FontBody, Foreground = Ant.Primary });
+        row.Children.Add(new TextBlock
         {
             Text = title,
             FontSize = AntTokens.FontBody,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             Foreground = Ant.Primary,
-            Margin = new Thickness(0, 6, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
         });
+        p.Children.Add(row);
     }
 
     private static async Task RunDiagAsync(MainWindow owner, NodeInfo info, IDbProvider prov,
@@ -936,7 +945,7 @@ public static class DiagnosticsDialog
                 report.Children.Add(HeaderRow(new[] { ("规则", 60.0), ("级别", 70.0), ("问题", 260.0), ("建议", 0.0) }));
                 foreach (var f in staticFindings)
                 {
-                    var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Padding = new Thickness(10, 4, 10, 4) };
+                    var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Padding = new Thickness(12, 6, 12, 6) };
                     row.Children.Add(new TextBlock { Text = f.Code, Width = 60, FontSize = AntTokens.FontMinor, FontFamily = new FontFamily("Consolas") });
                     row.Children.Add(new TextBlock
                     {
