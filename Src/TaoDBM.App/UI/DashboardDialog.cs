@@ -3,6 +3,7 @@
 // 卡片视觉复用 KanbanDialog 格19 重建口径：单值大数字＋趋势箭头＋时间戳；刷新中置灰。
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using TaoDBM.Core;
 
 namespace TaoDBM.UI;

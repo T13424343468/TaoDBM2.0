@@ -22,6 +22,16 @@ for f in $(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep -
   fi
 done
 
+# 1.5b) App 层 Media 类型 using 检查（云445 教训：DashboardDialog.cs 用 Brush 却缺 using Microsoft.UI.Xaml.Media，
+#      本地编不了只能云测首验才爆 CS0246——引用 Media 画刷类型的 App 源文件必须显式 using Media，机器替人注意）
+for f in $(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep -E '^Src/TaoDBM.App/.*\.cs$' || true); do
+  if grep -qE '\b(Brush|SolidColorBrush|LinearGradientBrush)\b' "$f" \
+     && ! grep -q 'Microsoft\.UI\.Xaml\.Media\.Brush' "$f" \
+     && ! grep -q 'using Microsoft.UI.Xaml.Media;' "$f"; then
+    echo "[GATE] 引用 Media 画刷类型但缺 using Microsoft.UI.Xaml.Media: $f"; fail=1
+  fi
+done
+
 # 1.6) XAML 禁用裸 AutomationId（#248 教训：WinUI 无 AutomationId 属性，XamlCompiler WMC0011 只能云测首验——
 #      控件标识一律用 AutomationProperties.AutomationId 附加属性，机器替人注意）
 for f in $(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep -E '^Src/TaoDBM\.App/.*\.xaml$' || true); do
