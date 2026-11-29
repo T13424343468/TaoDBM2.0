@@ -715,6 +715,27 @@ public partial class WorkTab : Grid
     /// <summary>归属 .sql 文件路径（需求合并稿第一章之二：Ctrl+S 覆盖保存用；空=未归属，另存）。</summary>
     public string SourceFile { get; set; } = "";
 
+    /// <summary>云460修红（S66 链定谳）：文件对话框统一记账——打开账→ShowDialog（挂主窗属主）→关闭账
+    /// （result=okText/取消）；ShowDialog 抛异常时记异常账＋关闭账 result=异常 后原样抛出（外层 catch 照旧提示）。
+    /// 另存/导出/导入三处共用：run460 实锤打开账后无任何后续账＝异常路径无关闭账，测试等关闭回执 240s 必红；
+    /// 落账后异常路径也有地面真值，同类问题一次定位。走查关闭锚为前缀匹配，result 文案变化不影响测试计划。</summary>
+    private System.Windows.Forms.DialogResult ShowFileDialogWithLog(System.Windows.Forms.FileDialog dlg, string tag, string okText = "保存")
+    {
+        AppLog.Write($"[{tag}] 对话框打开");
+        try
+        {
+            var r = dlg.ShowDialog(new OwnerWindow(WinRT.Interop.WindowNative.GetWindowHandle(_owner)));
+            AppLog.Write($"[{tag}] 对话框关闭 result={(r == System.Windows.Forms.DialogResult.OK ? okText : "取消")}");
+            return r;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write($"[{tag}] 对话框异常 {ex.GetType().Name}: {ex.Message}");
+            AppLog.Write($"[{tag}] 对话框关闭 result=异常");
+            throw;
+        }
+    }
+
     /// <summary>Ctrl+S：有归属文件直接覆盖（UTF-8）；否则另存对话框（UTF-8 默认，可 BOM / GBK）。只写文件不执行。P1-02 起公开供关脏页签确认复用。</summary>
     public async Task SaveSourceFileAsync()
     {
@@ -739,17 +760,9 @@ public partial class WorkTab : Grid
                 Filter = "SQL 文件 (*.sql)|*.sql",
                 FileName = "未命名.sql",
             };
-            // 云444修红（S66 链定谳）：另存框在云机上 Win32/UIA 扫描三轮全盲——落账作地面真值，
-            // 走查按 [另存] 对话框打开/关闭 回执判定弹层状态，不再依赖窗口扫描
-            AppLog.Write("[另存] 对话框打开");
-            // 云445修红（S66 链定谳）：无属主 ShowDialog 在云机不保证前台——测试侧 ESC 落不到框上，
-            // 关闭账 240s 等不到，11 个作业同签名红。挂主窗属主后对话框模态置顶，ESC 必达。
-            if (picker.ShowDialog(new OwnerWindow(WinRT.Interop.WindowNative.GetWindowHandle(_owner))) != System.Windows.Forms.DialogResult.OK)
-            {
-                AppLog.Write("[另存] 对话框关闭 result=取消");
-                return;
-            }
-            AppLog.Write("[另存] 对话框关闭 result=保存");
+            // 云444/445/460修红（S66 链定谳）：另存框统一走记账 helper——落账作地面真值、挂主窗属主保前台模态、
+            // 异常路径也有关闭账（此前 run460 实锤异常时零后续账，测试等回执 240s 必红）
+            if (ShowFileDialogWithLog(picker, "另存") != System.Windows.Forms.DialogResult.OK) return;
             var savePath = picker.FileName;
 
             // 编码选择：UTF-8（默认）/ UTF-8(BOM) / GBK
@@ -1114,8 +1127,8 @@ public partial class WorkTab : Grid
                 FileName = d.FileName,
                 InitialDirectory = lastDir.Length > 0 ? lastDir : "",
             };
-            // 云445修红（S66 链同因）：导出/导入文件框同挂主窗属主，保证前台模态
-            if (dlg.ShowDialog(new OwnerWindow(WinRT.Interop.WindowNative.GetWindowHandle(_owner))) != System.Windows.Forms.DialogResult.OK) return;
+            // 云445/460修红（S66 链同因）：导出文件框同挂主窗属主保前台模态，并补齐打开/关闭/异常账（此前导出零账）
+            if (ShowFileDialogWithLog(dlg, "导出") != System.Windows.Forms.DialogResult.OK) return;
             var savePath = dlg.FileName;
             // 格6：多结果集先选导出对象（单个 / 全部各存一个文件，文件名 _r2/_r3 序号）
             List<int> picks;
@@ -1979,8 +1992,8 @@ public partial class WorkTab : Grid
                 Title = "选择导入文件",
                 Filter = "数据文件 (*.csv;*.json;*.xlsx;*.txt)|*.csv;*.json;*.xlsx;*.txt|所有文件 (*.*)|*.*",
             };
-            // 云445修红（S66 链同因）：导入文件框同挂主窗属主，保证前台模态
-            if (dlg.ShowDialog(new OwnerWindow(WinRT.Interop.WindowNative.GetWindowHandle(_owner))) != System.Windows.Forms.DialogResult.OK) return;
+            // 云445/460修红（S66 链同因）：导入文件框同挂主窗属主保前台模态，并补齐打开/关闭/异常账（此前导入零账）
+            if (ShowFileDialogWithLog(dlg, "导入", "确认") != System.Windows.Forms.DialogResult.OK) return;
             var path = dlg.FileName;
             var file = new System.IO.FileInfo(path);
 
