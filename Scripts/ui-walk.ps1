@@ -18,7 +18,7 @@ $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-$src = 'using System; using System.Runtime.InteropServices; public class WinNative { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassNameW(IntPtr hWnd, System.Text.StringBuilder buf, int max); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowExW(IntPtr parent, IntPtr after, string cls, string title); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern bool SetWindowTextW(IntPtr hWnd, string text); [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr hWnd, int id); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd); [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeoutW(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam, uint fuFlags, uint uTimeout, out IntPtr lpdwResult); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr hWnd, int X, int Y, int nWidth, int nHeight, bool bRepaint); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags); [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, IntPtr dwExtraInfo); [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId(); }'
+$src = 'using System; using System.Runtime.InteropServices; public class WinNative { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassNameW(IntPtr hWnd, System.Text.StringBuilder buf, int max); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowExW(IntPtr parent, IntPtr after, string cls, string title); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern bool SetWindowTextW(IntPtr hWnd, string text); [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr hWnd, int id); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd); [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeoutW(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam, uint fuFlags, uint uTimeout, out IntPtr lpdwResult); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr hWnd, int X, int Y, int nWidth, int nHeight, bool bRepaint); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags); [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, IntPtr dwExtraInfo); [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId(); [DllImport("user32.dll")] public static extern IntPtr SendMessageW(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr hWnd, System.Text.StringBuilder buf, int max); }'
 Add-Type -TypeDefinition $src
 # ---------- 3b. 真鼠标点击（恢复自 b7fefa823，合并解决方向误删） ----------
 # Tapped/DoubleTapped/ContextFlyout 只认真鼠标事件，UIA Invoke 打不进（双击表/排序/右键菜单均此路）
@@ -1741,13 +1741,16 @@ foreach ($s in $plan.steps) {
             Push-Evidence "$id expect-open-seen"
           }
           if ($closeLog) {
-            $dlClose = (Get-Date).AddSeconds(240); $closedDlg = $false; $escN = 0; $dlgLogged = $false
+            $dlClose = (Get-Date).AddSeconds(240); $closedDlg = $false; $escN = 0; $dlgLogged = $false; $cancelLogged = $false
             while ((Get-Date) -lt $dlClose) {
               if (((Get-AppLogTail 200) -join "`n").Contains($closeLog)) { $closedDlg = $true; break }
               $escN++
-              # 云459修红（seg4a S65d 定谳）：红场截图另存框全程前台开着而盲发 ESC 240s 未关——云机键盘焦点
-              # 不保证落在框上，SendKeys ESC 落空。改双通道：先枚 app 进程可见顶层窗（跳过主窗）定向 WM_CLOSE
-              # （SaveFileDialog 视同取消，ShowDialog 返回即落关闭账），再补发 ESC；枚得窗口类名落证据一次。
+              # 云463修红（run463 mysql-c1/mssql-a 定谳）：记账生效且无异常账——打开账落、关闭账 240s 才落
+              # （result=取消），中途 48×ESC＋WM_CLOSE 双通道全落空；walklog 零 dlg-found＝app-pid 过滤枚举
+              # 全盲（对 out-of-proc 文件对话框零命中），而红场截图实锤框前台可见（标题「另存 SQL」）。
+              # 修法：去 pid 过滤全量枚举可见顶层窗（跳过主窗与 walk 自身进程），命中 #32770/Picker 类名或
+              # 标题含 另存/保存/Save 落证据；关闭三通道零键盘焦点依赖：①GetDlgItem IDCANCEL(2)+BM_CLICK
+              # 直点取消 ②WM_CLOSE（SaveFileDialog 视同取消，ShowDialog 返回即落关闭账）③夺前台+ESC 兜底。
               try {
                 $hDlg = [IntPtr]::Zero
                 do {
@@ -1755,16 +1758,28 @@ foreach ($s in $plan.steps) {
                   if ($hDlg -ne [IntPtr]::Zero -and $hDlg -ne $handle -and [WinNative]::IsWindowVisible($hDlg)) {
                     $wpidD = [uint32]0
                     [void][WinNative]::GetWindowThreadProcessId($hDlg, [ref]$wpidD)
-                    if ($wpidD -eq $appPid) {
-                      if (-not $dlgLogged) {
-                        $clsD = New-Object System.Text.StringBuilder 256
-                        [void][WinNative]::GetClassNameW($hDlg, $clsD, 256)
-                        Push-Evidence "$id dlg-found cls=$($clsD.ToString())"
-                        $dlgLogged = $true
-                      }
-                      $resD = [IntPtr]::Zero
-                      [void][WinNative]::SendMessageTimeoutW($hDlg, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero, 0x0002, 1000, [ref]$resD)
+                    if ($wpidD -eq $PID) { continue }   # walk 自身窗（宿主控制台等）不碰
+                    $clsD = New-Object System.Text.StringBuilder 256
+                    [void][WinNative]::GetClassNameW($hDlg, $clsD, 256)
+                    $clsDs = $clsD.ToString()
+                    $txtD = New-Object System.Text.StringBuilder 256
+                    [void][WinNative]::GetWindowTextW($hDlg, $txtD, 256)
+                    $txtDs = $txtD.ToString()
+                    $isDlgCls = ($clsDs -eq '#32770' -or $clsDs -match 'Picker')
+                    $isDlgTitle = ($txtDs -match '另存|保存|Save')
+                    if (-not $isDlgCls -and -not $isDlgTitle) { continue }
+                    if (-not $dlgLogged) {
+                      Push-Evidence "$id dlg-found cls=$clsDs title=$txtDs"
+                      $dlgLogged = $true
                     }
+                    $hCancel = [WinNative]::GetDlgItem($hDlg, 2)
+                    if ($hCancel -ne [IntPtr]::Zero) {
+                      [void][WinNative]::SendMessageW($hCancel, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)
+                      if (-not $cancelLogged) { Push-Evidence "$id dlg-cancel-clicked"; $cancelLogged = $true }
+                    }
+                    $resD = [IntPtr]::Zero
+                    [void][WinNative]::SendMessageTimeoutW($hDlg, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero, 0x0002, 1000, [ref]$resD)
+                    [void][WinNative]::SetForegroundWindow($hDlg)
                   }
                 } while ($hDlg -ne [IntPtr]::Zero)
               } catch { }
@@ -1830,13 +1845,14 @@ foreach ($s in $plan.steps) {
             $hScan = [IntPtr]::Zero
             do {
               $hScan = [WinNative]::FindWindowExW([IntPtr]::Zero, $hScan, $null, $null)
-              if ($hScan -ne [IntPtr]::Zero -and [WinNative]::IsWindowVisible($hScan)) {
+              if ($hScan -ne [IntPtr]::Zero -and $hScan -ne $handle -and [WinNative]::IsWindowVisible($hScan)) {
                 $cls2 = New-Object System.Text.StringBuilder 256
                 [void][WinNative]::GetClassNameW($hScan, $cls2, 256)
                 $wpid2 = [uint32]0
                 [void][WinNative]::GetWindowThreadProcessId($hScan, [ref]$wpid2)
                 $cls2s = $cls2.ToString()
-                if (($cls2s -eq '#32770' -or $cls2s -match 'Picker') -and $wpid2 -eq $appPid) { $dlgHwnd = $hScan; break }
+                # 云463修红：同 S65d 关闭循环去 pid 过滤（out-of-proc 文件对话框 app-pid 枚举全盲），只跳 walk 自身进程
+                if (($cls2s -eq '#32770' -or $cls2s -match 'Picker') -and $wpid2 -ne $PID) { $dlgHwnd = $hScan; break }
               }
             } while ($hScan -ne [IntPtr]::Zero)
           } catch { }
@@ -1884,7 +1900,8 @@ foreach ($s in $plan.steps) {
               if ($h3 -eq [IntPtr]::Zero) { continue }
               $wpid3 = [uint32]0
               [void][WinNative]::GetWindowThreadProcessId($h3, [ref]$wpid3)
-              if ($wpid3 -ne $appPid) { continue }
+              # 云463修红：同 S65d 去 app-pid 过滤（out-of-proc 对话框枚举全盲），只跳 walk 自身进程
+              if ($wpid3 -eq $PID) { continue }
               $cls3 = New-Object System.Text.StringBuilder 256
               [void][WinNative]::GetClassNameW($h3, $cls3, 256)
               # 云441修红：类名不匹配时按标题放行（expectDialog 声明的框标题），兜底点取消覆盖标题通道
