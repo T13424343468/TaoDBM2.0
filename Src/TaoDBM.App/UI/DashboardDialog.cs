@@ -51,6 +51,7 @@ public static class DashboardDialog
             BorderThickness = new Thickness(1),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
             Height = 560,
+            Background = (Brush?)Application.Current.Resources["AntCard"],
         });
 
         // 打开即刷新：所有卡片按钉住清单重跑一遍（走流式底座，禁整表物化）
@@ -133,6 +134,7 @@ public static class DashboardDialog
                 CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
                 Padding = new Thickness(12, 10, 12, 10),
                 Margin = new Thickness(0, 0, col == 0 ? 6 : 0, 8),
+                Background = (Brush?)Application.Current.Resources["AntCard"],
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(box, $"DashCard_{pin.PinId}");
             Grid.SetRow(box, row);
