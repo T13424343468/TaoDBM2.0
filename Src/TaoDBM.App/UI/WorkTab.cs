@@ -1432,6 +1432,7 @@ public partial class WorkTab : Grid
             Padding = new Thickness(12),
         };
         var popup = new Popup { Child = border };
+        if (_owner.Content?.XamlRoot is { } xrExp) popup.XamlRoot = xrExp;   // 未挂树 Popup 须显式设 XamlRoot
         popup.IsOpen = true;
         // ㊽ 导出脱敏接线：流式导出同样按列名规则打码（与 MaskPreviewDialog 同一套 MaskEngine 规则，默认开）
         pages = MaskPages(pages, columns);
@@ -2052,6 +2053,7 @@ public partial class WorkTab : Grid
                 Padding = new Thickness(12),
             };
             var popup = new Popup { Child = border };
+            if (_owner.Content?.XamlRoot is { } xrImp) popup.XamlRoot = xrImp;   // 未挂树 Popup 须显式设 XamlRoot
             cancelBtn.Click += (_, _) => _importCts.Cancel();
             popup.IsOpen = true;
             var ct = _importCts.Token;
@@ -2692,6 +2694,8 @@ public partial class WorkTab : Grid
         };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(border, "SqlCompletePopup");
         var popup = new Popup { Child = border, IsLightDismissEnabled = true };
+        // WinUI 3：未挂视觉树的 Popup 必须显式设 XamlRoot，否则 IsOpen 抛 COMException
+        if (_owner.Content?.XamlRoot is { } xr) popup.XamlRoot = xr;
         // 光标矩形定位：编辑器在窗口内的原点＋光标矩形偏移；取不到时退编辑器左上
         try
         {

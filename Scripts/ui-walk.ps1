@@ -1143,7 +1143,20 @@ foreach ($s in $plan.steps) {
           if ($orr.IsEmpty) { throw "offset base has empty rect" }
           $ox = [int]($orr.X + (Tpl ([double]$s.clickOffset.dx)))
           $oy = [int]($orr.Y + (Tpl ([double]$s.clickOffset.dy)))
-          [MouseNative]::Click($ox, $oy, ($mode -eq 'right'), ($mode -eq 'double'))
+          # 云459修红（seg2 S22/S23 实锤）：偏移点击单发不可靠（S22 点完 S23 锚账缺失，红场无排序箭头）——
+          # 计划声明 untilLog 时点后等 2s 查锚账，未中重试（最多 4 次）；坐标与元素矩形落证据可核对几何
+          $untilLog = $null
+          if ($s.PSObject.Properties['untilLog']) { $untilLog = (Tpl ([string]$s.untilLog)) }
+          $tries = 1
+          if ($untilLog) { $tries = 4 }
+          for ($t = 1; $t -le $tries; $t++) {
+            Push-Evidence "$id offset-click t=$t ox=$ox oy=$oy rect=$([int]$orr.X),$([int]$orr.Y),$([int]$orr.Width),$([int]$orr.Height)"
+            [MouseNative]::Click($ox, $oy, ($mode -eq 'right'), ($mode -eq 'double'))
+            if (-not $untilLog) { break }
+            Start-Sleep -Seconds 2
+            if (((Get-AppLogTail 200) -join "`n").Contains($untilLog)) { Push-Evidence "$id until-log-hit t=$t"; break }
+            if ($t -lt $tries) { Push-Evidence "$id until-log-miss t=$t" }
+          }
         } else {
           Click-ElMouse $el $mode
         }
@@ -1206,29 +1219,37 @@ foreach ($s in $plan.steps) {
         # 云438修红（seg2 S20 实锤）：连接树右键菜单仍开着，停止键实体点击被菜单吃掉——点停前先发 {ESC} 关菜单再点
         [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
         Start-Sleep -Milliseconds 400
-        # 云445修红（seg2 S20 五红定谳）：点停按缓存屏幕坐标实体点击，但执行后焦点可能漂走（终端/菜单抢前台），
-        # 点击落在别的窗口上＝回执无从产生。点停前强制夺回前台（AttachThreadInput 同 #322 口径），坐标不变直点
-        Force-AppForeground 'stop-click' | Out-Null
-        Start-Sleep -Milliseconds 300
-        [MouseNative]::Click($sx, $sy, $false, $false)
-        Push-Evidence "$id stop-invoked"
-        # 发现175拍板方案2（2026-11-28 老板令）：SQLite 驱动不支持中断运行中的命令——停止实效口径改为
-        # 「点停出回执（cancelled=1 或 stop-sqlite-noninterruptible=1）＋查询完成后正常落账」
+        # 云459修红（seg2 S20 六红定谳）：红场截图状态栏 89,041ms——查询共 89 秒，点停在执行第 4.4 秒，
+        # 落点在执行中却零回执＝单次点击不可靠（菜单残影/前台漂移吞点击，445 前台修法未根治）。
+        # 改重试通道：每轮 夺前台→缓存坐标直点→3s 等回执，无回执再点，20s 窗内多轮；点前前台 pid 落证据可查。
         $deadline = (Get-Date).AddSeconds(20)
-        $hit = $false
-        do {
-          $tail = (Get-AppLogTail 400) -join "`n"
-          if ($tail.Contains('[执行账] cancelled=1') -or $tail.Contains('[执行账] stop-sqlite-noninterruptible=1')) { $hit = $true; break }
-          Start-Sleep -Seconds 1
-        } while ((Get-Date) -lt $deadline)
+        $hit = $false; $clickN = 0
+        while ((Get-Date) -lt $deadline) {
+          $fgH = [WinNative]::GetForegroundWindow()
+          $fgPid = [uint32]0
+          if ($fgH -ne [IntPtr]::Zero) { [void][WinNative]::GetWindowThreadProcessId($fgH, [ref]$fgPid) }
+          Force-AppForeground 'stop-click' | Out-Null
+          Start-Sleep -Milliseconds 300
+          $clickN++
+          [MouseNative]::Click($sx, $sy, $false, $false)
+          Push-Evidence "$id stop-click n=$clickN fgPid=$fgPid appPid=$($proc.Id)"
+          $dlHit = (Get-Date).AddSeconds(3)
+          do {
+            $tail = (Get-AppLogTail 400) -join "`n"
+            if ($tail.Contains('[执行账] cancelled=1') -or $tail.Contains('[执行账] stop-sqlite-noninterruptible=1')) { $hit = $true; break }
+            Start-Sleep -Milliseconds 500
+          } while ((Get-Date) -lt $dlHit)
+          if ($hit) { break }
+        }
         if (-not $hit) {
           # 云444修红：无回执时分流定谳——出现新 [执行账]＝查询先跑完（点停落在完成窗），否则＝点停无回执
           $afterSqlNow = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
           if ($afterSqlNow -gt $beforeSql) { Push-Evidence "$id query-completed-before-stop"; throw "query completed before stop click (new execution ledger, no stop receipt)" }
-          throw "stop not effective: no stop receipt in applog"
+          throw "stop not effective: no stop receipt after $clickN clicks"
         }
         Push-Evidence "$id stop-receipt-hit"
-        $deadline = (Get-Date).AddSeconds(90)
+        # 云459修红：红场实测 500M 递归查询 89,041ms——90s 完成等账窗太贴边，放宽 180s
+        $deadline = (Get-Date).AddSeconds(180)
         $hit = $false
         do {
           $tailArr = Get-AppLogTail 400
@@ -1711,10 +1732,33 @@ foreach ($s in $plan.steps) {
             Push-Evidence "$id expect-open-seen"
           }
           if ($closeLog) {
-            $dlClose = (Get-Date).AddSeconds(240); $closedDlg = $false; $escN = 0
+            $dlClose = (Get-Date).AddSeconds(240); $closedDlg = $false; $escN = 0; $dlgLogged = $false
             while ((Get-Date) -lt $dlClose) {
               if (((Get-AppLogTail 200) -join "`n").Contains($closeLog)) { $closedDlg = $true; break }
               $escN++
+              # 云459修红（seg4a S65d 定谳）：红场截图另存框全程前台开着而盲发 ESC 240s 未关——云机键盘焦点
+              # 不保证落在框上，SendKeys ESC 落空。改双通道：先枚 app 进程可见顶层窗（跳过主窗）定向 WM_CLOSE
+              # （SaveFileDialog 视同取消，ShowDialog 返回即落关闭账），再补发 ESC；枚得窗口类名落证据一次。
+              try {
+                $hDlg = [IntPtr]::Zero
+                do {
+                  $hDlg = [WinNative]::FindWindowExW([IntPtr]::Zero, $hDlg, $null, $null)
+                  if ($hDlg -ne [IntPtr]::Zero -and $hDlg -ne $handle -and [WinNative]::IsWindowVisible($hDlg)) {
+                    $wpidD = [uint32]0
+                    [void][WinNative]::GetWindowThreadProcessId($hDlg, [ref]$wpidD)
+                    if ($wpidD -eq $appPid) {
+                      if (-not $dlgLogged) {
+                        $clsD = New-Object System.Text.StringBuilder 256
+                        [void][WinNative]::GetClassNameW($hDlg, $clsD, 256)
+                        Push-Evidence "$id dlg-found cls=$($clsD.ToString())"
+                        $dlgLogged = $true
+                      }
+                      $resD = [IntPtr]::Zero
+                      [void][WinNative]::SendMessageTimeoutW($hDlg, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero, 0x0002, 1000, [ref]$resD)
+                    }
+                  }
+                } while ($hDlg -ne [IntPtr]::Zero)
+              } catch { }
               [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
               Start-Sleep -Seconds 5
             }

@@ -221,6 +221,7 @@
         "dx": 40,
         "dy": 16
       },
+      "untilLog": "[网格] 排序 col=id",
       "note": "云444修红（seg4b S22/S23 实锤）：网格数据行/表头 TextBlock UIA 不可见（云437 注记），按 name=id 找到的不是表头——改对 work-results 偏移点击表头首列（dx=40, dy=16，表头行高 32px，同 S24 成功先例），保留 S23 applog 锚与 shot",
       "shot": "shot-17-sort-asc.png",
       "critical": true
@@ -651,6 +652,7 @@
       "feature": "批次一-复制入堆栈",
       "action": "press-keys",
       "keys": "^a^c",
+      "arrivalLog": "[堆栈] 入栈 len=",
       "critical": true,
       "note": "云437修红(测试岗)：S60f 焦点护栏点击入编辑器（run437 seg4b 实锤）会塌掉 S60e 的全选区，^c 复制空→CopyingToClipboard 不入栈 (WorkTab.EditorOps.cs:66)→堆栈空不弹层 (WorkTab.EditorOps.cs:224)；改同拍 ^a^c 保证选区与复制同段完成"
     },
@@ -674,8 +676,11 @@
     {
       "id": "S61c",
       "feature": "批次一-堆栈弹层断言",
-      "action": "window-contains",
-      "value": "剪贴板堆栈",
+      "action": "applog-contains",
+      "value": [
+        "[堆栈] 打开"
+      ],
+      "timeout": 10,
       "critical": true
     },
     {

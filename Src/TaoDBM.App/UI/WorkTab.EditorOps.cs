@@ -63,7 +63,16 @@ public partial class WorkTab
         AddAccelerator(Windows.System.VirtualKey.V, Windows.System.VirtualKeyModifiers.Control | Windows.System.VirtualKeyModifiers.Shift, ShowClipboardStack);
 
         // 复制自动入堆栈（RichEditBox 复制事件；失败静默不影响原生复制）
-        try { _editor.CopyingToClipboard += (_, _) => Safe.Run(() => ClipboardStack.Push(SelectedText()), "剪贴板堆栈入栈"); }
+        // 云459修红（seg4b S61c 定谳）：^c 焦点漂移落空→堆栈空不弹层，且无账可断言——入栈结果落账作走查锚点
+        try
+        {
+            _editor.CopyingToClipboard += (_, _) => Safe.Run(() =>
+            {
+                var clip = SelectedText();
+                ClipboardStack.Push(clip);
+                AppLog.Write($"[堆栈] 入栈 len={clip?.Length ?? 0}");
+            }, "剪贴板堆栈入栈");
+        }
         catch { /* 事件不可用不影响 */ }
     }
 
