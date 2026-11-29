@@ -770,8 +770,13 @@ jobs:
           if ($env:INPUT_SEGS -and $env:INPUT_SEGS.Trim() -ne '') {
             $want = $env:INPUT_SEGS -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }
           }
-          elseif ($env:HEAD_MSG -match '\[targeted:\s*([^\]]+)\]') {
-            $want = $Matches[1] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }
+          elseif ($env:HEAD_MSG) {
+            # run447定谳：-match 只取首个匹配，提交正文里解释机制的文档示例 [targeted: ...] 会劫持解析（unknown segs: ...）。
+            # 修式：取消息中最后一个标记（真实标记约定写在消息末尾），并对空段名兜底过滤。
+            $ms = [regex]::Matches($env:HEAD_MSG, '\[targeted:\s*([^\]]+)\]')
+            if ($ms.Count -gt 0) {
+              $want = $ms[$ms.Count - 1].Groups[1].Value -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' -and $_ -ne '...' }
+            }
           }
           if ($want.Count -eq 0) {
             $sel = @($all)
@@ -780,6 +785,7 @@ jobs:
             if ($unknown.Count -gt 0) { Write-Host "::error::unknown segs: $($unknown -join ',')"; exit 1 }
             $sel = @($all | Where-Object { $want -contains $_.name })
           }
+          if ($sel.Count -eq 0) { Write-Host "::error::empty segment selection"; exit 1 }
           $json = ConvertTo-Json -Compress -InputObject $sel
           Write-Host "targeted=$($want.Count -gt 0) segs=$($sel | ForEach-Object { $_.name })"
           "targeted=$($want.Count -gt 0)" | Add-Content $env:GITHUB_OUTPUT
