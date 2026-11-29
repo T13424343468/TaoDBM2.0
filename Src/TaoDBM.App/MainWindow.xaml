@@ -48,7 +48,7 @@
                             Background="{ThemeResource AntCard}" Foreground="{ThemeResource AntPrimary}" BorderThickness="0"
                             CornerRadius="4" Padding="12,5"/>
                     <Button x:Name="BtnTheme" Content="主题" ClickMode="Press" AutomationProperties.AutomationId="BtnTheme"
-                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="#66FFFFFF" CornerRadius="4" Padding="10,5">
+                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="{ThemeResource AntOnPrimaryBorder}" CornerRadius="4" Padding="10,5">
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
                                 <ToggleMenuFlyoutItem x:Name="ThemeInk" Text="水墨" Click="OnThemeInk"/>
@@ -58,11 +58,11 @@
                         </Button.Flyout>
                     </Button>
                     <Button x:Name="BtnRefresh" Content="刷新" Click="OnRefreshSel" AutomationProperties.AutomationId="BtnRefresh"
-                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="#66FFFFFF" CornerRadius="4" Padding="10,5"/>
+                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="{ThemeResource AntOnPrimaryBorder}" CornerRadius="4" Padding="10,5"/>
                     <Button x:Name="BtnManual" Content="手册" Click="OnManual" AutomationProperties.AutomationId="BtnManual"
-                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="#66FFFFFF" CornerRadius="4" Padding="10,5"/>
+                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="{ThemeResource AntOnPrimaryBorder}" CornerRadius="4" Padding="10,5"/>
                     <Button x:Name="BtnAbout" Content="关于" Click="OnAbout" ClickMode="Press" AutomationProperties.AutomationId="BtnAbout"
-                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="#66FFFFFF" CornerRadius="4" Padding="10,5"/>
+                            Background="Transparent" Foreground="{ThemeResource AntOnPrimary}" BorderBrush="{ThemeResource AntOnPrimaryBorder}" CornerRadius="4" Padding="10,5"/>
                 </StackPanel>
             </Grid>
         </Border>

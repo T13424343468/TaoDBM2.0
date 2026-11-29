@@ -47,6 +47,9 @@ public static class Ant
     public static readonly SolidColorBrush SuccessBg = Brush("#F6FFED");
     /// <summary>主色底上的文字（按钮字）：水墨/天青白字、墨夜近黑字（WCAG 按钮字 4.0 口径）。</summary>
     public static readonly SolidColorBrush OnPrimary = Brush("#FFFFFF");
+    /// <summary>主色底上的描边（顶栏按钮描边）：白 40% 透明，墨夜随 OnPrimary 走近黑 40%。
+    /// 令牌化收口 MainWindow.xaml 4 处写死 #66FFFFFF（全界面风格审计 A 级唯一写死色值）。</summary>
+    public static readonly SolidColorBrush OnPrimaryBorder = Brush("#66FFFFFF");
 
     private static bool _installed;
 
@@ -76,6 +79,7 @@ public static class Ant
         res["AntHeadBg"] = HeadBg;
         res["AntAltRow"] = AltRow;
         res["AntOnPrimary"] = OnPrimary;
+        res["AntOnPrimaryBorder"] = OnPrimaryBorder;
         res["SystemAccentColor"] = Primary.Color;
         res["SystemAccentColorLight1"] = Primary.Color;
         res["SystemAccentColorLight2"] = Primary.Color;
@@ -109,6 +113,7 @@ public static class Ant
         AltRow.Color = Color(pal["AntAltRow"]);
         ApplyCeramicCard(pal);
         OnPrimary.Color = ThemePalette.Normalize(name) == "night" ? Color("#131211") : Color("#FFFFFF");
+        OnPrimaryBorder.Color = ThemePalette.Normalize(name) == "night" ? Color("#66131211") : Color("#66FFFFFF");
         ElementTheme = ThemePalette.Normalize(name) == "night" ? ElementTheme.Dark : ElementTheme.Light;
         Application.Current.Resources["SystemAccentColor"] = Primary.Color;
         ThemeApplied?.Invoke(pal);
