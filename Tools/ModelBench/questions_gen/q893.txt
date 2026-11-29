@@ -5,5 +5,5 @@ CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(5
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (id INT PRIMARY KEY, order_id INT, product_id INT, quantity INT, unit_price DECIMAL(10,2));
 CREATE TABLE payments (id INT PRIMARY KEY, order_id INT, amount DECIMAL(10,2), method VARCHAR(20), paid_at DATETIME);
-问题：用 pg_cron 安排：每周一早上 8 点执行归档查询。
+问题：用 pg_cron 安排：每周一 08:00执行归档查询。
 注意：只输出 SQL。

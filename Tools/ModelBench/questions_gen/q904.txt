@@ -5,5 +5,5 @@ CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(5
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (id INT PRIMARY KEY, order_id INT, product_id INT, quantity INT, unit_price DECIMAL(10,2));
 CREATE TABLE payments (id INT PRIMARY KEY, order_id INT, amount DECIMAL(10,2), method VARCHAR(20), paid_at DATETIME);
-问题：创建定时任务：工作日每天 9 点归档 30 天前的订单（MySQL 事件）。
+问题：工作日上午 9 点用 MySQL 事件自动归档订单，只处理 30 天前的数据
 注意：只输出 SQL。

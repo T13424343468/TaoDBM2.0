@@ -5,5 +5,5 @@ CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(5
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (id INT PRIMARY KEY, order_id INT, product_id INT, quantity INT, unit_price DECIMAL(10,2));
 CREATE TABLE payments (id INT PRIMARY KEY, order_id INT, amount DECIMAL(10,2), method VARCHAR(20), paid_at DATETIME);
-问题：创建定时任务：每月 1 号 0 点归档 30 天前的订单（MySQL 事件）。
+问题：每月 1 日零点要用 MySQL 事件跑一次归档，把 30 天以上的订单挪走
 注意：只输出 SQL。
