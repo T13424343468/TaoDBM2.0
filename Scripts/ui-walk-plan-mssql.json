@@ -566,13 +566,11 @@
     },
     {
       "id": "S66a",
-      "feature": "P1-02 未保存保护-点关闭",
-      "action": "mouse-click",
-      "find": {
-        "controlType": "Button",
-        "name": "Close Tab"
-      },
-      "critical": true
+      "feature": "P1-02 未保存保护-Ctrl+W关页签",
+      "action": "press-keys",
+      "keys": "^w",
+      "critical": true,
+      "note": "云465修红（run465 mysql-a 定谳：三条脏页签挤压溢出首条仅14px宽，Close Tab 关闭钮不渲染 empty-rect）——改 Ctrl+W 走同一未保存保护链路（KeyboardAccelerator→CloseTabItem），sqlite 计划保持 mouse-click（seg4a 该路径已通过）"
     },
     {
       "id": "S66b",
@@ -601,13 +599,11 @@
     },
     {
       "id": "S66e",
-      "feature": "P1-02 未保存保护-再点关闭",
-      "action": "mouse-click",
-      "find": {
-        "controlType": "Button",
-        "name": "Close Tab"
-      },
-      "critical": true
+      "feature": "P1-02 未保存保护-Ctrl+W再关页签",
+      "action": "press-keys",
+      "keys": "^w",
+      "critical": true,
+      "note": "云465修红同 S66a：关闭钮溢出不渲染，改 Ctrl+W 走同一未保存保护链路"
     },
     {
       "id": "S66f",

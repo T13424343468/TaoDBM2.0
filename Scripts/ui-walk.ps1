@@ -1605,13 +1605,19 @@ foreach ($s in $plan.steps) {
       }
       'window-contains' {
         # 主窗可见文本断言（弹层标题/步骤条头），支持 notContains 反断言
+        # 云465修红（seg4a S66g 定谳）：正锚命中即 break 使负锚零等待——不保存→页签移除是异步收场，
+        # 点击后 1–3s 内扫到「● 查询」残留即误红；负锚命中改为继续轮询给足消散窗，超时仍残留才诚实红
         $needle = Tpl $s.value
         $nots = @()
         if ($s.notContains) { $nots = @($s.notContains | ForEach-Object { Tpl ([string]$_) }) }
         $txt = ''
         for ($i = 0; $i -lt 10; $i++) {
           $txt = Get-ScopeText $mainRoot
-          if ($txt.Contains($needle)) { break }
+          if ($txt.Contains($needle)) {
+            $negHit = $null
+            foreach ($v in $nots) { if ($txt.Contains($v)) { $negHit = $v; break } }
+            if ($null -eq $negHit) { break }
+          }
           Start-Sleep -Seconds 1
         }
         if (-not $txt.Contains($needle)) {

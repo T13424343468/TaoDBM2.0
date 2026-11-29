@@ -1439,14 +1439,16 @@ public partial class MainWindow : Window
             XamlRoot = Content.XamlRoot,
         };
         var r = await dlg.ShowThemedAsync();
+        Core.AppLog.Write($"[未保存保护] 确认 result={r switch { ContentDialogResult.Primary => "保存并关闭", ContentDialogResult.Secondary => "不保存", _ => "取消" }}");
         if (r == ContentDialogResult.Primary)
         {
             await wt.SaveSourceFileAsync();
-            if (wt.IsDirty) return;   // 另存对话框被取消 → 留在页签
+            if (wt.IsDirty) { Core.AppLog.Write("[未保存保护] 另存取消 页签保留"); return; }   // 另存对话框被取消 → 留在页签
         }
-        else if (r == ContentDialogResult.None) return;   // 取消/关闭 → 留在页签（枚举无 Close，关闭返回 None）
+        else if (r == ContentDialogResult.None) { Core.AppLog.Write("[未保存保护] 取消 页签保留"); return; }   // 取消/关闭 → 留在页签（枚举无 Close，关闭返回 None）
         sender.TabItems.Remove(tab);
         if (_workTabs.Remove(tab)) SaveSession();
+        Core.AppLog.Write("[未保存保护] 页签移除");
     }
 
     /// <summary>P1-02：脏标记 → 页签标题 ● 前缀（保存后消失）。</summary>
