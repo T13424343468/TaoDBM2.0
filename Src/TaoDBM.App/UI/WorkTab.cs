@@ -22,6 +22,79 @@ public sealed class OwnerWindow : System.Windows.Forms.IWin32Window
     public IntPtr Handle => _hwnd;
 }
 
+/// <summary>云464修红（S66 链终修后定谳）：跨进程枚举对 out-of-proc 文件对话框仍全盲——run464 去进程号
+/// 过滤后 walklog 仍零 dlg-found，UIA 桌面子级扫描同盲，红场截图却实锤框前台可见；测试侧关闭通道无解，
+/// 改 app 侧兜底：环境变量 TDB_DIALOG_AUTOCLOSE_MS 声明毫秒数时，ShowDialog 打开后起后台看护线程，
+/// 到点对本 UI 线程可见的 #32770 对话框发 WM_CLOSE（文件框视同取消，ShowDialog 返回、关闭账照落），
+/// 并落自动关闭账供测试取证。变量未设时零行为，真实用户不受影响。</summary>
+internal static class DialogAutoClose
+{
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool EnumThreadWindows(uint threadId, EnumThreadProc proc, System.IntPtr lParam);
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int GetClassNameW(System.IntPtr hWnd, System.Text.StringBuilder buf, int max);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern System.IntPtr SendMessageW(System.IntPtr hWnd, uint msg, System.IntPtr wParam, System.IntPtr lParam);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(System.IntPtr hWnd);
+    private delegate bool EnumThreadProc(System.IntPtr hWnd, System.IntPtr lParam);
+
+    /// <summary>按环境变量门控启动看护；变量未设或非法返回 null。看护线程先等 done 信号（对话框正常关闭），
+    /// 超时仍未关才枚举本 UI 线程可见 #32770 逐个发 WM_CLOSE 并落账。</summary>
+    internal static DialogAutoCloseWatch? TryStartWatch(string tag)
+    {
+        var raw = Environment.GetEnvironmentVariable("TDB_DIALOG_AUTOCLOSE_MS");
+        if (!int.TryParse(raw, out var ms) || ms <= 0) return null;
+        return new DialogAutoCloseWatch(tag, ms, GetCurrentThreadId());
+    }
+
+    internal sealed class DialogAutoCloseWatch : IDisposable
+    {
+        private readonly System.Threading.ManualResetEventSlim _done = new();
+        private readonly System.Threading.Thread _thread;
+
+        internal DialogAutoCloseWatch(string tag, int autoMs, uint uiThreadId)
+        {
+            _thread = new System.Threading.Thread(() =>
+            {
+                try
+                {
+                    if (_done.Wait(autoMs)) return;
+                    var found = 0;
+                    EnumThreadWindows(uiThreadId, (h, lp) =>
+                    {
+                        found++;
+                        var cls = new System.Text.StringBuilder(256);
+                        GetClassNameW(h, cls, 256);
+                        if (IsWindowVisible(h) && cls.ToString() == "#32770")
+                        {
+                            AppLog.Write($"[{tag}] 对话框自动关闭 WM_CLOSE cls={cls}");
+                            SendMessageW(h, 0x0010, System.IntPtr.Zero, System.IntPtr.Zero);
+                        }
+                        return true;
+                    }, System.IntPtr.Zero);
+                    if (found == 0) AppLog.Write($"[{tag}] 对话框自动关闭未找到窗口");
+                }
+                catch (System.Exception ex)
+                {
+                    try { AppLog.Write($"[{tag}] 对话框自动关闭异常 {ex.GetType().Name}: {ex.Message}"); } catch { }
+                }
+            })
+            { IsBackground = true };
+            _thread.Start();
+        }
+
+        public void Dispose()
+        {
+            _done.Set();
+            try { _thread.Join(500); } catch { }
+            _done.Dispose();
+        }
+    }
+}
+
 /// <summary>右侧工作区的一个标签页：查询编辑器或表数据浏览。</summary>
 public partial class WorkTab : Grid
 {
@@ -718,10 +791,13 @@ public partial class WorkTab : Grid
     /// <summary>云460修红（S66 链定谳）：文件对话框统一记账——打开账→ShowDialog（挂主窗属主）→关闭账
     /// （result=okText/取消）；ShowDialog 抛异常时记异常账＋关闭账 result=异常 后原样抛出（外层 catch 照旧提示）。
     /// 另存/导出/导入三处共用：run460 实锤打开账后无任何后续账＝异常路径无关闭账，测试等关闭回执 240s 必红；
-    /// 落账后异常路径也有地面真值，同类问题一次定位。走查关闭锚为前缀匹配，result 文案变化不影响测试计划。</summary>
+    /// 落账后异常路径也有地面真值，同类问题一次定位。走查关闭锚为前缀匹配，result 文案变化不影响测试计划。
+    /// 云464：另接 app 侧自动关闭看护（TDB_DIALOG_AUTOCLOSE_MS 门控，见 DialogAutoClose）——跨进程枚举
+    /// 对 out-of-proc 文件对话框全盲，测试侧关不掉的框由 app 自己在超时后收掉，关闭账必落。</summary>
     private System.Windows.Forms.DialogResult ShowFileDialogWithLog(System.Windows.Forms.FileDialog dlg, string tag, string okText = "保存")
     {
         AppLog.Write($"[{tag}] 对话框打开");
+        using var autoWatch = DialogAutoClose.TryStartWatch(tag);
         try
         {
             var r = dlg.ShowDialog(new OwnerWindow(WinRT.Interop.WindowNative.GetWindowHandle(_owner)));

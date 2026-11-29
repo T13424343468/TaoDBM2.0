@@ -213,6 +213,10 @@ function Save-Shot([string]$name) {
 
 # ---------- 1. 真启动（硬闸） ----------
 $dir = Split-Path $ExePath -Parent
+# 云464修红（run464 定谳）：去 pid 过滤枚举仍零 dlg-found、UIA 桌面子级同盲，跨进程对 out-of-proc
+# 文件对话框不可见是云机环境事实，测试侧关闭通道无解——启动 app 时声明 30s 自动关闭窗，S65d 等
+# 打开账后框由 app 自己收（WM_CLOSE=取消），关闭账必落；正常交互流程 30s 内完成，看护不触发。
+$env:TDB_DIALOG_AUTOCLOSE_MS = '30000'
 $proc = Start-Process $ExePath -WorkingDirectory $dir -PassThru
 $handle = [IntPtr]::Zero
 for ($i = 0; $i -lt 60; $i++) {
