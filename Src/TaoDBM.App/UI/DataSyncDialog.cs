@@ -425,7 +425,7 @@ public static class DataSyncDialog
         var dstMeta = new TextBlock { FontSize = AntTokens.FontCaption, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap };
         var srcCard = new Border
         {
-            Padding = new Thickness(10, 6, 10, 6),
+            Padding = new Thickness(14, 10, 14, 10),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
             BorderThickness = new Thickness(1),
             BorderBrush = Ant.Border,
@@ -437,7 +437,7 @@ public static class DataSyncDialog
         ((StackPanel)srcCard.Child).Children.Add(srcMeta);
         var dstCard = new Border
         {
-            Padding = new Thickness(10, 6, 10, 6),
+            Padding = new Thickness(14, 10, 14, 10),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
             BorderThickness = new Thickness(1),
             BorderBrush = Ant.Border,

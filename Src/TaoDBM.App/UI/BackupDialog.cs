@@ -194,7 +194,7 @@ public static class BackupDialog
                 bool exists = File.Exists(s.File);
                 var card = new Border
                 {
-                    Padding = new Thickness(10, 6, 10, 6),
+                    Padding = new Thickness(12, 8, 12, 8),
                     CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
                     BorderThickness = new Thickness(1),
                     BorderBrush = Ant.Border,

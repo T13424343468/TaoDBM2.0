@@ -23,7 +23,7 @@ public static class ServerMonitorDialog
         var alertText = new TextBlock { FontSize = AntTokens.FontMinor, Foreground = Ant.Warn, TextWrapping = TextWrapping.Wrap };
         var alertBar = new Border
         {
-            Padding = new Thickness(10, 6, 10, 6),
+            Padding = new Thickness(12, 8, 12, 8),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusSm),
             Background = Ant.WarnBg,
             Visibility = Visibility.Collapsed,

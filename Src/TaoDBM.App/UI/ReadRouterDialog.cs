@@ -260,7 +260,7 @@ public static class ReadRouterDialog
             Orientation = Orientation.Horizontal,
             Spacing = 12,
             Background = (Brush?)Application.Current.Resources["AntHeadBg"],
-            Padding = new Thickness(10, 5, 10, 5),
+            Padding = new Thickness(12, 6, 12, 6),
         };
         foreach (var h in new[] { "节点", "健康", "建议" })
             header.Children.Add(new TextBlock

@@ -518,7 +518,7 @@ public static class ErdDialog
             sb.AppendLine((c.IsKey ? "🔑 " : "    ") + c.Name + "  " + c.Type + (t.Columns.Count > 12 && c == t.Columns[11] ? "  …" : ""));
         var box = new Border
         {
-            Background = Ant.Card,
+            Background = (Brush?)Application.Current.Resources["AntCard"],
             BorderBrush = Ant.Primary,
             BorderThickness = new Thickness(1.5),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
