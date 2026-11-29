@@ -823,6 +823,7 @@ public partial class WorkTab : Grid
 
     private async Task RunOrRefresh(string? sqlOverride = null)
     {
+        CloseCompletePopup();   // 云460修红：执行前收补全浮层，防浮层压住结果区
         if (_busy) return;
         _busy = true;
         int prevOffset = _offset;   // 发现51：浏览翻页失败时回滚 offset，避免页码漂移
@@ -2562,6 +2563,7 @@ public partial class WorkTab : Grid
 
     private Popup? _completePopup;
     private ListView? _completeList;
+    private bool _completePointerOver;   // 云460修红：指针悬停浮层时失焦不关（点列表项/滚动不误收）
     private int _completeStart;
     private List<string> _completeAll = new();
     private DateTimeOffset _tablesAt = DateTimeOffset.MinValue;   // ㉔：表名缓存水位（60 秒过期）
@@ -2716,6 +2718,13 @@ public partial class WorkTab : Grid
         }
         popup.Closed += (_, _) => { if (ReferenceEquals(_completePopup, popup)) { _completePopup = null; _completeList = null; } };
         _completePopup = popup;
+        // 云460修红：浮层弹出后赖着不关（压住右键菜单与网格菜单）——失焦/执行/右键时主动收口；
+        // 指针悬停浮层上（点列表项、滚动候选）不因失焦误关，交由 DoubleTapped/Esc 收口
+        _completePointerOver = false;
+        border.PointerEntered += (_, _) => _completePointerOver = true;
+        border.PointerExited += (_, _) => _completePointerOver = false;
+        _editor.LostFocus -= OnCompleteEditorLostFocus;
+        _editor.LostFocus += OnCompleteEditorLostFocus;
         popup.IsOpen = true;
         _editor.KeyDown -= OnCompleteKeyDown;
         _editor.KeyDown += OnCompleteKeyDown;
@@ -2762,6 +2771,12 @@ public partial class WorkTab : Grid
         RefreshCompleteList();
     }
 
+    private void OnCompleteEditorLostFocus(object sender, RoutedEventArgs e)
+    {
+        // 云460修红：编辑器失焦且指针不在浮层上→收浮层（防浮层压住其他界面）
+        if (!_completePointerOver) CloseCompletePopup();
+    }
+
     private void InsertComplete()
     {
         if (_completeList is null || _completeList.SelectedIndex < 0) { CloseCompletePopup(); return; }
@@ -2790,5 +2805,6 @@ public partial class WorkTab : Grid
         _completeList = null;
         _editor.KeyDown -= OnCompleteKeyDown;
         _editor.TextChanged -= OnCompleteTextChanged;
+        _editor.LostFocus -= OnCompleteEditorLostFocus;
     }
 }

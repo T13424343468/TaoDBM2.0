@@ -54,6 +54,7 @@ public partial class WorkTab
         AddMenuItem(menu, "折叠选中行", "editor-menu-fold", FoldSelection);
         AddMenuItem(menu, "展开光标处折叠", "editor-menu-unfold", UnfoldAtCaret);
         _editor.ContextFlyout = menu;
+        menu.Opening += (_, _) => CloseCompletePopup();   // 云460修红：右键菜单开前收补全浮层，防浮层压住菜单项
 
         AddAccelerator(Windows.System.VirtualKey.F6, Windows.System.VirtualKeyModifiers.None, RunSelectionOrCurrent);
         AddAccelerator(Windows.System.VirtualKey.F, Windows.System.VirtualKeyModifiers.Control, () => _ = EditorFindDialog.ShowAsync(this));
@@ -87,6 +88,7 @@ public partial class WorkTab
     /// <summary>执行选中片段；无选区执行光标所在语句（F6）。</summary>
     private async void RunSelectionOrCurrent()
     {
+        CloseCompletePopup();   // 云460修红：执行前收补全浮层
         try
         {
             var text = EditorText;
