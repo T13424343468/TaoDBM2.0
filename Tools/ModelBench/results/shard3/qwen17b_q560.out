@@ -37,8 +37,3 @@ FROM
     payments
 WHERE 
     paid_at > created_at;
-
-[ Prompt: 20.9 t/s | Generation: 7.0 t/s ]
-
-
-Exiting...

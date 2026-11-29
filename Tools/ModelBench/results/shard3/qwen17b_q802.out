@@ -35,14 +35,10 @@ SELECT
     CAST(
         (
             SELECT product.name
-            FROM products product
+            FROM products AS product
             WHERE product.id = order_items.product_id
         ) AS XML
     ) AS xml_fragment
 FROM order_items
-WHERE order_items.order_id = 1;
-
-[ Prompt: 21.0 t/s | Generation: 6.9 t/s ]
-
-
-Exiting...
+WHERE order_items.order_id = orders.id
+AND orders.status = 'completed'

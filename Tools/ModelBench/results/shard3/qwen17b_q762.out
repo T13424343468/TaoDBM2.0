@@ -37,8 +37,3 @@ WHERE u.id NOT IN (
     SELECT order_id
     FROM orders
 );
-
-[ Prompt: 20.8 t/s | Generation: 6.9 t/s ]
-
-
-Exiting...

@@ -31,13 +31,8 @@ CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50), city VARCHAR(50), crea
 CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(50), price DECIMAL(10,2), stock INT);
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (id INT ... (truncated)
-SELECT p.name, p.price, (COUNT(DISTINCT o.order_id) * 100.0) / (SELECT COUNT(*) FROM orders) AS percentile_rank
+SELECT p.name, p.price, (COUNT(DISTINCT o.id) * 100.0) / (SELECT COUNT(*) FROM products) AS rank
 FROM products p
 JOIN order_items o ON p.id = o.product_id
 GROUP BY p.id, p.name, p.price
-ORDER BY percentile_rank DESC;
-
-[ Prompt: 19.4 t/s | Generation: 4.9 t/s ]
-
-
-Exiting...
+ORDER BY rank;

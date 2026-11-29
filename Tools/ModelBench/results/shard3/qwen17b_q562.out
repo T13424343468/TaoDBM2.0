@@ -37,8 +37,3 @@ FROM
     orders
 WHERE 
     created_at >= DATEADD(HOUR, -1, GETDATE())
-
-[ Prompt: 20.7 t/s | Generation: 6.9 t/s ]
-
-
-Exiting...

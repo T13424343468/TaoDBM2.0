@@ -32,11 +32,6 @@ CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(5
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (id INT ... (truncated)
 CREATE PROCEDURE get_user_count() BEGIN
- SELECT COUNT(*) INTO @user_count FROM users;
- SELECT @user_count;
+    SELECT COUNT(*) INTO @user_count FROM users;
+    SELECT @user_count;
 END;
-
-[ Prompt: 21.1 t/s | Generation: 6.8 t/s ]
-
-
-Exiting...

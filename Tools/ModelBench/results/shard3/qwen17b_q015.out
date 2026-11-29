@@ -37,8 +37,3 @@ JOIN order_items o ON p.id = o.product_id
 GROUP BY p.id
 ORDER BY count DESC
 LIMIT 1;
-
-[ Prompt: 20.4 t/s | Generation: 6.8 t/s ]
-
-
-Exiting...

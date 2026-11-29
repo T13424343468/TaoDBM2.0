@@ -34,8 +34,3 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT * FROM payments
 ORDER BY amount DESC
 LIMIT 5;
-
-[ Prompt: 21.0 t/s | Generation: 6.8 t/s ]
-
-
-Exiting...

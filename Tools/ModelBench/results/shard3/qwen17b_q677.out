@@ -37,10 +37,11 @@ JOIN orders o ON u.id = o.user_id
 JOIN order_items oi ON o.id = oi.order_id
 JOIN payments p ON oi.id = p.id
 WHERE o.status = 'completed'
-GROUP BY u.id, u.name
-HAVING SUM(oi.quantity * oi.unit_price) > (SELECT AVG(price) FROM products);
-
-[ Prompt: 19.9 t/s | Generation: 7.0 t/s ]
-
-
-Exiting...
+AND u.city = 'Beijing'
+AND u.name IN (
+    SELECT name
+    FROM users
+    WHERE city = 'Beijing'
+    ORDER BY SUM(oi.quantity * oi.unit_price) DESC
+    LIMIT 1
+);

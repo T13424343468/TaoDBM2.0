@@ -38,8 +38,3 @@ WHERE u.id NOT IN (
     FROM orders o
     WHERE o.status = 'completed'
 );
-
-[ Prompt: 20.9 t/s | Generation: 7.0 t/s ]
-
-
-Exiting...

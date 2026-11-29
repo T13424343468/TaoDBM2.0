@@ -34,9 +34,4 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT order_id, SUM(quantity) AS total_quantity
 FROM order_items
 GROUP BY order_id
-HAVING total_quantity > 10;
-
-[ Prompt: 26.8 t/s | Generation: 7.7 t/s ]
-
-
-Exiting...
+HAVING order_id = (SELECT order_id FROM orders WHERE status = 'completed')

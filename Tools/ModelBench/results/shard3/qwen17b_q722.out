@@ -34,8 +34,3 @@ CREATE TABLE order_items (i ... (truncated)
 SELECT * FROM orders
 UNION ALL
 SELECT * FROM payments;
-
-[ Prompt: 20.0 t/s | Generation: 7.0 t/s ]
-
-
-Exiting...

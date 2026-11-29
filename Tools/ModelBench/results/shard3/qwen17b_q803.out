@@ -34,13 +34,8 @@ CREATE TABLE order_items (i ... (truncated)
 SELECT 
     CAST(
         '<products>' +
-        '<name>' + products.name + '</name>' +
+        CAST(CAST(name AS XML) AS XML) +
         '</products>' AS XML
-    ) AS xml_fragment
+    ) AS product_xml
 FROM 
     products;
-
-[ Prompt: 20.2 t/s | Generation: 7.1 t/s ]
-
-
-Exiting...

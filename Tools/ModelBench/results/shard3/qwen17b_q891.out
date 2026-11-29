@@ -32,8 +32,3 @@ CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(5
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (i ... (truncated)
 INSERT INTO dbo.代理作业安排 (job_name, schedule) VALUES ('archive_job', '0 0 * * *');
-
-[ Prompt: 20.1 t/s | Generation: 6.5 t/s ]
-
-
-Exiting...

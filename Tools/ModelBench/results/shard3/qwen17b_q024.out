@@ -34,8 +34,3 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT SUM(p.amount) AS total_amount
 FROM payments p
 WHERE p.paid_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY) AND p.paid_at < CURDATE();
-
-[ Prompt: 21.1 t/s | Generation: 6.8 t/s ]
-
-
-Exiting...

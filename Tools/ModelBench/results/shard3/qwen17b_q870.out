@@ -44,8 +44,3 @@ INSERT INTO order_items (id, order_id, product_id, quantity, unit_price) VALUES 
 INSERT INTO payments (id, order_id, amount, method, paid_at) VALUES (1, 1, 1999.98, 'Credit Card', GETDATE());
 
 COMMIT TRANSACTION;
-
-[ Prompt: 21.4 t/s | Generation: 6.9 t/s ]
-
-
-Exiting...

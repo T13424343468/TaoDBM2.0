@@ -35,8 +35,3 @@ SELECT o2.created_at - o1.created_at AS interval
 FROM orders o1
 JOIN orders o2 ON o2.order_id = o1.order_id + 1
 ORDER BY o1.order_id;
-
-[ Prompt: 20.6 t/s | Generation: 6.9 t/s ]
-
-
-Exiting...

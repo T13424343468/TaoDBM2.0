@@ -33,9 +33,4 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (id IN ... (truncated)
 SELECT COUNT(*) FROM orders
 WHERE created_at >= CURRENT_TIME
-AND created_at < CURRENT_TIME + INTERVAL '1 hour'
-
-[ Prompt: 20.5 t/s | Generation: 7.1 t/s ]
-
-
-Exiting...
+AND created_at < CURRENT_TIME + INTERVAL '1 hour';

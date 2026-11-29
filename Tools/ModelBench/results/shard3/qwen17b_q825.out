@@ -37,8 +37,3 @@ WHERE order_id IN (
     SELECT order_id FROM payments
     WHERE method = 'credit_card'
 );
-
-[ Prompt: 21.1 t/s | Generation: 6.7 t/s ]
-
-
-Exiting...

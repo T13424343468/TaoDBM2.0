@@ -35,9 +35,4 @@ SELECT u.name, p.name, o.paid_at
 FROM users u
 JOIN orders o ON u.id = o.user_id
 JOIN payments p ON o.id = p.order_id
-WHERE u.id = 1;
-
-[ Prompt: 19.9 t/s | Generation: 6.8 t/s ]
-
-
-Exiting...
+WHERE u.id = p.user_id;

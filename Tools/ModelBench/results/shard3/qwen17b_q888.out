@@ -31,10 +31,5 @@ CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50), city VARCHAR(50), crea
 CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(50), price DECIMAL(10,2), stock INT);
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (i ... (truncated)
-EXECUTE AS @proxy_name;
-EXEC sp_start_job @job_name = 'archive_job';
-
-[ Prompt: 20.0 t/s | Generation: 6.5 t/s ]
-
-
-Exiting...
+EXEC sp_rename 'archive_proc', 'archived_proc', 'OBJECT';  
+EXEC sp_add_job 'archived_proc_job', '@enabled'=1, '@schedule_type'=1, '@schedule_interval'=1, '@start_time'=2, '@end_time'=24;

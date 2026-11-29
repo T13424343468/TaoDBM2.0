@@ -33,8 +33,4 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (i ... (truncated)
 SELECT DATEPART(YEAR, created_at) AS year, DATEPART(MONTH, created_at) AS month, DATEPART(DAY, created_at) AS day
 FROM users
-
-[ Prompt: 21.2 t/s | Generation: 7.1 t/s ]
-
-
-Exiting...
+WHERE created_at BETWEEN '2023-01-01' AND '2023-12-31'

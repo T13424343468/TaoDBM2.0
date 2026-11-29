@@ -34,8 +34,3 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT unit_price
 FROM order_items
 WHERE e^price = unit_price;
-
-[ Prompt: 20.7 t/s | Generation: 7.1 t/s ]
-
-
-Exiting...

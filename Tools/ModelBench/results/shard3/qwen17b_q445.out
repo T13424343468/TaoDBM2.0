@@ -35,8 +35,3 @@ SELECT strftime('%Y-%m', created_at) AS month, COUNT(*) AS count
 FROM users
 GROUP BY month
 ORDER BY month;
-
-[ Prompt: 21.2 t/s | Generation: 7.1 t/s ]
-
-
-Exiting...

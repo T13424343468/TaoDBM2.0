@@ -34,8 +34,3 @@ CREATE TABLE order_items (id IN ... (truncated)
 SELECT YEAR(created_at) AS quarter, COUNT(*) AS order_count
 FROM orders
 GROUP BY quarter;
-
-[ Prompt: 21.3 t/s | Generation: 7.0 t/s ]
-
-
-Exiting...

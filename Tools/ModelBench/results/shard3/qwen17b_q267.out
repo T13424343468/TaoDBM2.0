@@ -34,8 +34,3 @@ CREATE TABLE order_items (id IN ... (truncated)
 SELECT name, INSTR(name, 'a') AS pos
 FROM users
 WHERE INSTR(name, 'a') > 0;
-
-[ Prompt: 21.2 t/s | Generation: 7.2 t/s ]
-
-
-Exiting...

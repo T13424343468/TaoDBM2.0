@@ -38,8 +38,3 @@ JOIN users ON orders.user_id = users.id
 GROUP BY name
 ORDER BY total_amount DESC
 LIMIT 4;
-
-[ Prompt: 21.1 t/s | Generation: 6.7 t/s ]
-
-
-Exiting...

@@ -37,8 +37,3 @@ JOIN orders ON order_items.order_id = orders.id
 GROUP BY user_id
 ORDER BY total_amount DESC
 LIMIT 4;
-
-[ Prompt: 20.2 t/s | Generation: 6.7 t/s ]
-
-
-Exiting...

@@ -31,16 +31,10 @@ CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50), city VARCHAR(50), crea
 CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(50), price DECIMAL(10,2), stock INT);
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (id INT ... (truncated)
-SELECT p.id, p.name, p.category, p.price, p.stock
-FROM products p
-JOIN order_items o ON p.id = o.product_id
-JOIN orders o2 ON o.order_id = o2.id
-JOIN payments pa ON o2.id = pa.order_id
-WHERE o2.status = 'paid'
-ORDER BY o2.created_at DESC
-LIMIT 1;
-
-[ Prompt: 19.5 t/s | Generation: 6.5 t/s ]
-
-
-Exiting...
+SELECT u.id, u.name, MAX(p.paid_at) AS latest_paid_at
+FROM users u
+JOIN orders o ON u.id = o.user_id
+JOIN payments p ON o.id = p.order_id
+WHERE o.status = 'paid'
+GROUP BY u.id, u.name
+ORDER BY latest_paid_at DESC;
