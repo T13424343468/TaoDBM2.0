@@ -1206,6 +1206,10 @@ foreach ($s in $plan.steps) {
         # 云438修红（seg2 S20 实锤）：连接树右键菜单仍开着，停止键实体点击被菜单吃掉——点停前先发 {ESC} 关菜单再点
         [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
         Start-Sleep -Milliseconds 400
+        # 云445修红（seg2 S20 五红定谳）：点停按缓存屏幕坐标实体点击，但执行后焦点可能漂走（终端/菜单抢前台），
+        # 点击落在别的窗口上＝回执无从产生。点停前强制夺回前台（AttachThreadInput 同 #322 口径），坐标不变直点
+        Force-AppForeground 'stop-click' | Out-Null
+        Start-Sleep -Milliseconds 300
         [MouseNative]::Click($sx, $sy, $false, $false)
         Push-Evidence "$id stop-invoked"
         # 发现175拍板方案2（2026-11-28 老板令）：SQLite 驱动不支持中断运行中的命令——停止实效口径改为
