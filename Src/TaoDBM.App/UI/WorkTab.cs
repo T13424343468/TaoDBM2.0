@@ -151,7 +151,7 @@ public partial class WorkTab : Grid
     private readonly Border _errorBanner = new()
     {
         Visibility = Visibility.Collapsed,
-        Padding = new Thickness(10, 6, 10, 6),
+        Padding = new Thickness(12, 8, 12, 8),
         Margin = new Thickness(0, 0, 0, 4),
         CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
     };
@@ -306,7 +306,7 @@ public partial class WorkTab : Grid
         // 原型202：消息区收进下部页签容器（原第 6 行撤除），与结果/执行计划同区切换
 
         // 工具栏（B⑥：高频留一级，低频收「更多」分组菜单）
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Padding = new Thickness(10, 8, 10, 8) };
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Padding = new Thickness(12, 10, 12, 10) };
         bar.Children.Add(_dbBox);
         bar.Children.Add(_runBtn);
         bar.Children.Add(_stopBtn);
@@ -416,7 +416,7 @@ public partial class WorkTab : Grid
 
         _resultsHost.Padding = new Thickness(4);
         // 原型204：结果区顶部统计徽标行——总行数/列数/虚拟滚动（真实口径，随结果刷新）；结果宿主下移一行
-        var statsStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Padding = new Thickness(10, 4, 10, 4) };
+        var statsStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Padding = new Thickness(12, 6, 12, 6) };
         statsStrip.Children.Add(_statRows);
         statsStrip.Children.Add(_statCols);
         statsStrip.Children.Add(_statVirt);
@@ -436,6 +436,8 @@ public partial class WorkTab : Grid
             BorderBrush = Ant.Border,
             BorderThickness = new Thickness(1),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
+            // 视觉对齐批（2026-11-30）：消息区补釉面卡底（AntCard 资源，换肤时纵向釉面渐变）
+            Background = (Brush?)Application.Current.Resources["AntCard"],
         };
         // P1-01 错误横幅：浅红底＋Ant.Error 左边条，消息全文可选中，附「复制详情」
         _errorBanner.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0x1A, 0xB4, 0x55, 0x2E));
@@ -499,7 +501,7 @@ public partial class WorkTab : Grid
         {
             Child = _resultBar,
             Height = 26,
-            Background = Ant.Card,
+            Background = (Brush?)Application.Current.Resources["AntCard"],
             BorderBrush = Ant.Border,
             BorderThickness = new Thickness(0, 1, 0, 0),
         };
@@ -511,7 +513,7 @@ public partial class WorkTab : Grid
         var findBar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Padding = new Thickness(8, 4, 8, 4) };
         findBar.Children.Add(_findBox);
         findBar.Children.Add(_findHint);
-        var findHost = new Border { Child = findBar, Background = Ant.Card, BorderBrush = Ant.Border, BorderThickness = new Thickness(0, 1, 0, 1), Visibility = Visibility.Collapsed };
+        var findHost = new Border { Child = findBar, Background = (Brush?)Application.Current.Resources["AntCard"], BorderBrush = Ant.Border, BorderThickness = new Thickness(0, 1, 0, 1), Visibility = Visibility.Collapsed };
         Children.Add(findHost);
         SetRow(findHost, 4);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_findBox, "work-find-box");
@@ -1411,7 +1413,7 @@ public partial class WorkTab : Grid
         var border = new Border
         {
             Child = box,
-            Background = Ant.Card,
+            Background = (Brush?)Application.Current.Resources["AntCard"],
             BorderBrush = Ant.Border,
             BorderThickness = new Thickness(1),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
@@ -2030,7 +2032,7 @@ public partial class WorkTab : Grid
             var border = new Border
             {
                 Child = box,
-                Background = Ant.Card,
+                Background = (Brush?)Application.Current.Resources["AntCard"],
                 BorderBrush = Ant.Border,
                 BorderThickness = new Thickness(1),
                 CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
@@ -2670,7 +2672,7 @@ public partial class WorkTab : Grid
         var border = new Border
         {
             Child = lv,
-            Background = Ant.Card,
+            Background = (Brush?)Application.Current.Resources["AntCard"],
             BorderBrush = Ant.Border,
             BorderThickness = new Thickness(1),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
