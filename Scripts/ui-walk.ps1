@@ -54,6 +54,26 @@ function Click-ElMouse([System.Windows.Automation.AutomationElement]$el, [string
   $r = $el.Current.BoundingRectangle
   $tabRect = $null
   if ($r.IsEmpty) {
+    # 云437 修红（测试岗，seg3 S37/S39 实锤）：长面板折叠区下方按钮 UIA 有节点但矩形空（屏外未现形）——
+    # 沿 ControlView 祖先链找 ScrollViewer 滚到底部让按钮现形，再重读矩形
+    try {
+      $wkS = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+      $ancS = $wkS.GetParent($el)
+      $hopS = 0
+      while ($null -ne $ancS -and $hopS -lt 8) {
+        try {
+          $spat = $ancS.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+          $spat.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 100)
+          Start-Sleep -Milliseconds 800
+          $r = $el.Current.BoundingRectangle
+          if (-not $r.IsEmpty) { Push-Evidence "empty-rect-scroll-hit"; break }
+        } catch { }
+        $ancS = $wkS.GetParent($ancS)
+        $hopS++
+      }
+    } catch { }
+  }
+  if ($r.IsEmpty) {
     # 发现79：TabView 关闭钮仅悬停页签时渲染，UIA 树里有节点但 BoundingRectangle 为空（云343 S66a/S66e 十段同因定谇）——先悬停页签祖先中心让关闭钮现形，再重读矩形
     try {
       $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
@@ -418,6 +438,16 @@ function Escape-SendKeys([string]$s) {
   }
   return $sb.ToString()
 }
+function Test-MaskReadback([string]$v) {
+  # 云437 修红（测试岗，mssql S04d 实锤）：PasswordBox 回读 ValuePattern 返回 ● 掩码（非 null），
+  # 走「可回读但不一致＝真红」分支硬红——脚本注释自称「读不回（密码框类）不硬红」但掩码被当真值。
+  # 回读值全为 ● (U+25CF) 或 * 即判定掩码回读，按「不可校验」处理
+  if ([string]::IsNullOrEmpty($v)) { return $false }
+  $t = $v.Trim()
+  if ($t.Length -eq 0) { return $false }
+  foreach ($ch in $t.ToCharArray()) { if ($ch -ne [char]0x25CF -and $ch -ne '*') { return $false } }
+  return $true
+}
 function Set-TextValue([System.Windows.Automation.AutomationElement]$el, [string]$value) {
   $ok = $false
   try {
@@ -701,6 +731,25 @@ foreach ($s in $plan.steps) {
           Start-Sleep -Milliseconds 600
           $got = $null
           try { $got = ($el.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).Current.Value } catch { }
+          if (Test-MaskReadback $got) {
+            # 云437 修红（测试岗）：掩码回读（PasswordBox 类）＝不可校验，剪贴板法再置一次留账接受，不硬红
+            if ($readable) {
+              $readable = $false
+              Log "$id setvalue field mask-readback (password-like), clipboard-paste fallback once, accepted without verify"
+              try {
+                Set-Clipboard -Value $want
+                $el.SetFocus()
+                Start-Sleep -Milliseconds 300
+                [System.Windows.Forms.SendKeys]::SendWait("^a")
+                Start-Sleep -Milliseconds 150
+                [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
+                Start-Sleep -Milliseconds 150
+                [System.Windows.Forms.SendKeys]::SendWait("^v")
+                Start-Sleep -Milliseconds 600
+              } catch { }
+            }
+            break
+          }
           if ($null -eq $got) {
             # 首轮读不回＝字段不可回读（密码框类）：换剪贴板法再置一次，留账后接受（无法校验≠置失败）
             if ($readable) {
@@ -1011,7 +1060,17 @@ foreach ($s in $plan.steps) {
         if ($null -eq $el) { throw "mouse target not found" }
         $mode = 'left'
         if ($s.button) { $mode = $s.button }
-        Click-ElMouse $el $mode
+        # 云437 修红（测试岗）：clickOffset 偏移点击——网格数据行/表头 TextBlock UIA 不可见（seg2 S24/seg3 S27 实锤），
+        # 改对 work-results 元素矩形按偏移落点（dx/dy 相对元素左上角）；声明偏移时只按偏移点一次，不先点元素中心
+        if ($s.clickOffset) {
+          $orr = $el.Current.BoundingRectangle
+          if ($orr.IsEmpty) { throw "offset base has empty rect" }
+          $ox = [int]($orr.X + (Tpl ([double]$s.clickOffset.dx)))
+          $oy = [int]($orr.Y + (Tpl ([double]$s.clickOffset.dy)))
+          [MouseNative]::Click($ox, $oy, ($mode -eq 'right'), ($mode -eq 'double'))
+        } else {
+          Click-ElMouse $el $mode
+        }
         Start-Sleep -Seconds 2
         if ($s.shot) { Save-Shot (Tpl $s.shot) }
       }
@@ -1024,7 +1083,21 @@ foreach ($s in $plan.steps) {
         if ($null -eq $ed) { throw "work-editor not found" }
         try { $ed.SetFocus() } catch { }
         Start-Sleep -Milliseconds 400
-        if (-not (Set-TextValue $ed (Tpl $s.sql))) { throw "editor set value failed" }
+        # 云437 修红（测试岗，seg2 S20 实锤）：置文后不回读，编辑器实际内容被截断（只剩 SQL 尾段）→
+        # 语法错横幅→执行即败→_cancelable=false (WorkTab.cs:808)→点停走 stop-unsupported 分支无回执。
+        # 改置文后回读校验＋重试 3 轮（editor-set 同口径），读不回才放行交账本裁决
+        $wantSql = (Tpl $s.sql)
+        $setOk = $false
+        foreach ($setAttempt in 1..3) {
+          if (-not (Set-TextValue $ed $wantSql)) { Log "$id stop-query set attempt $setAttempt Set-TextValue failed"; Start-Sleep -Milliseconds 600; continue }
+          Start-Sleep -Milliseconds 600
+          $gotSql = Read-EditorTextSafe $ed $mainRoot
+          if ($null -eq $gotSql) { Log "$id stop-query editor unreadable, accept set and defer to ledger"; $setOk = $true; break }
+          if ($gotSql.Trim() -eq $wantSql.Trim()) { $setOk = $true; break }
+          Log "$id stop-query set verify retry $setAttempt (got-len=$($gotSql.Length) want-len=$($wantSql.Length))"
+          Push-Evidence "$id editor-set-mismatch"
+        }
+        if (-not $setOk) { throw "stop-query editor set verify failed (readback mismatch after retries)" }
         Start-Sleep -Milliseconds 600
         $run = Find-ElWait @{ automationId = 'work-run' } 6 $mainRoot
         if ($null -eq $run) { throw "work-run not found" }
@@ -1493,7 +1566,7 @@ foreach ($s in $plan.steps) {
         # 对话框还没出现就收工，弹出后无人再关。改为持续清扫窗：15 秒内每 0.8 秒扫一次，
         # 见框即关；连续 5 扫无框且已关过至少一个才收工，超时仍开则留红账注记
         $appPid = $script:proc.Id
-        $scanDeadline = (Get-Date).AddSeconds(15)
+        $scanDeadline = (Get-Date).AddSeconds(20)   # 云437 修红（测试岗）：冷机首启慢，15s→20s 扫满窗
         $closedCount = 0
         $quietScans = 0
         while ((Get-Date) -lt $scanDeadline) {
@@ -1515,7 +1588,8 @@ foreach ($s in $plan.steps) {
           if ($dlgHwnd -eq [IntPtr]::Zero) {
             $quietScans++
             if ($closedCount -gt 0 -and $quietScans -ge 8) { break }
-            if ($closedCount -eq 0 -and $quietScans -ge 8) { break }
+            # 云437 修红（测试岗，seg4a S65d/S66 实锤）：另存对话框冷机首启慢——原逻辑无框 8 扫（约 6.4s）即收工，
+            # 对话框后到无人关，模态挡住 S66 确认框链路（红场截图实锤另存框开着）。未关过任何框时不提前收工，扫满 deadline
             Start-Sleep -Milliseconds 800
             continue
           }

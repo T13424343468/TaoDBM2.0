@@ -363,8 +363,9 @@
       "id": "S60f",
       "feature": "批次一-复制入堆栈",
       "action": "press-keys",
-      "keys": "^c",
-      "critical": true
+      "keys": "^a^c",
+      "critical": true,
+      "note": "云437修红(测试岗)：焦点护栏点击会塌掉 S60e 的全选区，^c 复制空→不入栈 (WorkTab.EditorOps.cs:66)→堆栈空不弹层 (WorkTab.EditorOps.cs:224)；改同拍 ^a^c"
     },
     {
       "id": "S61",
@@ -481,11 +482,12 @@
       "id": "S63h",
       "feature": "P1-01 错误横幅-横幅消失",
       "action": "window-contains",
-      "value": "总耗时",
+      "value": "p1ok",
       "notContains": [
         "执行失败"
       ],
-      "critical": true
+      "critical": true,
+      "note": "云437修红(测试岗)：成功路径 SwitchLowerTab(0) 落回结果页签 (WorkTab.cs:985)，消息区折叠后「总耗时」文案 (WorkTab.cs:986) UIA 不可读；改断言 p1ok 且窗口无「执行失败」——横幅消失语义由 S63g applog「[错误横幅] 收起」(WorkTab.cs:186) 承担"
     },
     {
       "id": "S63z",
@@ -679,6 +681,14 @@
       "critical": true
     },
     {
+      "id": "S74b",
+      "feature": "P1-格1 补全-真键入触发自动弹层",
+      "action": "press-keys",
+      "keys": "{END}L",
+      "critical": true,
+      "note": "云437修红(测试岗)：editor-set 程序置文不触发自动弹层（WorkTab.cs:2564 _applying 挡住），Ctrl+Space 云机可能被 IME 截获——真键入词尾字母走「输入即弹」通道 (WorkTab.cs:2562-2572)，保证 S76 有锚点"
+    },
+    {
       "id": "S75",
       "feature": "P1-格1 补全-Ctrl+Space触发",
       "action": "press-keys",
@@ -798,10 +808,10 @@
       "id": "S86b",
       "feature": "P1-格16 权限-弹窗断言",
       "action": "window-contains",
-      "value": "用户与权限",
+      "value": "权限审计",
       "critical": true,
       "shot": "shot-p1-perm.png",
-      "note": "页签化改造：权限审计入页签，面板标题行为「用户与权限」（504 原型口径）"
+      "note": "云437修红(测试岗)：断言对齐实装页签头「权限审计」——MainWindow.xaml.cs:670 OpenPanelTab(\"权限审计\",...)；面板正文 UserPermissionDialog.cs:23 亦为「权限审计：…」"
     },
     {
       "id": "S86c",
