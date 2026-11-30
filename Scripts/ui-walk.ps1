@@ -513,6 +513,9 @@ function Set-EditorSqlRobust([System.Windows.Automation.AutomationElement]$ed, [
   # 云441 追修：回读改 Read-ElTextOwn 只读本元素（两页签并存时 root 重找会读到错页签）；
   # null 读回＝脚本不可验证，放行交账本裁决；读到错内容才硬红
   foreach ($attempt in 1..3) {
+    # 云469修红：置文前先 {ESC} 收补全浮层（真库十段追加签名同源，浮层吞键实锤）
+    try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
+    Start-Sleep -Milliseconds 300
     try { $ed.SetFocus() } catch { }
     Start-Sleep -Milliseconds 400
     if (-not (Set-TextValue $ed $want)) { Log "$id stop-query set attempt $attempt Set-TextValue failed, fall into retry" }
@@ -613,7 +616,7 @@ function Push-Evidence([string]$tag) {
     if (-not (Test-Path .git)) { return }
     Copy-Item ui-walk-log.txt ev-walklog.txt -Force -ErrorAction SilentlyContinue
     foreach ($lg in @('D:\TaoDBMData\TaoDBM\logs\taodbm.log', (Join-Path $env:LOCALAPPDATA 'TaoDBM\logs\taodbm.log'))) {
-      if (Test-Path $lg) { Get-Content $lg -Tail 60 | Set-Content ev-applog.txt -Encoding utf8; break }
+      if (Test-Path $lg) { Get-Content $lg -Tail 400 | Set-Content ev-applog.txt -Encoding utf8; break }
     }
     $amem = 0
     try { $script:proc.Refresh(); $amem = [int]($script:proc.WorkingSet64 / 1MB) } catch { }
@@ -1463,6 +1466,9 @@ foreach ($s in $plan.steps) {
         if ($s.sameTab) {
           # 发现72：sameTab 步（S63e 横幅收起链路）必须留在原页签——横幅在原页签上，新开页签成功执行后「[错误横幅] 收起」永不落账；清空后同空编辑器口径 SetValue（S63a 已验证可靠）
           Push-Evidence "$id same-tab clear"
+          # 云469修红：清空前先 {ESC} 收补全浮层（吞键实锤同上）
+          try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
+          Start-Sleep -Milliseconds 300
           try { $ed.SetFocus() } catch { }
           Start-Sleep -Milliseconds 300
           [System.Windows.Forms.SendKeys]::SendWait("^a")
@@ -1477,6 +1483,10 @@ foreach ($s in $plan.steps) {
         $want = (Tpl $s.sql)
         $done = $false
         foreach ($attempt in 1..3) {
+          # 云469修红（真库十段 S65a 实锤，追加签名同 S20 置文族）：置文全程补全浮层反复打开（applog [补全] 触发/打开
+          # 每 250ms 一轮实锤），浮层开着时 ^a/DEL/粘贴首字符被吞——每次置文前先 {ESC} 收浮层再动编辑器
+          try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
+          Start-Sleep -Milliseconds 300
           try { $ed.SetFocus() } catch { }
           Start-Sleep -Milliseconds 400
           # 发现79：Set-TextValue 失败（高负载下 SetFocus/SendKeys 抛异）不再即抛终止，落到回读校验+剪贴板重试尾部，3 次后交给收场裁决
@@ -1665,14 +1675,20 @@ foreach ($s in $plan.steps) {
         if ($s.value) { $neg = Tpl ([string]$s.value) }
         $confirm = '未保存的更改'
         if ($s.confirmDialog) { $confirm = Tpl ([string]$s.confirmDialog) }
-        $maxRounds = 6
+        $maxRounds = 10
         if ($s.maxRounds) { $maxRounds = [int]$s.maxRounds }
         $round = 0
         while ($round -lt $maxRounds) {
           $txt = Get-ScopeText $mainRoot
           if (-not $txt.Contains($neg)) { break }
           $round++
+          # 云469修红（真库六段排空 6 轮不空实锤）：逐轮留证带页签计数，不再静默跑完；
+          # 且每轮 ^w 前先 {ESC} 收补全浮层（浮层吞键会吃掉 ^w，点停族同源病根）
+          $dirtyCnt = ([regex]::Matches($txt, [regex]::Escape($neg))).Count
+          Push-Evidence "$id drain r=$round dirty=$dirtyCnt"
           Force-AppForeground "$id drain" | Out-Null; Start-Sleep -Milliseconds 250
+          try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
+          Start-Sleep -Milliseconds 300
           [System.Windows.Forms.SendKeys]::SendWait('^w')
           $dlg = $false
           $dlDlg = (Get-Date).AddSeconds(10)
@@ -1685,6 +1701,14 @@ foreach ($s in $plan.steps) {
             $btn = Find-ElWait @{ controlType = 'Button'; name = '不保存' } 6 (New-DlgScope)
             if ($null -eq $btn) { Push-Evidence "$id drain r=$round no-discard-btn" } else {
               if (-not (Invoke-El $btn)) { Push-Evidence "$id drain r=$round invoke-fail" }
+            }
+            # 云469修红：点完校验确认框真消失，没消失补点一次（防 UI 线程忙时 Invoke 静默不落）
+            Start-Sleep -Milliseconds 800
+            $t3 = Get-ScopeText $mainRoot
+            if ($t3.Contains($confirm)) {
+              $btn2 = Find-ElWait @{ controlType = 'Button'; name = '不保存' } 4 (New-DlgScope)
+              if ($null -ne $btn2) { [void](Invoke-El $btn2); Push-Evidence "$id drain r=$round re-invoke" }
+              Start-Sleep -Milliseconds 800
             }
           } else {
             Push-Evidence "$id drain r=$round no-confirm-dialog"
