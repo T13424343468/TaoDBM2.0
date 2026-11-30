@@ -86,6 +86,8 @@ public static class KanbanDialog
                 BorderThickness = new Thickness(1),
                 CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
                 Padding = new Thickness(12, 10, 12, 10),
+                // 对齐批：看板卡上釉面卡底（随主题换肤），与原型卡片质感一致
+                Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"],
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(box, $"KanbanCard_{pin.PinId}");   // 格19：卡片锚点
             pinsHost.Children.Add(box);

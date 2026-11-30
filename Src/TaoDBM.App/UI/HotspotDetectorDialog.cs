@@ -39,11 +39,20 @@ public static class HotspotDetectorDialog
         });
         panel.Children.Add(loadsBox);
         panel.Children.Add(analyzeBtn);
-        panel.Children.Add(new ScrollViewer
+        // 对齐批：检测结果区上釉面卡底（随主题换肤），与原型卡片质感一致
+        panel.Children.Add(new Border
         {
-            Content = report,
-            MaxHeight = 320,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Padding = new Thickness(10, 8, 10, 8),
+            CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
+            BorderThickness = new Thickness(1),
+            BorderBrush = Ant.Border,
+            Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"],
+            Child = new ScrollViewer
+            {
+                Content = report,
+                MaxHeight = 320,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            },
         });
         panel.Children.Add(status);
 
