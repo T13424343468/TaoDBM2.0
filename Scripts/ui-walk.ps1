@@ -618,10 +618,14 @@ function Push-Evidence([string]$tag) {
     foreach ($lg in @('D:\TaoDBMData\TaoDBM\logs\taodbm.log', (Join-Path $env:LOCALAPPDATA 'TaoDBM\logs\taodbm.log'))) {
       if (Test-Path $lg) { Get-Content $lg -Tail 400 | Set-Content ev-applog.txt -Encoding utf8; break }
     }
+    # 云470修红：真库段「未连接·树空」疑应用中途崩溃重启——crash.log 一并留证，掉线定性不再靠猜
+    foreach ($cl in @('D:\TaoDBMData\TaoDBM\crash.log', (Join-Path $env:LOCALAPPDATA 'TaoDBM\crash.log'))) {
+      if (Test-Path $cl) { Get-Content $cl -Tail 100 | Set-Content ev-crash.txt -Encoding utf8; break }
+    }
     $amem = 0
     try { $script:proc.Refresh(); $amem = [int]($script:proc.WorkingSet64 / 1MB) } catch { }
     "tag=$tag time=$(Get-Date -Format o) appMem=$amem MB" | Add-Content ev-meta.txt
-    git add ev-walklog.txt ev-applog.txt ev-meta.txt 2>$null
+    git add ev-walklog.txt ev-applog.txt ev-meta.txt ev-crash.txt 2>$null
     git add ev-shot-*.png 2>$null
     git -c user.email=ci@taodbm.local -c user.name=TaoDBM-CI commit -m "evi $tag" 2>$null | Out-Null
     # #154 定谁：矩阵作业共用 ui-smoke-evidence 时 --force 互相覆盖，MSSQL 现场被并跑作业顶掉（取证通道相撞）

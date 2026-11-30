@@ -2769,7 +2769,10 @@ public partial class WorkTab : Grid
     private void OpenCompletePopup()
     {
         CloseCompletePopup();
-        var lv = new ListView { SelectionMode = ListViewSelectionMode.Single, Height = 280, MaxWidth = 380 };
+        // 云470修红（真库 S65a/S20 置文族定谳）：浮层弹出即抢键盘焦点，后续字符被浮层吞掉
+        //（readback 实锤首字符丢失，applog [补全] 触发/打开每 250ms 一轮）——候选列表不接焦、
+        // 弹出后把焦点还给编辑器，键入全程留在编辑器，导航键仍走 OnCompleteKeyDown。
+        var lv = new ListView { SelectionMode = ListViewSelectionMode.Single, Height = 280, MaxWidth = 380, IsTabStop = false, AllowFocusOnInteraction = false };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(lv, "SqlCompleteList");
         FillCompleteItems(lv);
         lv.SelectedIndex = 0;
@@ -2815,6 +2818,8 @@ public partial class WorkTab : Grid
         _editor.LostFocus -= OnCompleteEditorLostFocus;
         _editor.LostFocus += OnCompleteEditorLostFocus;
         popup.IsOpen = true;
+        // 云470修红：弹出后焦点显式还给编辑器（浮层不接焦），键入不中断、浮层不因失焦闪开关
+        _editor.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
         _editor.KeyDown -= OnCompleteKeyDown;
         _editor.KeyDown += OnCompleteKeyDown;
         _editor.TextChanged -= OnCompleteTextChanged;
