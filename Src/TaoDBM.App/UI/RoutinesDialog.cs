@@ -141,8 +141,9 @@ public static class RoutinesDialog
         Grid.SetColumn(rightHost, 1);
         Grid.SetRow(bar, 0);
         grid.Children.Add(bar);
-        grid.Children.Add(leftHost);
-        grid.Children.Add(rightHost);
+        // 对齐批：左树与码区上釉面卡底（随主题换肤），与原型卡片质感一致
+        grid.Children.Add(new Border { Padding = new Thickness(8, 6, 8, 6), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = leftHost });
+        grid.Children.Add(new Border { Padding = new Thickness(8, 6, 8, 6), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = rightHost });
 
         // 弹窗改页签（2026-11-28 老板令）：内嵌页签承载，标题由页签头给出
 

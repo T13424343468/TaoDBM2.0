@@ -275,7 +275,8 @@ public class ConnectionDialog
         // 右侧留出滚动条带：浮层滚动条不再压在输入框右缘上（2026-11-03 真机截图反馈）
         // 批次六格2：窄窗断点——弹层 MinWidth 改 MaxWidth 约束，窄窗不横向溢出
         var panel = new StackPanel { Spacing = 10, MaxWidth = 520, Margin = new Thickness(0, 0, 12, 0) };
-        panel.Children.Add(_pivot);
+        // 对齐批：表单页签区上釉面卡底（随主题换肤），与原型卡片质感一致
+        panel.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = _pivot });
         panel.Children.Add(_hint);   // 页签下方共享提示条，校验失败切页签后提示仍可见
 
         var scroll = new ScrollViewer { Content = panel, MaxHeight = 480, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };

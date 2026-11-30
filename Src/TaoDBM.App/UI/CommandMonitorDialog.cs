@@ -74,11 +74,14 @@ public static class CommandMonitorDialog
 
         FillHistory();
         _ = FillRealtime();
+        // 对齐批：历史与实时两个清单上釉面卡底（随主题换肤），与原型卡片质感一致
         return new StackPanel { Spacing = 10, MinWidth = 620, Children = {
             chips,
             kw,
-            new TextBlock { Text = "本机历史（双击打开到查询窗口）", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub }, hist,
-            new TextBlock { Text = "库端实时（打开时快照）", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub }, realtime,
+            new TextBlock { Text = "本机历史（双击打开到查询窗口）", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub },
+            new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = hist },
+            new TextBlock { Text = "库端实时（打开时快照）", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub },
+            new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = realtime },
             status } };
     }
 }

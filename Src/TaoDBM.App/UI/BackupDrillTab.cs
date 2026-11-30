@@ -94,7 +94,8 @@ public class BackupDrillTab : Grid
         AddRow(_countsBox);
         AddRow(genRow);
         AddRow(runRow);
-        AddRow(_output);
+        // 对齐批：演练报告区上釉面卡底（随主题换肤），与原型卡片质感一致
+        AddRow(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = _output });
         AddRow(_status);
         _output.Text = supported
             ? "填备份文件路径与对账清单后点「开始演练」。演练只在临时副本/临时库上操作。"

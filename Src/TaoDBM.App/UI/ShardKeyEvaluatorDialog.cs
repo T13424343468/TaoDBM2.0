@@ -77,12 +77,8 @@ public static class ShardKeyEvaluatorDialog
         panel.Children.Add(sampleRow);
         panel.Children.Add(hashRow);
         panel.Children.Add(rangeRow);
-        panel.Children.Add(new ScrollViewer
-        {
-            Content = report,
-            MaxHeight = 300,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-        });
+        // 对齐批：评估报告区上釉面卡底（随主题换肤），与原型卡片质感一致
+        panel.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = new ScrollViewer { Content = report, MaxHeight = 300, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
         panel.Children.Add(status);
 
         return panel;

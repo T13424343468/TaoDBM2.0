@@ -276,7 +276,8 @@ public static class UserPermissionDialog
         topRow.Children.Add(passwdBtn);
         panel.Children.Add(topRow);
         panel.Children.Add(new TextBlock { Text = "权限矩阵", FontSize = AntTokens.FontBody, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        panel.Children.Add(matrixScroll);
+        // 对齐批：权限矩阵区上釉面卡底（随主题换肤），与原型卡片质感一致
+        panel.Children.Add(new Border { Padding = new Thickness(8, 6, 8, 6), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = matrixScroll });
         panel.Children.Add(riskBox);
         panel.Children.Add(status);
 

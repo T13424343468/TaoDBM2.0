@@ -192,7 +192,8 @@ public static class DeploymentWizardDialog
             catch (Exception ex) { Fail("探活", ex); }
         };
         step4.Children.Add(btn4);
-        step4.Children.Add(probeText);
+        // 对齐批：探活状态区上釉面卡底（随主题换肤），与原型卡片质感一致
+        step4.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = probeText });
 
         // ---- 步骤 ⑤：上线 ----
         var step5 = new StackPanel { Spacing = 8 };

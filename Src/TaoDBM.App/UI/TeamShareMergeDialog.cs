@@ -86,7 +86,8 @@ public static class TeamShareMergeDialog
         panel.Children.Add(localBox);
         panel.Children.Add(remoteBox);
         panel.Children.Add(row);
-        panel.Children.Add(new ScrollViewer { Content = report, MaxHeight = 240, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        // 对齐批：合并报告区上釉面卡底（随主题换肤），与原型卡片质感一致
+        panel.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = new ScrollViewer { Content = report, MaxHeight = 240, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
         panel.Children.Add(status);
 
         return panel;

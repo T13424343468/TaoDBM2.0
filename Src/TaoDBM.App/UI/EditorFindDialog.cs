@@ -39,7 +39,8 @@ public static class EditorFindDialog
         panel.Children.Add(replBox);
         panel.Children.Add(optRow);
         panel.Children.Add(btnRow);
-        panel.Children.Add(preview);
+        // 对齐批：命中预览区上釉面卡底（随主题换肤），与原型卡片质感一致
+        panel.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = preview });
 
         var dlg = new ContentDialog
         {

@@ -190,7 +190,8 @@ public static class SettingsDialog
         lookPanel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { editorFontBox, editorSizeBox } });
         lookPanel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { gridFontBox, gridSizeBox } });
         lookPanel.Children.Add(new TextBlock { Text = "改完保存后，新开的查询页签与数据网格按新字体显示。", Foreground = Ant.TextSub, FontSize = AntTokens.FontMinor, TextWrapping = TextWrapping.Wrap });
-        lookPanel.Children.Add(fontPreview);
+        // 对齐批：字体预览区上釉面卡底（随主题换肤），与原型卡片质感一致
+        lookPanel.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = fontPreview });
         lookPanel.Children.Add(themeLink);
         lookPanel.Children.Add(themeHint);
         var lookScroll = new ScrollViewer

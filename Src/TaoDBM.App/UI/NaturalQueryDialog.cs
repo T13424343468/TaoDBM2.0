@@ -141,7 +141,8 @@ public static class NaturalQueryDialog
         btnRow.Children.Add(openBtn);
         btnRow.Children.Add(runBtn);
         panel.Children.Add(btnRow);
-        panel.Children.Add(resultHost);
+        // 对齐批：结果区上釉面卡底（随主题换肤），与原型卡片质感一致
+        panel.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = resultHost });
 
         return new ScrollViewer { Content = panel, MaxHeight = 620, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }

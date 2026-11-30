@@ -57,7 +57,8 @@ public static class MaskPreviewDialog
         row1.Children.Add(limitBox);
         row1.Children.Add(runBtn);
         panel.Children.Add(row1);
-        panel.Children.Add(output);
+        // 对齐批：脱敏预览区上釉面卡底（随主题换肤），与原型卡片质感一致
+        panel.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = output });
         panel.Children.Add(status);
 
         return panel;

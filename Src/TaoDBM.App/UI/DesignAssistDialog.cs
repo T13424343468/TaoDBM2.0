@@ -86,6 +86,8 @@ public static class DesignAssistDialog
         panel.Children.Add(formRow);
         panel.Children.Add(lineageBox);
         panel.Children.Add(lineageRow);
+        // 对齐批：助手报告区上釉面卡底（随主题换肤），与原型卡片质感一致
+        panel.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = report });
 
         // 格15：上下文预填——表名进表单（自动生成），结果快照进图表输入；状态行标注可修改。
         string ctxNote = "";
