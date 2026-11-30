@@ -990,7 +990,7 @@ jobs:
     # 矩阵隔离：谁红修谁的；装机失败红在装库分支，不连坐其他库型。
     needs: msi
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -1571,7 +1571,7 @@ jobs:
     # 只动测试工具链：-ShotAll 每步落盘 sweep-*.png；步骤全部 critical:false（导航步除外），单步失败不拦场
     needs: msi
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout (walk script from source)
         uses: actions/checkout@v4

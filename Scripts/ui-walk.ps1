@@ -1222,7 +1222,13 @@ foreach ($s in $plan.steps) {
         # 并缓存屏幕坐标（按钮常驻工具栏仅禁用态，矩形稳定），执行后按坐标实体点击，忙窗零 UIA；
         # 断言读账 tail-60 扩到 tail-400（设计助手逐格刷屏已删，双保险防执行账被挤出窗）。
         $ed = Find-ElWait @{ automationId = 'work-editor' } 15 $mainRoot
-        if ($null -eq $ed) { throw "work-editor not found" }
+        if ($null -eq $ed) {
+          # 云483修红（S74 同族口径）：编辑器不在场先开新查询页签自愈，不再直接红
+          Push-Evidence "$id editor-missing, fresh tab recover"
+          $fresh = Open-FreshQueryTab $mainRoot
+          if ($null -ne $fresh) { $ed = $fresh } else { $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot }
+          if ($null -eq $ed) { throw "work-editor not found" }
+        }
         try { $ed.SetFocus() } catch { }
         Start-Sleep -Milliseconds 400
         # 云437 修红（测试岗，seg2 S20 实锤）：置文后不回读，编辑器实际内容被截断（只剩 SQL 尾段）→
@@ -1241,10 +1247,14 @@ foreach ($s in $plan.steps) {
         $wantSql = (Tpl $s.sql)
         $null = Set-EditorSqlRobust $ed $wantSql $mainRoot $id
         Start-Sleep -Milliseconds 600
+        # 云483插桩（run46499599756 seg2 定谳）：S20 日志止于置文完成、无 step-fail 落账＝进程级死亡，
+        # 在 UIA 调用间逐点留痕，下轮死亡一眼定位到行
+        Log "$id stop-query editor set done, locating run/stop buttons"
         $run = Find-ElWait @{ automationId = 'work-run' } 6 $mainRoot
         if ($null -eq $run) { throw "work-run not found" }
         $stop = Find-ElWait @{ automationId = 'work-stop' } 6 $mainRoot
         if ($null -eq $stop) { throw "work-stop not found" }
+        Log "$id stop-query buttons located, caching stop rect"
         $sr = $stop.Current.BoundingRectangle
         if ($sr.IsEmpty) { throw "work-stop empty rect" }
         $sx = [int]($sr.X + $sr.Width / 2)
@@ -1489,7 +1499,14 @@ foreach ($s in $plan.steps) {
         $done = $false
         foreach ($attempt in 1..4) {
           $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
-          if ($null -eq $ed) { throw "work-editor not found" }
+          if ($null -eq $ed) {
+            # 云483修红（run46499599756 S74 全族实锤）：S73 收场后查询页签已关、编辑器不在场——
+            # 先开新查询页签自愈再置文（S74b 恢复路径同法已证可过），不再直接红
+            Push-Evidence "$id editor-missing, fresh tab recover"
+            $fresh = Open-FreshQueryTab $mainRoot
+            if ($null -ne $fresh) { $ed = $fresh } else { $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot }
+            if ($null -eq $ed) { throw "work-editor not found" }
+          }
           try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }   # 收补全浮层（若开）
           Start-Sleep -Milliseconds 300
           Force-AppForeground "$id editor-set" | Out-Null

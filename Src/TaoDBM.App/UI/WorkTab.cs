@@ -2678,6 +2678,7 @@ public partial class WorkTab : Grid
     private readonly Dictionary<string, (List<string> Cols, DateTimeOffset At)> _colCache = new();   // ㉔：别名/表名字段缓存
     private readonly HashSet<string> _colLoading = new();
     private bool _inserting;   // ㉔：补全插入中，挡住自动弹出（插入走 GetRange 定点编辑，保撤销）
+    private string? _completeLastLoggedWord;   // 云483降频：同词根零候选连发只记首行，防刷屏冲走落账锚
     // 格7：流式导出进度与取消
     private TextBlock? _exportProgressText;
     private CancellationTokenSource? _exportCts;
@@ -2688,13 +2689,22 @@ public partial class WorkTab : Grid
     {
         // 云444修红（S76 定谳用）：三条触发路径 applog 零新增行——ShowComplete 内任何异常被
         // UnhandledException（e.Handled=true，写 crash.log 不进 applog）吞成「无日志无弹层应用不死」。
-        // 入口/无候选/异常全落账，下一轮定点跑即定谳；定谳后可降频
+        // 入口/无候选/异常全落账，下一轮定点跑即定谳。
+        // 云483降频（run46499599756 定谳）：零候选轮询触发每 250ms 一行，把 [错误横幅] 等落账锚
+        // 冲出走查 tail 读取窗（S63c/S63g 全族假红实锤：S63d 横幅可见、S63h 横幅消失均过，产品行为无恙）。
+        // 改同词根连发只记首行、有候选必记；弹层真打开仍必账（[补全] 打开行不动）。
         try
         {
             int caret = _editor.Document?.Selection?.StartPosition ?? 0;
             var candidates = ComputeCandidates(EditorText, caret, out int start, out string word);
-            AppLog.Write($"[补全] 触发 词={word} caret={caret} 候选={(candidates is null ? "装载中" : candidates.Count.ToString())}");
-            if (candidates is null || candidates.Count == 0) { CloseCompletePopup(); return; }
+            bool zeroCand = candidates is null || candidates.Count == 0;
+            bool popupOpen = _completePopup?.IsOpen == true;
+            if (!zeroCand || popupOpen || !string.Equals(word, _completeLastLoggedWord, StringComparison.Ordinal))
+            {
+                AppLog.Write($"[补全] 触发 词={word} caret={caret} 候选={(candidates is null ? "装载中" : candidates.Count.ToString())}");
+                _completeLastLoggedWord = word;
+            }
+            if (zeroCand) { CloseCompletePopup(); return; }
             _completeStart = start;
             _completeAll = candidates;
             OpenCompletePopup();
