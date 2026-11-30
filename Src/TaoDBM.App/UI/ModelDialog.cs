@@ -128,6 +128,8 @@ public static class ModelDialog
             BorderThickness = new Thickness(1),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
             Height = 560,
+            // 对齐批：模型图画布容器上釉面卡底（随主题换肤），与原型卡片质感一致
+            Background = (Brush?)Application.Current.Resources["AntCard"],
         });
 
         return panel;

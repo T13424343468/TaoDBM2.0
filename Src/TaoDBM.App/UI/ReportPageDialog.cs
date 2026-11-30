@@ -124,6 +124,8 @@ public static class ReportPageDialog
                 CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
                 Padding = new Thickness(12, 10, 12, 10),
                 Margin = new Thickness(0, 0, col == 0 ? 6 : 0, 8),
+                // 对齐批：报表卡上釉面卡底（随主题换肤），与原型卡片质感一致
+                Background = (Brush?)Application.Current.Resources["AntCard"],
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(box, $"ReportCard_{card.CardId}");
             Grid.SetRow(box, row);
