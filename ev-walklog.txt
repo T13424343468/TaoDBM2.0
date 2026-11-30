@@ -1,153 +1,154 @@
 probe quiet-watch start (10s, no UIA)
 probe quiet-watch done
-shot shot-01-start.png 47282 bytes
-coverage: 30 named elements in main window
-shot ux-u000-evidence.png 47282 bytes
-shot sweep-U000.png 47287 bytes
+shot shot-01-start.png 48218 bytes
+coverage: 31 named elements in main window
+shot ux-u000-evidence.png 48218 bytes
+shot sweep-U000.png 48199 bytes
 coverage-func U000 巡检-主窗口初始态（欢迎页） => pass
-shot sweep-U001.png 63226 bytes
+shot sweep-U001.png 64013 bytes
 coverage-func U001 巡检-新建连接对话框 => pass
-shot sweep-U002.png 63434 bytes
+shot sweep-U002.png 64220 bytes
 coverage-func U002 巡检-连接对话框引擎切换MySQL => pass
-shot sweep-U003.png 63551 bytes
+shot sweep-U003.png 64334 bytes
 coverage-func U003 巡检-连接对话框引擎切换PostgreSQL => pass
-shot sweep-U004.png 63451 bytes
+shot sweep-U004.png 64257 bytes
 coverage-func U004 巡检-连接对话框引擎切换SQLServer => pass
-shot sweep-U005.png 63521 bytes
+shot sweep-U005.png 64326 bytes
 coverage-func U005 巡检-连接对话框引擎切换MongoDB => pass
-shot sweep-U006.png 63336 bytes
+shot sweep-U006.png 64139 bytes
 coverage-func U006 巡检-连接对话框引擎切换Redis => pass
-shot sweep-U007.png 47820 bytes
+shot sweep-U007.png 48713 bytes
 coverage-func U007 巡检-连接对话框收场 => pass
-shot sweep-U007a.png 63220 bytes
+shot sweep-U007a.png 63998 bytes
 coverage-func U007a 巡检-新建连接对话框（建连） => pass
-shot sweep-U007b.png 65538 bytes
+shot sweep-U007b.png 66548 bytes
 coverage-func U007b 巡检-连接选择SQLite引擎 => pass
-shot sweep-U007c.png 65105 bytes
+shot sweep-U007c.png 66126 bytes
 coverage-func U007c 巡检-连接填写名称 => pass
-shot sweep-U007d.png 67093 bytes
+shot sweep-U007d.png 68068 bytes
 coverage-func U007d 巡检-连接填写数据库文件 => pass
-shot sweep-U007e.png 48620 bytes
+shot sweep-U007e.png 49507 bytes
 coverage-func U007e 巡检-连接保存 => pass
-shot sweep-U010.png 48373 bytes
+shot sweep-U010.png 49249 bytes
 coverage-func U010 巡检-展开连接 => pass
-shot sweep-U011.png 57604 bytes
+shot sweep-U011.png 58536 bytes
 coverage-func U011 巡检-展开数据库 => pass
-shot sweep-U012.png 61867 bytes
+shot sweep-U012.png 62983 bytes
 coverage-func U012 巡检-选中表节点 => pass
-shot sweep-U013.png 65016 bytes
+shot sweep-U013.png 66060 bytes
 coverage-func U013 巡检-查看数据页签 => pass
-shot ux-u014-evidence.png 65016 bytes
-shot sweep-U014.png 65054 bytes
+shot ux-u014-evidence.png 66060 bytes
+shot sweep-U014.png 66056 bytes
 coverage-func U014 巡检-表数据页签工具栏 => pass
-shot sweep-U014a.png 65058 bytes
+shot sweep-U014a.png 66061 bytes
 coverage-func U014a 巡检-数据网格右键打开菜单 => pass
 step U014b 巡检-就地编辑打开行编辑器 => miss : menu item not found: ✎ 就地编辑
 coverage-func U014b 巡检-就地编辑打开行编辑器 => miss
-shot ux-u014c-evidence.png 65058 bytes
-shot sweep-U014c.png 65064 bytes
+shot ux-u014c-evidence.png 66061 bytes
+shot sweep-U014c.png 66062 bytes
 coverage-func U014c 巡检-行编辑器弹窗留证 => pass
 step U014d 巡检-编辑大字段按钮 => miss : target not found
 coverage-func U014d 巡检-编辑大字段按钮 => miss
-shot ux-u014e-evidence.png 65062 bytes
-shot sweep-U014e.png 65062 bytes
+shot ux-u014e-evidence.png 66055 bytes
+shot sweep-U014e.png 66055 bytes
 coverage-func U014e 巡检-BLOB编辑器弹窗留证 => pass
-shot sweep-U014f.png 65072 bytes
+shot sweep-U014f.png 66068 bytes
 coverage-func U014f 巡检-BLOB编辑器收场 => pass
-shot sweep-U014g.png 65072 bytes
+shot sweep-U014g.png 66068 bytes
 coverage-func U014g 巡检-行编辑器收场 => pass
-shot sweep-U015.png 59851 bytes
+shot sweep-U015.png 60863 bytes
 coverage-func U015 巡检-表结构按钮 => pass
-shot sweep-U016.png 59780 bytes
+shot sweep-U016.png 60781 bytes
 coverage-func U016 巡检-表结构收场 => pass
-shot sweep-U017a.png 64976 bytes
+shot sweep-U017a.png 66004 bytes
 coverage-func U017a 巡检-更多菜单展开（B⑥ 低频收组） => pass
-shot sweep-U017.png 67542 bytes
+shot sweep-U017.png 68503 bytes
 coverage-func U017 巡检-表单视图按钮 => pass
-shot sweep-U018.png 67503 bytes
+shot sweep-U018.png 68484 bytes
 coverage-func U018 巡检-表单视图收场 => pass
 step U019 巡检-拟真数据按钮 => miss : target not found
 coverage-func U019 巡检-拟真数据按钮 => miss
-shot sweep-U020.png 67503 bytes
+shot sweep-U020.png 68452 bytes
 coverage-func U020 巡检-拟真数据收场 => pass
-shot sweep-U021a.png 73113 bytes
+shot sweep-U021a.png 74102 bytes
 coverage-func U021a 巡检-更多菜单展开（B⑥ 低频收组） => pass
-shot sweep-U021.png 67535 bytes
+shot sweep-U021.png 68501 bytes
 coverage-func U021 巡检-粘贴数据按钮 => pass
-shot sweep-U022.png 67504 bytes
+shot sweep-U022.png 68471 bytes
 coverage-func U022 巡检-粘贴数据收场 => pass
-shot sweep-U023.png 79968 bytes
+shot sweep-U023.png 80858 bytes
 coverage-func U023 巡检-表设计器（列） => pass
-shot sweep-U024.png 79956 bytes
+shot sweep-U024.png 80844 bytes
 coverage-func U024 巡检-表设计器收场 => pass
-shot sweep-U030.png 57183 bytes
+shot sweep-U030.png 58246 bytes
 coverage-func U030 巡检-新建查询页签 => pass
-shot ux-u031-evidence.png 57183 bytes
-shot sweep-U031.png 57156 bytes
+shot ux-u031-evidence.png 58246 bytes
+shot sweep-U031.png 58250 bytes
 coverage-func U031 巡检-查询页工具栏全貌 => pass
-shot sweep-U032open.png 61446 bytes
+shot sweep-U032open.png 62560 bytes
 coverage-func U032open 巡检-导出菜单展开（D⑤ 收一个菜单） => pass
-shot sweep-U032.png 56419 bytes
+shot sweep-U032.png 57390 bytes
 coverage-func U032 巡检-导出CSV按钮 => pass
-shot sweep-U033.png 56436 bytes
+shot sweep-U033.png 57382 bytes
 coverage-func U033 巡检-导出CSV收场 => pass
-shot sweep-U034a.png 61171 bytes
+shot sweep-U034a.png 62262 bytes
 coverage-func U034a 巡检-更多菜单展开（B⑥ 低频收组） => pass
-shot sweep-U034open.png 61464 bytes
+shot sweep-U034open.png 62553 bytes
 coverage-func U034open 巡检-导出菜单展开（D⑤ 收一个菜单） => pass
-shot sweep-U034.png 56436 bytes
+shot sweep-U034.png 57382 bytes
 coverage-func U034 巡检-导出INSERT按钮 => pass
-shot sweep-U035.png 56424 bytes
+shot sweep-U035.png 57382 bytes
 coverage-func U035 巡检-导出INSERT收场 => pass
-shot sweep-U036.png 61450 bytes
+shot sweep-U036.png 62552 bytes
 coverage-func U036 巡检-导出更多菜单 => pass
-shot sweep-U037.png 56424 bytes
+shot sweep-U037.png 57382 bytes
 coverage-func U037 巡检-导出更多收场 => pass
-shot sweep-U038a.png 61169 bytes
+shot sweep-U038a.png 62271 bytes
 coverage-func U038a 巡检-更多菜单展开（B⑥ 低频收组） => pass
-shot sweep-U038.png 69733 bytes
+shot sweep-U038.png 70710 bytes
 coverage-func U038 巡检-查询收藏 => pass
-shot sweep-U039.png 56435 bytes
+shot sweep-U039.png 57391 bytes
 coverage-func U039 巡检-收藏收场 => pass
-shot sweep-U040a.png 61172 bytes
+shot sweep-U040a.png 62253 bytes
 coverage-func U040a 巡检-更多菜单展开（B⑥ 低频收组） => pass
-shot sweep-U040.png 69914 bytes
+shot sweep-U040.png 70858 bytes
 coverage-func U040 巡检-查询历史 => pass
-shot sweep-U041.png 56432 bytes
+shot sweep-U041.png 57374 bytes
 coverage-func U041 巡检-历史收场 => pass
-shot sweep-U042a.png 61164 bytes
+shot sweep-U042a.png 62267 bytes
 coverage-func U042a 巡检-更多菜单展开（B⑥ 低频收组） => pass
-shot sweep-U042.png 56432 bytes
+shot sweep-U042.png 57387 bytes
 coverage-func U042 巡检-报表 => pass
-shot sweep-U043.png 56434 bytes
+shot sweep-U043.png 57387 bytes
 coverage-func U043 巡检-报表收场 => pass
 step U044 巡检-设计辅助 => miss : target not found
 coverage-func U044 巡检-设计辅助 => miss
-shot sweep-U045.png 56448 bytes
+shot sweep-U045.png 57385 bytes
 coverage-func U045 巡检-设计辅助收场 => pass
-shot sweep-U045a.png 64571 bytes
+shot sweep-U045a.png 65582 bytes
 coverage-func U045a 巡检-执行查询填充结果网格 => pass
-shot ux-u045b-evidence.png 64571 bytes
-shot sweep-U045b.png 64553 bytes
+shot ux-u045b-evidence.png 65582 bytes
+shot sweep-U045b.png 65582 bytes
 coverage-func U045b 巡检-结果网格就绪留证 => pass
-shot sweep-U046a.png 76164 bytes
+shot sweep-U046a.png 77126 bytes
 coverage-func U046a 巡检-编辑器右键打开菜单 => pass
-shot sweep-U046.png 64814 bytes
+shot sweep-U046.png 65836 bytes
 coverage-func U046 巡检-编辑器右键菜单 => pass
-shot sweep-U047.png 64822 bytes
+shot sweep-U047.png 65850 bytes
 coverage-func U047 巡检-右键菜单收场 => pass
-shot sweep-U047a.png 76337 bytes
+shot sweep-U047a.png 77291 bytes
 coverage-func U047a 巡检-编辑器右键再开菜单 => pass
-shot sweep-U047b.png 76610 bytes
+shot sweep-U047b.png 77540 bytes
 coverage-func U047b 巡检-查找替换对话框 => pass
-shot sweep-U047c.png 64794 bytes
+shot sweep-U047c.png 65849 bytes
 coverage-func U047c 巡检-查找替换收场 => pass
-shot sweep-U046b.png 64794 bytes
+shot sweep-U046b.png 65849 bytes
 coverage-func U046b 巡检-结果网格右键打开菜单 => pass
 step U046c 巡检-结果网格右键菜单 => miss : menu item not found: { } 复制为 JSON
 coverage-func U046c 巡检-结果网格右键菜单 => miss
-shot sweep-U046d.png 64819 bytes
+shot sweep-U046d.png 65836 bytes
 coverage-func U046d 巡检-结果网格右键收场 => pass
-shot tour-conn-01.png 48771 bytes
-shot tour-conn-02.png 47835 bytes
-shot tour-conn-03.png 49818 bytes
+shot tour-conn-01.png 49724 bytes
+shot tour-conn-02.png 48818 bytes
+shot tour-conn-03.png 50796 bytes
+shot tour-conn-04.png 47932 bytes
