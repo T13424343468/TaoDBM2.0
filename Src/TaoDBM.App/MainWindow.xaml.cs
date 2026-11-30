@@ -33,6 +33,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<TreeViewNode, NodeInfo> _nodeMap = new();
     /// <summary>打开着的工作标签（会话保存用；欢迎页不在内）。</summary>
     private readonly Dictionary<TabViewItem, UI.WorkTab> _workTabs = new();
+    private readonly HashSet<TabViewItem> _panelTabs = new();   // 页签化对账批：面板页签登记，重复打开同名面板复用不堆叠
 
     /// <summary>版本号来自程序集版本，让「装的是哪版」一眼可见（窗口标题与顶栏同源）。</summary>
     private static string VersionLabel()
@@ -1195,12 +1196,23 @@ public partial class MainWindow : Window
         WorkTabs.SelectedItem = tab;
     }
 
-    /// <summary>2026-11-28 老板令：工具面板一律内嵌主窗口页签（弹窗只留确认类）——统一打开助手，照 OpenBackupDrillTab 口径。</summary>
+    /// <summary>2026-11-28 老板令：工具面板一律内嵌主窗口页签（弹窗只留确认类）——统一打开助手，照 OpenBackupDrillTab 口径。
+    /// 页签化对账批：同名面板页签复用不堆叠——重复打开同一对象时替换内容并置前，页签数量不随反复打开膨胀。</summary>
     public void OpenPanelTab(string header, Func<FrameworkElement> build)
     {
+        var existing = WorkTabs.TabItems.OfType<TabViewItem>()
+            .FirstOrDefault(t => _panelTabs.Contains(t) && (t.Header as string) == header);
+        if (existing is not null)
+        {
+            existing.Content = build();   // 重建内容取最新数据，旧内容随引用释放
+            WorkTabs.SelectedItem = existing;
+            SaveSession();
+            return;
+        }
         var tab = new TabViewItem { Header = header };
         tab.Content = build();
         WorkTabs.TabItems.Add(tab);
+        _panelTabs.Add(tab);
         SaveSession();
         WorkTabs.SelectedItem = tab;
     }
@@ -1209,7 +1221,7 @@ public partial class MainWindow : Window
     public void ClosePanelTab(FrameworkElement content)
     {
         var tabs = WorkTabs.TabItems.OfType<TabViewItem>().Where(t => ReferenceEquals(t.Content, content)).ToList();
-        foreach (var tab in tabs) WorkTabs.TabItems.Remove(tab);
+        foreach (var tab in tabs) { WorkTabs.TabItems.Remove(tab); _panelTabs.Remove(tab); }   // 页签化对账批：收口即销册
         if (tabs.Count > 0) SaveSession();
     }
 
@@ -1408,6 +1420,7 @@ public partial class MainWindow : Window
             return;
         }
         tabView.TabItems.Remove(tab);
+        _panelTabs.Remove(tab);   // 页签化对账批：面板页签关闭即销册
         if (_workTabs.Remove(tab)) SaveSession();
     }
 
