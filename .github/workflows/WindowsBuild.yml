@@ -997,11 +997,13 @@ jobs:
         db: [mysql, mssql]
         seg:
           - { name: a, skip: "S10,S11,S12,S13,S14,S15,S16,S17,S18,S19" }  # S01-S09 建连接+对象树
-          - { name: b, skip: "S06,S07,S08,S09,S15,S16,S17,S18,S19" }      # S01-S05 前缀 + S10-S14 SQL真执行
-          - { name: c1, skip: "S06,S07,S08,S09,S13,S14,S17,S18,S19" }     # S01-S05+S10-S12 前缀 + S15-S16
+          # 云472定谳：b/c1/c2a/c2b 跳过 S06-S09（树不展开）却仍跑 S68-S72 表设计器链（tree-context 依赖树），
+          # 必红「tree item not found」＋「0 已连接」——此前误判连接掉线。表设计器链只留在 seg a（建连接+展开树）。
+          - { name: b, skip: "S06,S07,S08,S09,S15,S16,S17,S18,S19,S68,S69,S70,S71,S72" }      # S01-S05 前缀 + S10-S14 SQL真执行
+          - { name: c1, skip: "S06,S07,S08,S09,S13,S14,S17,S18,S19,S68,S69,S70,S71,S72" }     # S01-S05+S10-S12 前缀 + S15-S16
           # #219 定谳: c2 十一步走查超 ~6min 回收窗, 双库同死; 拆 c2a(导出)/c2b(尾页)
-          - { name: c2a, skip: "S06,S07,S08,S09,S13,S14,S15,S16,S18,S19" }  # S01-S05 前缀 + S10-S12 编辑器 + S17 导出
-          - { name: c2b, skip: "S06,S07,S08,S09,S10,S11,S12,S13,S14,S15,S16,S17" }  # S01-S05 前缀 + S18-S19 尾页
+          - { name: c2a, skip: "S06,S07,S08,S09,S13,S14,S15,S16,S18,S19,S68,S69,S70,S71,S72" }  # S01-S05 前缀 + S10-S12 编辑器 + S17 导出
+          - { name: c2b, skip: "S06,S07,S08,S09,S10,S11,S12,S13,S14,S15,S16,S17,S68,S69,S70,S71,S72" }  # S01-S05 前缀 + S18-S19 尾页
     steps:
       - name: Checkout (walk script from source)
         uses: actions/checkout@v4
