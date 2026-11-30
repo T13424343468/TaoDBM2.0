@@ -29,6 +29,7 @@ public partial class MainWindow
             var wt = new UI.WorkTab(this, info.Provider, db, "", UI.WorkMode.Query, sql);
             wt.SourceFile = Path.GetFullPath(path);
             tab.Content = wt;
+            AttachTabContextMenu(tab);   // 页签化对账批：页签右键菜单
             WorkTabs.TabItems.Add(tab);
             _workTabs[tab] = wt;
             WireDirtyHeader(tab, wt);

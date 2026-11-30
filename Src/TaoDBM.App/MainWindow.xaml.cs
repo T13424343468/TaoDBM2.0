@@ -1181,6 +1181,7 @@ public partial class MainWindow : Window
     {
         var tab = new TabViewItem { Header = table == null ? $"新建表 · {db}" : $"设计 · {table}" };
         tab.Content = new UI.TableDesignerTab(this, prov, db, table, existing);
+        AttachTabContextMenu(tab);   // 页签化对账批：页签右键菜单
         WorkTabs.TabItems.Add(tab);
         SaveSession();
         WorkTabs.SelectedItem = tab;
@@ -1191,6 +1192,7 @@ public partial class MainWindow : Window
     {
         var tab = new TabViewItem { Header = $"备份演练 · {(info.Db.Length > 0 ? info.Db : info.Profile.Database)}" };
         tab.Content = new UI.BackupDrillTab(this, info);
+        AttachTabContextMenu(tab);   // 页签化对账批：页签右键菜单
         WorkTabs.TabItems.Add(tab);
         SaveSession();
         WorkTabs.SelectedItem = tab;
@@ -1211,6 +1213,7 @@ public partial class MainWindow : Window
         }
         var tab = new TabViewItem { Header = header };
         tab.Content = build();
+        AttachTabContextMenu(tab);   // 页签化对账批：页签右键菜单
         WorkTabs.TabItems.Add(tab);
         _panelTabs.Add(tab);
         SaveSession();
@@ -1299,6 +1302,7 @@ public partial class MainWindow : Window
             var wt = new UI.WorkTab(this, info.Provider!, db, info.Kind == NodeKind.Table ? info.Name : "", UI.WorkMode.Query, hint.Length > 0 ? hint : initialSql);
             Core.AppLog.Write($"[新建查询] worktab built db={db}");
             tab.Content = wt;
+            AttachTabContextMenu(tab);   // 页签化对账批：页签右键菜单
             WorkTabs.TabItems.Add(tab);
             _workTabs[tab] = wt;
             WireDirtyHeader(tab, wt);
@@ -1331,6 +1335,7 @@ public partial class MainWindow : Window
             var tab = new TabViewItem { Header = $"查询 · {info.Name}" };
             var wt = new UI.WorkTab(this, info.Provider!, db, info.Kind == NodeKind.Table ? info.Name : "", UI.WorkMode.Query, sql);
             tab.Content = wt;
+            AttachTabContextMenu(tab);   // 页签化对账批：页签右键菜单
             WorkTabs.TabItems.Add(tab);
             _workTabs[tab] = wt;
             WireDirtyHeader(tab, wt);
@@ -1362,6 +1367,7 @@ public partial class MainWindow : Window
                 var redisTab = new TabViewItem { Header = $"键 · {info.Name}" };
                 var redisWt = new UI.WorkTab(this, info.Provider, info.Name, "", UI.WorkMode.TableData, null);
                 redisTab.Content = redisWt;
+                AttachTabContextMenu(redisTab);   // 页签化对账批：页签右键菜单
                 WorkTabs.TabItems.Add(redisTab);
                 _workTabs[redisTab] = redisWt;
                 WireDirtyHeader(redisTab, redisWt);
@@ -1394,6 +1400,7 @@ public partial class MainWindow : Window
         if (prov is RedisProvider rp) rp.CurrentKey = info.Name;
         var wt = new UI.WorkTab(this, prov, info.Db, info.Name, UI.WorkMode.TableData, null);
         tab.Content = wt;
+        AttachTabContextMenu(tab);   // 页签化对账批：页签右键菜单
         WorkTabs.TabItems.Add(tab);
         _workTabs[tab] = wt;
         WireDirtyHeader(tab, wt);
@@ -1470,6 +1477,56 @@ public partial class MainWindow : Window
         Core.AppLog.Write("[未保存保护] 页签移除");
     }
 
+    /// <summary>页签化对账批：页签右键菜单——关闭 / 关闭左侧 / 关闭右侧 / 关闭其他页签（只留当前）/ 关闭全部页签（一个不留）。
+    /// 关闭其他与关闭全部是两个动作：前者保留右键的这枚页签，后者全清后回欢迎页。</summary>
+    private void AttachTabContextMenu(TabViewItem tab)
+    {
+        var fly = new MenuFlyout();
+        void Item(string text, RoutedEventHandler h, bool danger = false)
+        {
+            var mi = new MenuFlyoutItem { Text = text };
+            if (danger) mi.Foreground = Ant.Error;   // 跟主题走的警示红，不写死颜色
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(mi, $"Menu_Tab_{text}");
+            mi.Click += h;
+            fly.Items.Add(mi);
+        }
+        void Sep() => fly.Items.Add(new MenuFlyoutSeparator());
+        Item("关闭", (_, _) => CloseTabItem(WorkTabs, tab));
+        Item("关闭左侧", async (_, _) => await CloseTabsBatchAsync(TabsRelativeTo(tab, left: true)));
+        Item("关闭右侧", async (_, _) => await CloseTabsBatchAsync(TabsRelativeTo(tab, left: false)));
+        Sep();
+        Item("关闭其他页签", async (_, _) => await CloseTabsBatchAsync(
+            WorkTabs.TabItems.OfType<TabViewItem>().Where(t => !ReferenceEquals(t, tab))));
+        Item("关闭全部页签", async (_, _) => await CloseTabsBatchAsync(
+            WorkTabs.TabItems.OfType<TabViewItem>().ToList()), danger: true);
+        tab.ContextFlyout = fly;
+    }
+
+    /// <summary>页签化对账批：以右键页签为界取左侧 / 右侧页签快照（点击时计算，不受菜单打开期间页签增减影响）。</summary>
+    private IEnumerable<TabViewItem> TabsRelativeTo(TabViewItem tab, bool left)
+    {
+        var items = WorkTabs.TabItems.OfType<TabViewItem>().ToList();
+        var idx = items.IndexOf(tab);
+        if (idx < 0) return Enumerable.Empty<TabViewItem>();
+        return left ? items.Take(idx) : items.Skip(idx + 1);
+    }
+
+    /// <summary>页签化对账批：批量关页签公共链路——快照后逐个处理，脏页签顺序三选确认（避免弹窗堆叠），
+    /// 取消或另存被取消时该页签保留、后续继续；已被前序操作关闭的跳过；关完零页签补开欢迎页。</summary>
+    private async Task CloseTabsBatchAsync(IEnumerable<TabViewItem> tabs)
+    {
+        foreach (var tab in tabs.ToList())
+        {
+            if (!WorkTabs.TabItems.Contains(tab)) continue;   // 可能已被前序确认或收口关闭
+            if (_workTabs.TryGetValue(tab, out var wt) && wt.IsDirty)
+                await ConfirmCloseDirtyAsync(WorkTabs, tab, wt);
+            else
+                CloseTabItem(WorkTabs, tab);
+        }
+        SaveSession();
+        if (WorkTabs.TabItems.Count == 0) AddWelcomeTab();   // 关闭全部后不留空白
+    }
+
     /// <summary>P1-02：脏标记 → 页签标题 ● 前缀（保存后消失）。</summary>
     private void WireDirtyHeader(TabViewItem tab, UI.WorkTab wt)
     {
@@ -1539,6 +1596,7 @@ public partial class MainWindow : Window
                     item.Sql.Length > 0 ? item.Sql : null, item.SourceFile.Length > 0 ? item.SourceFile : null);
                 Core.AppLog.Write($"[会话恢复] db={item.Db} file={item.SourceFile}");
                 tab.Content = wt;
+                AttachTabContextMenu(tab);   // 页签化对账批：页签右键菜单
                 WorkTabs.TabItems.Add(tab);
                 _workTabs[tab] = wt;
                 WireDirtyHeader(tab, wt);
