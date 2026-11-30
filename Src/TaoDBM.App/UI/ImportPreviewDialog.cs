@@ -190,7 +190,8 @@ public static class ImportPreviewDialog
                     p.Children.Add(new TextBlock { Text = $"读出 {csvHeaders.Count} 列、预览前 {shown} 行：", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap });
                     p.Children.Add(preview);
                     p.Children.Add(new TextBlock { Text = "列映射（默认按列名同名匹配，可逐列手改）：", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
-                    p.Children.Add(new ScrollViewer { Content = mapGrid, MaxHeight = 220, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+                    // 对齐批：列映射区上釉面卡底（随主题换肤），与原型卡片质感一致
+                    p.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = new ScrollViewer { Content = mapGrid, MaxHeight = 220, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
                     return (p, "② 字段映射");
                 }
                 case 2:
