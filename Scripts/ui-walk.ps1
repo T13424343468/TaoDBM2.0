@@ -1080,51 +1080,29 @@ foreach ($s in $plan.steps) {
         try { $ed.SetFocus() } catch { }
         Start-Sleep -Milliseconds 400
         # S12/N12 定谳修复（2026-11-22）：逐字 SendKeys 打字不可靠（#241 两步同型红 expected 5000 not found in ledger）——
-        # 改 UIA ValuePattern 整段设值＋回读校验，失败降级剪贴板整段粘贴，两轮重试后仍不一致才红，杜绝把错账当产品红
+        # run472 置文叠加定谳（云472/S65a 实锤）：键击/粘贴兜底是叠加签名源头（^a 未选中 DEL 吃首字符＋粘贴追加），
+        # 置文通道只走 UIA ValuePattern 整段设值，每轮重找编辑器元素防陈旧引用，耐心重试；读不回交账本裁决
         $sqlText = Tpl $s.sql
         $setOk = $false
-        foreach ($attempt in 1..3) {
-          Set-TextValue $ed $sqlText
+        foreach ($attempt in 1..5) {
+          $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
+          if ($null -eq $ed) { throw "work-editor not found" }
+          try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }   # 收补全浮层（若开）
+          Start-Sleep -Milliseconds 300
+          try {
+            ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue($sqlText)
+          } catch { Log "$id editor SetValue attempt $attempt threw" }
           Start-Sleep -Milliseconds 800
           $got = Read-EditorTextSafe $ed $mainRoot
           if ($got -eq $sqlText) { $setOk = $true; break }
-          if ($null -eq $got) {
-            # 读不回：脚本不可验证，不硬判产品红，交账本对账裁决；仍补剪贴板整段粘贴提高设值成功率
-            Log "$id editor-verify retry $attempt unreadable (defer to ledger)"
-            $fresh = Open-FreshQueryTab $mainRoot
-            if ($null -ne $fresh) { $ed = $fresh }
-            try {
-              Set-Clipboard -Value $sqlText
-              $ed.SetFocus()
-              Start-Sleep -Milliseconds 300
-              [System.Windows.Forms.SendKeys]::SendWait("^a")
-              Start-Sleep -Milliseconds 150
-              [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
-              Start-Sleep -Milliseconds 150
-              [System.Windows.Forms.SendKeys]::SendWait("^v")
-            } catch { }
-            Start-Sleep -Milliseconds 600
-            continue
-          }
-          Log "$id editor-verify retry $attempt got=$got"
-          # 读到错内容＝编辑器脏了，开新空页签再设值，不再用 ^a/DEL 清空（#245 叠罗汉实锤）
-          $fresh = Open-FreshQueryTab $mainRoot
-          if ($null -ne $fresh) { $ed = $fresh }
-          try {
-            Set-Clipboard -Value $sqlText
-            $ed.SetFocus()
-            Start-Sleep -Milliseconds 300
-            [System.Windows.Forms.SendKeys]::SendWait("^a")
-            Start-Sleep -Milliseconds 150
-            [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
-            Start-Sleep -Milliseconds 150
-            [System.Windows.Forms.SendKeys]::SendWait("^v")
-          } catch { }
-          Start-Sleep -Milliseconds 600
+          if ($null -eq $got) { Log "$id editor-verify retry $attempt unreadable (defer to ledger)" }
+          else { Log "$id editor-verify retry $attempt got=$got" }
+          Start-Sleep -Seconds 1
         }
         if (-not $setOk) {
+          $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
           $got = Read-EditorTextSafe $ed $mainRoot
-          # 读不回＝脚本不可验证，交账本裁决；读到错内容才是硬红
+          # 读不回＝脚本不可验证，交账本对账裁决；读到错内容才是硬红
           if ($null -ne $got -and $got -ne $sqlText) { throw "editor verify failed: sql mismatch after retries (got=$got)" }
           if ($null -eq $got) { Log "$id editor-verify final unreadable, deferring to ledger check" }
         }
@@ -1464,75 +1442,31 @@ foreach ($s in $plan.steps) {
         Push-Evidence "$id set-text ok"
       }
       'editor-set' {
-        # 编辑器整段置文＋回读校验（#312：S63 轮执行账落 ELECT *＝首字符被吃，SetValue 竞态/回退路径静默失败）
-        $ed = Find-ElWait @{ automationId = 'work-editor' } 15 $mainRoot
-        if ($null -eq $ed) { throw "work-editor not found" }
-        # #313：脏编辑器上 SetValue 稳定产生回读不一致（#312 定谳的 SetValue 竞态在非空内容下复现，a/b 段跨库同型）——置文前有内容先开新查询页签（#245/query 同口径）
-        $cur = Read-EditorTextSafe $ed $mainRoot
-        if ($s.sameTab) {
-          # 发现72：sameTab 步（S63e 横幅收起链路）必须留在原页签——横幅在原页签上，新开页签成功执行后「[错误横幅] 收起」永不落账；清空后同空编辑器口径 SetValue（S63a 已验证可靠）
-          Push-Evidence "$id same-tab clear"
-          # 云469修红：清空前先 {ESC} 收补全浮层（吞键实锤同上）
-          try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
-          Start-Sleep -Milliseconds 300
-          try { $ed.SetFocus() } catch { }
-          Start-Sleep -Milliseconds 300
-          [System.Windows.Forms.SendKeys]::SendWait("^a")
-          Start-Sleep -Milliseconds 150
-          [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
-          Start-Sleep -Milliseconds 300
-        } elseif ($null -ne $cur -and $cur.Trim().Length -gt 0) {
-          Push-Evidence "$id editor-dirty, fresh tab"
-          $fresh = Open-FreshQueryTab $mainRoot
-          if ($null -ne $fresh) { $ed = $fresh }
-        }
+        # 编辑器整段置文＋回读校验——run472 置文叠加定谳根除：置文通道只走 UIA ValuePattern 整段设值，
+        # 键击/剪贴板粘贴兜底全部摘除（叠加签名＝^a 未选中 DEL 吃首字符＋粘贴追加，云345/云472 实锤）；
+        # ValuePattern 整段替换天然免清空，每轮重找编辑器元素防陈旧引用，耐心重试；读不回交账本裁决
         $want = (Tpl $s.sql)
         $done = $false
-        foreach ($attempt in 1..3) {
-          # 云469修红（真库十段 S65a 实锤，追加签名同 S20 置文族）：置文全程补全浮层反复打开（applog [补全] 触发/打开
-          # 每 250ms 一轮实锤），浮层开着时 ^a/DEL/粘贴首字符被吞——每次置文前先 {ESC} 收浮层再动编辑器
-          try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
+        foreach ($attempt in 1..6) {
+          $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
+          if ($null -eq $ed) { throw "work-editor not found" }
+          try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }   # 收补全浮层（若开）
           Start-Sleep -Milliseconds 300
-          try { $ed.SetFocus() } catch { }
-          Start-Sleep -Milliseconds 400
-          # 发现79：Set-TextValue 失败（高负载下 SetFocus/SendKeys 抛异）不再即抛终止，落到回读校验+剪贴板重试尾部，3 次后交给收场裁决
-          if (-not (Set-TextValue $ed $want)) { Log "$id editor-set attempt $attempt Set-TextValue failed, fall into retry" }
-          Start-Sleep -Milliseconds 600
+          try {
+            ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue($want)
+          } catch { Log "$id editor-set attempt $attempt SetValue threw" }
+          Start-Sleep -Milliseconds 800
           $got = Read-EditorTextSafe $ed $mainRoot
           if ($null -ne $got -and $got.Trim() -eq $want.Trim()) { $done = $true; break }
           Log "$id editor-set retry $attempt (readback mismatch got=$got)"
-          # 云472追证：置文叠加根因未清（浮层焦点修法未根除），红场即采应用日志（[补全] 打开/触发时序定谳用）
           try {
             $al = Get-AppLogTail 120
             if ($al.Count -gt 0) { Push-Evidence ("$id editor-set applog " + (($al | Select-Object -Last 40) -join ' || ')) }
           } catch { }
-          # 读不回＝脚本不可验证，交账本裁决；读到错＝编辑器脏，开新页签剪贴板整段粘贴再试（query 同口径）；sameTab 步不开新页签，原位重试
-          $fresh = $null
-          if (-not $s.sameTab) { $fresh = Open-FreshQueryTab $mainRoot }
-          if ($null -ne $fresh) { $ed = $fresh }
-          # 云345 追修（mssql c2b 实锤：重试尾 ^a 未选中时 DEL 逐轮吃掉首字符，叠成 ELECT...）——先 ValuePattern 清空并回读确空，再整段粘贴
-          try { ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue('') } catch { }
-          Start-Sleep -Milliseconds 400
-          $curClr = Read-EditorTextSafe $ed $mainRoot
-          if ($null -ne $curClr -and $curClr.Trim().Length -gt 0) {
-            try {
-              $ed.SetFocus()
-              Start-Sleep -Milliseconds 300
-              [System.Windows.Forms.SendKeys]::SendWait("^a")
-              Start-Sleep -Milliseconds 150
-              [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
-              Start-Sleep -Milliseconds 300
-            } catch { }
-          }
-          try {
-            Set-Clipboard -Value $want
-            $ed.SetFocus()
-            Start-Sleep -Milliseconds 300
-            [System.Windows.Forms.SendKeys]::SendWait("^v")
-          } catch { }
-          Start-Sleep -Milliseconds 600
+          Start-Sleep -Seconds 1
         }
         if (-not $done) {
+          $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
           $got = Read-EditorTextSafe $ed $mainRoot
           # 读不回＝脚本不可验证，交账本裁决不硬红；读到错内容才是硬红
           if ($null -ne $got -and $got.Trim() -ne $want.Trim()) { throw "editor set verify failed after retries (readback mismatch got=$got)" }
@@ -1739,6 +1673,13 @@ foreach ($s in $plan.steps) {
         $item = Find-ElWait @{ name = (Tpl $s.itemName) } 6 $mainRoot
         if ($null -eq $item) { $item = Find-ElWait @{ name = (Tpl $s.itemName) } 4 $null }
         if ($null -eq $item) { throw "menu item not found: $($s.itemName)" }
+        # 页签化对账批修红（seg3 S29 实锤）：MenuFlyoutSubItem 只支持 ExpandCollapse 不支持 Invoke，
+        # 旧逻辑 Invoke-El 落到 SetFocus 等于没点，子菜单从未展开、子项永远找不到——先展开再点，与 context-tour 同口径
+        try {
+          $ecItem = $item.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+          if ($ecItem.Current.ExpandCollapseState -eq [System.Windows.Automation.ExpandCollapseState]::Collapsed) { $ecItem.Expand() }
+          Start-Sleep -Milliseconds 900
+        } catch { }
         Invoke-El $item
         Start-Sleep -Seconds 2
         if ($s.shot) { Save-Shot (Tpl $s.shot) }   # ㉗ 菜单项点击留证（与 click 动作同口径）
