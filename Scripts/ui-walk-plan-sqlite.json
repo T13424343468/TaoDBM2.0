@@ -1,4 +1,4 @@
-{
+﻿{
   "version": "v3.19-unsaved-close-target",
   "steps": [
     {
@@ -294,13 +294,10 @@
     {
       "id": "S29",
       "feature": "P0-04 钉住确认",
-      "action": "mouse-click",
-      "find": {
-        "controlType": "Button",
-        "name": "钉住"
-      },
-      "button": "left",
-      "critical": true
+      "action": "menu-item",
+      "critical": true,
+      "itemName": "仅钉住（不自动刷新）",
+      "note": "页签化对账批：钉住到看板改右键菜单内联子菜单——S28 点开「钉住到看板」子菜单后，本步点「仅钉住（不自动刷新）」菜单项直选间隔，原「钉住」确认按钮随弹窗取消"
     },
     {
       "id": "S30",

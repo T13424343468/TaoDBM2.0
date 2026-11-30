@@ -43,7 +43,20 @@ public static class ResultGridMenu
         menu.Items.Add(MenuItem("分析本列", () => ShowAnalysis(host, r, colIdx, owner)));
         if (!string.IsNullOrWhiteSpace(sourceSql))
         {
-            menu.Items.Add(MenuItem("钉住到看板", () => _ = ShowPinAsync(host, r, colIdx, sourceSql, engine)));
+            // 页签化对账批：钉住到看板的定时刷新轻选择改右键菜单内联子菜单，不再弹窗打断
+            var pinSub = new MenuFlyoutSubItem { Text = "钉住到看板" };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(pinSub, "Menu_钉住到看板");
+            foreach (var (label, interval) in new[]
+            {
+                ("仅钉住（不自动刷新）", 0), ("每 5 秒", 5), ("每 30 秒", 30), ("每 1 分钟", 60), ("每 5 分钟", 300),
+            })
+            {
+                var it = new MenuFlyoutItem { Text = label };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(it, $"Menu_钉住到看板_{label}");
+                it.Click += (_, _) => PinToKanban(r, colIdx, sourceSql, engine, interval);
+                pinSub.Items.Add(it);
+            }
+            menu.Items.Add(pinSub);
             menu.Items.Add(MenuItem("钉到报表页", () => PinToReportPage(r, colIdx, sourceSql, engine, info, owner)));   // ㉘：点选出图即钉住
         }
         if (owner is not null && info is not null)
@@ -177,35 +190,10 @@ public static class ResultGridMenu
         await dlg.ShowThemedAsync();
     }
 
-    static async Task ShowPinAsync(FrameworkElement host, QueryResult r, int colIdx, string sourceSql, string? engine)
+    // 页签化对账批：钉住到看板改右键菜单内联子菜单后，定时刷新间隔由菜单项直选，弹窗取消
+    static void PinToKanban(QueryResult r, int colIdx, string sourceSql, string? engine, int interval)
     {
-        if (host.XamlRoot is null) return;
         var column = r.Columns[colIdx];
-        var combo = new ComboBox
-        {
-            Header = "定时刷新",
-            SelectedIndex = 0,
-            Items =
-            {
-                "仅钉住（不自动刷新）",
-                "每 5 秒", "每 30 秒", "每 1 分钟", "每 5 分钟",
-            },
-        };
-        var dlg = new ContentDialog
-        {
-            Title = $"钉住「{column}」到看板",
-            Content = combo,
-            PrimaryButtonText = "钉住",
-            CloseButtonText = "取消",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = host.XamlRoot,
-        };
-        if (await dlg.ShowThemedAsync() != ContentDialogResult.Primary) return;
-        int interval = combo.SelectedIndex switch
-        {
-            1 => 5, 2 => 30, 3 => 60, 4 => 300,
-            _ => 0,
-        };
         var pinId = PinIdOf(sourceSql, column);
         KanbanPinStore.Upsert(new KanbanPinStore.Pin(
             pinId, $"{column} · {Summarize(sourceSql)}", sourceSql, engine ?? "SQLite",
