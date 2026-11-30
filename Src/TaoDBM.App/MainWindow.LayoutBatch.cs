@@ -140,6 +140,19 @@ public partial class MainWindow
             btn.Click += (_, _) => OnActionBarAction(actKey, info!);
             ActionBarHost.Children.Add(btn);
         }
+        // 布局三问（12-01）：详情收起时操作栏补「详情·对象」展开入口——主区状态随折叠变化，信息不丢
+        if (_detailCollapsed && info is not null)
+        {
+            var more = new Button
+            {
+                Content = $"详情·{info.Name} »",
+                CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
+                Padding = new Thickness(10, 4, 10, 4),
+            };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(more, "actionbar-detail-expand");
+            more.Click += OnDetailExpand;
+            ActionBarHost.Children.Add(more);
+        }
     }
 
     private async void OnActionBarAction(string key, NodeInfo info)
@@ -196,15 +209,8 @@ public partial class MainWindow
     /// <summary>选中即刷新详情；元数据取不到的字段落「暂不可用」，失败不弹错误窗只落账。</summary>
     private async Task RefreshDetailPanel(NodeInfo info)
     {
-        DetailPanel.Visibility = Visibility.Visible;
-        DetailHost.Children.Clear();
-        DetailHost.Children.Add(new TextBlock
-        {
-            Text = "详情",
-            FontSize = AntTokens.FontEmphasis,
-            Foreground = Ant.Text,
-            Margin = new Thickness(0, 0, 0, 4),
-        });
+        if (!_detailCollapsed) DetailPanel.Visibility = Visibility.Visible;   // 布局三问：折叠态不强行展开
+        DetailHost.Children.Clear();   // 标题移至 XAML 详情头（折叠钮同行），此处不再重复
         List<DetailField> fields;
         List<(string Name, string Type, bool Pk)>? cols = null;
         try

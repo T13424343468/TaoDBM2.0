@@ -51,6 +51,13 @@ public partial class MainWindow
         // 恢复分栏宽度与对象树收起态
         if (saved.LeftPaneWidth > 0)
             TreeCol.Width = new GridLength(Core.WindowStateStore.ClampLeftPane(saved.LeftPaneWidth, Content is FrameworkElement fe && fe.ActualWidth > 0 ? fe.ActualWidth : area.Width));
+
+        // 布局三问（12-01）：恢复详情栏宽度与收起态
+        _detailCollapsed = saved.DetailCollapsed;
+        if (!_detailCollapsed && saved.DetailWidth > 0)
+            DetailCol.Width = new GridLength(ClampDetailWidth(saved.DetailWidth,
+                Content is FrameworkElement fe2 && fe2.ActualWidth > 0 ? fe2.ActualWidth : area.Width));
+        ApplyDetailState();
     }
 
     /// <summary>退出时保存窗口状态：位置/尺寸/最大化/分栏宽度/对象树收起态。</summary>
@@ -70,6 +77,8 @@ public partial class MainWindow
                 Maximized = presenter is { State: OverlappedPresenterState.Maximized },
                 LeftPaneWidth = TreeCol.Width.IsAbsolute ? TreeCol.Width.Value : 300,
                 TreeCollapsed = TreeCol.Width.Value <= 0.5,
+                DetailWidth = DetailCol.Width.IsAbsolute ? DetailCol.Width.Value : 260,
+                DetailCollapsed = _detailCollapsed,
             };
             if (item.Maximized)
             {
@@ -79,6 +88,8 @@ public partial class MainWindow
                 {
                     item.X = prev.X; item.Y = prev.Y; item.Width = prev.Width; item.Height = prev.Height;
                     item.LeftPaneWidth = prev.LeftPaneWidth > 0 ? prev.LeftPaneWidth : item.LeftPaneWidth;
+                    item.DetailWidth = prev.DetailWidth > 0 ? prev.DetailWidth : item.DetailWidth;
+                    item.DetailCollapsed = prev.DetailWidth > 0 ? prev.DetailCollapsed : item.DetailCollapsed;
                 }
                 else
                 {

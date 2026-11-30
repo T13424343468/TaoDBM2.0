@@ -78,11 +78,12 @@
                 <ColumnDefinition x:Name="TreeCol" Width="300" MinWidth="200"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition x:Name="MainCol" Width="*" MinWidth="480"/>
-                <ColumnDefinition x:Name="DetailCol" Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition x:Name="DetailCol" Width="260"/>
             </Grid.ColumnDefinitions>
 
             <!-- 发现133：对象联动操作栏——按钮随选中对象刷新，无选中给状态一句话 -->
-            <Border x:Name="ActionBar" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="4"
+            <Border x:Name="ActionBar" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="5"
                     Background="{ThemeResource AntCard}" BorderBrush="{ThemeResource AntBorder}" BorderThickness="0,0,0,1">
                 <Grid MinHeight="36">
                     <StackPanel x:Name="ActionBarHost" Orientation="Horizontal" Margin="8,4" Spacing="6"/>
@@ -132,13 +133,42 @@
                      TabWidthMode="SizeToContent" CanDragTabs="False"
                      TabCloseRequested="OnTabClose" AddTabButtonClick="OnTabAdd"/>
 
-            <!-- 发现134：详情侧栏——选中即刷新，取不到的字段落「暂不可用」，不弹错误窗 -->
-            <Border x:Name="DetailPanel" Grid.Row="1" Grid.Column="3" Width="260"
+            <!-- 发现134：详情侧栏——选中即刷新，取不到的字段落「暂不可用」，不弹错误窗；
+                 布局三问（12-01 老板令）：标题行折叠钮＋主区↔详情拖动条＋收起态右缘窄条，宽度与收起态随窗口状态记忆 -->
+            <Border x:Name="DetailSplitter" Grid.Row="1" Grid.Column="3" Width="6" HorizontalAlignment="Right"
+                    Background="Transparent" PointerPressed="OnDetailSplitterPointerPressed"
+                    PointerMoved="OnDetailSplitterPointerMoved" PointerReleased="OnDetailSplitterPointerReleased"
+                    PointerCaptureLost="OnDetailSplitterPointerReleased"
+                    PointerEntered="OnDetailSplitterPointerEntered" PointerExited="OnDetailSplitterPointerExited"/>
+
+            <Border x:Name="DetailPanel" Grid.Row="1" Grid.Column="4"
                     BorderBrush="{ThemeResource AntBorder}" BorderThickness="1,0,0,0" Background="{ThemeResource AntCard}"
                     Visibility="Collapsed">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel x:Name="DetailHost" Margin="12,10" Spacing="6"/>
-                </ScrollViewer>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" MinHeight="34" BorderBrush="{ThemeResource AntBorder}" BorderThickness="0,0,0,1">
+                        <TextBlock Text="详情" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AntText}"
+                                   Margin="12,6,0,4" VerticalAlignment="Center"/>
+                        <Button x:Name="BtnDetailCollapse" Content="»" Click="OnDetailCollapse" HorizontalAlignment="Right"
+                                Margin="0,3,8,3" Padding="6,2" CornerRadius="4"
+                                AutomationProperties.AutomationId="BtnDetailCollapse"/>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="DetailHost" Margin="12,8,12,10" Spacing="6"/>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- 详情收起态：右缘窄条，一点展开（主区拿回全部宽度） -->
+            <Border x:Name="DetailRail" Grid.Row="1" Grid.Column="4" Width="28"
+                    BorderBrush="{ThemeResource AntBorder}" BorderThickness="1,0,0,0" Background="{ThemeResource AntCard}"
+                    Visibility="Collapsed">
+                <Button x:Name="BtnDetailExpand" Content="«" Click="OnDetailExpand" VerticalAlignment="Top"
+                        Margin="0,6,0,0" Padding="4,2" CornerRadius="4"
+                        AutomationProperties.AutomationId="BtnDetailExpand"/>
             </Border>
         </Grid>
 

@@ -12,6 +12,8 @@ public class WindowStateItem
     public bool Maximized { get; set; }
     public double LeftPaneWidth { get; set; }            // 对象树列宽（拖动分隔条后）
     public bool TreeCollapsed { get; set; }              // 对象树收起态
+    public double DetailWidth { get; set; }              // 详情栏列宽（布局三问 12-01，拖动分隔条后）
+    public bool DetailCollapsed { get; set; }            // 详情栏收起态
 }
 
 /// <summary>窗口状态存取：%APPDATA%\TaoDBM\windowstate.json；损坏/缺失回落默认（默认尺寸逻辑在 UI 侧按屏幕工作区计算）。</summary>
