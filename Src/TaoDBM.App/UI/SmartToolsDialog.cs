@@ -112,6 +112,8 @@ public static class SmartToolsDialog
         panel.Children.Add(followTitleBox);
         panel.Children.Add(followIntervalBox);
         panel.Children.Add(followRow);
+        // 对齐批：工具报告区上釉面卡底（随主题换肤），与原型卡片质感一致
+        panel.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = report });
 
         return panel;
     }

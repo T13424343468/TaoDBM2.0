@@ -121,7 +121,8 @@ public static class PastePreviewDialog
                 Children = {
                     statLine,
                     new TextBlock { Text = $"{note} 预览前 {Math.Min(20, srcRows.Count)} 行：", TextWrapping = TextWrapping.Wrap, FontSize = AntTokens.FontMinor },
-                    new ScrollViewer { Content = new TextBlock { Text = preview.ToString(), FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"), FontSize = AntTokens.FontMinor }, MaxHeight = 300 },
+                    // 对齐批：粘贴预览区上釉面卡底（随主题换肤），与原型卡片质感一致
+                    new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = new ScrollViewer { Content = new TextBlock { Text = preview.ToString(), FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"), FontSize = AntTokens.FontMinor }, MaxHeight = 300 } },
                 } },
             PrimaryButtonText = $"插入 {srcRows.Count} 行",
             CloseButtonText = "取消",
