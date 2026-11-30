@@ -32,18 +32,14 @@ CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(5
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (i ... (truncated)
 SELECT created_at
-FROM orders
-WHERE user_id IN (
+FROM users
+WHERE id IN (
     SELECT user_id
-    FROM orders
-    WHERE status = 'paid'
-    GROUP BY user_id
-    HAVING MIN(created_at)
+    FROM payments
+    WHERE paid_at = (SELECT MIN(paid_at) FROM payments)
 )
-ORDER BY created_at ASC
-LIMIT 1;
 
-[ Prompt: 21.0 t/s | Generation: 7.5 t/s ]
+[ Prompt: 57.1 t/s | Generation: 12.6 t/s ]
 
 
 Exiting...

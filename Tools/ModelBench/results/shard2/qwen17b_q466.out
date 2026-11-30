@@ -35,7 +35,7 @@ SELECT CAST(created_at AS TIME) AS hour, COUNT(*) AS order_count
 FROM orders
 GROUP BY CAST(created_at AS TIME)
 
-[ Prompt: 21.3 t/s | Generation: 7.6 t/s ]
+[ Prompt: 68.2 t/s | Generation: 12.4 t/s ]
 
 
 Exiting...

@@ -38,7 +38,7 @@ FROM
 WHERE 
     paid_at > created_at;
 
-[ Prompt: 21.7 t/s | Generation: 7.5 t/s ]
+[ Prompt: 58.2 t/s | Generation: 15.4 t/s ]
 
 
 Exiting...

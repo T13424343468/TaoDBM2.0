@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (id INT ... (truncated)
 DELETE FROM orders WHERE created_at < DATE_SUB(NOW(), INTERVAL 30 DAY) AND created_at >= DATE_ADD(NOW(), INTERVAL -1 HOUR);
 
-[ Prompt: 21.0 t/s | Generation: 7.5 t/s ]
+[ Prompt: 71.6 t/s | Generation: 21.3 t/s ]
 
 
 Exiting...

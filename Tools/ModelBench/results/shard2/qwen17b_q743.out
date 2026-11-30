@@ -36,7 +36,7 @@ FROM orders o
 FULL JOIN order_items oi ON o.id = oi.order_id
 FULL JOIN products p ON o.id = p.id;
 
-[ Prompt: 20.8 t/s | Generation: 7.4 t/s ]
+[ Prompt: 57.8 t/s | Generation: 11.6 t/s ]
 
 
 Exiting...

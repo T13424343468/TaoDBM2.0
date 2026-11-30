@@ -39,7 +39,7 @@ WHERE u.id NOT IN (
     WHERE o.status = 'completed'
 );
 
-[ Prompt: 20.9 t/s | Generation: 7.7 t/s ]
+[ Prompt: 69.1 t/s | Generation: 11.7 t/s ]
 
 
 Exiting...
