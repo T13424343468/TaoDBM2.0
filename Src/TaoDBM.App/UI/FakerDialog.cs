@@ -48,6 +48,8 @@ public static class FakerDialog
             BorderThickness = new Thickness(1),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg),
             Padding = new Thickness(8, 6, 8, 6),
+            // 对齐批：造数表清单上釉面卡底（随主题换肤），与原型卡片质感一致
+            Background = (Brush?)Application.Current.Resources["AntCard"],
         };
         var listTitle = new TextBlock
         {
