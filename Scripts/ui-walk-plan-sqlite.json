@@ -910,18 +910,17 @@
     {
       "id": "S66g",
       "feature": "P1-02 未保存保护-页签移除",
-      "action": "window-contains",
-      "value": "开始",
-      "notContains": [
-        "● 查询"
-      ],
+      "action": "drain-dirty-tabs",
+      "value": "● 查询",
+      "expect": "开始",
+      "note": "云467修红（run 6087129 十段定谳）：S66 前置步留有两只脏页签（S12 旧页签＋S63a fresh tab），S66f 不保存只关活动页签，另一只●查询合法残留＝负锚永假非产品缺陷——改排空式收场：循环 ^w→点不保存直到无脏页签（上限 6 轮），再断言开始页",
       "critical": true
     },
     {
       "id": "S68",
       "feature": "P1-格5 表设计器-改表模式打开",
       "action": "tree-context",
-      "prefix": "📋 __TBL1__",
+      "prefix": "__TBL1__",
       "itemName": "设计表",
       "critical": true
     },

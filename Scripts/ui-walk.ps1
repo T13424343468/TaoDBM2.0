@@ -1240,15 +1240,26 @@ foreach ($s in $plan.steps) {
         # 云459修红（seg2 S20 六红定谳）：红场截图状态栏 89,041ms——查询共 89 秒，点停在执行第 4.4 秒，
         # 落点在执行中却零回执＝单次点击不可靠（菜单残影/前台漂移吞点击，445 前台修法未根治）。
         # 改重试通道：每轮 夺前台→缓存坐标直点→3s 等回执，无回执再点，20s 窗内多轮；点前前台 pid 落证据可查。
-        $deadline = (Get-Date).AddSeconds(20)
+        $deadline = (Get-Date).AddSeconds(30)
         $hit = $false; $clickN = 0
         # 云466修红（seg2 S20 七红定谳）：实体点击被残留浮层轻消散层吞（红场截图实锤）——补 UIA InvokePattern
         # 程序化直调通道：对缓存停止钮直接触发 Click，不吃浮层/焦点/前台；3s 等回执，命中即收，未命中再进坐标点击环
-        try {
-          $inv = $stop.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
-          $inv.Invoke()
-          Push-Evidence "$id stop-invoke-sent"
-        } catch { Push-Evidence "$id stop-invoke-failed" }
+        # 云467修红（run 6087129 seg2 八红定谳）：执行中 UI 线程忙，前台线程 UIA GetCurrentPattern/Invoke
+        # 跨进程调用阻塞 64s（run-invoked 23:44:40 → stop-invoke-failed 23:45:47），20s 点停窗被吃光、
+        # 坐标点击环 0 次进入（no stop receipt after 0 clicks）。改后台 MTA 线程直调＋4s 等待：
+        # 超时不再等（线程自生自灭，UIA 自身超时后自行退出），主流程照进坐标点击环；回执判定仍以 applog 为准。
+        $invState = @{ ok = $false }
+        $invThread = [System.Threading.Thread]::new([System.Threading.ThreadStart] {
+          try {
+            $pat = $stop.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+            $pat.Invoke()
+            $invState.ok = $true
+          } catch { }
+        })
+        $invThread.IsBackground = $true
+        try { $invThread.SetApartmentState([System.Threading.ApartmentState]::MTA) } catch { }
+        $invThread.Start()
+        if ($invThread.Join(4000)) { Push-Evidence "$id stop-invoke-sent" } else { Push-Evidence "$id stop-invoke-timeout" }
         $dlHit = (Get-Date).AddSeconds(3)
         do {
           $tail = (Get-AppLogTail 400) -join "`n"
@@ -1645,6 +1656,48 @@ foreach ($s in $plan.steps) {
         }
         foreach ($v in $nots) { if ($txt.Contains($v)) { throw "window negative anchor hit: $v" } }
         Push-Evidence "$id window-hit $needle"
+      }
+      'drain-dirty-tabs' {
+        # 云467修红（run 6087129 十段定谳）：S66 前置步已留两只脏页签（S12 旧页签＋S63a fresh tab），
+        # S66f 不保存只关活动页签，另一只「● 查询」合法残留——负锚「无●查询」永假，红场截图实锤双脏页签，非产品缺陷。
+        # 改排空式收场：循环 ^w→等未保存确认框→点「不保存」，直到无脏页签（上限 maxRounds 轮），再断言正锚（如「开始」）。
+        $neg = '● 查询'
+        if ($s.value) { $neg = Tpl ([string]$s.value) }
+        $confirm = '未保存的更改'
+        if ($s.confirmDialog) { $confirm = Tpl ([string]$s.confirmDialog) }
+        $maxRounds = 6
+        if ($s.maxRounds) { $maxRounds = [int]$s.maxRounds }
+        $round = 0
+        while ($round -lt $maxRounds) {
+          $txt = Get-ScopeText $mainRoot
+          if (-not $txt.Contains($neg)) { break }
+          $round++
+          Force-AppForeground "$id drain" | Out-Null; Start-Sleep -Milliseconds 250
+          [System.Windows.Forms.SendKeys]::SendWait('^w')
+          $dlg = $false
+          $dlDlg = (Get-Date).AddSeconds(10)
+          do {
+            $t2 = Get-ScopeText $mainRoot
+            if ($t2.Contains($confirm)) { $dlg = $true; break }
+            Start-Sleep -Milliseconds 500
+          } while ((Get-Date) -lt $dlDlg)
+          if ($dlg) {
+            $btn = Find-ElWait @{ controlType = 'Button'; name = '不保存' } 6 (New-DlgScope)
+            if ($null -eq $btn) { Push-Evidence "$id drain r=$round no-discard-btn" } else {
+              if (-not (Invoke-El $btn)) { Push-Evidence "$id drain r=$round invoke-fail" }
+            }
+          } else {
+            Push-Evidence "$id drain r=$round no-confirm-dialog"
+          }
+          Start-Sleep -Seconds 2
+        }
+        $txt = Get-ScopeText $mainRoot
+        if ($txt.Contains($neg)) { throw "dirty tabs remain after $maxRounds drain rounds" }
+        if ($s.expect) {
+          $want = Tpl ([string]$s.expect)
+          if (-not $txt.Contains($want)) { throw "drain-clean but expect missing: $want" }
+        }
+        Push-Evidence "$id drain-clean rounds=$round"
       }
       'menu-item' {
         # 已开弹层中点菜单项（右键菜单/下拉菜单通用），UIA Invoke 可达
