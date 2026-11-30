@@ -1089,6 +1089,10 @@ foreach ($s in $plan.steps) {
           if ($null -eq $ed) { throw "work-editor not found" }
           try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }   # 收补全浮层（若开）
           Start-Sleep -Milliseconds 300
+          # run477 修红（本轮全量 editor-set/query 红实锤）：去掉聚焦后 ValuePattern.SetValue 全部落空（回读恒为占位符）——
+          # 本环境设值前必须先聚焦，恢复 SetFocus 步骤；键击/粘贴兜底仍不回加
+          try { $ed.SetFocus() } catch { }
+          Start-Sleep -Milliseconds 400
           try {
             ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue($sqlText)
           } catch { Log "$id editor SetValue attempt $attempt threw" }
@@ -1452,6 +1456,10 @@ foreach ($s in $plan.steps) {
           if ($null -eq $ed) { throw "work-editor not found" }
           try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }   # 收补全浮层（若开）
           Start-Sleep -Milliseconds 300
+          # run477 修红（本轮全量 editor-set/query 红实锤）：去掉聚焦后 ValuePattern.SetValue 全部落空（回读恒为占位符）——
+          # 本环境设值前必须先聚焦，恢复 SetFocus 步骤；键击/粘贴兜底仍不回加
+          try { $ed.SetFocus() } catch { }
+          Start-Sleep -Milliseconds 400
           try {
             ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue($want)
           } catch { Log "$id editor-set attempt $attempt SetValue threw" }
