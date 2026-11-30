@@ -35,7 +35,7 @@ SELECT YEAR(created_at) AS year, MONTH(created_at) AS month, COUNT(*) AS count
 FROM users
 GROUP BY year, month;
 
-[ Prompt: 37.3 t/s | Generation: 9.4 t/s ]
+[ Prompt: 34.6 t/s | Generation: 10.2 t/s ]
 
 
 Exiting...

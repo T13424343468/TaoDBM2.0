@@ -35,7 +35,7 @@ SELECT HOUR(created_at) AS hour, COUNT(*) AS order_count
 FROM orders
 GROUP BY HOUR(created_at)
 
-[ Prompt: 33.2 t/s | Generation: 9.4 t/s ]
+[ Prompt: 33.9 t/s | Generation: 10.1 t/s ]
 
 
 Exiting...

@@ -39,7 +39,7 @@ JOIN users u ON o.user_id = u.id
 WHERE o.created_at = (SELECT MIN(paid_at) FROM payments WHERE order_id = o.id)
 ORDER BY o.created_at;
 
-[ Prompt: 37.5 t/s | Generation: 8.1 t/s ]
+[ Prompt: 37.9 t/s | Generation: 8.3 t/s ]
 
 
 Exiting...

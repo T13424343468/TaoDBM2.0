@@ -42,7 +42,7 @@ INSERT INTO users (id, name, city, created_at) VALUES (8, 'Helen', 'Dallas', CUR
 INSERT INTO users (id, name, city, created_at) VALUES (9, 'Ian', 'Seattle', CURRENT_TIMESTAMP);
 INSERT INTO users (id, name, city, created_at) VALUES (10, 'Jack', 'Salt Lake City', CURRENT_TIMESTAMP);
 
-[ Prompt: 37.6 t/s | Generation: 8.7 t/s ]
+[ Prompt: 36.2 t/s | Generation: 9.1 t/s ]
 
 
 Exiting...

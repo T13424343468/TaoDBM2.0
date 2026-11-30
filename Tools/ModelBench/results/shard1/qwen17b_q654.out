@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (id INT ... (truncated)
 SELECT paid_at FROM payments WHERE order_id IN (SELECT order_id FROM order_items WHERE user_id IN (SELECT id FROM users)) ORDER BY paid_at DESC LIMIT 1;
 
-[ Prompt: 34.2 t/s | Generation: 9.4 t/s ]
+[ Prompt: 34.5 t/s | Generation: 8.8 t/s ]
 
 
 Exiting...

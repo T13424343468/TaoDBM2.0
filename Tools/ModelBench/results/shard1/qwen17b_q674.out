@@ -35,7 +35,7 @@ SELECT product_id, name, category, price,
        ROW_NUMBER() OVER (PARTITION BY category ORDER BY price) AS rank
 FROM products;
 
-[ Prompt: 33.8 t/s | Generation: 8.0 t/s ]
+[ Prompt: 34.5 t/s | Generation: 8.8 t/s ]
 
 
 Exiting...

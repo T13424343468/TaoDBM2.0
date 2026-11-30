@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (i ... (truncated)
 SELECT name AS reversed_name FROM users ORDER BY name DESC;
 
-[ Prompt: 31.4 t/s | Generation: 10.4 t/s ]
+[ Prompt: 35.8 t/s | Generation: 8.1 t/s ]
 
 
 Exiting...

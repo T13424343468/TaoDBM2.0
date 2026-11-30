@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (i ... (truncated)
 EXEC sp_start_job 'archive_job';
 
-[ Prompt: 36.2 t/s | Generation: 9.3 t/s ]
+[ Prompt: 34.7 t/s | Generation: 8.1 t/s ]
 
 
 Exiting...

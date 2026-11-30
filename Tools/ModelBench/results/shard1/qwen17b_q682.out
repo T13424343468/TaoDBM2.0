@@ -41,7 +41,7 @@ GROUP BY u.id, u.name
 ORDER BY COUNT(*) DESC
 LIMIT 5;
 
-[ Prompt: 35.4 t/s | Generation: 9.3 t/s ]
+[ Prompt: 38.2 t/s | Generation: 9.5 t/s ]
 
 
 Exiting...

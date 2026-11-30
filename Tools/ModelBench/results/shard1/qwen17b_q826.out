@@ -36,7 +36,7 @@ CREATE PROCEDURE get_user_count AS BEGIN
     SELECT @user_count;
 END;
 
-[ Prompt: 36.1 t/s | Generation: 9.1 t/s ]
+[ Prompt: 38.8 t/s | Generation: 8.6 t/s ]
 
 
 Exiting...

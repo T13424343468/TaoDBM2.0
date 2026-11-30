@@ -40,7 +40,7 @@ UPDATE payments SET amount = 100.00, method = 'credit_card' WHERE order_id = 1;
 
 COMMIT;
 
-[ Prompt: 35.5 t/s | Generation: 9.3 t/s ]
+[ Prompt: 38.6 t/s | Generation: 9.4 t/s ]
 
 
 Exiting...

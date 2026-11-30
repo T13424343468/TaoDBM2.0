@@ -35,7 +35,7 @@ SELECT p.price
 FROM products p
 WHERE p.price POWER(2, p.id);
 
-[ Prompt: 37.9 t/s | Generation: 9.9 t/s ]
+[ Prompt: 38.6 t/s | Generation: 9.2 t/s ]
 
 
 Exiting...

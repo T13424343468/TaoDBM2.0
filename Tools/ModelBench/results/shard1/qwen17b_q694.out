@@ -43,7 +43,7 @@ WHERE o.user_id IN (
     LIMIT 1
 );
 
-[ Prompt: 37.8 t/s | Generation: 8.9 t/s ]
+[ Prompt: 34.6 t/s | Generation: 9.1 t/s ]
 
 
 Exiting...
