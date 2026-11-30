@@ -52,7 +52,7 @@ public static class BubbleCard
         {
             Text = message,
             FontSize = AntTokens.FontBody,
-            Foreground = Ant.Text,
+            Foreground = Ant.TextSub,
             TextWrapping = TextWrapping.Wrap,
             MaxWidth = 320,
             VerticalAlignment = VerticalAlignment.Center,

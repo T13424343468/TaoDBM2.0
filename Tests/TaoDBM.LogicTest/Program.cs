@@ -3061,10 +3061,13 @@ Layer("系统");
     Check("标签根板层色底在位", tab.Contains("Background = Ant.Bg;"));
     bool EmptyHintOk(string marker)
     {
+        // 页签化对账批：空态纯提示改气泡卡片，就地下拉不再弹窗——校验调用点走 BubbleCard 通道（通道名在文案前）
         int i = tab.IndexOf(marker, StringComparison.Ordinal);
-        return i >= 0 && tab[i..Math.Min(i + 300, tab.Length)].Contains("Foreground = Ant.TextSub");
+        return i >= 0 && tab[Math.Max(0, i - 300)..i].Contains("BubbleCard.ShowTip");
     }
-    Check("空态提示用次要前景", EmptyHintOk("还没有收藏") && EmptyHintOk("还没有历史记录"));
+    var bubble = File.ReadAllText(Path.Combine(srcRoot, "Src", "TaoDBM.App", "UI", "BubbleCard.cs"));
+    Check("气泡提示用次要前景", bubble.Contains("Foreground = Ant.TextSub"));
+    Check("空态提示走气泡卡片", EmptyHintOk("还没有收藏") && EmptyHintOk("还没有历史记录"));
 }
 {
     // 命名与 BOM 铁律（2026-11-01 全系避坑常驻，源自 TaoPad v74 审计）：源码树本身必须干净

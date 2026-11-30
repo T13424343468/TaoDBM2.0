@@ -299,15 +299,8 @@ public class ConnectionDialog
             {
                 bool ok = await TestConn();
                 if (!ok) continue;   // 失败留在对话框
-                // 测试通过后仍停留，用户可继续点保存
-                var ok2 = new ContentDialog
-                {
-                    Title = "连接成功",
-                    Content = new TextBlock { Text = "数据库连接正常，点击“保存”保存该连接。" },
-                    CloseButtonText = "好的",
-                    XamlRoot = owner.Content.XamlRoot,
-                };
-                await ok2.ShowThemedAsync();
+                // 测试通过后仍停留，用户可继续点保存；页签化对账批：纯提示改气泡卡片
+                UI.BubbleCard.ShowTip(_hint, "数据库连接正常，点击“保存”保存该连接。", "bubble-conn-ok", UI.BubbleSeverity.Success);
                 continue;
             }
             if (result == ContentDialogResult.Secondary)
@@ -420,14 +413,8 @@ public class ConnectionDialog
         }
         catch (Exception ex)
         {
-            var err = new ContentDialog
-            {
-                Title = "连接失败",
-                Content = new TextBlock { Text = HumanError.Say(ex, "连接测试"), TextWrapping = TextWrapping.Wrap },
-                CloseButtonText = "知道了",
-                XamlRoot = App.Shell!.Content.XamlRoot,
-            };
-            await err.ShowThemedAsync();
+            // 页签化对账批：失败纯提示改气泡卡片，错误文案经 HumanError 转人话
+            UI.BubbleCard.ShowTip(_hint, HumanError.Say(ex, "连接测试"), "bubble-conn-fail", UI.BubbleSeverity.Error);
             return false;
         }
     }

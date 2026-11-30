@@ -2299,14 +2299,8 @@ public partial class WorkTab : Grid
         refill();
         if (lv.Items.Count == 0)
         {
-            var empty = new ContentDialog
-            {
-                Title = "查询收藏",
-                Content = new TextBlock { Text = "还没有收藏。把编辑器里的 SQL 写好后，点「收藏」→「保存当前 SQL」即可。", Foreground = Ant.TextSub, FontSize = AntTokens.FontMinor, TextWrapping = TextWrapping.Wrap },
-                CloseButtonText = "好的",
-                XamlRoot = _owner.Content.XamlRoot,
-            };
-            await empty.ShowThemedAsync();
+            // 页签化对账批：空态纯提示改气泡卡片，就地下拉不再弹窗
+            UI.BubbleCard.ShowTip(_favBtn, "还没有收藏。把编辑器里的 SQL 写好后，点「收藏」→「保存当前 SQL」即可。", "bubble-fav-empty");
             return;
         }
 
@@ -2357,14 +2351,8 @@ public partial class WorkTab : Grid
         var list = QueryHistory.Items.Take(50).ToList();
         if (list.Count == 0)
         {
-            var empty = new ContentDialog
-            {
-                Title = "查询历史",
-                Content = new TextBlock { Text = "还没有历史记录。执行过的语句会出现在这里。", Foreground = Ant.TextSub, FontSize = AntTokens.FontMinor, TextWrapping = TextWrapping.Wrap },
-                CloseButtonText = "好的",
-                XamlRoot = _owner.Content.XamlRoot,
-            };
-            await empty.ShowThemedAsync();
+            // 页签化对账批：空态纯提示改气泡卡片，就地下拉不再弹窗
+            UI.BubbleCard.ShowTip(_histBtn, "还没有历史记录。执行过的语句会出现在这里。", "bubble-hist-empty");
             return;
         }
 
