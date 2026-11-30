@@ -61,7 +61,7 @@ public static class BubbleCard
         var closeBtn = new Button
         {
             Content = new FontIcon { Glyph = "\uE711", FontSize = AntTokens.FontMinor },
-            Background = new SolidColorBrush(Windows.UI.Colors.Transparent),
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
             BorderThickness = new Thickness(0),
             Padding = new Thickness(4),
             MinWidth = 24,
@@ -86,7 +86,7 @@ public static class BubbleCard
             Child = row,
         };
 
-        closeBtn.Click += (_, _) => { var f = FindFlyout(anchor); f?.Close(); };
+        closeBtn.Click += (_, _) => { var f = FindFlyout(anchor); f?.Hide(); };
 
         Show(anchor, card, automationId);
     }
@@ -101,7 +101,7 @@ public static class BubbleCard
 
         var fly = new Flyout
         {
-            Placement = PlacementMode.Bottom,
+            Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.Bottom,
             AllowFocusOnInteraction = false,
             Content = host,
         };

@@ -977,11 +977,11 @@ public class TableDesignerTab : Grid
             }
             report = sb.ToString();
         }
-        owner.OpenPanelTab($"血缘 · {tableName}", () => BuildLineagePanel(report));
+        owner.OpenPanelTab($"血缘 · {tableName}", () => BuildLineagePanel(owner, report));
     }
 
     /// <summary>页签化对账批：血缘影响只读面板——等宽报告预览，关闭后页签自行收口。</summary>
-    private static FrameworkElement BuildLineagePanel(string report)
+    private static FrameworkElement BuildLineagePanel(MainWindow owner, string report)
     {
         var text = new TextBlock
         {

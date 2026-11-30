@@ -588,7 +588,7 @@ public partial class MainWindow : Window
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "bubble-move-group");
         okBtn.Click += (_, _) =>
         {
-            if (Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase.GetAttachedFlyout(anchor) is Microsoft.UI.Xaml.Controls.Primitives.Flyout f) f.Close();
+            if (Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase.GetAttachedFlyout(anchor) is Microsoft.UI.Xaml.Controls.Flyout f) f.Hide();
             var name = box.Text.Trim();
             if (name.Length == 0) return;
             ConnectionGroups.MoveTo(info.Profile.Id, name);
