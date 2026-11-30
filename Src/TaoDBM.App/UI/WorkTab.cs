@@ -806,7 +806,7 @@ public partial class WorkTab : Grid
                 _messageBox.Text = $"已保存到 {SourceFile}";
                 SetDirty(false);
                 ClearError();
-                return;
+                return Task.CompletedTask;
             }
 
             // #216 同款预防：WinUI FileSavePicker 在 Server 会话原生崩溃（导出路径 c22a0575 已换）；
@@ -819,7 +819,7 @@ public partial class WorkTab : Grid
             };
             // 云444/445/460修红（S66 链定谳）：另存框统一走记账 helper——落账作地面真值、挂主窗属主保前台模态、
             // 异常路径也有关闭账（此前 run460 实锤异常时零后续账，测试等回执 240s 必红）
-            if (ShowFileDialogWithLog(picker, "另存") != System.Windows.Forms.DialogResult.OK) return;
+            if (ShowFileDialogWithLog(picker, "另存") != System.Windows.Forms.DialogResult.OK) return Task.CompletedTask;
             var savePath = picker.FileName;
 
             // 页签化对账批：保存编码轻选择改消息条上方就地下拉气泡——三档编码按钮直选，点选即落盘，不再弹窗打断
