@@ -64,7 +64,7 @@ public static class AuditTrailDialog
                 row.Children.Add(actions);
                 if (expired)
                     row.Children.Add(new TextBlock { Text = "已过回滚窗（事务日志可能已清理），回滚前请先人工核对当前值。", FontSize = AntTokens.FontCaption, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap });
-                listPanel.Children.Add(new Border { Child = row, Padding = new Thickness(8), BorderBrush = Ant.Border, BorderThickness = new Thickness(1), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg) });
+                listPanel.Children.Add(new Border { Child = row, Padding = new Thickness(8), BorderBrush = Ant.Border, BorderThickness = new Thickness(1), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"] });
             }
             status.Text = $"共 {entries.Count} 条留痕账。";
         }

@@ -212,7 +212,8 @@ public static class AlertCenterDialog
         panel.Children.Add(tmplRow);
         panel.Children.Add(status);
         panel.Children.Add(new TextBlock { Text = "触发记录（可回溯）", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
-        panel.Children.Add(new ScrollViewer { Content = historyPanel, MaxHeight = 200, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        // 对齐批：触发记录区上釉面卡底（随主题换肤），与原型卡片质感一致
+        panel.Children.Add(new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = new ScrollViewer { Content = historyPanel, MaxHeight = 200, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
 
         return new ScrollViewer { Content = panel, MaxHeight = 620, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
