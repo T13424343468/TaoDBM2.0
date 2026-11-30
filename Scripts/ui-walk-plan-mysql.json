@@ -406,8 +406,12 @@
     {
       "id": "S60d",
       "feature": "批次一-代码段收场",
-      "action": "press-esc",
-      "critical": true
+      "action": "mouse-click",
+      "find": {
+        "automationId": "snippet-close"
+      },
+      "critical": true,
+      "note": "页签化对账批：代码段点选面板改页签，点「关闭」收口页签（原 ESC 收弹窗）"
     },
     {
       "id": "S60e",

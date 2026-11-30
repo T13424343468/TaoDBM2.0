@@ -191,7 +191,14 @@ public partial class WorkTab
         SwitchLowerTab(1);
     }
 
-    private async void ShowSnippets()
+    private void ShowSnippets()
+    {
+        // 页签化对账批：代码段点选插入改页签（对账批拍板项），插入/关闭就地收口
+        _owner.OpenPanelTab("代码段", BuildSnippetsPanel);
+    }
+
+    /// <summary>页签化对账批：代码段点选插入面板——搜索过滤，选中插入光标处，插入或关闭后页签自行收口。</summary>
+    private FrameworkElement BuildSnippetsPanel()
     {
         var searchBox = new TextBox { PlaceholderText = "搜索代码段（名称或内容）", MinWidth = 340 };
         var lv = new ListView { SelectionMode = ListViewSelectionMode.Single, Height = 300 };
@@ -210,23 +217,33 @@ public partial class WorkTab
         Refill();
         searchBox.TextChanged += (_, _) => Refill();
 
-        var dlg = new ContentDialog
+        var insertBtn = new Button { Content = "插入", Background = Ant.Primary, Foreground = Ant.OnPrimary, BorderThickness = new Thickness(0), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(14, 5, 14, 5) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(insertBtn, "snippet-insert");
+        var closeBtn = new Button { Content = "关闭", BorderThickness = new Thickness(1), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(10, 4, 10, 4) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(closeBtn, "snippet-close");
+        var btnRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AntTokens.SpaceSm };
+        btnRow.Children.Add(insertBtn);
+        btnRow.Children.Add(closeBtn);
+
+        var panel = new StackPanel { Spacing = AntTokens.SpaceSm, Margin = new Thickness(AntTokens.SpaceMd) };
+        panel.Children.Add(searchBox);
+        panel.Children.Add(lv);
+        panel.Children.Add(btnRow);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "panel-snippets");
+
+        insertBtn.Click += (_, _) =>
         {
-            Title = "代码段（点选插入光标处）",
-            Content = new StackPanel { Spacing = 8, Children = { searchBox, lv } },
-            PrimaryButtonText = "插入",
-            CloseButtonText = "关闭",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = EditorXamlRoot,
+            if (lv.SelectedIndex >= 0 && lv.SelectedIndex < current.Count)
+            {
+                int caret = EditorCaret;
+                ReplaceRange(caret, 0, current[lv.SelectedIndex].Sql);
+                SelectRange(caret + current[lv.SelectedIndex].Sql.Length, 0);
+                AppLog.Write("[编辑器] snippet-insert name=" + current[lv.SelectedIndex].Name);
+                _owner.ClosePanelTab(panel);
+            }
         };
-        var result = await dlg.ShowThemedAsync();
-        if (result == ContentDialogResult.Primary && lv.SelectedIndex >= 0 && lv.SelectedIndex < current.Count)
-        {
-            int caret = EditorCaret;
-            ReplaceRange(caret, 0, current[lv.SelectedIndex].Sql);
-            SelectRange(caret + current[lv.SelectedIndex].Sql.Length, 0);
-            AppLog.Write("[编辑器] snippet-insert name=" + current[lv.SelectedIndex].Name);
-        }
+        closeBtn.Click += (_, _) => _owner.ClosePanelTab(panel);
+        return panel;
     }
 
     private void ShowClipboardStack()
