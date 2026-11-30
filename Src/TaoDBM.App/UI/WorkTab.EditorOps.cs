@@ -229,7 +229,7 @@ public partial class WorkTab
         }
     }
 
-    private async void ShowClipboardStack()
+    private void ShowClipboardStack()
     {
         // 云444修红（S61c 定谳用）：S61b 菜单 Invoke pass 而 S61c 断言失败且空堆栈消息盒路径也没出现——
         // ShowClipboardStack 压根没跑或 ShowAsync 抛异常（已有 ContentDialog 异常被 UnhandledException 吞）。
@@ -243,6 +243,14 @@ public partial class WorkTab
             return;
         }
         AppLog.Write($"[堆栈] 打开 items={items.Count}");
+        // 页签化对账批：点选插入面板改页签（对账批拍板项），插入/清空就地收口
+        _owner.OpenPanelTab("剪贴板堆栈", BuildClipboardStackPanel);
+    }
+
+    /// <summary>页签化对账批：剪贴板堆栈点选插入面板——选中插入光标处，插入或清空后页签自行收口。</summary>
+    private FrameworkElement BuildClipboardStackPanel()
+    {
+        var items = ClipboardStack.Snapshot();
         var lv = new ListView { SelectionMode = ListViewSelectionMode.Single, Height = 300 };
         foreach (var t in items)
         {
@@ -250,34 +258,36 @@ public partial class WorkTab
             if (one.Length > 80) one = one[..80] + "…";
             lv.Items.Add(new TextBlock { Text = one, TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 460 });
         }
-        var dlg = new ContentDialog
+        var insertBtn = new Button { Content = "插入", Background = Ant.Primary, Foreground = Ant.OnPrimary, BorderThickness = new Thickness(0), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(14, 5, 14, 5) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(insertBtn, "clipstack-insert");
+        var clearBtn = new Button { Content = "清空堆栈", BorderThickness = new Thickness(1), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(10, 4, 10, 4) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(clearBtn, "clipstack-clear");
+        var btnRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AntTokens.SpaceSm };
+        btnRow.Children.Add(insertBtn);
+        btnRow.Children.Add(clearBtn);
+        var panel = new StackPanel { Spacing = AntTokens.SpaceSm, Margin = new Thickness(AntTokens.SpaceMd) };
+        panel.Children.Add(lv);
+        panel.Children.Add(btnRow);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "panel-clipboardstack");
+
+        insertBtn.Click += (_, _) =>
         {
-            Title = "剪贴板堆栈（点选插入光标处）",
-            Content = lv,
-            PrimaryButtonText = "插入",
-            CloseButtonText = "清空堆栈",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = EditorXamlRoot,
+            if (lv.SelectedIndex >= 0 && lv.SelectedIndex < items.Count)
+            {
+                int caret = EditorCaret;
+                ReplaceRange(caret, 0, items[lv.SelectedIndex]);
+                SelectRange(caret + items[lv.SelectedIndex].Length, 0);
+                AppLog.Write("[编辑器] clipstack-paste");
+                _owner.ClosePanelTab(panel);
+            }
         };
-        ContentDialogResult result;
-        try
+        clearBtn.Click += (_, _) =>
         {
-            result = await dlg.ShowThemedAsync();
-        }
-        catch (Exception ex)
-        {
-            // 云444修红（S61c 定谳用）：已有弹层时 ShowAsync 抛异常被 UnhandledException 吞——落账定谳
-            AppLog.Write("[堆栈] 异常 " + ex.GetType().Name + " " + ex.Message.Replace('\r', ' ').Replace('\n', ' '));
-            return;
-        }
-        if (result == ContentDialogResult.Primary && lv.SelectedIndex >= 0 && lv.SelectedIndex < items.Count)
-        {
-            int caret = EditorCaret;
-            ReplaceRange(caret, 0, items[lv.SelectedIndex]);
-            SelectRange(caret + items[lv.SelectedIndex].Length, 0);
-            AppLog.Write("[编辑器] clipstack-paste");
-        }
-        else if (result == ContentDialogResult.None) ClipboardStack.Clear();   // 关闭/ESC 关闭返回 None（枚举无 Close）
+            ClipboardStack.Clear();
+            AppLog.Write("[堆栈] 清空");
+            _owner.ClosePanelTab(panel);
+        };
+        return panel;
     }
 
     private void FoldSelection()

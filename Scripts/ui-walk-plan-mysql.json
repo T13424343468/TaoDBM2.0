@@ -451,8 +451,12 @@
     {
       "id": "S61d",
       "feature": "批次一-堆栈收场",
-      "action": "press-esc",
-      "critical": true
+      "action": "mouse-click",
+      "find": {
+        "automationId": "clipstack-clear"
+      },
+      "critical": true,
+      "note": "页签化对账批：堆栈点选面板改页签，点「清空堆栈」收口页签（原 ESC 收弹窗）"
     },
     {
       "id": "S62",
