@@ -1,22 +1,23 @@
-2026-11-30 19:07:29.296 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
-2026-11-30 19:07:29.489 TaoDBM 启动 TaoDBM v2.0.0
-2026-11-30 19:07:29.553 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
-2026-11-30 19:07:29.553 托盘: 消息托管到主窗 hwnd=0x4015C
-2026-11-30 19:07:29.564 托盘: 向系统注册成功
-2026-11-30 19:07:29.570 [连接树] filter= shown=0 groups=0 hidden=0
-2026-11-30 19:12:26.739 [连接树] filter= shown=1 groups=0 hidden=0
-2026-11-30 19:12:39.142 [对象树] 连接展开 engine=SQLite dbs=1 [main]
-2026-11-30 19:13:36.732 [对象树] 库展开 db=main children=2 [orders,products]
-2026-11-30 19:14:59.299 [Flyout] opening
-2026-11-30 19:15:00.345 [库下拉] 已加载 1 个库
-2026-11-30 19:20:59.454 [表单视图] 行=1
-2026-11-30 19:24:12.110 [Flyout] opening
-2026-11-30 19:25:47.761 [Flyout] opening
-2026-11-30 19:26:24.259 [新建查询] enter kind=Table name=orders provider=ok
-2026-11-30 19:26:24.274 [新建查询] worktab built db=main
-2026-11-30 19:26:24.296 [新建查询] tab selected
-2026-11-30 19:26:24.300 [库下拉] 已加载 1 个库
-2026-11-30 19:30:52.526 [气泡] open id=bubble-fav-empty
-2026-11-30 19:31:54.761 [气泡] open id=bubble-hist-empty
-2026-11-30 19:35:06.188 [执行账] sql=SELECT * FROM orders LIMIT 50;  | title=SELECT * FROM orders LIMIT 50 rows=50 cols=id/product_id/amount/note row0=1,4,137,order note 1 row1=2,7,174,order note 2 row2=3,10,211,order note 3 row3=4,13,248,order note 4 row4=5,16,285,order note 5 row5=6,19,322,order note 6 row6=7,22,359,order note 7 row7=8,25,396,order note 8
-2026-11-30 19:36:16.579 [编辑器] beautify
+2026-11-30 19:22:43.782 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
+2026-11-30 19:22:43.885 TaoDBM 启动 TaoDBM v2.0.0
+2026-11-30 19:22:43.929 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
+2026-11-30 19:22:43.929 托盘: 消息托管到主窗 hwnd=0x3007C
+2026-11-30 19:22:43.938 托盘: 向系统注册成功
+2026-11-30 19:22:43.943 [连接树] filter= shown=0 groups=0 hidden=0
+2026-11-30 19:22:44.678 布局分档切换: Compact @ 1008 DIP
+2026-11-30 19:27:17.256 [连接树] filter= shown=1 groups=0 hidden=0
+2026-11-30 19:27:30.454 [对象树] 连接展开 engine=SQLite dbs=1 [main]
+2026-11-30 19:28:23.757 [对象树] 库展开 db=main children=2 [orders,products]
+2026-11-30 19:29:46.594 [Flyout] opening
+2026-11-30 19:29:47.633 [库下拉] 已加载 1 个库
+2026-11-30 19:35:43.227 [表单视图] 行=1
+2026-11-30 19:39:02.215 [Flyout] opening
+2026-11-30 19:40:14.805 [Flyout] opening
+2026-11-30 19:40:36.237 [新建查询] enter kind=Table name=orders provider=ok
+2026-11-30 19:40:36.249 [新建查询] worktab built db=main
+2026-11-30 19:40:36.270 [新建查询] tab selected
+2026-11-30 19:40:36.274 [库下拉] 已加载 1 个库
+2026-11-30 19:44:52.660 [气泡] open id=bubble-fav-empty
+2026-11-30 19:45:51.208 [气泡] open id=bubble-hist-empty
+2026-11-30 19:49:10.019 [执行账] sql=SELECT * FROM orders LIMIT 50;  | title=SELECT * FROM orders LIMIT 50 rows=50 cols=id/product_id/amount/note row0=1,4,137,order note 1 row1=2,7,174,order note 2 row2=3,10,211,order note 3 row3=4,13,248,order note 4 row4=5,16,285,order note 5 row5=6,19,322,order note 6 row6=7,22,359,order note 7 row7=8,25,396,order note 8
+2026-11-30 19:50:21.937 [编辑器] beautify
