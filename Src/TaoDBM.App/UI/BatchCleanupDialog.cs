@@ -32,7 +32,7 @@ public static class BatchCleanupDialog
         {
             var idx = nextBatch;
             var drafts = new List<string> { plan!.BatchSqls[idx] };
-            await DraftOps.ConfirmExecuteAsync(owner, prov, $"批量清理 {plan.Table}（第 {idx + 1}/{plan.TotalBatches} 批草稿）", drafts, status);
+            DraftOps.ConfirmExecute(owner, prov, $"批量清理 {plan.Table}（第 {idx + 1}/{plan.TotalBatches} 批草稿）", drafts, status);
             nextBatch++;
             doneRows += Math.Min(plan.BatchSize, Math.Max(0, plan.EstimatedRows - doneRows));
             AppLog.Write($"[清理] 批={nextBatch}/{plan.TotalBatches} rows={doneRows}");   // 走查 S79 实效断言锚点

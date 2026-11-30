@@ -187,7 +187,7 @@ public static class UserPermissionDialog
             if (picked.Count == 0) { status.Text = "未勾选任何行，未生成回收草稿。"; return; }
             var drafts = picked.SelectMany(PermissionAuditor.RevokeSql).Distinct().ToList();
             AppLog.Write($"[权限] 回收={drafts.Count}");
-            await ConfirmExecuteAsync(owner, prov, $"回收 {current.Label} 的权限", drafts, status);
+            ConfirmExecute(owner, prov, $"回收 {current.Label} 的权限", drafts, status);
             // 执行后重读授权刷新矩阵（对应行消失）
             if (accountBox.SelectedIndex >= 0 && accountBox.SelectedIndex < accounts.Count)
             {
@@ -284,9 +284,9 @@ public static class UserPermissionDialog
         return panel;
     }
 
-    /// <summary>草稿预览执行：公共口径见 DraftOps（逐条勾选，确认后执行并写本地操作历史）。</summary>
-    private static Task ConfirmExecuteAsync(MainWindow owner, IDbProvider prov, string title, List<string> drafts, TextBlock status)
-        => DraftOps.ConfirmExecuteAsync(owner, prov, title, drafts, status);
+    /// <summary>草稿预览执行：公共口径见 DraftOps（逐条勾选，确认后执行并写本地操作历史）；页签化对账批改页签后为同步入口。</summary>
+    private static void ConfirmExecute(MainWindow owner, IDbProvider prov, string title, List<string> drafts, TextBlock status)
+        => DraftOps.ConfirmExecute(owner, prov, title, drafts, status);
 
     /// <summary>新建用户草稿：只生成 CREATE USER（不含口令，口令由数据库自身流程设置），预览确认后执行。</summary>
     private static async Task NewUserDraftAsync(MainWindow owner, DbEngine engine, IDbProvider prov, TextBlock status)
@@ -322,6 +322,6 @@ public static class UserPermissionDialog
         var host = hostBox.Text.Trim();
         if (user.Length == 0) { status.Text = "用户名为空，未生成草稿。"; return; }
         var draft = $"CREATE USER '{user.Replace("'", "''")}'@'{host.Replace("'", "''")}';";
-        await ConfirmExecuteAsync(owner, prov, "新建用户预览", new List<string> { draft }, status);
+        ConfirmExecute(owner, prov, "新建用户预览", new List<string> { draft }, status);
     }
 }

@@ -404,7 +404,7 @@ public static class ShardingWizardDialog
         {
             var snapshot = drafts.ToList();
             if (snapshot.Count == 0) return;
-            await DraftOps.ConfirmExecuteAsync(owner, prov, "执行分片方案（草稿）", snapshot, status);
+            DraftOps.ConfirmExecute(owner, prov, "执行分片方案（草稿）", snapshot, status);
         };
 
         ShowStep(StepTable);

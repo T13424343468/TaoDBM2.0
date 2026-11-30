@@ -166,7 +166,7 @@ public static class RecoveryDialog
         if (stmts.Count == 0) { status.Text = "快照里没有可拼回的语句。"; return; }
 
         output.Text = $"快照 {snap.Table}（{snap.RowCount} 行，捕获于 {snap.CapturedUtc}）已生成 {stmts.Count} 条拼回草稿，请逐条勾选确认。";
-        await DraftOps.ConfirmExecuteAsync(owner, prov, "误删恢复拼回（高危草稿）", stmts, status);
+        DraftOps.ConfirmExecute(owner, prov, "误删恢复拼回（高危草稿）", stmts, status);
     }
 
     private static string Sanitize(string name)

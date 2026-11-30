@@ -272,13 +272,13 @@ public static class ReplicationDialog
         var pauseBtn = OpButton("暂停复制");
         pauseBtn.Click += async (_, _) =>
         {
-            await DraftOps.ConfirmExecuteAsync(owner, prov, "暂停复制（草稿）",
+            DraftOps.ConfirmExecute(owner, prov, "暂停复制（草稿）",
                 ReplicationCatalog.PauseReplicaSql(profile.Engine, pause: true), status);
         };
         var resumeBtn = OpButton("恢复复制");
         resumeBtn.Click += async (_, _) =>
         {
-            await DraftOps.ConfirmExecuteAsync(owner, prov, "恢复复制（草稿）",
+            DraftOps.ConfirmExecute(owner, prov, "恢复复制（草稿）",
                 ReplicationCatalog.PauseReplicaSql(profile.Engine, pause: false), status);
         };
         var reconnectBtn = OpButton("重建复制通道（模板）");
@@ -287,7 +287,7 @@ public static class ReplicationDialog
             var drafts = ReplicationCatalog.ReconnectTemplateSql(profile.Engine,
                 profile.Host.Length > 0 ? profile.Host : "<来源主机>", profile.Port > 0 ? profile.Port : EngineInfo.DefaultPort(profile.Engine),
                 profile.User.Length > 0 ? profile.User : "<复制账号>", profile.Database.Length > 0 ? profile.Database : "db");
-            await DraftOps.ConfirmExecuteAsync(owner, prov, "重建复制通道（模板，口令与位点需现场补齐）", drafts, status);
+            DraftOps.ConfirmExecute(owner, prov, "重建复制通道（模板，口令与位点需现场补齐）", drafts, status);
         };
         var switchBtn = OpButton("切换主库（高危）", danger: true);
         switchBtn.Click += async (_, _) =>
@@ -307,7 +307,7 @@ public static class ReplicationDialog
             };
             if (await confirm.ShowThemedAsync() != ContentDialogResult.Primary) return;
             var drafts = ReplicationCatalog.SwitchoverDraftSql(profile.Engine, profile.Host.Length > 0 ? profile.Host : "旧主库");
-            await DraftOps.ConfirmExecuteAsync(owner, prov, "切换主库（高危草稿）", drafts, status);
+            DraftOps.ConfirmExecute(owner, prov, "切换主库（高危草稿）", drafts, status);
         };
 
         var refreshBtn = new Button { Content = "刷新", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
