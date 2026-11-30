@@ -1242,9 +1242,13 @@ public partial class MainWindow : Window
     private void OnAbout(object sender, RoutedEventArgs e)
     {
         // 整改三批三-3：版本对齐标题栏 2.0；引擎清单更新为七库＋国产六家口径
-        _ = new UI.MessageDialogHelper(this).Show(
-            "TaoDBM v2.0",
-            "WinUI3 + .NET 10 · Ant Design 视觉\n支持 MySQL / PostgreSQL / SQL Server / SQLite / Oracle / MongoDB / Redis\n以及 OceanBase / GaussDB / 达梦 / 金仓 / PolarDB / TDSQL\n\n道生一，一生二，二生三，三生万物。数据即万物。");
+        // 页签化对账批：纯提示改就地下拉气泡，不再弹窗打断（对账批拍板项）
+        var text = "WinUI3 + .NET 10 · Ant Design 视觉\n支持 MySQL / PostgreSQL / SQL Server / SQLite / Oracle / MongoDB / Redis\n以及 OceanBase / GaussDB / 达梦 / 金仓 / PolarDB / TDSQL\n\n道生一，一生二，二生三，三生万物。数据即万物。";
+        var panel = new StackPanel { Spacing = AntTokens.SpaceSm, MaxWidth = 360 };
+        panel.Children.Add(new TextBlock { Text = "TaoDBM v2.0", Foreground = Ant.Text });
+        panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "bubble-about");
+        BubbleCard.Show(BtnAbout, panel, "bubble-about");
     }
 
     /// <summary>操作手册（2026-11-20 老板令）：顶栏「手册」/ 左上菜单「操作手册」/ 全局 F1 三入口，内容离线内置。</summary>
