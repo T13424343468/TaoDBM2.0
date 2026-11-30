@@ -575,26 +575,28 @@ public partial class MainWindow : Window
 
     // ---------- 树交互 ----------
 
-    /// <summary>批次二格6：把连接移到虚拟分组（输入组名，不存在自动建；留空取消）。</summary>
-    private async Task MoveToGroup(NodeInfo info)
+    /// <summary>批次二格6：把连接移到虚拟分组（输入组名，不存在自动建；留空取消）。
+    /// 页签化对账批：轻选择改连接树就地下拉气泡，不再弹窗打断。</summary>
+    private void MoveToGroup(NodeInfo info, FrameworkElement anchor)
     {
-        var box = new TextBox { Header = "分组名（不存在自动创建；留空取消）", PlaceholderText = "如：生产环境 / 测试环境" };
-        var dlg = new ContentDialog
+        var box = new TextBox { Header = "分组名（不存在自动创建；留空取消）", PlaceholderText = "如：生产环境 / 测试环境", Width = 280 };
+        var okBtn = new Button { Content = "确定", Background = Ant.Primary, Foreground = Ant.OnPrimary, BorderThickness = new Thickness(0), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(14, 5, 14, 5) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(okBtn, "movegroup-ok");
+        var panel = new StackPanel { Spacing = AntTokens.SpaceSm };
+        panel.Children.Add(box);
+        panel.Children.Add(okBtn);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "bubble-move-group");
+        okBtn.Click += (_, _) =>
         {
-            Title = $"把「{info.Profile.DisplayName}」移到分组",
-            Content = box,
-            PrimaryButtonText = "确定",
-            CloseButtonText = "取消",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = Content.XamlRoot,
+            if (Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase.GetAttachedFlyout(anchor) is Microsoft.UI.Xaml.Controls.Primitives.Flyout f) f.Close();
+            var name = box.Text.Trim();
+            if (name.Length == 0) return;
+            ConnectionGroups.MoveTo(info.Profile.Id, name);
+            RebuildRoots();
+            SetStatus($"已把 {info.Profile.DisplayName} 移到分组「{name}」");
+            AppLog.Write($"[连接分组] 组={name} 成员=1");
         };
-        if (await dlg.ShowThemedAsync() != ContentDialogResult.Primary) return;
-        var name = box.Text.Trim();
-        if (name.Length == 0) return;
-        ConnectionGroups.MoveTo(info.Profile.Id, name);
-        RebuildRoots();
-        SetStatus($"已把 {info.Profile.DisplayName} 移到分组「{name}」");
-        AppLog.Write($"[连接分组] 组={name} 成员=1");
+        BubbleCard.Show(anchor, panel, "bubble-move-group");
     }
 
     internal NodeInfo? SelectedInfo()
@@ -660,7 +662,7 @@ public partial class MainWindow : Window
                 Item("刷新", (_, _) => RefreshNode(node));   // D-10 修红：连接节点补刷新入口（此前仅左上角图标菜单）
                 Item("展开连接", (_, _) => { if (!node.IsExpanded) node.IsExpanded = true; });
                 Item("编辑连接", async (_, _) => await EditConnection(info));
-                Item("移到分组", async (_, _) => await MoveToGroup(info));   // 批次二格6
+                Item("移到分组", (_, _) => MoveToGroup(info, sender as FrameworkElement ?? ConnTree));   // 批次二格6；页签化对账批改就地下拉气泡
                 Item("移出分组", (_, _) => { ConnectionGroups.MoveTo(info.Profile.Id, ""); RebuildRoots(); SetStatus($"已把 {info.Profile.DisplayName} 移出分组"); });   // 批次二格6
                 Item(info.Profile.Starred ? "取消星标" : "星标", (_, _) => { info.Profile.Starred = !info.Profile.Starred; ConnectionStore.Save(_profiles); RebuildRoots(); });   // E②：星标置顶
                 Item(info.Profile.Hidden ? "取消隐藏" : "隐藏", (_, _) => { info.Profile.Hidden = !info.Profile.Hidden; ConnectionStore.Save(_profiles); RebuildRoots(); });   // E②：隐藏不删配置，进「已隐藏」组可找回
