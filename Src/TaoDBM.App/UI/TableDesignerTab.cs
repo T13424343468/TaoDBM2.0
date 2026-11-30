@@ -931,7 +931,7 @@ public class TableDesignerTab : Grid
                 _status.Foreground = Ant.Success;
                 QueryHistory.Add(_prov.EngineName, _db, "-- 表结构设计：" + Read().TableName + "\n" + string.Join(";\n", stmts));
                 // s15 改表保存后自动弹血缘影响地图：按本库查询历史语料建图，追溯该表下游引用。
-                if (_table != null) _ = ShowLineageImpactAsync(_owner, _db, _table);
+                if (_table != null) ShowLineageImpact(_owner, _db, _table);
             }
         }
         catch (Exception ex)
@@ -946,8 +946,9 @@ public class TableDesignerTab : Grid
         }
     }
 
-    // s15 血缘影响地图：改表保存后自动弹出，用本库查询历史里的 CREATE 段建图做影响追溯；无语料时如实说明。
-    private static async Task ShowLineageImpactAsync(MainWindow owner, string db, string tableName)
+    // s15 血缘影响地图：改表保存后自动弹页签，用本库查询历史里的 CREATE 段建图做影响追溯；无语料时如实说明。
+    // 页签化对账批：血缘影响地图改页签（对账批拍板项），只读报告就地查看，关闭收口。
+    private static void ShowLineageImpact(MainWindow owner, string db, string tableName)
     {
         var corpusText = string.Join("\n\n", QueryHistory.Items
             .Where(h => h.Database == db)
@@ -976,12 +977,32 @@ public class TableDesignerTab : Grid
             }
             report = sb.ToString();
         }
-        await new ContentDialog
+        owner.OpenPanelTab($"血缘 · {tableName}", () => BuildLineagePanel(report));
+    }
+
+    /// <summary>页签化对账批：血缘影响只读面板——等宽报告预览，关闭后页签自行收口。</summary>
+    private static FrameworkElement BuildLineagePanel(string report)
+    {
+        var text = new TextBlock
         {
-            Title = $"血缘影响地图 · {tableName}",
-            Content = new TextBlock { Text = report, TextWrapping = TextWrapping.Wrap, FontSize = AntTokens.FontMinor },
-            CloseButtonText = "关闭",
-            XamlRoot = owner.Content.XamlRoot,
-        }.ShowThemedAsync();
+            Text = report,
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = AntTokens.FontMinor,
+            FontFamily = new FontFamily("Consolas"),
+        };
+        var closeBtn = new Button
+        {
+            Content = "关闭",
+            BorderThickness = new Thickness(1),
+            CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
+            Padding = new Thickness(10, 4, 10, 4),
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(closeBtn, "lineage-close");
+        var panel = new StackPanel { Spacing = AntTokens.SpaceSm, Margin = new Thickness(AntTokens.SpaceMd) };
+        panel.Children.Add(new ScrollViewer { Content = text, MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        panel.Children.Add(closeBtn);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "panel-lineage");
+        closeBtn.Click += (_, _) => owner.ClosePanelTab(panel);
+        return panel;
     }
 }
