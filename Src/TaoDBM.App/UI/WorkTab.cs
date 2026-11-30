@@ -2773,6 +2773,12 @@ public partial class WorkTab : Grid
         //（readback 实锤首字符丢失，applog [补全] 触发/打开每 250ms 一轮）——候选列表不接焦、
         // 弹出后把焦点还给编辑器，键入全程留在编辑器，导航键仍走 OnCompleteKeyDown。
         var lv = new ListView { SelectionMode = ListViewSelectionMode.Single, Height = 280, MaxWidth = 380, IsTabStop = false, AllowFocusOnInteraction = false };
+        // 云472追修（对齐批空档审码）：IsTabStop 只挡 ListView 自身，选中项的 ListViewItem 容器仍可编程接焦——
+        // SelectedIndex 一设焦点就溜进容器，编辑器失焦、浮层闪开关（applog 每 250ms 一轮的第二层根因）。
+        // 容器级禁焦：IsTabStop/AllowFocusOnInteraction 全关，焦点全程钉在编辑器。
+        lv.ItemContainerStyle = new Style(typeof(ListViewItem));
+        lv.ItemContainerStyle.Setters.Add(new Setter(Control.IsTabStopProperty, false));
+        lv.ItemContainerStyle.Setters.Add(new Setter(Control.AllowFocusOnInteractionProperty, false));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(lv, "SqlCompleteList");
         FillCompleteItems(lv);
         lv.SelectedIndex = 0;
