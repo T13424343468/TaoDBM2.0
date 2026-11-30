@@ -40,7 +40,7 @@ public static class ResultGridMenu
             if (onEditRow != null || onDeleteRow != null)
                 menu.Items.Add(new MenuFlyoutSeparator());
         }
-        menu.Items.Add(MenuItem("分析本列", () => _ = ShowAnalysisAsync(host, r, colIdx)));
+        menu.Items.Add(MenuItem("分析本列", () => ShowAnalysis(host, r, colIdx, owner)));
         if (!string.IsNullOrWhiteSpace(sourceSql))
         {
             menu.Items.Add(MenuItem("钉住到看板", () => _ = ShowPinAsync(host, r, colIdx, sourceSql, engine)));
@@ -110,6 +110,44 @@ public static class ResultGridMenu
         var item = new MenuFlyoutItem { Text = text };
         item.Click += (_, _) => { try { onClick(); } catch (Exception ex) { AppLog.Write($"[右键分析] error={ex.Message}"); } };
         return item;
+    }
+
+    // 页签化对账批：列概览改页签（对账批拍板项）——主窗口可达时就地入页签，关闭收口；无主窗口上下文时保留弹窗兜底。
+    static void ShowAnalysis(FrameworkElement host, QueryResult r, int colIdx, MainWindow? owner)
+    {
+        if (owner is null) { _ = ShowAnalysisAsync(host, r, colIdx); return; }
+        var s = CellAnalysis.Analyze(r, r.Columns[colIdx]);
+        owner.OpenPanelTab($"列概览 · {r.Columns[colIdx]}", () => BuildColumnProfilePanel(s, owner));
+    }
+
+    /// <summary>页签化对账批：列概览只读面板——计数/TopN 统计就地查看，关闭后页签自行收口。</summary>
+    static FrameworkElement BuildColumnProfilePanel(CellAnalysis.Summary s, MainWindow owner)
+    {
+        var sp = new StackPanel { Spacing = 8, MinWidth = 320, Margin = new Thickness(AntTokens.SpaceMd) };
+        sp.Children.Add(new TextBlock { Text = s.Headline, TextWrapping = TextWrapping.Wrap, Foreground = Ant.Text });
+        if (s.Top.Count > 0)
+        {
+            sp.Children.Add(new TextBlock { Text = "TopN（计数降序）", Foreground = Ant.TextSub, FontSize = AntTokens.FontMinor });
+            foreach (var (val, cnt) in s.Top)
+                sp.Children.Add(new TextBlock
+                {
+                    Text = $"{val} × {cnt}",
+                    Foreground = Ant.Text,
+                    Margin = new Thickness(12, 0, 0, 0),
+                });
+        }
+        var closeBtn = new Button
+        {
+            Content = "关闭",
+            BorderThickness = new Thickness(1),
+            CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
+            Padding = new Thickness(10, 4, 10, 4),
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(closeBtn, "colprof-close");
+        sp.Children.Add(closeBtn);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(sp, "panel-colprof");
+        closeBtn.Click += (_, _) => owner.ClosePanelTab(sp);
+        return sp;
     }
 
     static async Task ShowAnalysisAsync(FrameworkElement host, QueryResult r, int colIdx)
