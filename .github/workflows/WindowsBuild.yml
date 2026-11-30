@@ -954,6 +954,10 @@ jobs:
           Copy-Item ..\ui-coverage.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ui-walk-report.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ui-walk-log.txt -Force -ErrorAction SilentlyContinue
+          # 云472追证：归档分支补齐应用侧死亡现场（ev-applog/ev-walklog/ev-meta），掉线与吞字定谳不靠猜
+          Copy-Item ..\ev-applog.txt -Force -ErrorAction SilentlyContinue
+          Copy-Item ..\ev-walklog.txt -Force -ErrorAction SilentlyContinue
+          Copy-Item ..\ev-meta.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\stage-marker.txt -Force -ErrorAction SilentlyContinue
           git add -A 2>$null
           if (Test-Path ..\ui-smoke.png) { Copy-Item ..\ui-smoke.png -Force; git add ui-smoke.png }
@@ -1413,6 +1417,10 @@ jobs:
           Copy-Item ..\ui-coverage.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ui-walk-report.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ui-walk-log.txt -Force -ErrorAction SilentlyContinue
+          # 云472追证：归档分支补齐应用侧死亡现场（ev-applog/ev-walklog/ev-meta），掉线与吞字定谳不靠猜
+          Copy-Item ..\ev-applog.txt -Force -ErrorAction SilentlyContinue
+          Copy-Item ..\ev-walklog.txt -Force -ErrorAction SilentlyContinue
+          Copy-Item ..\ev-meta.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\stage-marker.txt -Force -ErrorAction SilentlyContinue
           git add -A 2>$null
           git commit --allow-empty -m "ui-walk ${{ matrix.db }} run ${{ github.run_id }}" | Out-Null
@@ -1646,6 +1654,10 @@ jobs:
           Copy-Item ..\ui-coverage.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ui-walk-report.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ui-walk-log.txt -Force -ErrorAction SilentlyContinue
+          # 云472追证：归档分支补齐应用侧死亡现场（ev-applog/ev-walklog/ev-meta），掉线与吞字定谳不靠猜
+          Copy-Item ..\ev-applog.txt -Force -ErrorAction SilentlyContinue
+          Copy-Item ..\ev-walklog.txt -Force -ErrorAction SilentlyContinue
+          Copy-Item ..\ev-meta.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\stage-marker.txt -Force -ErrorAction SilentlyContinue
           git add -A 2>$null
           git commit --allow-empty -m "ux-sweep shots run ${{ github.run_id }}" | Out-Null

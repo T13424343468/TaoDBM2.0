@@ -626,6 +626,8 @@ function Push-Evidence([string]$tag) {
     try { $script:proc.Refresh(); $amem = [int]($script:proc.WorkingSet64 / 1MB) } catch { }
     "tag=$tag time=$(Get-Date -Format o) appMem=$amem MB" | Add-Content ev-meta.txt
     git add ev-walklog.txt ev-applog.txt ev-meta.txt ev-crash.txt 2>$null
+    # 云472追证：选择性 add 曾静默漏采（ev-meta 自产却未入账），补一次全量 add 兜底
+    git add -A 2>$null
     git add ev-shot-*.png 2>$null
     git -c user.email=ci@taodbm.local -c user.name=TaoDBM-CI commit -m "evi $tag" 2>$null | Out-Null
     # #154 定谁：矩阵作业共用 ui-smoke-evidence 时 --force 互相覆盖，MSSQL 现场被并跑作业顶掉（取证通道相撞）
@@ -1499,6 +1501,11 @@ foreach ($s in $plan.steps) {
           $got = Read-EditorTextSafe $ed $mainRoot
           if ($null -ne $got -and $got.Trim() -eq $want.Trim()) { $done = $true; break }
           Log "$id editor-set retry $attempt (readback mismatch got=$got)"
+          # 云472追证：置文叠加根因未清（浮层焦点修法未根除），红场即采应用日志（[补全] 打开/触发时序定谳用）
+          try {
+            $al = Get-AppLogTail 120
+            if ($al.Count -gt 0) { Push-Evidence ("$id editor-set applog " + (($al | Select-Object -Last 40) -join ' || ')) }
+          } catch { }
           # 读不回＝脚本不可验证，交账本裁决；读到错＝编辑器脏，开新页签剪贴板整段粘贴再试（query 同口径）；sameTab 步不开新页签，原位重试
           $fresh = $null
           if (-not $s.sameTab) { $fresh = Open-FreshQueryTab $mainRoot }
