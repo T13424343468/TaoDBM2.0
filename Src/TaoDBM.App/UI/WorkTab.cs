@@ -654,30 +654,10 @@ public partial class WorkTab : Grid
             AppLog.Write("[执行账] stop-unsupported=1");
         };
         // D⑤：导出收成一个菜单——CSV / INSERT 并入「导出 ▾」（原三个并列按钮）
+        // 页签化对账批：多结果集与浏览范围轻选择改菜单内联子菜单，打开时按当前结果态重建，不再弹窗打断
         var exportMenu = new MenuFlyout();
-        var defFmt = ExportProfiles.DefaultFormat();
-        MenuFlyoutItem ExportItem(string text, string id, ExportKind kind)
-        {
-            // 发现151：配置里设了默认格式，菜单项文本加「（默认）」标注
-            var label = defFmt.Equals(FmtOf(kind), StringComparison.OrdinalIgnoreCase) ? text + "（默认）" : text;
-            var it = new MenuFlyoutItem { Text = label };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(it, id);
-            it.Click += (_, _) => _ = ExportAsync(kind);
-            exportMenu.Items.Add(it);
-            return it;
-        }
-        ExportItem("导出 CSV（.csv）", "ExportCsv", ExportKind.Csv);
-        ExportItem("导出 INSERT SQL（.sql）", "ExportInsert", ExportKind.InsertSql);
-        ExportItem("导出 Excel（xlsx）", "ExportExcel", ExportKind.Excel);
-        ExportItem("导出 XML", "ExportXml", ExportKind.Xml);
-        ExportItem("导出 HTML", "ExportHtml", ExportKind.Html);
-        ExportItem("导出 JSON（.json）", "ExportJson", ExportKind.Json);   // 发现154：接线补齐，菜单可达
-        // 发现151：导出配置管理入口——增删配置/设默认格式/自动记忆开关
-        var exportCfgItem = new MenuFlyoutItem { Text = "导出配置…" };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(exportCfgItem, "ExportProfiles");
-        exportCfgItem.Click += (_, _) => _ = ShowExportProfilesDialogAsync();
-        exportMenu.Items.Add(new MenuFlyoutSeparator());
-        exportMenu.Items.Add(exportCfgItem);
+        exportMenu.Opening += (_, _) => RebuildExportMenu(exportMenu);
+        RebuildExportMenu(exportMenu);   // 初次构建
         _exportMoreBtn.Flyout = exportMenu;
         _structBtn.Click += (_, _) => _ = ShowStructure();
         _addRowBtn.Click += (_, _) => _ = EditRow(null);
@@ -1185,16 +1165,104 @@ public partial class WorkTab : Grid
         _ => ("导出 HTML", "HTML 文件 (*.html)|*.html", "taodbm_export.html"),
     };
 
-    private async Task ExportAsync(ExportKind kind)
+    /// <summary>页签化对账批：导出菜单按当前结果态重建——多结果集/浏览范围轻选择内联子菜单直选，不再弹窗打断。</summary>
+    private void RebuildExportMenu(MenuFlyout exportMenu)
+    {
+        exportMenu.Items.Clear();
+        var defFmt = ExportProfiles.DefaultFormat();
+        // 浏览模式范围选择（发现110）：当前页 / 筛选结果（差异时）/ 全表
+        bool browse = _mode == WorkMode.TableData && _provider.SupportsBrowse;
+        var scopeChoices = new List<(string Label, int Scope)>();
+        if (browse && _browseResult is not null)
+        {
+            var cur = _browseResult;
+            var q = _browseFilterBox.Text?.Trim() ?? "";
+            bool filtered = q.Length > 0;
+            var filteredView = filtered ? FilterResult(cur, q) : null;
+            int filterHits = filteredView?.Rows.Count ?? 0;
+            bool filterDiffers = filtered && filterHits != cur.Rows.Count;
+            scopeChoices.Add((filtered ? $"当前页（{cur.Rows.Count} 行，含筛选前全部行）" : $"当前页（{cur.Rows.Count} 行）", 0));
+            if (filterDiffers) scopeChoices.Add(($"当前页筛选结果（{filterHits} 行）", 1));
+            scopeChoices.Add((cur.TotalRows is long t ? $"全表（共 {t:N0} 行，逐页取数后导出，大表较慢）" : "全表（逐页取数后导出，大表较慢）", 2));
+            // 发现151：范围默认值——导出配置里设了默认范围就在菜单项上标「（默认）」（filtered 仅在筛选生效时可选）
+            var defScope = ExportProfiles.BrowseScopeDefault();
+            if (defScope == "filtered" && filterDiffers)
+                scopeChoices[1] = (scopeChoices[1].Label + "（默认）", 1);
+            else if (defScope == "all")
+                scopeChoices[^1] = (scopeChoices[^1].Label + "（默认）", scopeChoices[^1].Scope);
+            else
+                scopeChoices[0] = (scopeChoices[0].Label + "（默认）", 0);
+        }
+        bool multi = _last.Count > 1;
+        void AddFormat(string text, string id, ExportKind kind)
+        {
+            // 发现151：配置里设了默认格式，菜单项文本加「（默认）」标注
+            var label = defFmt.Equals(FmtOf(kind), StringComparison.OrdinalIgnoreCase) ? text + "（默认）" : text;
+            if (browse && scopeChoices.Count > 0)
+            {
+                var scopeSub = new MenuFlyoutSubItem { Text = label };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(scopeSub, id);
+                foreach (var (sl, sc) in scopeChoices)
+                {
+                    var sit = new MenuFlyoutItem { Text = sl };
+                    Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(sit, $"{id}_scope{sc}");
+                    sit.Click += (_, _) => _ = ExportAsync(kind, browseScope: sc);
+                    scopeSub.Items.Add(sit);
+                }
+                exportMenu.Items.Add(scopeSub);
+            }
+            else if (multi)
+            {
+                var setSub = new MenuFlyoutSubItem { Text = label };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(setSub, id);
+                for (int i = 0; i < _last.Count; i++)
+                {
+                    var sit = new MenuFlyoutItem { Text = $"结果集 {i + 1}（{_last[i].Rows.Count} 行）" };
+                    Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(sit, $"{id}_set{i}");
+                    var cap = i;
+                    sit.Click += (_, _) => _ = ExportAsync(kind, resultSet: cap);
+                    setSub.Items.Add(sit);
+                }
+                var allIt = new MenuFlyoutItem { Text = "全部（各存一个文件）" };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(allIt, $"{id}_setall");
+                allIt.Click += (_, _) => _ = ExportAsync(kind, resultSet: -1);
+                setSub.Items.Add(allIt);
+                exportMenu.Items.Add(setSub);
+            }
+            else
+            {
+                var it = new MenuFlyoutItem { Text = label };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(it, id);
+                it.Click += (_, _) => _ = ExportAsync(kind);
+                exportMenu.Items.Add(it);
+            }
+        }
+        AddFormat("导出 CSV（.csv）", "ExportCsv", ExportKind.Csv);
+        AddFormat("导出 INSERT SQL（.sql）", "ExportInsert", ExportKind.InsertSql);
+        AddFormat("导出 Excel（xlsx）", "ExportExcel", ExportKind.Excel);
+        AddFormat("导出 XML", "ExportXml", ExportKind.Xml);
+        AddFormat("导出 HTML", "ExportHtml", ExportKind.Html);
+        AddFormat("导出 JSON（.json）", "ExportJson", ExportKind.Json);   // 发现154：接线补齐，菜单可达
+        // 发现151：导出配置管理入口——增删配置/设默认格式/自动记忆开关
+        var exportCfgItem = new MenuFlyoutItem { Text = "导出配置…" };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(exportCfgItem, "ExportProfiles");
+        exportCfgItem.Click += (_, _) => _ = ShowExportProfilesDialogAsync();
+        exportMenu.Items.Add(new MenuFlyoutSeparator());
+        exportMenu.Items.Add(exportCfgItem);
+    }
+
+    private async Task ExportAsync(ExportKind kind, int? resultSet = null, int? browseScope = null)
     {
         if (_last.Count == 0) { _messageBox.Text = "没有可导出的结果，请先执行。"; return; }
         try
         {
             // 发现110：浏览模式导出先明示取数范围（当前页/筛选结果/全表），不再静默只导当前页
+            // 页签化对账批：范围改导出菜单内联子菜单直选，菜单必带范围，无选择不导出
             List<QueryResult> sources;
             if (_mode == WorkMode.TableData && _provider.SupportsBrowse)
             {
-                var scoped = await PickExportScopeAsync();
+                if (browseScope is null) return;
+                var scoped = await ApplyBrowseScopeAsync(browseScope.Value);
                 if (scoped is null) return;
                 sources = new List<QueryResult> { scoped };
             }
@@ -1216,12 +1284,12 @@ public partial class WorkTab : Grid
             if (ShowFileDialogWithLog(dlg, "导出") != System.Windows.Forms.DialogResult.OK) return;
             var savePath = dlg.FileName;
             // 格6：多结果集先选导出对象（单个 / 全部各存一个文件，文件名 _r2/_r3 序号）
+            // 页签化对账批：选择改导出菜单内联子菜单直选，菜单必带结果集，无选择不导出
             List<int> picks;
             if (sources.Count > 1)
             {
-                var picked = await PickExportSetAsync(sources);
-                if (picked is null) return;
-                picks = picked;
+                if (resultSet is null) return;
+                picks = resultSet.Value < 0 ? Enumerable.Range(0, sources.Count).ToList() : new List<int> { resultSet.Value };
                 if (picks.Count > 1) AppLog.Write($"[导出] 集={picks.Count}");
             }
             else picks = new List<int> { 0 };
@@ -1319,65 +1387,19 @@ public partial class WorkTab : Grid
         await dlg.ShowThemedAsync();
     }
 
-    /// <summary>格6：多结果集导出选择器（结果集 1..n ＋ 全部）。</summary>
-    private async Task<List<int>?> PickExportSetAsync(List<QueryResult> sources)
-    {
-        var combo = new ComboBox { MinWidth = 260, Header = "选择结果集" };
-        for (int i = 0; i < sources.Count; i++) combo.Items.Add($"结果集 {i + 1}（{sources[i].Rows.Count} 行）");
-        combo.Items.Add("全部（各存一个文件）");
-        combo.SelectedIndex = 0;
-        var dlg = new ContentDialog
-        {
-            Title = "多结果集导出",
-            Content = combo,
-            PrimaryButtonText = "导出",
-            CloseButtonText = "取消",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = _owner.Content.XamlRoot,
-        };
-        if (await dlg.ShowThemedAsync() != ContentDialogResult.Primary) return null;
-        if (combo.SelectedIndex == sources.Count) return Enumerable.Range(0, sources.Count).ToList();
-        return new List<int> { combo.SelectedIndex };
-    }
-
-    /// <summary>发现110：浏览模式导出范围选择——当前页 / 当前页筛选结果 / 全表（逐页取数拼包）。</summary>
-    private async Task<QueryResult?> PickExportScopeAsync()
+    /// <summary>发现110：浏览模式导出范围——页签化对账批改导出菜单内联直选后，本方法按所选范围取数：0=当前页 / 1=当前页筛选结果 / 2=全表（逐页取数拼包）。</summary>
+    private async Task<QueryResult?> ApplyBrowseScopeAsync(int scope)
     {
         var cur = _browseResult;
         if (cur is null) return null;
         var q = _browseFilterBox.Text?.Trim() ?? "";
         bool filtered = q.Length > 0;
         var filteredView = filtered ? FilterResult(cur, q) : null;
-
-        var combo = new ComboBox { MinWidth = 340, Header = "导出范围（浏览模式网格只载当前页，请选清范围）" };
-        combo.Items.Add(filtered
-            ? $"当前页（{cur.Rows.Count} 行，含筛选前全部行）"
-            : $"当前页（{cur.Rows.Count} 行）");
         int filterHits = filteredView?.Rows.Count ?? 0;
         bool filterDiffers = filtered && filterHits != cur.Rows.Count;
-        if (filterDiffers) combo.Items.Add($"当前页筛选结果（{filterHits} 行）");
-        combo.Items.Add(cur.TotalRows is long t
-            ? $"全表（共 {t:N0} 行，逐页取数后导出，大表较慢）"
-            : "全表（逐页取数后导出，大表较慢）");
-        // 发现151：范围默认值——导出配置里设了默认范围就按它选（filtered 仅在筛选生效时可选）
-        combo.SelectedIndex = ExportProfiles.BrowseScopeDefault() switch
-        {
-            "filtered" when filterDiffers => 1,
-            "all" => combo.Items.Count - 1,
-            _ => 0,
-        };
-        var dlg = new ContentDialog
-        {
-            Title = "导出范围",
-            Content = combo,
-            PrimaryButtonText = "继续",
-            CloseButtonText = "取消",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = _owner.Content.XamlRoot,
-        };
-        if (await dlg.ShowThemedAsync() != ContentDialogResult.Primary) return null;
-        if (combo.SelectedIndex == 0) return filteredView ?? cur;
-        if (filterDiffers && combo.SelectedIndex == 1) return filteredView;
+
+        if (scope == 0) return filteredView ?? cur;
+        if (scope == 1 && filterDiffers) return filteredView;
 
         // 全表：逐页取数拼包（每页 1000 行），列名取首页
         var first = await _provider.Browse(_db, _child, 0, 1000);
