@@ -34,3 +34,8 @@ CREATE TABLE order_items (i ... (truncated)
 SELECT p.stock
 FROM products p
 WHERE p.stock < 0;
+
+[ Prompt: 30.4 t/s | Generation: 5.0 t/s ]
+
+
+Exiting...

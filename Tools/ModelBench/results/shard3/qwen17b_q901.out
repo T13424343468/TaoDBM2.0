@@ -33,10 +33,15 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (id INT ... (truncated)
 CREATE EVENT archive_orders
 ON SCHEDULE EVERY 1 DAY
-STARTS CURRENT_TIMESTAMP + INTERVAL 30 MINUTE
-DO
+  EVERY 23:30
+  DO
 BEGIN
   INSERT INTO history.orders
   SELECT * FROM orders
   WHERE created_at < CURRENT_TIMESTAMP - INTERVAL 30 DAY;
 END;
+
+[ Prompt: 29.7 t/s | Generation: 4.8 t/s ]
+
+
+Exiting...

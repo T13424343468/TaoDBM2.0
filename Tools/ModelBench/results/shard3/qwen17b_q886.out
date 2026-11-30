@@ -40,3 +40,8 @@ BEGIN
   SELECT * FROM orders
   WHERE created_at < CURRENT_DATE - INTERVAL 30 DAY;
 END;
+
+[ Prompt: 37.5 t/s | Generation: 5.5 t/s ]
+
+
+Exiting...

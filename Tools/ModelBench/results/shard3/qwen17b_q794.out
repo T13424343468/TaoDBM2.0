@@ -36,3 +36,8 @@ FROM orders
 GROUP BY created_at
 ORDER BY order_count DESC
 LIMIT 1;
+
+[ Prompt: 27.6 t/s | Generation: 5.1 t/s ]
+
+
+Exiting...

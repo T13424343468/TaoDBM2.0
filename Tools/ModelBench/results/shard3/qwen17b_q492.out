@@ -34,3 +34,8 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT YEAR(created_at) AS year, MONTH(created_at) AS month, COUNT(*) AS order_count
 FROM orders
 GROUP BY year, month;
+
+[ Prompt: 29.4 t/s | Generation: 4.8 t/s ]
+
+
+Exiting...

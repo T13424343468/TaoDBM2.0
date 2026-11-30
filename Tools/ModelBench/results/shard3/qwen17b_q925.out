@@ -34,3 +34,8 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT method, COUNT(*) AS count
 FROM payments
 GROUP BY method;
+
+[ Prompt: 38.9 t/s | Generation: 5.7 t/s ]
+
+
+Exiting...

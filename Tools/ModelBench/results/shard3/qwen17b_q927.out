@@ -34,3 +34,8 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT id, name, city, created_at FROM users
 UNION
 SELECT id, name, city, created_at FROM users
+
+[ Prompt: 28.9 t/s | Generation: 5.1 t/s ]
+
+
+Exiting...
