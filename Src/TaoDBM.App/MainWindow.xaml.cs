@@ -1567,6 +1567,13 @@ public partial class MainWindow : Window
         }
         var ddl = await TryReadDefinition(info);
         if (ddl is null) return;
+        // 页签化对账批：对象定义查看改页签（对账批拍板项），打开查询/关闭就地收口
+        OpenPanelTab($"定义 · {info.Name}", () => BuildObjectDefinitionPanel(info, ddl));
+    }
+
+    /// <summary>页签化对账批：对象定义只读面板——等宽 DDL 预览，可打开到查询窗口，页签自行收口。</summary>
+    private FrameworkElement BuildObjectDefinitionPanel(NodeInfo info, string ddl)
+    {
         var text = new TextBox
         {
             Text = ddl,
@@ -1574,23 +1581,22 @@ public partial class MainWindow : Window
             AcceptsReturn = true,
             TextWrapping = TextWrapping.NoWrap,
             FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"),
-            MinHeight = 300,
+            Height = 420,
         };
-        var dlg = new ContentDialog
-        {
-            Title = $"{info.Name} 定义",
-            Content = new ScrollViewer
-            {
-                Content = text,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            },
-            PrimaryButtonText = "打开到查询窗口",
-            CloseButtonText = "关闭",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = Content.XamlRoot,
-        };
-        if (await dlg.ShowThemedAsync() == ContentDialogResult.Primary) OpenQueryTab(info, ddl);
+        var openBtn = new Button { Content = "打开到查询窗口", Background = Ant.Primary, Foreground = Ant.OnPrimary, BorderThickness = new Thickness(0), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(14, 5, 14, 5) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(openBtn, "objdef-open");
+        var closeBtn = new Button { Content = "关闭", BorderThickness = new Thickness(1), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(10, 4, 10, 4) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(closeBtn, "objdef-close");
+        var btnRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AntTokens.SpaceSm };
+        btnRow.Children.Add(openBtn);
+        btnRow.Children.Add(closeBtn);
+        var panel = new StackPanel { Spacing = AntTokens.SpaceSm, Margin = new Thickness(AntTokens.SpaceMd) };
+        panel.Children.Add(new ScrollViewer { Content = text, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto });
+        panel.Children.Add(btnRow);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "panel-objdef");
+        openBtn.Click += (_, _) => { OpenQueryTab(info, ddl); ClosePanelTab(panel); };
+        closeBtn.Click += (_, _) => ClosePanelTab(panel);
+        return panel;
     }
 
     /// <summary>B2：把对象 DDL 直接打到新查询标签。</summary>
