@@ -812,10 +812,11 @@ public partial class WorkTab : Grid
         }
     }
 
-    /// <summary>Ctrl+S：有归属文件直接覆盖（UTF-8）；否则另存对话框（UTF-8 默认，可 BOM / GBK）。只写文件不执行。P1-02 起公开供关脏页签确认复用。</summary>
-    public async Task SaveSourceFileAsync()
+    /// <summary>Ctrl+S：有归属文件直接覆盖（UTF-8）；否则另存对话框（UTF-8 默认，可 BOM / GBK）。只写文件不执行。P1-02 起公开供关脏页签确认复用。
+    /// 页签化对账批：编码选择改就地下拉气泡后本方法无等待点，保留 Task 签名兼容关脏页签确认复用。</summary>
+    public Task SaveSourceFileAsync()
     {
-        if (_mode != WorkMode.Query) { _messageBox.Text = "表数据页没有可保存的 SQL。"; return; }
+        if (_mode != WorkMode.Query) { _messageBox.Text = "表数据页没有可保存的 SQL。"; return Task.CompletedTask; }
         try
         {
             var sql = EditorText;
@@ -841,31 +842,39 @@ public partial class WorkTab : Grid
             if (ShowFileDialogWithLog(picker, "另存") != System.Windows.Forms.DialogResult.OK) return;
             var savePath = picker.FileName;
 
-            // 编码选择：UTF-8（默认）/ UTF-8(BOM) / GBK
-            var encBox = new ComboBox { MinWidth = 200, SelectedIndex = 0 };
-            encBox.Items.Add("UTF-8");
-            encBox.Items.Add("UTF-8（带 BOM）");
-            encBox.Items.Add("GBK");
-            var dlg = new ContentDialog
+            // 页签化对账批：保存编码轻选择改消息条上方就地下拉气泡——三档编码按钮直选，点选即落盘，不再弹窗打断
+            void SaveWithEncoding(int encIdx)
             {
-                Title = "保存编码",
-                Content = encBox,
-                PrimaryButtonText = "保存",
-                CloseButtonText = "取消",
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = _owner.Content.XamlRoot,
-            };
-            if (await dlg.ShowThemedAsync() != ContentDialogResult.Primary) return;
-            Core.SqlFileIo.Save(savePath, sql, gbk: encBox.SelectedIndex == 2, bom: encBox.SelectedIndex == 1);
-            SourceFile = savePath;
-            _messageBox.Text = $"已另存到 {savePath}";
-            SetDirty(false);
-            ClearError();
+                Core.SqlFileIo.Save(savePath, sql, gbk: encIdx == 2, bom: encIdx == 1);
+                SourceFile = savePath;
+                _messageBox.Text = $"已另存到 {savePath}";
+                SetDirty(false);
+                ClearError();
+            }
+            var encPanel = new StackPanel { Spacing = AntTokens.SpaceSm };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(encPanel, "bubble-save-encoding");
+            encPanel.Children.Add(new TextBlock { Text = $"选择「{System.IO.Path.GetFileName(savePath)}」的保存编码", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
+            var encRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AntTokens.SpaceSm };
+            foreach (var (label, idx) in new[] { ("UTF-8", 0), ("UTF-8（带 BOM）", 1), ("GBK", 2) })
+            {
+                var b = new Button { Content = label, BorderThickness = new Thickness(1), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(10, 4, 10, 4) };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(b, $"save-encoding-{idx}");
+                var captured = idx;
+                b.Click += (_, _) =>
+                {
+                    if (Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase.GetAttachedFlyout(_messageBox) is Microsoft.UI.Xaml.Controls.Flyout f) f.Hide();
+                    SaveWithEncoding(captured);
+                };
+                encRow.Children.Add(b);
+            }
+            encPanel.Children.Add(encRow);
+            BubbleCard.Show(_messageBox, encPanel, "bubble-save-encoding");
         }
         catch (Exception ex)
         {
             ShowError(HumanError.Say(ex, "保存失败"));
         }
+        return Task.CompletedTask;
     }
 
     private async void RunNow()
