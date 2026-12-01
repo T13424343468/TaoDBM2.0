@@ -2000,19 +2000,57 @@ exit 0
       }
       'menu-item' {
         # 已开弹层中点菜单项（右键菜单/下拉菜单通用），UIA Invoke 可达
-        $item = Find-ElWait @{ name = (Tpl $s.itemName) } 6 $mainRoot
-        if ($null -eq $item) { $item = Find-ElWait @{ name = (Tpl $s.itemName) } 4 $null }
-        if ($null -eq $item) { throw "menu item not found: $($s.itemName)" }
-        # 页签化对账批修红（seg3 S29 实锤）：MenuFlyoutSubItem 只支持 ExpandCollapse 不支持 Invoke，
-        # 旧逻辑 Invoke-El 落到 SetFocus 等于没点，子菜单从未展开、子项永远找不到——先展开再点，与 context-tour 同口径
-        try {
-          $ecItem = $item.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
-          if ($ecItem.Current.ExpandCollapseState -eq [System.Windows.Automation.ExpandCollapseState]::Collapsed) { $ecItem.Expand() }
-          Start-Sleep -Milliseconds 900
-        } catch { }
-        Invoke-El $item
-        Start-Sleep -Seconds 2
-        if ($s.shot) { Save-Shot (Tpl $s.shot) }   # ㉗ 菜单项点击留证（与 click 动作同口径）
+        # 修红 2026-12-01（run46634642754 四段定谳）：右键菜单开→项找到→Invoke 空转——S61c 四段红
+        # （mysql-c1/mssql-a/mssql-c2a/mssql-c2b），面板未开且空堆栈消息也未现＝处理器根本没跑；
+        # 菜单弹出后 UIA 元素可能随弹层收口失效，Invoke 静默空转。补：可选 expectWindow 到达断言
+        # （面板标题进主窗 UIA 树才算点到）＋ retries 重试（reopenClick 重点一次重开菜单）
+        $maxAttempts = 1
+        if ($s.PSObject.Properties['retries']) { $maxAttempts = 1 + [int]$s.retries }
+        $expect = $null
+        if ($s.PSObject.Properties['expectWindow']) { $expect = Tpl ([string]$s.expectWindow) }
+        $done = $false
+        for ($att = 1; $att -le $maxAttempts; $att++) {
+          if ($att -gt 1 -and $s.PSObject.Properties['reopenClick']) {
+            try {
+              $tgt = Find-ElWait $s.reopenClick.find 6 $mainRoot
+              if ($null -ne $tgt) {
+                $rcMode = 'left'
+                if ($s.reopenClick.button) { $rcMode = [string]$s.reopenClick.button }
+                Click-ElMouse $tgt $rcMode
+                Start-Sleep -Milliseconds 1200
+                Push-Evidence "$id reopen-menu t=$att"
+              }
+            } catch { }
+          }
+          $item = Find-ElWait @{ name = (Tpl $s.itemName) } 6 $mainRoot
+          if ($null -eq $item) { $item = Find-ElWait @{ name = (Tpl $s.itemName) } 4 $null }
+          if ($null -eq $item) {
+            if ($att -ge $maxAttempts) { throw "menu item not found: $($s.itemName)" }
+            continue
+          }
+          # 页签化对账批修红（seg3 S29 实锤）：MenuFlyoutSubItem 只支持 ExpandCollapse 不支持 Invoke，
+          # 旧逻辑 Invoke-El 落到 SetFocus 等于没点，子菜单从未展开、子项永远找不到——先展开再点，与 context-tour 同口径
+          try {
+            $ecItem = $item.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+            if ($ecItem.Current.ExpandCollapseState -eq [System.Windows.Automation.ExpandCollapseState]::Collapsed) { $ecItem.Expand() }
+            Start-Sleep -Milliseconds 900
+          } catch { }
+          Invoke-El $item
+          Start-Sleep -Seconds 2
+          if ($s.shot) { Save-Shot (Tpl $s.shot) }   # ㉗ 菜单项点击留证（与 click 动作同口径）
+          if ($null -eq $expect) { $done = $true; break }
+          $seen = $false
+          for ($wi = 0; $wi -lt 8; $wi++) {
+            $wtxt = Get-ScopeText $mainRoot
+            if ($wtxt.Contains($expect)) { $seen = $true; break }
+            Start-Sleep -Seconds 1
+          }
+          if ($seen) { Push-Evidence "$id expect-window-ok $expect"; $done = $true; break }
+          Push-Evidence "$id expect-window-miss att=$att"
+          try { [System.Windows.Forms.SendKeys]::SendWait("{ESC}") } catch { }
+          Start-Sleep -Milliseconds 700
+          if ($att -ge $maxAttempts) { throw "menu-item expectWindow not reached after $maxAttempts attempts: $expect" }
+        }
         # 修红 2026-12-01（老板令「这种问题你发现不了」）：就地编辑类菜单项加到达断言——
         # 点完必须在结果网格内出现原地编辑框（TextBox），网格里没有编辑框＝打开的是弹窗＝红。
         # 文案与行为对不上从此走查自动抓，不再靠人眼看截图
@@ -2120,6 +2158,45 @@ exit 0
         if ($null -eq $mi) { throw "context item not found: $($s.itemName)" }
         Invoke-El $mi
         Start-Sleep -Seconds 3
+        # 修红 2026-12-01（run46634642754 mssql-a S69 定谳）：设计器页签偶发未开（右键菜单 Invoke 空转同源）——
+        # 可选 expectWindow 到达断言＋retries 重试（整段重开右键菜单再点，与 menu-item 同口径）
+        if ($s.PSObject.Properties['expectWindow']) {
+          $expectT = Tpl ([string]$s.expectWindow)
+          $tMax = 1
+          if ($s.PSObject.Properties['retries']) { $tMax = 1 + [int]$s.retries }
+          $tSeen = $false
+          for ($t = 1; $t -le $tMax; $t++) {
+            for ($wi = 0; $wi -lt 8; $wi++) {
+              $wtxt = Get-ScopeText $mainRoot
+              if ($wtxt.Contains($expectT)) { $tSeen = $true; break }
+              Start-Sleep -Seconds 1
+            }
+            if ($tSeen) { break }
+            if ($t -ge $tMax) { break }
+            Push-Evidence "$id tree-context retry t=$t"
+            try { [System.Windows.Forms.SendKeys]::SendWait("{ESC}") } catch { }
+            Start-Sleep -Milliseconds 700
+            $mi2 = $null
+            if ($s.PSObject.Properties['group'] -and [string]$s.group) {
+              $grp2 = Open-TreeContextFlyout $item (Tpl ([string]$s.group)) "$($s.prefix)-group"
+              if ($null -ne $grp2) {
+                try {
+                  $ec2 = $grp2.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+                  if ($ec2.Current.ExpandCollapseState -eq [System.Windows.Automation.ExpandCollapseState]::Collapsed) { $ec2.Expand() }
+                } catch { }
+                Start-Sleep -Milliseconds 900
+                $mi2 = Find-ElWait @{ name = $needle } 6 $mainRoot
+                if ($null -eq $mi2) { $mi2 = Find-ElWait @{ name = $needle } 4 $null }
+              }
+            }
+            if ($null -eq $mi2) { $mi2 = Open-TreeContextFlyout $item $needle $s.prefix }
+            if ($null -eq $mi2) { continue }
+            Invoke-El $mi2
+            Start-Sleep -Seconds 3
+          }
+          if (-not $tSeen) { throw "tree-context expectWindow not reached: $expectT" }
+          Push-Evidence "$id expect-window-ok $expectT"
+        }
       }
       'press-esc' {
         # 弹层收场：ESC 关 ContentDialog/MenuFlyout，恢复主窗可操作

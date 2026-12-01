@@ -1,4 +1,4 @@
-{
+﻿{
   "version": "v3.19-unsaved-close-target",
   "steps": [
     {
@@ -386,7 +386,16 @@
       "feature": "批次一-堆栈菜单项",
       "action": "menu-item",
       "itemName": "粘贴自剪贴板堆栈…",
-      "critical": true
+      "critical": true,
+      "expectWindow": "剪贴板堆栈",
+      "retries": 2,
+      "reopenClick": {
+        "find": {
+          "automationId": "work-editor"
+        },
+        "button": "right"
+      },
+      "note": "修红 2026-12-01（run46634642754 四段定谳）：右键菜单 Invoke 偶发空转（面板未开、空堆栈消息也未现）——expectWindow 到达断言＋重点右键重开菜单重试"
     },
     {
       "id": "S61c",
@@ -638,7 +647,10 @@
       "action": "tree-context",
       "prefix": "__TBL1__",
       "itemName": "设计表",
-      "critical": true
+      "critical": true,
+      "expectWindow": "设计 · __TBL1__",
+      "retries": 2,
+      "note": "修红 2026-12-01（mssql-a S69 定谳）：设计器页签偶发未开——expectWindow 到达断言＋整段重试"
     },
     {
       "id": "S69",
