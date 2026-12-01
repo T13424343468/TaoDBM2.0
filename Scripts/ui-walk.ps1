@@ -1286,25 +1286,40 @@ foreach ($s in $plan.steps) {
         # 跨进程调用阻塞 64s（run-invoked 23:44:40 → stop-invoke-failed 23:45:47），20s 点停窗被吃光、
         # 坐标点击环 0 次进入（no stop receipt after 0 clicks）。改后台 MTA 线程直调＋4s 等待：
         # 超时不再等（线程自生自灭，UIA 自身超时后自行退出），主流程照进坐标点击环；回执判定仍以 applog 为准。
-        $invState = @{ ok = $false }
         # 云494插桩（run46563813121/46570085390/46574760911 三轮定谳）：S20 死亡窗口收窄到 run-invoked 与
         # stop-invoke 证据之间（ev-meta 末笔 run-invoked-before-stop 04:39:41，job 止 04:40:01，无 step-fail 无 APP EXITED
         # ＝pwsh 进程级死亡；云483插桩只盖到 caching stop rect，本轮把窗口内逐点落日志，死亡定到位）
         Log "$id stop-query run invoked, esc then stop-invoke next"
-        $invThread = [System.Threading.Thread]::new([System.Threading.ThreadStart] {
-          try {
-            $pat = $stop.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
-            $pat.Invoke()
-            $invState.ok = $true
-          } catch { }
-        })
-        $invThread.IsBackground = $true
-        try { $invThread.SetApartmentState([System.Threading.ApartmentState]::MTA) } catch { }
-        Log "$id stop-query invoke thread starting"
-        $invThread.Start()
-        Log "$id stop-query invoke thread started, joining 4s"
-        if ($invThread.Join(4000)) { Push-Evidence "$id stop-invoke-sent" } else { Push-Evidence "$id stop-invoke-timeout" }
-        Log "$id stop-query invoke join done, waiting receipt"
+        # 云495根修（run46579556999 seg2 插桩定谳）：日志止于 joining 4s、ev-meta 无 stop-invoke-sent/timeout 落账
+        # ＝pwsh 死在 Join(4000) 窗内，后台 MTA 线程跨进程 UIA GetCurrentPattern/Invoke 触发宿主进程级崩溃
+        # （无异常无落账，四轮同点）。程序化直调挪进独立子 pwsh：子进程崩了带不走主走查，主流程照进
+        # 回执等待与坐标点击环；子进程按进程号+AutomationId 自找停止钮，8 秒自限，FindFirst 阻塞也不沾主流程。
+        Log "$id stop-query spawning isolated child invoker"
+        $invChild = @'
+param([int]$AppPid)
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+$stopEl = $null
+while ($null -eq $stopEl -and $sw.Elapsed.TotalSeconds -lt 8) {
+  $cond = New-Object System.Windows.Automation.AndCondition(
+    (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $AppPid)),
+    (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'work-stop')))
+  $stopEl = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+  if ($null -eq $stopEl) { Start-Sleep -Milliseconds 300 }
+}
+if ($null -eq $stopEl) { exit 3 }
+$stopEl.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+exit 0
+'@
+        $invScript = Join-Path $env:TEMP 'tao-stop-invoker.ps1'
+        Set-Content -Path $invScript -Value $invChild -Encoding Ascii
+        $pwshExe = (Get-Process -Id $PID).Path
+        $invProc = Start-Process -FilePath $pwshExe -ArgumentList @('-NoProfile', '-File', $invScript, [string]$proc.Id) -PassThru -WindowStyle Hidden
+        Log ("$id stop-query child invoker spawned pid={0}" -f $invProc.Id)
+        Start-Sleep -Seconds 3
+        if ($invProc.HasExited) { Push-Evidence ("$id stop-invoke-child-exited code={0}" -f $invProc.ExitCode) } else { Push-Evidence "$id stop-invoke-child-running" }
+        Log "$id stop-query child invoke handed off, waiting receipt"
         $dlHit = (Get-Date).AddSeconds(3)
         do {
           $tail = (Get-AppLogTail 400) -join "`n"
