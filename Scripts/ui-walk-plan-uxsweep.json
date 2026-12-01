@@ -170,10 +170,10 @@
       "feature": "巡检-数据网格右键打开菜单",
       "action": "mouse-click",
       "find": {
-        "automationId": "work-results"
+        "automationId": "GridCell_0_0"
       },
       "button": "right",
-      "note": "评分补步211：数据网格右键打开菜单（✎ 就地编辑入口），实拍留证",
+      "note": "评分补步211：数据网格右键打开菜单（✎ 就地编辑入口），实拍留证；run517 定谳：右键 work-results 容器中心不落数据格、格菜单未开（云437 实锤数据格 UIA 不可见），改 GridCell_0_0 直点（本次落码新增格自动化定位）",
       "allowMiss": true
     },
     {
@@ -269,12 +269,11 @@
     {
       "id": "U019",
       "feature": "巡检-拟真数据按钮",
-      "action": "click",
-      "find": {
-        "controlType": "Button",
-        "name": "拟真数据"
-      },
-      "allowMiss": true
+      "action": "tree-context",
+      "prefix": "__TBL1__",
+      "itemName": "拟真数据",
+      "allowMiss": true,
+      "note": "run517 定谳：拟真数据是树右键菜单项（MainWindow 表节点菜单），不是工具栏按钮，原 click Button 目标不存在必 miss；改树右键进"
     },
     {
       "id": "U020",
@@ -527,12 +526,11 @@
     {
       "id": "U044",
       "feature": "巡检-设计辅助",
-      "action": "click",
-      "find": {
-        "controlType": "Button",
-        "name": "设计辅助"
-      },
-      "allowMiss": true
+      "action": "tree-context",
+      "prefix": "__TBL1__",
+      "itemName": "设计辅助",
+      "allowMiss": true,
+      "note": "run517 定谳：设计辅助是树右键菜单项（MainWindow 表节点菜单，MainWindow.xaml.cs:736），不是 Button，原 click 目标必 miss；改树右键进，与 U019 同修"
     },
     {
       "id": "U045",
@@ -614,10 +612,10 @@
       "feature": "巡检-结果网格右键打开菜单",
       "action": "mouse-click",
       "find": {
-        "automationId": "work-results"
+        "automationId": "GridCell_0_0"
       },
       "button": "right",
-      "note": "评分打回205补步：结果网格右键打开菜单（复制 JSON/CSV/SQL INSERT＋置 NULL＋行组），实拍留证",
+      "note": "评分打回205补步：结果网格右键打开菜单（复制 JSON/CSV/SQL INSERT＋置 NULL＋行组），实拍留证；run517 定谳：容器中心右键不落数据格，改 GridCell_0_0 直点",
       "allowMiss": true
     },
     {

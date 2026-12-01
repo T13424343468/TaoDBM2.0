@@ -648,18 +648,18 @@
       "prefix": "__TBL1__",
       "itemName": "设计表",
       "critical": true,
-      "expectWindow": "设计 · __TBL1__",
+      "expectWindow": "设计 · dbo.__TBL1__",
       "retries": 2,
-      "note": "修红 2026-12-01（mssql-a S69 定谳）：设计器页签偶发未开——expectWindow 到达断言＋整段重试"
+      "note": "修红 2026-12-01（mssql-a S69 定谳）：设计器页签偶发未开——expectWindow 到达断言＋整段重试；run517 再定谳：mssql 页签标题带 schema 前缀「设计 · dbo.orders」（现场截图实锤设计器已开，S70-S72 全绿），断言改带 dbo."
     },
     {
       "id": "S69",
       "feature": "P1-格5 改表弹窗断言",
       "action": "window-contains",
-      "value": "设计 · __TBL1__",
+      "value": "设计 · dbo.__TBL1__",
       "critical": true,
       "shot": "shot-p1-designer.png",
-      "note": "页签化改造：设计器内嵌主窗口页签，页签头为「设计 · 表名」"
+      "note": "页签化改造：设计器内嵌主窗口页签，页签头为「设计 · 表名」；mssql 节点显 schema，页签头实为「设计 · dbo.表名」（run517 截图实锤）"
     },
     {
       "id": "S70",

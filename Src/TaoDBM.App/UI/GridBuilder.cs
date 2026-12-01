@@ -197,6 +197,7 @@ public static class GridBuilder
                 VerticalAlignment = VerticalAlignment.Center,
             };
             var cell = new Border { Child = tb, BorderBrush = Ant.Border, BorderThickness = new Thickness(0, 0, 1, 1) };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(cell, $"GridCell_{rowIdx}_{i}");   // 走查取证（run517 定谳）：网格数据格 UIA 不可见（云437 实锤），补自动化定位供右键菜单/行编辑器实拍
             if (onCellEdit != null)
             {
                 int ri = rowIdx, ci = i;
