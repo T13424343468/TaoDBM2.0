@@ -682,10 +682,14 @@ function Clear-EditorInPlace([System.Windows.Automation.AutomationElement]$ed, [
     try { [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE 120}') } catch { }
     Start-Sleep -Milliseconds 400
     $cur = Read-ElTextOwn $ed
-    if ($null -eq $cur -or (Test-EditorBlank $cur)) { return $true }
+    if ($null -eq $cur -or (Test-EditorBlank $cur)) { break }
     Log "$id in-place clear round $round residual-len=$($cur.Length)"
   }
-  return $false
+  # 云518修红（mssql-c2b S63g/h 定谳）：退格连发逐键触发补全浮层，浮层开着抢键盘焦点——
+  # 随后的 ^v 整段被浮层吞掉（编辑器恒空、横幅收起账永不落）。清完补一发 ESC 收浮层再返回
+  try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
+  Start-Sleep -Milliseconds 200
+  return $true
 }
 function Select-ComboItem([System.Windows.Automation.AutomationElement]$combo, [string]$itemName) {
   try { ($combo.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)).Expand() } catch { }
@@ -1848,6 +1852,10 @@ exit 0
           $needle = Tpl ([string]$s.arrivalLog)
           $needleBase = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape($needle))).Count
         }
+        # 云518修红（mssql-c2b S63f 定谳）：置文/清空触发的补全浮层若仍开着，F6 先被浮层吞掉
+        # （run-selection 有账而零执行＝空编辑器跑空）。发键前先 ESC 收浮层，主键直达编辑器
+        try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
+        Start-Sleep -Milliseconds 250
         foreach ($tk in $sendTokens) { [System.Windows.Forms.SendKeys]::SendWait($tk) }
         Start-Sleep -Seconds 1
         # #320 到达复核：计划声明 arrivalLog 时轮询 applog，未到达则回前台＋回焦点补发一发（只补一次，杜绝静默落空）
@@ -2035,7 +2043,19 @@ exit 0
             if ($ecItem.Current.ExpandCollapseState -eq [System.Windows.Automation.ExpandCollapseState]::Collapsed) { $ecItem.Expand() }
             Start-Sleep -Milliseconds 900
           } catch { }
-          Invoke-El $item
+          # 云518修红（run46677279156 三段定谳）：expectWindow＋retries=2 仍三连 miss——Invoke 对右键
+          # ContextFlyout 菜单项静默空转不是偶发而是通道问题（本仓定谳：ContextFlyout 只认真鼠标事件，
+          # UIA Invoke 打不进）。改真鼠标点击为主通道：矩形非空先真点，失败或矩形空再退回 Invoke
+          $mouseHit = $false
+          try {
+            $miRect = $item.Current.BoundingRectangle
+            if (-not $miRect.IsEmpty -and $miRect.Width -gt 1 -and $miRect.Height -gt 1) {
+              Click-ElMouse $item 'left'
+              $mouseHit = $true
+              Push-Evidence "$id menu-item-mouse-click"
+            }
+          } catch { Push-Evidence "$id menu-item-mouse-fail" }
+          if (-not $mouseHit) { Invoke-El $item }
           Start-Sleep -Seconds 2
           if ($s.shot) { Save-Shot (Tpl $s.shot) }   # ㉗ 菜单项点击留证（与 click 动作同口径）
           if ($null -eq $expect) { $done = $true; break }
