@@ -35,12 +35,9 @@ SELECT p.paid_at
 FROM payments p
 JOIN orders o ON p.order_id = o.id
 JOIN users u ON o.user_id = u.id
-WHERE p.paid_at = (SELECT MIN(paid_at) FROM payments
-                  WHERE order_id = (SELECT order_id FROM orders
-                                    WHERE user_id = (SELECT id FROM users
-                                                    WHERE name = 'First User')));
+WHERE p.paid_at = (SELECT MIN(paid_at) FROM payments);
 
-[ Prompt: 49.9 t/s | Generation: 13.6 t/s ]
+[ Prompt: 20.6 t/s | Generation: 7.4 t/s ]
 
 
 Exiting...

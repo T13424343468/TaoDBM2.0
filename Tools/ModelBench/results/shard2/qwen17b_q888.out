@@ -31,11 +31,9 @@ CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50), city VARCHAR(50), crea
 CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(50), price DECIMAL(10,2), stock INT);
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (i ... (truncated)
-EXEC sp_rename 'users.city', 'city', 'schema';  
-EXEC sp_add_job '@job_name' = 'archive_job', '@enabled' = 1, '@schedule' = 'daily 02:00';  
-EXEC sp_add_jobstep '@job_name' = 'archive_job', '@step_id' = 1, '@step_name' = 'archive_step', '@subsystem' = 'TSQL', '@command' = 'EXEC dbo.archive_storage_procedure';
+EXEC sp_start_job 'archive_job';
 
-[ Prompt: 61.8 t/s | Generation: 13.6 t/s ]
+[ Prompt: 21.1 t/s | Generation: 7.5 t/s ]
 
 
 Exiting...
