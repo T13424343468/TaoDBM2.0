@@ -626,6 +626,49 @@ function Open-FreshQueryTab([System.Windows.Automation.AutomationElement]$root) 
     return $ed2
   } catch { return $null }
 }
+function Find-EditorActive([System.Windows.Automation.AutomationElement]$root) {
+  # 云497修红（run46598843630 全账定谳）：多页签并存时 FindFirst 恒中最旧页签的编辑器——fresh-tab 预开后
+  # 置文落新页签、执行/回读却落旧页签（a 段 S74 回读错句实锤）。改取全部 work-editor 的最后一个
+  # （页签按开序排列，最新在末尾；#246 Open-FreshQueryTab 数组取末个同口径）
+  try {
+    $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'work-editor')
+    $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    if ($null -ne $all -and $all.Count -gt 0) { return $all[$all.Count - 1] }
+  } catch { }
+  return Find-ElWait @{ automationId = 'work-editor' } 4 $root
+}
+function Find-IdLatest([string]$automationId, [int]$seconds, $root) {
+  # 云497修红：work-run/work-stop 同口径——执行与点停必须落在置文的活动页签上；FindFirst 命中最旧页签
+  # 禁用按钮＝Invoke 空转（S20 子进程 exit 0 无回执实锤）
+  $deadline = (Get-Date).AddSeconds($seconds)
+  while ((Get-Date) -lt $deadline) {
+    try {
+      $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $automationId)
+      $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
+      if ($null -ne $all -and $all.Count -gt 0) { return $all[$all.Count - 1] }
+    } catch { }
+    Start-Sleep -Milliseconds 500
+  }
+  return $null
+}
+function Clear-EditorInPlace([System.Windows.Automation.AutomationElement]$ed, [string]$id) {
+  # 云497修红：sameTab 通道原地清空——caret-end 后连发退格（不依赖 ^a，云机被吞实锤；不开新页签，
+  # 保住「横幅页签内改成功→收起落账」的页签实例语义 WorkTab.cs:266）
+  try { $ed.SetFocus() } catch { }
+  Start-Sleep -Milliseconds 300
+  try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
+  Start-Sleep -Milliseconds 200
+  try { [System.Windows.Forms.SendKeys]::SendWait('^{END}') } catch { }
+  Start-Sleep -Milliseconds 200
+  for ($round = 1; $round -le 2; $round++) {
+    try { [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE 120}') } catch { }
+    Start-Sleep -Milliseconds 400
+    $cur = Read-ElTextOwn $ed
+    if ($null -eq $cur -or (Test-EditorBlank $cur)) { return $true }
+    Log "$id in-place clear round $round residual-len=$($cur.Length)"
+  }
+  return $false
+}
 function Select-ComboItem([System.Windows.Automation.AutomationElement]$combo, [string]$itemName) {
   try { ($combo.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)).Expand() } catch { }
   Start-Sleep -Milliseconds 1200
@@ -1110,7 +1153,7 @@ foreach ($s in $plan.steps) {
         $sqlText = Tpl $s.sql
         $setOk = $false
         foreach ($attempt in 1..4) {
-          $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
+          $ed = Find-EditorActive $mainRoot
           if ($null -eq $ed) { throw "work-editor not found" }
           try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }   # 收补全浮层（若开）
           Start-Sleep -Milliseconds 300
@@ -1165,7 +1208,7 @@ foreach ($s in $plan.steps) {
           Start-Sleep -Seconds 1
         }
         if (-not $setOk) {
-          $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
+          $ed = Find-EditorActive $mainRoot
           $got = Read-ElTextOwn $ed
           if ($null -eq $got) { $got = Read-EditorTextSafe $ed $mainRoot }
           # 读不回＝脚本不可验证，交账本对账裁决；读到错内容才是硬红
@@ -1173,7 +1216,8 @@ foreach ($s in $plan.steps) {
           if ($null -eq $got) { Log "$id editor-verify final unreadable, deferring to ledger check" }
         }
         Start-Sleep -Milliseconds 300
-        $run = Find-ElWait @{ automationId = 'work-run' } 6 $mainRoot
+        # 云497修红：执行钮落活动页签（FindFirst 恒中最旧页签＝执行落错页签）
+        $run = Find-IdLatest 'work-run' 6 $mainRoot
         if ($null -eq $run) { throw "work-run not found" }
         Invoke-El $run
         # 段位锚点：机器死在点击执行前后一眼可辨
@@ -1266,6 +1310,9 @@ foreach ($s in $plan.steps) {
         # 云441 追修（seg2 S20 三红实锤）：红场截图两个查询页签并存——回读兜底跨元素重找落到错页签，
         # 置文重试全在错页签上叠，置文耗时过长查询先跑完（停止钮已禁用、结果 5000 行落账），点停自然无回执。
         # 改：置文前编辑器有内容先开新查询页签（editor-set 同口径）拿干净编辑器；回读已改 Read-ElTextOwn 只读本元素
+        # 云497修红：置文页签必须与执行/点停同页——改取活动页签（最后一个）编辑器
+        $ed = Find-EditorActive $mainRoot
+        if ($null -eq $ed) { throw "work-editor not found" }
         $curEd = Read-ElTextOwn $ed
         if (-not (Test-EditorBlank $curEd)) {
           Push-Evidence "$id editor-dirty, fresh tab"
@@ -1282,6 +1329,12 @@ foreach ($s in $plan.steps) {
         if ($null -eq $run) { throw "work-run not found" }
         $stop = Find-ElWait @{ automationId = 'work-stop' } 6 $mainRoot
         if ($null -eq $stop) { throw "work-stop not found" }
+        # 云497修红：执行/点停按钮落活动页签——FindFirst 命中最旧页签禁用停止钮＝Invoke 空转无回执（S20 实锤）
+        $run = Find-IdLatest 'work-run' 6 $mainRoot
+        if ($null -eq $run) { throw "work-run not found" }
+        $stop = Find-IdLatest 'work-stop' 6 $mainRoot
+        if ($null -eq $stop) { throw "work-stop not found" }
+        $unsupSeen = $false
         Log "$id stop-query buttons located, caching stop rect"
         $sr = $stop.Current.BoundingRectangle
         if ($sr.IsEmpty) { throw "work-stop empty rect" }
@@ -1330,7 +1383,9 @@ while ($null -eq $stopEl -and $sw.Elapsed.TotalSeconds -lt 8) {
   $cond = New-Object System.Windows.Automation.AndCondition(
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $AppPid)),
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'work-stop')))
-  $stopEl = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+  # 云497修红：多页签并存 FindFirst 恒中最旧页签的停止钮（禁用＝Invoke 空转无回执）——FindAll 取最后一个（活动页签）
+  $all = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
+  if ($null -ne $all -and $all.Count -gt 0) { $stopEl = $all[$all.Count - 1] }
   if ($null -eq $stopEl) { Start-Sleep -Milliseconds 300 }
 }
 if ($null -eq $stopEl) { exit 3 }
@@ -1349,6 +1404,7 @@ exit 0
         do {
           $tail = (Get-AppLogTail 400) -join "`n"
           if ($tail.Contains('[执行账] cancelled=1') -or $tail.Contains('[执行账] stop-sqlite-noninterruptible=1')) { $hit = $true; break }
+          if (-not $unsupSeen -and $tail.Contains('[执行账] stop-unsupported=1')) { $unsupSeen = $true; Push-Evidence "$id stop-unsupported-seen" }
           Start-Sleep -Milliseconds 500
         } while ((Get-Date) -lt $dlHit)
         while ((Get-Date) -lt $deadline) {
@@ -1364,6 +1420,7 @@ exit 0
           do {
             $tail = (Get-AppLogTail 400) -join "`n"
             if ($tail.Contains('[执行账] cancelled=1') -or $tail.Contains('[执行账] stop-sqlite-noninterruptible=1')) { $hit = $true; break }
+            if (-not $unsupSeen -and $tail.Contains('[执行账] stop-unsupported=1')) { $unsupSeen = $true; Push-Evidence "$id stop-unsupported-seen" }
             Start-Sleep -Milliseconds 500
           } while ((Get-Date) -lt $dlHit)
           if ($hit) { break }
@@ -1551,18 +1608,26 @@ exit 0
         # 粘贴落光标处（SE 为上步补全测试键入残底）；S63e 回读「新句+旧句」同因。重试路径 fresh-tab 又静默失败。
         # 改：置文前编辑器非空先开新查询页签拿干净编辑器（query 动作同口径），粘贴不再依赖 ^a；
         # 重试路径 fresh-tab 失败重试三次并落日志，全败才退回 ^a+DEL 原地清空
-        try {
-          $ed0 = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
-          if ($null -ne $ed0) {
-            $cur0 = Read-ElTextOwn $ed0
-            if (-not (Test-EditorBlank $cur0)) {
-              Push-Evidence "$id editor-dirty, fresh tab pre-emptive"
-              $null = Open-FreshQueryTab $mainRoot
+        # 云497修红：sameTab 步骤（S63e 横幅收起族）不开新页签——横幅收起按页签实例落账（WorkTab.cs:266），
+        # 预开页签把成功执行挪到新页签＝收起永不落账（run46598843630 十一段全红定谳）；
+        # 改原地 caret-end＋连发退格清空（不依赖 ^a）。非 sameTab 维持预开干净页签，但改用返回的编辑器
+        # （旧码弃返回值后 FindFirst 重找恒落最旧页签＝a 段 S74 变体实锤）
+        $sameTab = ($s.sameTab -eq $true)
+        $edHeld = $null
+        if (-not $sameTab) {
+          try {
+            $ed0 = Find-EditorActive $mainRoot
+            if ($null -ne $ed0) {
+              $cur0 = Read-ElTextOwn $ed0
+              if (-not (Test-EditorBlank $cur0)) {
+                Push-Evidence "$id editor-dirty, fresh tab pre-emptive"
+                $edHeld = Open-FreshQueryTab $mainRoot
+              }
             }
-          }
-        } catch { }
+          } catch { }
+        }
         foreach ($attempt in 1..4) {
-          $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
+          if ($null -ne $edHeld) { $ed = $edHeld; $edHeld = $null } else { $ed = Find-EditorActive $mainRoot }
           if ($null -eq $ed) {
             # 云483修红（run46499599756 S74 全族实锤）：S73 收场后查询页签已关、编辑器不在场——
             # 先开新查询页签自愈再置文（S74b 恢复路径同法已证可过），不再直接红
@@ -1605,8 +1670,13 @@ exit 0
             try { $ed.SetFocus() } catch { }
             Start-Sleep -Milliseconds 300
             try { $fe2 = [System.Windows.Automation.AutomationElement]::FocusedElement; Log "$id paste focus=$($fe2.AutomationId)" } catch { }
-            [System.Windows.Forms.SendKeys]::SendWait('^a')
-            Start-Sleep -Milliseconds 200
+            if ($sameTab) {
+              # 云497修红：sameTab 原地清空后粘贴——空编辑器落点即光标处，不依赖 ^a（云机被吞实锤）
+              $null = Clear-EditorInPlace $ed $id
+            } else {
+              [System.Windows.Forms.SendKeys]::SendWait('^a')
+              Start-Sleep -Milliseconds 200
+            }
             [System.Windows.Forms.SendKeys]::SendWait('^v')
           } catch { Log "$id editor-set paste attempt $attempt threw: $($_.Exception.Message)" }
           Start-Sleep -Milliseconds 800
@@ -1617,29 +1687,34 @@ exit 0
             $al = Get-AppLogTail 120
             if ($al.Count -gt 0) { Push-Evidence ("$id editor-set applog " + (($al | Select-Object -Last 40) -join ' || ')) }
           } catch { }
-          # 未中即开新页签拿干净编辑器，杜绝脏底叠加；云496根修：开不出重试三次（云机静默失败实锤），全败退回原地清空
-          $freshOk = $false
-          foreach ($fr in 1..3) {
-            $fresh = Open-FreshQueryTab $mainRoot
-            if ($null -ne $fresh) { $ed = $fresh; $freshOk = $true; break }
-            Start-Sleep -Seconds 1
-          }
-          if (-not $freshOk) {
-            Log "$id fresh-tab failed x3, fallback in-place clear"
-            try { ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue('') } catch { }
-            Start-Sleep -Milliseconds 400
-            try {
-              $ed.SetFocus() | Out-Null
-              Start-Sleep -Milliseconds 300
-              [System.Windows.Forms.SendKeys]::SendWait("^a")
-              Start-Sleep -Milliseconds 150
-              [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
-            } catch { }
+          if ($sameTab) {
+            # 云497修红：sameTab 不开新页签——横幅收起按页签实例落账，原地清空重试
+            $null = Clear-EditorInPlace $ed $id
+          } else {
+            # 未中即开新页签拿干净编辑器，杜绝脏底叠加；云496根修：开不出重试三次（云机静默失败实锤），全败退回原地清空
+            $freshOk = $false
+            foreach ($fr in 1..3) {
+              $fresh = Open-FreshQueryTab $mainRoot
+              if ($null -ne $fresh) { $edHeld = $fresh; $freshOk = $true; break }
+              Start-Sleep -Seconds 1
+            }
+            if (-not $freshOk) {
+              Log "$id fresh-tab failed x3, fallback in-place clear"
+              try { ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue('') } catch { }
+              Start-Sleep -Milliseconds 400
+              try {
+                $ed.SetFocus() | Out-Null
+                Start-Sleep -Milliseconds 300
+                [System.Windows.Forms.SendKeys]::SendWait("^a")
+                Start-Sleep -Milliseconds 150
+                [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
+              } catch { }
+            }
           }
           Start-Sleep -Seconds 1
         }
         if (-not $done) {
-          $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
+          $ed = Find-EditorActive $mainRoot
           $got = Read-ElTextOwn $ed
           if ($null -eq $got) { $got = Read-EditorTextSafe $ed $mainRoot }
           # 读不回＝脚本不可验证，交账本裁决不硬红；读到错内容才是硬红
@@ -1651,14 +1726,16 @@ exit 0
       }
       'press-keys' {
         # 编辑器按键＋焦点护栏（#312：F6 发出后 45s 才执行＝焦点不在编辑器，按键落空）；不在编辑器则真鼠标点入再发
-        $el = Find-ElWait @{ automationId = 'work-editor' } 8 $mainRoot
-        if ($null -eq $el) {
+        if ($null -eq (Find-ElWait @{ automationId = 'work-editor' } 8 $mainRoot)) {
           # #321 定谳：查询页签丢失（欢迎页实锤）——先补开新页签恢复，再继续按键
           Log "$id work-editor missing, open fresh query tab to recover"
           Push-Evidence "$id editor-recover-fresh-tab"
           $fresh = Open-FreshQueryTab $mainRoot
-          if ($null -ne $fresh) { $el = $fresh } else { throw "work-editor not found and fresh tab failed" }
+          if ($null -eq $fresh) { throw "work-editor not found and fresh tab failed" }
         }
+        # 云497修红：按键落活动页签编辑器（FindFirst 恒中最旧页签＝F6 落错页签）
+        $el = Find-EditorActive $mainRoot
+        if ($null -eq $el) { throw "work-editor not found" }
         # #320 定谳加固：长走查中云机前台漂移，SendKeys 落空（红步屏面正常而 applog 零打点）——发键前强制回前台
         Force-AppForeground $id | Out-Null; Start-Sleep -Milliseconds 250
         try { $el.SetFocus() } catch { }
