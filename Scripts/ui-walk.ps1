@@ -542,10 +542,17 @@ function Set-EditorSqlRobust([System.Windows.Automation.AutomationElement]$ed, [
     } catch { Log "$id stop-query SetValue attempt $attempt threw: $($_.Exception.Message)" }
     Start-Sleep -Milliseconds 600
     $got = Read-ElTextOwn $ed
-    if ($null -eq $got) { Log "$id stop-query editor unreadable, accept set and defer to ledger"; return $true }
-    if ($got.Trim() -eq $want.Trim()) { return $true }
-    Log "$id stop-query set verify retry $attempt (got-len=$($got.Length) want-len=$($want.Length))"
-    Push-Evidence "$id editor-set-mismatch"
+    if ($null -ne $got -and $got.Trim() -eq $want.Trim()) { return $true }
+    # 云523修红（run46713015153 seg2 S20 四红定谳）：回读 null 不再提前放行——云机 SetValue 恒抛、
+    # 回读恒 null，旧逻辑「accept set and defer」在 SetValue 抛的云机上等于交白卷：编辑器空、
+    # run Invoke 空转（applog 止于开页签零执行账实锤）、重试同型两轮全废＝query never started。
+    # 改：null 读回照旧落剪贴板粘贴通道（S12-S14 同通道在 seg2 实证可落字出账），末轮仍不可读才交账本裁决
+    if ($null -eq $got) {
+      Log "$id stop-query editor unreadable after SetValue, proceed to paste channel"
+    } else {
+      Log "$id stop-query set verify retry $attempt (got-len=$($got.Length) want-len=$($want.Length))"
+      Push-Evidence "$id editor-set-mismatch"
+    }
     # 云462修红（seg2 S20 实锤，got-len=591≈5×119 叠加）：置文全程补全浮层反复打开（applog [补全] 打开/触发实锤），
     # 原地清空 ^a/DEL 被浮层吞掉、剪贴板粘贴变追加——重试口径对齐 editor-set：先 {ESC} 收浮层，
     # 再开新查询页签拿干净编辑器；开不出新页签才退回原地清空（ValuePattern 先行＋^a DEL 兜底），最后剪贴板整段粘贴
@@ -2059,35 +2066,42 @@ exit 0
             if ($ecItem.Current.ExpandCollapseState -eq [System.Windows.Automation.ExpandCollapseState]::Collapsed) { $ecItem.Expand() }
             Start-Sleep -Milliseconds 900
           } catch { }
-          # 云518修红（run46677279156 三段定谳）：expectWindow＋retries=2 仍三连 miss——Invoke 对右键
-          # ContextFlyout 菜单项静默空转不是偶发而是通道问题（本仓定谳：ContextFlyout 只认真鼠标事件，
-          # UIA Invoke 打不进）。改真鼠标点击为主通道：矩形非空先真点，失败或矩形空再退回 Invoke
-          $mouseHit = $false
-          try {
-            $miRect = $item.Current.BoundingRectangle
-            if (-not $miRect.IsEmpty -and $miRect.Width -gt 1 -and $miRect.Height -gt 1) {
-              Click-ElMouse $item 'left'
-              $mouseHit = $true
-              Push-Evidence "$id menu-item-mouse-click"
-            }
-          } catch { Push-Evidence "$id menu-item-mouse-fail" }
-          if (-not $mouseHit) { Invoke-El $item }
-          Start-Sleep -Seconds 2
-          if ($s.shot) { Save-Shot (Tpl $s.shot) }   # ㉗ 菜单项点击留证（与 click 动作同口径）
-          # 云519修红（run46694465410 五段同签名定谳）：真鼠标主通道首次菜单项有效、后续菜单项静默无效果
-          # 且无到达断言，直到下游实效断言才红（S58c/S59c/S60d 五段同签名；run518 同段绿＝a5d8a3ddc 回归）。
-          # 补 arrivalLog 到达断言：点后 8 秒窗轮询 applog 锚账，未中 ESC 收菜单→下一轮 reopenClick 重开
-          # →重新找项再点；末次仍未中＝红签名指向菜单项点击通道，不再由下游断言代偿
+          # 云523修红（run46713015153 十二段同签名定谳）：单通道押注必翻车——真鼠标主通道下 S56b 首次
+          # 菜单交互有效、S58b/S59b 第二次以后三轮重点全静默（applog 止于 S57 执行账）；而 run518 同步骤
+          # Invoke 通道 11/12 段全绿（仅堆栈族三段红）。定谳＝两通道各治一段场，谁主谁辅因宿主而异。
+          # 改双通道逐发验证：声明 arrivalLog 时奇数轮 Invoke 先行、偶数轮真鼠标先行，发完即查锚账，
+          # 未中换另一通道再发再查（首通道命中即收，绝无二连发）；两通道都未中才 ESC 进下一轮重开菜单。
+          # 无 arrivalLog 声明的步骤（expectWindow/无断言）只发当轮主通道，断言交下游，杜绝无闸二连发
+          $arrNeed = $null
+          if ($s.PSObject.Properties['arrivalLog']) { $arrNeed = Tpl ([string]$s.arrivalLog) }
+          $tryOrder = @('invoke', 'mouse')
+          if (($att % 2) -eq 0) { $tryOrder = @('mouse', 'invoke') }
           $arrOk = $true
-          if ($s.PSObject.Properties['arrivalLog']) {
-            $arrNeed = Tpl ([string]$s.arrivalLog)
-            $arrOk = $false
+          if ($null -ne $arrNeed) { $arrOk = $false }
+          foreach ($ch in $tryOrder) {
+            if ($ch -eq 'mouse') {
+              try {
+                $miRect = $item.Current.BoundingRectangle
+                if (-not $miRect.IsEmpty -and $miRect.Width -gt 1 -and $miRect.Height -gt 1) {
+                  Click-ElMouse $item 'left'
+                  Push-Evidence "$id menu-item-mouse-click ch=$ch att=$att"
+                } else { Push-Evidence "$id menu-item-mouse-skip-empty-rect att=$att"; continue }
+              } catch { Push-Evidence "$id menu-item-mouse-fail att=$att"; continue }
+            } else {
+              Invoke-El $item
+              Push-Evidence "$id menu-item-invoked ch=$ch att=$att"
+            }
+            Start-Sleep -Seconds 2
+            if ($null -eq $arrNeed) { break }   # 无到达断言：单发即收，断言交下游
             for ($wi = 0; $wi -lt 8; $wi++) {
               if (((Get-AppLogTail 200) -join "`n").Contains($arrNeed)) { $arrOk = $true; break }
               Start-Sleep -Seconds 1
             }
-            if ($arrOk) { Push-Evidence "$id arrival-log-hit" } else { Push-Evidence "$id arrival-log-miss att=$att" }
+            if ($arrOk) { Push-Evidence "$id arrival-log-hit ch=$ch att=$att"; break }
+            Push-Evidence "$id arrival-log-miss ch=$ch att=$att"
+            if ($ch -eq 'mouse') { continue }   # 鼠标通道后无需收场，直接试 Invoke 通道
           }
+          if ($s.shot) { Save-Shot (Tpl $s.shot) }   # ㉗ 菜单项点击留证（与 click 动作同口径）
           if (-not $arrOk) {
             try { [System.Windows.Forms.SendKeys]::SendWait("{ESC}") } catch { }
             Start-Sleep -Milliseconds 700
