@@ -571,11 +571,9 @@ function Set-EditorSqlRobust([System.Windows.Automation.AutomationElement]$ed, [
     }
     try {
       Set-Clipboard -Value $want
-      $ed.SetFocus()
-      Start-Sleep -Milliseconds 300
-      # 云492修红：粘贴前 ^a 全选（editor-set 同口径）——落点不再是光标处，残留长句整段被替换
-      [System.Windows.Forms.SendKeys]::SendWait("^a")
-      Start-Sleep -Milliseconds 200
+      # 云512修红：粘贴前一律原地清空（caret-end＋退格连发，不依赖 ^a）——新页签自带脚手架句且云机 ^a 被吞，
+      # 粘贴落光标处叠句（a 段 S74「SE+默认句」实锤）
+      $null = Clear-EditorInPlace $ed $id
       [System.Windows.Forms.SendKeys]::SendWait("^v")
     } catch { }
     Start-Sleep -Milliseconds 600
@@ -623,6 +621,18 @@ function Open-FreshQueryTab([System.Windows.Automation.AutomationElement]$root) 
     $ed2 = Find-ElWait @{ automationId = 'work-editor' } 15 $root
     # #246 定谳：Invoke-El 布尔返回值未吸收→函数输出成 Object[]，下游单元素参数类型转换崩（S12/N12 全红段同型）；数组取末个（最新页签）
     if ($ed2 -is [System.Array]) { $ed2 = $ed2[-1] }
+    # 云512修红（run46623440444 a 段 S74 定谳）：logo 菜单「新建查询」带表上下文（applog kind=Table name=orders 实锤），
+    # 新页签编辑器自带脚手架句 SELECT * FROM <表> LIMIT 50;——「干净页签」前提不成立，云机 ^a 被吞后
+    # 粘贴落光标处＝「SE+默认句」。开页签后一律原地清空（caret-end＋退格连发，不依赖 ^a）再返回
+    if ($null -ne $ed2) {
+      try {
+        $cur2 = Read-ElTextOwn $ed2
+        if ($null -ne $cur2 -and -not (Test-EditorBlank $cur2)) {
+          Log ("fresh-tab: editor pre-filled (len={0}), clear in place" -f $cur2.Length)
+          $null = Clear-EditorInPlace $ed2 'fresh-tab'
+        }
+      } catch { }
+    }
     return $ed2
   } catch { return $null }
 }
@@ -656,6 +666,14 @@ function Clear-EditorInPlace([System.Windows.Automation.AutomationElement]$ed, [
   # 保住「横幅页签内改成功→收起落账」的页签实例语义 WorkTab.cs:266）
   try { $ed.SetFocus() } catch { }
   Start-Sleep -Milliseconds 300
+  # 云512追修：焦点护栏——SetFocus 失败时退格连发会落错控件（paste focus= 空实锤），先点入编辑器再清
+  try {
+    $feC = [System.Windows.Automation.AutomationElement]::FocusedElement
+    if ($null -eq $feC -or $feC.AutomationId -ne 'work-editor') {
+      try { Click-ElMouse $ed 'left' } catch { try { $ed.SetFocus() } catch { } }
+      Start-Sleep -Milliseconds 300
+    }
+  } catch { }
   try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
   Start-Sleep -Milliseconds 200
   try { [System.Windows.Forms.SendKeys]::SendWait('^{END}') } catch { }
@@ -1177,8 +1195,8 @@ foreach ($s in $plan.steps) {
           # 通道二：剪贴板整段粘贴（键盘级输入，不受 UIA 写限制；干净编辑器上无叠加源）
           try {
             Set-Clipboard -Value $sqlText
-            try { $ed.SetFocus() } catch { }
-            Start-Sleep -Milliseconds 300
+            # 云512修红：粘贴前原地清空（不依赖 ^a）——新页签自带脚手架句，粘贴落光标处叠句（S74 同源）
+            $null = Clear-EditorInPlace $ed $id
             [System.Windows.Forms.SendKeys]::SendWait('^v')
           } catch { Log "$id editor paste attempt $attempt threw: $($_.Exception.Message)" }
           Start-Sleep -Milliseconds 800
@@ -1377,19 +1395,39 @@ foreach ($s in $plan.steps) {
 param([int]$AppPid)
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
+$dbg = Join-Path $env:TEMP 'tao-stop-invoker-dbg.txt'
+function Dbg([string]$m) { try { ("{0} {1}" -f (Get-Date -Format 'HH:mm:ss.fff'), $m) | Add-Content -Path $dbg } catch { } }
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $stopEl = $null
+$seenN = -1
 while ($null -eq $stopEl -and $sw.Elapsed.TotalSeconds -lt 8) {
   $cond = New-Object System.Windows.Automation.AndCondition(
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $AppPid)),
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'work-stop')))
   # 云497修红：多页签并存 FindFirst 恒中最旧页签的停止钮（禁用＝Invoke 空转无回执）——FindAll 取最后一个（活动页签）
   $all = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
-  if ($null -ne $all -and $all.Count -gt 0) { $stopEl = $all[$all.Count - 1] }
+  if ($null -ne $all -and $all.Count -gt 0) {
+    # 云512插桩：停止钮清单落诊断账——几个钮、各自可用态与名字，调用的是哪个
+    if ($seenN -ne $all.Count) {
+      $seenN = $all.Count
+      Dbg ("work-stop count={0}" -f $all.Count)
+      for ($i = 0; $i -lt $all.Count; $i++) {
+        $ei = ''; try { $ei = $all[$i].Current.IsEnabled } catch { $ei = 'err' }
+        $ni = ''; try { $ni = $all[$i].Current.Name } catch { }
+        Dbg ("  [{0}] enabled={1} name={2}" -f $i, $ei, $ni)
+      }
+    }
+    $stopEl = $all[$all.Count - 1]
+  }
   if ($null -eq $stopEl) { Start-Sleep -Milliseconds 300 }
 }
-if ($null -eq $stopEl) { exit 3 }
-$stopEl.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+if ($null -eq $stopEl) { Dbg 'work-stop not found in 8s'; exit 3 }
+$en2 = ''; try { $en2 = $stopEl.Current.IsEnabled } catch { $en2 = 'err' }
+Dbg ("invoking last index enabled={0}" -f $en2)
+try {
+  $stopEl.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+  Dbg 'invoke sent'
+} catch { Dbg ("invoke threw: " + $_.Exception.Message) }
 exit 0
 '@
         $invScript = Join-Path $env:TEMP 'tao-stop-invoker.ps1'
@@ -1399,6 +1437,14 @@ exit 0
         Log ("$id stop-query child invoker spawned pid={0}" -f $invProc.Id)
         Start-Sleep -Seconds 3
         if ($invProc.HasExited) { Push-Evidence ("$id stop-invoke-child-exited code={0}" -f $invProc.ExitCode) } else { Push-Evidence "$id stop-invoke-child-running" }
+        # 云512插桩：子进程诊断账落证据——找到几个停止钮、各自可用态、调用了哪个，回执不到可定谳
+        try {
+          $dbgPath = Join-Path $env:TEMP 'tao-stop-invoker-dbg.txt'
+          if (Test-Path $dbgPath) {
+            $dbgLines = Get-Content $dbgPath -Tail 30
+            if ($dbgLines.Count -gt 0) { Push-Evidence ("$id stop-invoke-dbg " + ($dbgLines -join ' || ')) }
+          } else { Push-Evidence "$id stop-invoke-dbg missing" }
+        } catch { Push-Evidence ("$id stop-invoke-dbg read threw: " + $_.Exception.Message) }
         Log "$id stop-query child invoke handed off, waiting receipt"
         $dlHit = (Get-Date).AddSeconds(3)
         do {
@@ -1670,13 +1716,9 @@ exit 0
             try { $ed.SetFocus() } catch { }
             Start-Sleep -Milliseconds 300
             try { $fe2 = [System.Windows.Automation.AutomationElement]::FocusedElement; Log "$id paste focus=$($fe2.AutomationId)" } catch { }
-            if ($sameTab) {
-              # 云497修红：sameTab 原地清空后粘贴——空编辑器落点即光标处，不依赖 ^a（云机被吞实锤）
-              $null = Clear-EditorInPlace $ed $id
-            } else {
-              [System.Windows.Forms.SendKeys]::SendWait('^a')
-              Start-Sleep -Milliseconds 200
-            }
+            # 云512修红：清空一律走原地通道（caret-end＋退格连发，不依赖 ^a）——云机 ^a 被吞＋新页签自带
+            # 脚手架句，^a 通道粘贴落光标处叠句（a 段 S74「SE+默认句」实锤）；sameTab 与非 sameTab 同口径
+            $null = Clear-EditorInPlace $ed $id
             [System.Windows.Forms.SendKeys]::SendWait('^v')
           } catch { Log "$id editor-set paste attempt $attempt threw: $($_.Exception.Message)" }
           Start-Sleep -Milliseconds 800
