@@ -38,7 +38,7 @@ WHERE u.id NOT IN (
     FROM orders
 );
 
-[ Prompt: 36.2 t/s | Generation: 9.9 t/s ]
+[ Prompt: 20.9 t/s | Generation: 8.0 t/s ]
 
 
 Exiting...
