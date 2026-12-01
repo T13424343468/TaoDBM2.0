@@ -1,4 +1,4 @@
-﻿# ui-walk.ps1 — v3.13 走页冒烟·真库真用真对比（清单驱动）
+﻿# ui-walk.ps1 — v3.14 走页冒烟·真库真用真对比（清单驱动）
 # 流程：真启动 -> 主界面截图（硬闸）-> UIA 覆盖率首账 -> 加载走查清单逐项真操作
 #       SQLite：真连接、真浏览表、真执行 SQL、结果与预期清单逐项比对、逐页截图留证
 # 断言：critical 步骤失败或查询结果与预期不符 => exit 1（红场）；非关键步骤记档不拦场
@@ -1400,7 +1400,9 @@ function Dbg([string]$m) { try { ("{0} {1}" -f (Get-Date -Format 'HH:mm:ss.fff')
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $stopEl = $null
 $seenN = -1
-while ($null -eq $stopEl -and $sw.Elapsed.TotalSeconds -lt 8) {
+$everEnabled = $false
+$lastPoll = -2.0
+while ($sw.Elapsed.TotalSeconds -lt 8) {
   $cond = New-Object System.Windows.Automation.AndCondition(
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $AppPid)),
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'work-stop')))
@@ -1418,10 +1420,19 @@ while ($null -eq $stopEl -and $sw.Elapsed.TotalSeconds -lt 8) {
       }
     }
     $stopEl = $all[$all.Count - 1]
+    # 云513修红：禁用态不再空转 Invoke——轮询等起跑（长查起跑后停止钮才可用）；
+    # 8 秒窗内始终禁用＝查询没起跑（UI 线程空闲、UIA 秒回实锤），exit 4 交主流程定谳
+    $en = ''; try { $en = $stopEl.Current.IsEnabled } catch { $en = 'err' }
+    if ($en -eq 'True') { $everEnabled = $true; break }
+    if (($sw.Elapsed.TotalSeconds - $lastPoll) -ge 2) {
+      $lastPoll = $sw.Elapsed.TotalSeconds
+      Dbg ("poll t={0:F1}s enabled={1}" -f $sw.Elapsed.TotalSeconds, $en)
+    }
   }
-  if ($null -eq $stopEl) { Start-Sleep -Milliseconds 300 }
+  Start-Sleep -Milliseconds 500
 }
 if ($null -eq $stopEl) { Dbg 'work-stop not found in 8s'; exit 3 }
+if (-not $everEnabled) { Dbg 'stop-never-enabled in 8s (query not running, UI idle)'; exit 4 }
 $en2 = ''; try { $en2 = $stopEl.Current.IsEnabled } catch { $en2 = 'err' }
 Dbg ("invoking last index enabled={0}" -f $en2)
 try {
@@ -1445,6 +1456,32 @@ exit 0
             if ($dbgLines.Count -gt 0) { Push-Evidence ("$id stop-invoke-dbg " + ($dbgLines -join ' || ')) }
           } else { Push-Evidence "$id stop-invoke-dbg missing" }
         } catch { Push-Evidence ("$id stop-invoke-dbg read threw: " + $_.Exception.Message) }
+        # 云513修红（run46634642754 seg2 定谳）：诊断账实锤点停时唯一停止钮 enabled=False、Invoke 抛
+        # "Unrecognized error"（禁用钮不可调）、坐标直点无回执、无新执行账、UIA 读取秒回（UI 线程空闲）
+        # ＝查询根本没起跑（本机置文回读不可验证，执行是否生效无账面凭据）。点停前加起跑断言：
+        # 子进程 8 秒轮询停止钮从未可用＝没起跑，先重试执行一次再验；仍不起跑才红，
+        # 红签名指向置文/执行通道，不再误报 no stop receipt
+        try { if ($invProc.HasExited -eq $false) { $null = $invProc.WaitForExit(10000) } } catch { }
+        $dbgAll = @()
+        try { if (Test-Path $dbgPath) { $dbgAll = Get-Content $dbgPath } } catch { }
+        if (($dbgAll -join ' ') -match 'stop-never-enabled') {
+          Push-Evidence "$id query-never-started, retry run once"
+          Log "$id stop-query query never started, retrying run invoke"
+          $run2 = Find-IdLatest 'work-run' 4 $mainRoot
+          if ($null -ne $run2) { Invoke-El $run2 }
+          Start-Sleep -Seconds 2
+          $invProc2 = Start-Process -FilePath $pwshExe -ArgumentList @('-NoProfile', '-File', $invScript, [string]$proc.Id) -PassThru -WindowStyle Hidden
+          try { if ($invProc2.HasExited -eq $false) { $null = $invProc2.WaitForExit(12000) } } catch { }
+          $dbgAll2 = @()
+          try { if (Test-Path $dbgPath) { $dbgAll2 = Get-Content $dbgPath } } catch { }
+          Push-Evidence ("$id stop-invoke-dbg2 " + (($dbgAll2 | Select-Object -Last 12) -join ' || '))
+          if (($dbgAll2 -join ' ') -match 'stop-never-enabled') {
+            $appTail2 = (Get-AppLogTail 400) -join "`n"
+            if ($appTail2.Contains('[错误横幅]')) { Push-Evidence "$id error-banner-seen (editor content suspect, set channel unverifiable)" }
+            throw "stop-query: query never started (stop button never enabled in two windows; editor set unverifiable on this host)"
+          }
+          Log "$id stop-query retry run started, proceed to stop click"
+        }
         Log "$id stop-query child invoke handed off, waiting receipt"
         $dlHit = (Get-Date).AddSeconds(3)
         do {
