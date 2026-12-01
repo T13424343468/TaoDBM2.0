@@ -1569,9 +1569,11 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
     # 全页面截图巡检（2026-11-24 老板令：按真机问题思路全页面走一遍，逐页截图带方案汇总）
     # 只动测试工具链：-ShotAll 每步落盘 sweep-*.png；步骤全部 critical:false（导航步除外），单步失败不拦场
+    # 云519定谳：连续多轮「取消」实为 45 分钟超时墙（run46694465410 16:55:15→17:40:32 恰 45m17s 被标
+    # cancelled，非玄学掉线）——补拍四项加入后全程超 45 分钟；提到 75 分钟
     needs: msi
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - name: Checkout (walk script from source)
         uses: actions/checkout@v4

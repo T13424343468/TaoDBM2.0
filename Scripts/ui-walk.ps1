@@ -1469,8 +1469,24 @@ exit 0
         $dbgAll = @()
         try { if (Test-Path $dbgPath) { $dbgAll = Get-Content $dbgPath } } catch { }
         if (($dbgAll -join ' ') -match 'stop-never-enabled') {
-          Push-Evidence "$id query-never-started, retry run once"
-          Log "$id stop-query query never started, retrying run invoke"
+          Push-Evidence "$id query-never-started, re-set text then retry run"
+          Log "$id stop-query query never started, re-set editor text then retry run invoke"
+          # 云519修红（run46694465410 seg2 定谳）：旧重试只补 Invoke run 不补置文——seg2 置文本就不可回读，
+          # 首轮粘贴整段失败（编辑器空）时补跑 run 依旧空转，重试形同虚设；改重试先重置文（脏编辑器先开
+          # 干净页签，Set-EditorSqlRobust 同口径）再执行，两轮都不起跑才红
+          try {
+            $ed2 = Find-EditorActive $mainRoot
+            if ($null -ne $ed2) {
+              $curEd2 = Read-ElTextOwn $ed2
+              if (-not (Test-EditorBlank $curEd2)) {
+                $fresh2 = Open-FreshQueryTab $mainRoot
+                if ($null -ne $fresh2) { $ed2 = $fresh2 }
+              }
+              $null = Set-EditorSqlRobust $ed2 $wantSql $mainRoot $id
+              Start-Sleep -Milliseconds 600
+              Push-Evidence "$id retry-editor-reset-done"
+            } else { Push-Evidence "$id retry-editor-not-found" }
+          } catch { Push-Evidence "$id retry-editor-set-threw" }
           $run2 = Find-IdLatest 'work-run' 4 $mainRoot
           if ($null -ne $run2) { Invoke-El $run2 }
           Start-Sleep -Seconds 2
@@ -2058,6 +2074,26 @@ exit 0
           if (-not $mouseHit) { Invoke-El $item }
           Start-Sleep -Seconds 2
           if ($s.shot) { Save-Shot (Tpl $s.shot) }   # ㉗ 菜单项点击留证（与 click 动作同口径）
+          # 云519修红（run46694465410 五段同签名定谳）：真鼠标主通道首次菜单项有效、后续菜单项静默无效果
+          # 且无到达断言，直到下游实效断言才红（S58c/S59c/S60d 五段同签名；run518 同段绿＝a5d8a3ddc 回归）。
+          # 补 arrivalLog 到达断言：点后 8 秒窗轮询 applog 锚账，未中 ESC 收菜单→下一轮 reopenClick 重开
+          # →重新找项再点；末次仍未中＝红签名指向菜单项点击通道，不再由下游断言代偿
+          $arrOk = $true
+          if ($s.PSObject.Properties['arrivalLog']) {
+            $arrNeed = Tpl ([string]$s.arrivalLog)
+            $arrOk = $false
+            for ($wi = 0; $wi -lt 8; $wi++) {
+              if (((Get-AppLogTail 200) -join "`n").Contains($arrNeed)) { $arrOk = $true; break }
+              Start-Sleep -Seconds 1
+            }
+            if ($arrOk) { Push-Evidence "$id arrival-log-hit" } else { Push-Evidence "$id arrival-log-miss att=$att" }
+          }
+          if (-not $arrOk) {
+            try { [System.Windows.Forms.SendKeys]::SendWait("{ESC}") } catch { }
+            Start-Sleep -Milliseconds 700
+            if ($att -ge $maxAttempts) { throw "menu-item arrivalLog not reached after $maxAttempts attempts: $($s.arrivalLog)" }
+            continue
+          }
           if ($null -eq $expect) { $done = $true; break }
           $seen = $false
           for ($wi = 0; $wi -lt 8; $wi++) {

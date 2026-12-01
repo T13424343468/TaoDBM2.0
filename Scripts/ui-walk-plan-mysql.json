@@ -298,7 +298,15 @@
       "feature": "批次一-美化SQL菜单项",
       "action": "menu-item",
       "itemName": "美化 SQL",
-      "critical": true
+      "critical": true,
+      "arrivalLog": "[编辑器] beautify",
+      "retries": 2,
+      "reopenClick": {
+        "find": {
+          "automationId": "work-editor"
+        },
+        "button": "right"
+      }
     },
     {
       "id": "S56c",
@@ -342,7 +350,15 @@
       "feature": "批次一-注释切换菜单项",
       "action": "menu-item",
       "itemName": "注释切换（--）",
-      "critical": true
+      "critical": true,
+      "arrivalLog": "[编辑器] comment-toggle",
+      "retries": 2,
+      "reopenClick": {
+        "find": {
+          "automationId": "work-editor"
+        },
+        "button": "right"
+      }
     },
     {
       "id": "S58c",
@@ -368,7 +384,15 @@
       "feature": "批次一-执行计划菜单项",
       "action": "menu-item",
       "itemName": "执行计划",
-      "critical": true
+      "critical": true,
+      "arrivalLog": "[编辑器] explain engine=",
+      "retries": 2,
+      "reopenClick": {
+        "find": {
+          "automationId": "work-editor"
+        },
+        "button": "right"
+      }
     },
     {
       "id": "S59c",
@@ -394,7 +418,15 @@
       "feature": "批次一-代码段菜单项",
       "action": "menu-item",
       "itemName": "代码段…",
-      "critical": true
+      "critical": true,
+      "expectWindow": "代码段",
+      "retries": 2,
+      "reopenClick": {
+        "find": {
+          "automationId": "work-editor"
+        },
+        "button": "right"
+      }
     },
     {
       "id": "S60c",
