@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (id INT ... (truncated)
 SELECT GROUP_CONCAT(name SEPARATOR ', ') FROM products GROUP BY category;
 
-[ Prompt: 24.7 t/s | Generation: 4.0 t/s ]
+[ Prompt: 76.7 t/s | Generation: 14.8 t/s ]
 
 
 Exiting...

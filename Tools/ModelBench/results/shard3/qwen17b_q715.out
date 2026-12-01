@@ -37,7 +37,7 @@ FROM users u
  CROSS JOIN orders o
  CROSS JOIN order_items pi;
 
-[ Prompt: 29.2 t/s | Generation: 4.8 t/s ]
+[ Prompt: 67.2 t/s | Generation: 14.0 t/s ]
 
 
 Exiting...

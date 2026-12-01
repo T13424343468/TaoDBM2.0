@@ -35,7 +35,7 @@ SELECT product_id, category, AVG(price) OVER (PARTITION BY category) AS avg_pric
 FROM products
 ORDER BY avg_price;
 
-[ Prompt: 30.3 t/s | Generation: 4.8 t/s ]
+[ Prompt: 70.5 t/s | Generation: 14.1 t/s ]
 
 
 Exiting...

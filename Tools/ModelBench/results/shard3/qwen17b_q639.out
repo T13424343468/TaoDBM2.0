@@ -37,7 +37,7 @@ JOIN orders ON order_items.order_id = orders.id
 GROUP BY user_id
 ORDER BY total_spent DESC;
 
-[ Prompt: 28.8 t/s | Generation: 5.0 t/s ]
+[ Prompt: 71.8 t/s | Generation: 14.8 t/s ]
 
 
 Exiting...

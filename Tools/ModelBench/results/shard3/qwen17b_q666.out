@@ -35,7 +35,7 @@ SELECT SUM(p.amount) AS total_amount, SUM(p.amount) * 100.0 / SUM(p.amount + p2.
 FROM payments p
 JOIN orders p2 ON p.order_id = p2.id;
 
-[ Prompt: 30.4 t/s | Generation: 4.8 t/s ]
+[ Prompt: 57.7 t/s | Generation: 11.3 t/s ]
 
 
 Exiting...

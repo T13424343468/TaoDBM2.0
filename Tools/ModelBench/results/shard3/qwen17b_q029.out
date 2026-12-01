@@ -36,7 +36,7 @@ FROM orders o
 JOIN payments p ON o.id = p.order_id
 WHERE p.paid_at >= CURDATE() AND p.paid_at < CURDATE() + 1;
 
-[ Prompt: 30.1 t/s | Generation: 4.8 t/s ]
+[ Prompt: 69.3 t/s | Generation: 14.7 t/s ]
 
 
 Exiting...

@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (i ... (truncated)
 SELECT * FROM orders WHERE created_at BETWEEN '09:00:00' AND '17:00:00' AND status = 'archived';
 
-[ Prompt: 45.8 t/s | Generation: 6.5 t/s ]
+[ Prompt: 101.2 t/s | Generation: 21.2 t/s ]
 
 
 Exiting...

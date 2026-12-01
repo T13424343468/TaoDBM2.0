@@ -38,7 +38,7 @@ JOIN order_items o1i ON o1.id = o1i.order_id
 JOIN order_items o2i ON o2.id = o2i.order_id
 WHERE o1.status = 'paid' AND o2.status = 'processed';
 
-[ Prompt: 28.6 t/s | Generation: 4.8 t/s ]
+[ Prompt: 66.4 t/s | Generation: 13.1 t/s ]
 
 
 Exiting...

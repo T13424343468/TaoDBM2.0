@@ -36,7 +36,7 @@ FROM products p
 JOIN order_items o ON p.id = o.product_id
 WHERE o.order_id = 1;
 
-[ Prompt: 31.0 t/s | Generation: 4.8 t/s ]
+[ Prompt: 68.8 t/s | Generation: 13.9 t/s ]
 
 
 Exiting...

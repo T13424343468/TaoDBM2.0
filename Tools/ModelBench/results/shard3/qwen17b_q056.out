@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (id INT ... (truncated)
 UPDATE users SET user_id = orders.id WHERE users.id = orders.id;
 
-[ Prompt: 29.1 t/s | Generation: 5.0 t/s ]
+[ Prompt: 71.4 t/s | Generation: 15.8 t/s ]
 
 
 Exiting...

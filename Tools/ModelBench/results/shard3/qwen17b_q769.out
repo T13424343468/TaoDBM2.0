@@ -40,7 +40,7 @@ WHERE o.created_at >= (SELECT AVG(p.price * p.quantity) FROM products p
                       WHERE oi.order_id = o.id)
 ORDER BY o.created_at DESC;
 
-[ Prompt: 31.9 t/s | Generation: 4.8 t/s ]
+[ Prompt: 62.4 t/s | Generation: 14.5 t/s ]
 
 
 Exiting...

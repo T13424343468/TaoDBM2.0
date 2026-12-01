@@ -35,7 +35,7 @@ EXEC sp_rename 'users.city', 'city', 'schema';
 EXEC sp_add_job '@job_name' = 'archive_job', '@enabled' = 1, '@schedule' = 'daily 02:00';  
 EXEC sp_add_jobstep '@job_name' = 'archive_job', '@step_id' = 1, '@step_name' = 'archive_step', '@subsystem' = 'TSQL', '@command' = 'EXEC dbo.archive_storage_procedure';
 
-[ Prompt: 35.1 t/s | Generation: 5.5 t/s ]
+[ Prompt: 58.1 t/s | Generation: 14.5 t/s ]
 
 
 Exiting...

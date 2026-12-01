@@ -35,7 +35,7 @@ EXECUTE AS OWNER OF 'archival_procedure';
 GO
 EXEC [archival_procedure];
 
-[ Prompt: 29.0 t/s | Generation: 5.0 t/s ]
+[ Prompt: 48.1 t/s | Generation: 11.4 t/s ]
 
 
 Exiting...

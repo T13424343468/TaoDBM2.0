@@ -40,7 +40,7 @@ FROM
 JOIN 
     payments p ON o.id = p.order_id;
 
-[ Prompt: 31.0 t/s | Generation: 4.7 t/s ]
+[ Prompt: 66.8 t/s | Generation: 13.3 t/s ]
 
 
 Exiting...

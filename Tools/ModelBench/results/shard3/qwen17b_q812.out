@@ -35,7 +35,7 @@ SELECT COUNT(*) AS order_count
 FROM orders
 WHERE created_at BETWEEN CURRENT_DATE - INTERVAL '7 days' AND CURRENT_DATE;
 
-[ Prompt: 31.4 t/s | Generation: 4.8 t/s ]
+[ Prompt: 67.5 t/s | Generation: 15.7 t/s ]
 
 
 Exiting...

@@ -36,7 +36,7 @@ FROM users u
 JOIN order_items oi ON u.id = oi.user_id
 GROUP BY u.id, u.name;
 
-[ Prompt: 28.4 t/s | Generation: 5.0 t/s ]
+[ Prompt: 58.1 t/s | Generation: 14.5 t/s ]
 
 
 Exiting...

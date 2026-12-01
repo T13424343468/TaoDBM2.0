@@ -44,7 +44,7 @@ JOIN
 WHERE 
     o.status = 'completed';
 
-[ Prompt: 29.8 t/s | Generation: 4.8 t/s ]
+[ Prompt: 64.2 t/s | Generation: 14.0 t/s ]
 
 
 Exiting...

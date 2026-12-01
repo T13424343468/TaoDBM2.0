@@ -35,7 +35,7 @@ CREATE OR REPLACE FUNCTION get_user_count() RETURNS INT AS $$
 SELECT COUNT(*) FROM users;
 $$ LANGUAGE plpgsql;
 
-[ Prompt: 27.3 t/s | Generation: 5.0 t/s ]
+[ Prompt: 62.5 t/s | Generation: 15.0 t/s ]
 
 
 Exiting...
