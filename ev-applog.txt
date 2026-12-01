@@ -1,56 +1,55 @@
-2026-12-01 15:27:29.034 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
-2026-12-01 15:27:29.194 TaoDBM 启动 TaoDBM v2.0.0
-2026-12-01 15:27:29.256 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
-2026-12-01 15:27:29.257 托盘: 消息托管到主窗 hwnd=0x40206
-2026-12-01 15:27:29.266 托盘: 向系统注册成功
-2026-12-01 15:27:29.271 [连接树] filter= shown=0 groups=0 hidden=0
-2026-12-01 15:27:30.093 布局分档切换: Compact @ 1008 DIP
-2026-12-01 15:31:33.938 [连接树] filter= shown=1 groups=0 hidden=0
-2026-12-01 15:31:43.953 [对象树] 连接展开 engine=SQLite dbs=1 [main]
-2026-12-01 15:32:35.563 [对象树] 库展开 db=main children=2 [orders,products]
-2026-12-01 15:34:05.422 [Flyout] opening
-2026-12-01 15:34:06.456 [库下拉] 已加载 1 个库
-2026-12-01 15:40:02.097 [表单视图] 行=1
-2026-12-01 15:40:47.941 [Flyout] opening
-2026-12-01 15:43:38.550 [Flyout] opening
-2026-12-01 15:44:51.911 [Flyout] opening
-2026-12-01 15:45:13.328 [新建查询] enter kind=Table name=orders provider=ok
-2026-12-01 15:45:13.340 [新建查询] worktab built db=main
-2026-12-01 15:45:13.357 [新建查询] tab selected
-2026-12-01 15:45:13.361 [库下拉] 已加载 1 个库
-2026-12-01 15:45:35.102 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-2026-12-01 15:46:27.168 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-2026-12-01 15:49:44.270 [气泡] open id=bubble-fav-empty
-2026-12-01 15:50:49.050 [气泡] open id=bubble-hist-empty
-2026-12-01 15:52:35.892 [Flyout] opening
-2026-12-01 15:52:36.907 [设计辅助] 上下文 表=orders
-2026-12-01 15:58:52.489 [Flyout] opening
-2026-12-01 15:59:18.391 [Flyout] opening
-2026-12-01 15:59:40.823 [Flyout] opening
-2026-12-01 16:00:02.816 [Flyout] opening
-2026-12-01 16:00:24.298 [Flyout] opening
-2026-12-01 16:00:52.601 [Flyout] opening
-2026-12-01 16:01:21.845 [Flyout] opening
-2026-12-01 16:01:43.731 [Flyout] opening
-2026-12-01 16:02:03.775 [Flyout] opening
-2026-12-01 16:02:23.257 [Flyout] opening
-2026-12-01 16:02:49.793 [Flyout] opening
-2026-12-01 16:03:12.043 [Flyout] opening
-2026-12-01 16:03:33.974 [Flyout] opening
-2026-12-01 16:03:58.677 [Flyout] opening
-2026-12-01 16:04:22.179 [Flyout] opening
-2026-12-01 16:04:44.735 [Flyout] opening
-2026-12-01 16:05:06.913 [Flyout] opening
-2026-12-01 16:05:31.041 [Flyout] opening
-2026-12-01 16:05:53.261 [Flyout] opening
-2026-12-01 16:05:55.225 [监控] 采样=1
-2026-12-01 16:06:00.206 [监控] 采样=1
-2026-12-01 16:06:05.208 [监控] 采样=1
-2026-12-01 16:06:10.216 [监控] 采样=1
-2026-12-01 16:06:15.122 [Flyout] opening
-2026-12-01 16:06:15.228 [监控] 采样=1
-2026-12-01 16:06:41.075 [Flyout] opening
-2026-12-01 16:06:43.010 [仪表板] 卡=0
-2026-12-01 16:07:46.300 [Flyout] opening
-2026-12-01 16:09:38.099 [Flyout] opening
-2026-12-01 16:11:14.677 [Flyout] opening
+2026-12-01 16:55:43.140 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
+2026-12-01 16:55:43.368 TaoDBM 启动 TaoDBM v2.0.0
+2026-12-01 16:55:43.415 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
+2026-12-01 16:55:43.416 托盘: 消息托管到主窗 hwnd=0x400DA
+2026-12-01 16:55:43.426 托盘: 向系统注册成功
+2026-12-01 16:55:43.430 [连接树] filter= shown=0 groups=0 hidden=0
+2026-12-01 16:55:44.344 布局分档切换: Compact @ 1008 DIP
+2026-12-01 16:59:51.892 [连接树] filter= shown=1 groups=0 hidden=0
+2026-12-01 17:00:03.559 [对象树] 连接展开 engine=SQLite dbs=1 [main]
+2026-12-01 17:01:02.044 [对象树] 库展开 db=main children=2 [orders,products]
+2026-12-01 17:02:33.248 [Flyout] opening
+2026-12-01 17:02:34.295 [库下拉] 已加载 1 个库
+2026-12-01 17:08:45.367 [表单视图] 行=1
+2026-12-01 17:09:30.774 [Flyout] opening
+2026-12-01 17:12:22.096 [Flyout] opening
+2026-12-01 17:13:40.136 [Flyout] opening
+2026-12-01 17:13:59.074 [新建查询] enter kind=Table name=orders provider=ok
+2026-12-01 17:13:59.084 [新建查询] worktab built db=main
+2026-12-01 17:13:59.102 [新建查询] tab selected
+2026-12-01 17:13:59.106 [库下拉] 已加载 1 个库
+2026-12-01 17:14:24.119 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+2026-12-01 17:15:11.845 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+2026-12-01 17:18:31.590 [气泡] open id=bubble-fav-empty
+2026-12-01 17:19:39.150 [气泡] open id=bubble-hist-empty
+2026-12-01 17:21:44.258 [Flyout] opening
+2026-12-01 17:21:45.277 [设计辅助] 上下文 表=orders
+2026-12-01 17:28:11.205 [Flyout] opening
+2026-12-01 17:28:36.202 [Flyout] opening
+2026-12-01 17:28:59.358 [Flyout] opening
+2026-12-01 17:29:21.676 [Flyout] opening
+2026-12-01 17:29:44.021 [Flyout] opening
+2026-12-01 17:30:08.828 [Flyout] opening
+2026-12-01 17:30:34.153 [Flyout] opening
+2026-12-01 17:30:56.496 [Flyout] opening
+2026-12-01 17:31:25.003 [Flyout] opening
+2026-12-01 17:31:43.269 [Flyout] opening
+2026-12-01 17:32:06.123 [Flyout] opening
+2026-12-01 17:32:40.122 [Flyout] opening
+2026-12-01 17:33:03.326 [Flyout] opening
+2026-12-01 17:33:24.859 [Flyout] opening
+2026-12-01 17:33:47.168 [Flyout] opening
+2026-12-01 17:34:09.806 [Flyout] opening
+2026-12-01 17:34:31.768 [Flyout] opening
+2026-12-01 17:34:56.913 [Flyout] opening
+2026-12-01 17:35:22.070 [Flyout] opening
+2026-12-01 17:35:24.057 [监控] 采样=1
+2026-12-01 17:35:29.018 [监控] 采样=1
+2026-12-01 17:35:34.019 [监控] 采样=1
+2026-12-01 17:35:39.020 [监控] 采样=1
+2026-12-01 17:35:44.030 [监控] 采样=1
+2026-12-01 17:35:46.186 [Flyout] opening
+2026-12-01 17:36:12.230 [Flyout] opening
+2026-12-01 17:36:14.189 [仪表板] 卡=0
+2026-12-01 17:37:20.682 [Flyout] opening
+2026-12-01 17:38:59.711 [Flyout] opening
