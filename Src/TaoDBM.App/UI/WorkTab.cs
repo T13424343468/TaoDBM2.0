@@ -1109,7 +1109,8 @@ public partial class WorkTab : Grid
             el = GridBuilder.Build(r, null, EditorText, _provider.EngineName, _colWidths, WidthKey(), _owner, AssistInfo(),
                 onCellEdit: (ri, ci, cell) => _ = InPlaceEdit(ri, ci, cell),
                 onEditRow: ri => _ = EditRow(ri),
-                onDeleteRow: ri => _ = DeleteRow(ri));
+                onDeleteRow: ri => _ = DeleteRow(ri),
+                onSetCellNull: (ri, ci) => _ = SetCellNullAsync(ri, ci));
         }
         else el = GridBuilder.Build(r, null, EditorText, _provider.EngineName, _colWidths, WidthKey(), _owner, AssistInfo());
         _resultsHost.Content = el;
@@ -1751,6 +1752,30 @@ public partial class WorkTab : Grid
         cell.Child = tb;
         tb.Focus(FocusState.Pointer);
         tb.SelectAll();
+    }
+
+    /// <summary>原型205 配套（修红 2026-12-01 接通）：右键「∅ 置为 NULL」——直提 UPDATE 单列＝NULL，不弹编辑框；
+    /// 守卫与 InPlaceEdit 同口径（无主键拒改、主键列不可改、二进制列拒绝、已是 NULL 不重复落库），留痕账同口径。</summary>
+    private async Task SetCellNullAsync(int rowIndex, int colIdx)
+    {
+        if (!_isRelational) { _messageBox.Text = "该引擎不支持行内编辑。"; return; }
+        if (_cols.Count == 0) { _messageBox.Text = "请先点“结构”或刷新数据读取列信息。"; return; }
+        if (_browseResult == null || rowIndex >= _browseResult.Rows.Count || colIdx >= _cols.Count) return;
+        if (KeyCol is null) { _messageBox.Text = "该表没有主键列，无法安全编辑（避免误改整表）。"; return; }
+        var col = _cols[colIdx];
+        if (col.IsKey) { _messageBox.Text = "主键列不可修改。"; return; }
+        if (Exporter.IsBinaryColumn(col.DataType)) { _messageBox.Text = "二进制列不支持置 NULL。"; return; }
+        var original = _browseResult.Rows[rowIndex][colIdx];
+        if (original == null || original is DBNull) { _messageBox.Text = "该单元格已经是 NULL。"; return; }
+        int keyIdx = _cols.IndexOf(KeyCol);
+        if (keyIdx < 0 || keyIdx >= _browseResult.Rows[rowIndex].Length) return;
+        var keyVal = _browseResult.Rows[rowIndex][keyIdx];
+        var sql = $"UPDATE {_provider.Quote(_child)} SET {_provider.Quote(col.Name)} = NULL WHERE {_provider.Quote(KeyCol!.Name)} = {Exporter.Literal(KeyCol, Exporter.Format(keyVal))}";
+        var audit = ChangeAudit.CaptureRow(_child, KeyCol!.Name, Exporter.Format(keyVal),
+            new Dictionary<string, string?> { [col.Name] = Exporter.Format(original) },
+            new Dictionary<string, string?> { [col.Name] = null },
+            sql);
+        await ExecWrite(sql, $"已将 {col.Name} 置为 NULL", audit);
     }
 
     /// <summary>P0 配套：右键「删除该行」——单击行不再弹编辑窗后，删除入口收进右键菜单（确认弹层与 EditRow 同口径）。</summary>

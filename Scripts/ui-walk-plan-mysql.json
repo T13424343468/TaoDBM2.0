@@ -975,12 +975,12 @@
     },
     {
       "id": "R10",
-      "feature": "结果集-就地编辑表单留证",
+      "feature": "结果集-就地编辑留证",
       "action": "soft-page",
       "page": "noop",
       "shot": "shot-rs-03-editrow.png",
       "allowMiss": true,
-      "note": "真库行编辑表单（含大字段编辑入口）"
+      "note": "真库单元格就地编辑（右键「✎ 就地编辑」＝双击同口径，TextBox 原地改，Esc 还原不落库）"
     },
     {
       "id": "R11",

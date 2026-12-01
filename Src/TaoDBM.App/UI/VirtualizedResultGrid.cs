@@ -13,7 +13,8 @@ public static class VirtualizedResultGrid
 {
     public static FrameworkElement Build(QueryResult r, Action<int>? onRowTap = null, string? sourceSql = null, string? engine = null,
         MainWindow? owner = null, NodeInfo? info = null,
-        Action<int, int, Microsoft.UI.Xaml.Controls.Border>? onCellEdit = null, Action<int>? onEditRow = null, Action<int>? onDeleteRow = null)
+        Action<int, int, Microsoft.UI.Xaml.Controls.Border>? onCellEdit = null, Action<int>? onEditRow = null, Action<int>? onDeleteRow = null,
+        Action<int, int>? onSetCellNull = null)
     {
         int nCols = Math.Min(r.Columns.Count, 64);
         int total = r.Rows.Count;
@@ -92,7 +93,7 @@ public static class VirtualizedResultGrid
             for (int rowIdx = first; rowIdx <= last; rowIdx++)
             {
                 var el = GridBuilder.BuildRow(r, order[rowIdx], nCols, onRowTap, rowH, sourceSql, engine, rowIdx, owner: owner, info: info,
-                    onCellEdit: onCellEdit, onEditRow: onEditRow, onDeleteRow: onDeleteRow);
+                    onCellEdit: onCellEdit, onEditRow: onEditRow, onDeleteRow: onDeleteRow, onSetCellNull: onSetCellNull);
                 el.VerticalAlignment = VerticalAlignment.Top;
                 el.Margin = new Thickness(0, rowIdx * rowH, 0, 0);
                 rowsHost.Children.Add(el);

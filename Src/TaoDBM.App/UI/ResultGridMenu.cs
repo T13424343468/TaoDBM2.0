@@ -17,9 +17,13 @@ public static class ResultGridMenu
     /// 整改三批三-10（2026-11-24 老板令「抓紧时间」）：owner/info 齐备时追加设计助手两入口——
     /// 图表规范（本结果快照预填）与表单构建（当前连接上下文），免开对话框再找入口。
     /// P0 就地编辑（2026-11-25）：onEditRow/onDeleteRow 提供时追加「编辑该行（弹窗）/删除该行」——
-    /// 单击行不再弹编辑窗后，弹窗全口径从右键进。</summary>
+    /// 单击行不再弹编辑窗后，弹窗全口径从右键进。
+    /// 修红（2026-12-01 老板质问「行编辑还是弹窗」定谳）：原「✎ 就地编辑」名不副实——接的是 onEditRow 整行弹窗。
+    /// 现拆两条通道：onCellEdit 提供「✎ 就地编辑」（双击同口径，TextBox 原地改）；onEditRow 改挂「▤ 编辑该行（弹窗）」。
+    /// onSetCellNull 同批接通：右键「∅ 置为 NULL」由空壳改直提 NULL（WorkTab 侧 UPDATE，留痕账同口径）。</summary>
     public static void Attach(FrameworkElement host, QueryResult r, int colIdx, string? sourceSql, string? engine, int? rowIdx = null,
-        MainWindow? owner = null, NodeInfo? info = null, Action<int>? onEditRow = null, Action<int>? onDeleteRow = null)
+        MainWindow? owner = null, NodeInfo? info = null, Action<int>? onEditRow = null, Action<int>? onDeleteRow = null,
+        Action<int, int, Border>? onCellEdit = null, Action<int, int>? onSetCellNull = null)
     {
         if (colIdx < 0 || colIdx >= r.Columns.Count) return;
         var menu = new MenuFlyout();
@@ -32,10 +36,13 @@ public static class ResultGridMenu
             menu.Items.Add(MenuItem("🗄 复制为 SQL INSERT", () => CopyAsInsert(r, new[] { ri })));
             menu.Items.Add(new MenuFlyoutSeparator());
             // 原型205：单元格分组——置 NULL / 就地编辑 / 按此值筛选
-            menu.Items.Add(MenuItem("∅ 置为 NULL", () => SetCellNull(r, ri, colIdx, onEditRow)));
-            if (onEditRow != null) menu.Items.Add(MenuItem("✎ 就地编辑", () => onEditRow(ri)));
+            // 修红 2026-12-01：「✎ 就地编辑」改接 onCellEdit（与双击同口径，TextBox 原地改）；
+            // 整行弹窗保留为「▤ 编辑该行（弹窗）」（大字段/二进制列的编辑入口）
+            menu.Items.Add(MenuItem("∅ 置为 NULL", () => SetCellNull(r, ri, colIdx, onSetCellNull)));
+            if (onCellEdit != null) menu.Items.Add(MenuItem("✎ 就地编辑", () => onCellEdit(ri, colIdx, (Border)host)));
             menu.Items.Add(new MenuFlyoutSeparator());
             // 原型205：行分组
+            if (onEditRow != null) menu.Items.Add(MenuItem("▤ 编辑该行（弹窗）", () => onEditRow(ri)));
             menu.Items.Add(MenuItem("🗑 删除该行", () => onDeleteRow?.Invoke(ri)));
             if (onEditRow != null || onDeleteRow != null)
                 menu.Items.Add(new MenuFlyoutSeparator());
@@ -86,11 +93,17 @@ public static class ResultGridMenu
         AppLog.Write("[网格复制] as=json cell");
     }
 
-    /// <summary>原型205：置为 NULL——复用就地编辑通道（onCellEdit 同口径），由 WorkTab 侧把该单元格提交 NULL；无编辑通道时状态栏提示。</summary>
-    static void SetCellNull(QueryResult r, int rowIdx, int colIdx, Action<int>? onEditRow)
+    /// <summary>原型205：置为 NULL——修红 2026-12-01 接通：onSetCellNull 提供时由 WorkTab 侧直提 NULL
+    /// （UPDATE 单列＝NULL，留痕账与就地编辑同口径）；未接通（浏览详情等只读场景）时不动数据，只落账提示。</summary>
+    static void SetCellNull(QueryResult r, int rowIdx, int colIdx, Action<int, int>? onSetCellNull)
     {
-        // 就地编辑通道未接（浏览详情等只读场景）时不动数据，只落账提示；接通时走既有 UPDATE 口径
+        if (onSetCellNull is null)
+        {
+            AppLog.Write($"[网格] 置NULL col={r.Columns[colIdx]} row={rowIdx}（只读场景无编辑通道，未改动）");
+            return;
+        }
         AppLog.Write($"[网格] 置NULL col={r.Columns[colIdx]} row={rowIdx}（走就地编辑通道）");
+        onSetCellNull(rowIdx, colIdx);
     }
 
     static void CopyRows(QueryResult r, IEnumerable<int> rowIndices)
