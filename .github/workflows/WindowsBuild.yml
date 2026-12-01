@@ -923,7 +923,8 @@ jobs:
         run: |
           [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
           $exe = ((Get-Content ui-smoke-env.txt | Select-Object -First 1)) -replace '^TaoDBMExe=',''
-          pwsh -NoProfile -File Scripts/ui-walk.ps1 -ExePath $exe -DbFile $env:DBFILE -Expected $env:EXPECTFILE -PlanPath Scripts/ui-walk-plan-sqlite.json -SkipIds "${{ matrix.seg.skip }}"
+          # 老板令 12-02：完整测试过程录屏随包交付——走查全程 ffmpeg 录屏（Scripts/Invoke-WalkWithRecording.ps1）
+          pwsh -NoProfile -File Scripts/Invoke-WalkWithRecording.ps1 -ExePath $exe -DbFile $env:DBFILE -Expected $env:EXPECTFILE -PlanPath Scripts/ui-walk-plan-sqlite.json -SkipIds "${{ matrix.seg.skip }}"
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::ui-walk hard gate failed"; exit 1 }
 
       - name: Uninstall (restore clean state)
@@ -981,6 +982,7 @@ jobs:
             ui-walk-log.txt
             ui-smoke.png
             install-smoke.log
+            walk-recording.mp4
 
   ui-smoke-servers:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
@@ -1395,7 +1397,8 @@ jobs:
           # host 字段自由文本直进连接串，"localhost,<port>" 由 SqlClient 原生解析，免服务重启
           $dbhost = "${{ matrix.db }}" -eq 'mysql' ? 'localhost' : "localhost,$($env:MSSQL_PORT)"
           Write-Host "[WALK] dbhost=$dbhost"
-          pwsh -NoProfile -File Scripts/ui-walk.ps1 -ExePath $exe -Expected $env:EXPECTFILE -PlanPath Scripts/ui-walk-plan-${{ matrix.db }}.json -HostName $dbhost -DbUser $dbuser -DbPass $dbpass -DbName taodbmui -SkipIds "${{ matrix.seg.skip }}"
+          # 老板令 12-02：完整测试过程录屏随包交付——走查全程 ffmpeg 录屏（Scripts/Invoke-WalkWithRecording.ps1）
+          pwsh -NoProfile -File Scripts/Invoke-WalkWithRecording.ps1 -ExePath $exe -Expected $env:EXPECTFILE -PlanPath Scripts/ui-walk-plan-${{ matrix.db }}.json -HostName $dbhost -DbUser $dbuser -DbPass $dbpass -DbName taodbmui -SkipIds "${{ matrix.seg.skip }}"
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::ui-walk hard gate failed (${{ matrix.db }})"; exit 1 }
 
       - name: Push evidence to public branch
@@ -1441,6 +1444,7 @@ jobs:
             ui-walk-report.txt
             ui-walk-log.txt
             install-smoke.log
+            walk-recording.mp4
 
   kill-restart-drill:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
@@ -1542,7 +1546,8 @@ jobs:
           }
           if (-not $exe) { Write-Host "::error::TaoDBM.exe not found after install"; exit 1 }
           Write-Host "[OK] exe at $exe"
-          pwsh -NoProfile -File Scripts/ui-walk.ps1 -ExePath $exe -DbFile $env:DBFILE -Expected $env:EXPECTFILE -PlanPath Scripts/ui-walk-plan-newuser.json -SkipIds "${{ matrix.seg.skip }}"
+          # 老板令 12-02：完整测试过程录屏随包交付——走查全程 ffmpeg 录屏（Scripts/Invoke-WalkWithRecording.ps1）
+          pwsh -NoProfile -File Scripts/Invoke-WalkWithRecording.ps1 -ExePath $exe -DbFile $env:DBFILE -Expected $env:EXPECTFILE -PlanPath Scripts/ui-walk-plan-newuser.json -SkipIds "${{ matrix.seg.skip }}"
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::newuser walk hard gate failed"; exit 1 }
 
       - name: Uninstall (restore clean state)
@@ -1626,7 +1631,8 @@ jobs:
         run: |
           [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
           $exe = ((Get-Content ui-smoke-env.txt | Select-Object -First 1)) -replace '^TaoDBMExe=',''
-          pwsh -NoProfile -File Scripts/ui-walk.ps1 -ExePath $exe -DbFile $env:DBFILE -Expected $env:EXPECTFILE -PlanPath Scripts/ui-walk-plan-uxsweep.json -ShotAll
+          # 老板令 12-02：完整测试过程录屏随包交付——走查全程 ffmpeg 录屏（Scripts/Invoke-WalkWithRecording.ps1）
+          pwsh -NoProfile -File Scripts/Invoke-WalkWithRecording.ps1 -ExePath $exe -DbFile $env:DBFILE -Expected $env:EXPECTFILE -PlanPath Scripts/ui-walk-plan-uxsweep.json -ShotAll
           # 巡检线不拦场：单步失败只记档，脚本退出码不作为 job 红绿（覆盖账为准）
           Write-Host "[UX-SWEEP] walk exit=$LASTEXITCODE (non-blocking)"
           exit 0
