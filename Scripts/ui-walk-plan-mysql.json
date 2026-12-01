@@ -971,7 +971,8 @@
       "feature": "结果集-就地编辑打开",
       "action": "menu-item",
       "itemName": "✎ 就地编辑",
-      "allowMiss": true
+      "allowMiss": true,
+      "expectCellEditor": true
     },
     {
       "id": "R10",

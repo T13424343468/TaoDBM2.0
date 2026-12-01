@@ -1774,6 +1774,26 @@ foreach ($s in $plan.steps) {
         Invoke-El $item
         Start-Sleep -Seconds 2
         if ($s.shot) { Save-Shot (Tpl $s.shot) }   # ㉗ 菜单项点击留证（与 click 动作同口径）
+        # 修红 2026-12-01（老板令「这种问题你发现不了」）：就地编辑类菜单项加到达断言——
+        # 点完必须在结果网格内出现原地编辑框（TextBox），网格里没有编辑框＝打开的是弹窗＝红。
+        # 文案与行为对不上从此走查自动抓，不再靠人眼看截图
+        if ($s.expectCellEditor) {
+          $grid = Find-ElWait @{ automationId = 'work-results' } 4 $mainRoot
+          if ($null -eq $grid) { throw "expectCellEditor: work-results not found" }
+          $editBox = $null
+          for ($ai = 0; $ai -lt 6; $ai++) {
+            try {
+              $tbAll = $grid.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+              foreach ($e in $tbAll) {
+                try { if ($e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Edit) { $editBox = $e; break } } catch { }
+              }
+            } catch { }
+            if ($null -ne $editBox) { break }
+            Start-Sleep -Milliseconds 500
+          }
+          if ($null -eq $editBox) { throw "expectCellEditor: no in-place TextBox in work-results (menu item likely opened a dialog)" }
+          Push-Evidence "expectCellEditor-ok"
+        }
       }
       'context-tour' {
         # 全页面逐页留证（2026-11-24 老板令）：右键树节点 → 展开二级分组 → 逐项打开弹窗截图 → ESC/关闭按钮收场。
