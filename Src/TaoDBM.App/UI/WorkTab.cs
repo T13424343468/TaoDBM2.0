@@ -2704,7 +2704,7 @@ public partial class WorkTab : Grid
                 AppLog.Write($"[补全] 触发 词={word} caret={caret} 候选={(candidates is null ? "装载中" : candidates.Count.ToString())}");
                 _completeLastLoggedWord = word;
             }
-            if (zeroCand) { CloseCompletePopup(); return; }
+            if (zeroCand || candidates is null) { CloseCompletePopup(); return; }   // 云484：candidates is null 供流分析收窄（CS8601/CS8602，zeroCand 变量不携带判空态）
             _completeStart = start;
             _completeAll = candidates;
             OpenCompletePopup();
