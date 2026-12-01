@@ -1,212 +1,212 @@
-tag=step-start U000 time=2026-12-01T18:27:15.0933115+00:00 appMem=133 MB
-tag=U000 pre-close time=2026-12-01T18:27:31.4452239+00:00 appMem=133 MB
-tag=SP closed time=2026-12-01T18:27:43.6701573+00:00 appMem=133 MB
-tag=step-start U001 time=2026-12-01T18:27:55.4885273+00:00 appMem=133 MB
-tag=step-start U002 time=2026-12-01T18:28:07.3571404+00:00 appMem=153 MB
-tag=step-start U003 time=2026-12-01T18:28:27.9167718+00:00 appMem=157 MB
-tag=step-start U004 time=2026-12-01T18:28:50.6260204+00:00 appMem=157 MB
-tag=step-start U005 time=2026-12-01T18:29:04.9982531+00:00 appMem=154 MB
-tag=step-start U006 time=2026-12-01T18:29:20.9061969+00:00 appMem=150 MB
-tag=step-start U007 time=2026-12-01T18:29:36.3916802+00:00 appMem=146 MB
-tag=step-start U007a time=2026-12-01T18:30:12.3179336+00:00 appMem=141 MB
-tag=step-start U007b time=2026-12-01T18:30:37.6535845+00:00 appMem=138 MB
-tag=step-start U007c time=2026-12-01T18:31:05.4511066+00:00 appMem=124 MB
-tag=step-start U007d time=2026-12-01T18:31:18.0464179+00:00 appMem=119 MB
-tag=step-start U007e time=2026-12-01T18:31:29.7460268+00:00 appMem=114 MB
-tag=step-start U010 time=2026-12-01T18:31:41.1253661+00:00 appMem=116 MB
-tag=expand-ok ui-auto-sqlite time=2026-12-01T18:31:51.8965043+00:00 appMem=117 MB
-tag=step-start U011 time=2026-12-01T18:32:09.2822631+00:00 appMem=121 MB
-tag=kb-tree-items Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Restore | Close | 表 | 查询 | 备份 | 任务中心 | ER 图 | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 新建查询 | 备份 | 任务中心 | 筛选连接（名称 / 主机） | ui-auto-sqlite（SQLite） time=2026-12-01T18:32:25.1400351+00:00 appMem=118 MB
-tag=kb-state main Collapsed time=2026-12-01T18:32:48.6895377+00:00 appMem=117 MB
-tag=kb-state-afterA main Collapsed time=2026-12-01T18:33:08.2848201+00:00 appMem=118 MB
-tag=kb-state-afterB main Expanded time=2026-12-01T18:33:21.7196733+00:00 appMem=115 MB
-tag=kb-tree-items-after Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Restore | Close | 表 | 查询 | 备份 | 任务中心 | ER 图 | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 新建表 | 新建查询 | 备份 | 还原 | 筛选连接（名称 / 主机） | ui-auto-sqlite（SQLite） | ui-auto-sqlite（SQLite） | main | main time=2026-12-01T18:33:32.6107297+00:00 appMem=115 MB
-tag=expand-kb-ok ui-auto-sqlite child=main state=Expanded time=2026-12-01T18:33:43.3993639+00:00 appMem=115 MB
-tag=step-start U012 time=2026-12-01T18:34:01.6007770+00:00 appMem=112 MB
-tag=step-start U013 time=2026-12-01T18:34:16.8021733+00:00 appMem=113 MB
-tag=step-start U014 time=2026-12-01T18:34:32.8507112+00:00 appMem=211 MB
-tag=U014 pre-close time=2026-12-01T18:34:45.2600312+00:00 appMem=210 MB
-tag=SP closed time=2026-12-01T18:35:03.5682264+00:00 appMem=209 MB
-tag=step-start U014a time=2026-12-01T18:35:23.1773669+00:00 appMem=209 MB
-tag=step-start U014b time=2026-12-01T18:35:47.5697832+00:00 appMem=206 MB
-tag=step-start U014c time=2026-12-01T18:36:16.9495730+00:00 appMem=204 MB
-tag=U014c pre-close time=2026-12-01T18:36:29.6190685+00:00 appMem=204 MB
-tag=SP closed time=2026-12-01T18:36:46.7030995+00:00 appMem=197 MB
-tag=step-start U014d time=2026-12-01T18:37:05.7960675+00:00 appMem=187 MB
-tag=click-fail-buttons Minimize | Restore | Close | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Add New Tab | ▶ 执行 | ■ 停止 | 导出 ▾ | 结构 | 新增行 | 导入 | 设计表 | 更多 ▾ | ◀ 上一页 | 下一页 ▶ | 结果 | 执行计划 | 消息 | » time=2026-12-01T18:37:33.0146997+00:00 appMem=170 MB
-tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-01T18:37:43.2607440+00:00 appMem=163 MB
-tag=step-start U014e time=2026-12-01T18:37:54.7428687+00:00 appMem=154 MB
-tag=U014e pre-close time=2026-12-01T18:38:09.2345177+00:00 appMem=143 MB
-tag=SP closed time=2026-12-01T18:38:22.8803807+00:00 appMem=136 MB
-tag=step-start U014f time=2026-12-01T18:38:36.8880325+00:00 appMem=126 MB
-tag=step-start U014g time=2026-12-01T18:39:14.0433850+00:00 appMem=94 MB
-tag=step-start U015 time=2026-12-01T18:39:49.3625909+00:00 appMem=73 MB
-tag=step-start U016 time=2026-12-01T18:40:01.4421325+00:00 appMem=130 MB
-tag=step-start U017a time=2026-12-01T18:40:40.1795430+00:00 appMem=122 MB
-tag=step-start U017 time=2026-12-01T18:40:52.2377721+00:00 appMem=131 MB
-tag=step-start U018 time=2026-12-01T18:41:04.0807897+00:00 appMem=143 MB
-tag=step-start U019 time=2026-12-01T18:41:39.0642135+00:00 appMem=141 MB
-tag=step-start U020 time=2026-12-01T18:41:57.8505303+00:00 appMem=160 MB
-tag=step-start U021a time=2026-12-01T18:42:37.6520264+00:00 appMem=137 MB
-tag=click-fail-buttons Minimize | Restore | Close | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Close Tab | Add New Tab | 姓名 | 手机 | 身份证段 | 地址 | 生成预览 | 执行写入 | » time=2026-12-01T18:42:57.4103578+00:00 appMem=138 MB
-tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-01T18:43:08.8758927+00:00 appMem=138 MB
-tag=step-start U021 time=2026-12-01T18:43:21.4832492+00:00 appMem=135 MB
-tag=click-fail-buttons Minimize | Restore | Close | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Close Tab | Add New Tab | 姓名 | 手机 | 身份证段 | 地址 | 生成预览 | 执行写入 | » time=2026-12-01T18:43:42.4339721+00:00 appMem=134 MB
-tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-01T18:44:06.4514501+00:00 appMem=128 MB
-tag=step-start U022 time=2026-12-01T18:44:21.2831795+00:00 appMem=121 MB
-tag=step-start U023 time=2026-12-01T18:44:55.4601816+00:00 appMem=105 MB
-tag=step-start U024 time=2026-12-01T18:45:12.0321290+00:00 appMem=146 MB
-tag=step-start U030 time=2026-12-01T18:45:46.5621033+00:00 appMem=143 MB
-tag=menu-find-start time=2026-12-01T18:45:57.6774004+00:00 appMem=143 MB
-tag=menu-button-found time=2026-12-01T18:46:14.4535454+00:00 appMem=141 MB
-tag=menu-button-invoked time=2026-12-01T18:46:32.9736618+00:00 appMem=141 MB
-tag=menu-item-found time=2026-12-01T18:46:44.7473803+00:00 appMem=142 MB
-tag=menu-item-invoked time=2026-12-01T18:46:55.8539619+00:00 appMem=146 MB
-tag=step-start U030c time=2026-12-01T18:47:10.8129841+00:00 appMem=159 MB
-tag=step-start U031 time=2026-12-01T18:47:24.1187834+00:00 appMem=223 MB
-tag=U031 pre-close time=2026-12-01T18:47:36.3429294+00:00 appMem=211 MB
-tag=SP closed time=2026-12-01T18:47:49.1583850+00:00 appMem=200 MB
-tag=step-start U031c time=2026-12-01T18:48:09.0692688+00:00 appMem=200 MB
-tag=step-start U032open time=2026-12-01T18:48:28.6799606+00:00 appMem=199 MB
-tag=step-start U032 time=2026-12-01T18:48:41.8088637+00:00 appMem=203 MB
-tag=step-start U033 time=2026-12-01T18:48:54.9185916+00:00 appMem=198 MB
-tag=step-start U034a time=2026-12-01T18:49:29.3553662+00:00 appMem=192 MB
-tag=step-start U034open time=2026-12-01T18:49:43.7757010+00:00 appMem=185 MB
-tag=step-start U034 time=2026-12-01T18:49:55.3586777+00:00 appMem=185 MB
-tag=step-start U035 time=2026-12-01T18:50:08.5480129+00:00 appMem=170 MB
-tag=step-start U036 time=2026-12-01T18:50:43.3471959+00:00 appMem=143 MB
-tag=step-start U037 time=2026-12-01T18:51:02.5027001+00:00 appMem=140 MB
-tag=step-start U038a time=2026-12-01T18:51:40.7951849+00:00 appMem=124 MB
-tag=step-start U038 time=2026-12-01T18:51:52.7234585+00:00 appMem=125 MB
-tag=step-start U039 time=2026-12-01T18:52:06.3261757+00:00 appMem=126 MB
-tag=step-start U040a time=2026-12-01T18:52:41.9805169+00:00 appMem=122 MB
-tag=step-start U040 time=2026-12-01T18:52:54.3487056+00:00 appMem=123 MB
-tag=step-start U041 time=2026-12-01T18:53:06.3092443+00:00 appMem=121 MB
-tag=step-start U042a time=2026-12-01T18:53:40.8593938+00:00 appMem=117 MB
-tag=step-start U042 time=2026-12-01T18:53:53.1843716+00:00 appMem=117 MB
-tag=step-start U043 time=2026-12-01T18:54:08.4040855+00:00 appMem=117 MB
-tag=step-start U044 time=2026-12-01T18:54:49.5603826+00:00 appMem=111 MB
-tag=step-start U045 time=2026-12-01T18:55:05.8083254+00:00 appMem=137 MB
-tag=step-start U045a time=2026-12-01T18:55:40.6887325+00:00 appMem=135 MB
-tag=click-fail-buttons Minimize | Restore | Close | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Add New Tab | 推荐图型 | 生成表单 | 校验填写 | 提交写入 | 建血缘图 | 追溯影响 | » time=2026-12-01T18:56:04.5224792+00:00 appMem=133 MB
-tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-01T18:56:15.0805087+00:00 appMem=133 MB
-tag=step-start U045b time=2026-12-01T18:56:29.1464661+00:00 appMem=133 MB
-tag=U045b pre-close time=2026-12-01T18:56:41.1578574+00:00 appMem=133 MB
-tag=SP closed time=2026-12-01T18:56:54.1942328+00:00 appMem=132 MB
-tag=step-start U046a time=2026-12-01T18:57:06.3816730+00:00 appMem=132 MB
-tag=step-start U046 time=2026-12-01T18:57:29.7861567+00:00 appMem=123 MB
-tag=step-start U047 time=2026-12-01T18:57:55.0666082+00:00 appMem=113 MB
-tag=step-start U047a time=2026-12-01T18:58:30.1671901+00:00 appMem=95 MB
-tag=step-start U047b time=2026-12-01T18:58:51.9876909+00:00 appMem=83 MB
-tag=step-start U047c time=2026-12-01T18:59:14.3042977+00:00 appMem=75 MB
-tag=step-start U046b time=2026-12-01T19:00:05.6021268+00:00 appMem=54 MB
-tag=step-start U046c time=2026-12-01T19:00:27.5111151+00:00 appMem=50 MB
-tag=step-start U046d time=2026-12-01T19:00:54.3895175+00:00 appMem=50 MB
-tag=step-start U050 time=2026-12-01T19:01:35.1946183+00:00 appMem=45 MB
-tag=tour-ok 权限审计 tour-conn-01.png time=2026-12-01T19:02:06.4609522+00:00 appMem=122 MB
-tag=tour-ok 主从管理面 tour-conn-02.png time=2026-12-01T19:02:30.1578088+00:00 appMem=125 MB
-tag=tour-ok 部署向导 tour-conn-03.png time=2026-12-01T19:02:55.7874942+00:00 appMem=131 MB
-tag=tour-ok 分片向导 tour-conn-04.png time=2026-12-01T19:03:20.0033118+00:00 appMem=136 MB
-tag=tour-ok 一键诊断 tour-conn-05.png time=2026-12-01T19:03:50.9343779+00:00 appMem=159 MB
-tag=tour-ok 高危 SQL 拦截 tour-conn-06.png time=2026-12-01T19:04:19.4596791+00:00 appMem=162 MB
-tag=tour-ok 上线审查 tour-conn-07.png time=2026-12-01T19:04:43.7259462+00:00 appMem=163 MB
-tag=tour-ok 任务中心 tour-conn-08.png time=2026-12-01T19:05:07.7798882+00:00 appMem=171 MB
-tag=tour-ok 流式开关 tour-conn-09.png time=2026-12-01T19:05:27.6494562+00:00 appMem=178 MB
-tag=tour-ok 读路由预演 tour-conn-10.png time=2026-12-01T19:05:54.6800055+00:00 appMem=176 MB
-tag=tour-ok 热点检测 tour-conn-11.png time=2026-12-01T19:06:18.4623356+00:00 appMem=177 MB
-tag=tour-ok 再均衡规划 tour-conn-12.png time=2026-12-01T19:06:42.3462153+00:00 appMem=181 MB
-tag=tour-ok 分片键评估 tour-conn-13.png time=2026-12-01T19:07:06.5893369+00:00 appMem=182 MB
-tag=tour-ok 迁移续传 tour-conn-14.png time=2026-12-01T19:07:39.7261467+00:00 appMem=179 MB
-tag=tour-ok 团队合并 tour-conn-15.png time=2026-12-01T19:08:03.4109759+00:00 appMem=172 MB
-tag=tour-ok 共享包 tour-conn-16.png time=2026-12-01T19:08:27.3501729+00:00 appMem=174 MB
-tag=tour-ok 智能工具 tour-conn-17.png time=2026-12-01T19:08:52.3483474+00:00 appMem=174 MB
-tag=tour-ok 看板管理 tour-conn-18.png time=2026-12-01T19:09:16.3686299+00:00 appMem=176 MB
-tag=tour-ok 服务器监控 tour-conn-19.png time=2026-12-01T19:09:44.7290804+00:00 appMem=179 MB
-tag=tour-ok 命令监控 tour-conn-20.png time=2026-12-01T19:10:09.4046069+00:00 appMem=179 MB
-tag=tour-ok 仪表板 tour-conn-21.png time=2026-12-01T19:10:32.9225832+00:00 appMem=173 MB
-tag=tour-summary OK 权限审计 ;; OK 主从管理面 ;; OK 部署向导 ;; OK 分片向导 ;; OK 一键诊断 ;; OK 高危 SQL 拦截 ;; OK 上线审查 ;; OK 任务中心 ;; OK 流式开关 ;; OK 读路由预演 ;; OK 热点检测 ;; OK 再均衡规划 ;; OK 分片键评估 ;; OK 迁移续传 ;; OK 团队合并 ;; OK 共享包 ;; OK 智能工具 ;; OK 看板管理 ;; OK 服务器监控 ;; OK 命令监控 ;; OK 仪表板 time=2026-12-01T19:10:43.6979654+00:00 appMem=173 MB
-tag=step-start U058 time=2026-12-01T19:10:56.4678640+00:00 appMem=172 MB
-tag=menu-find-start time=2026-12-01T19:11:19.0331751+00:00 appMem=170 MB
-tag=menu-button-found time=2026-12-01T19:11:34.9771165+00:00 appMem=169 MB
-tag=menu-button-invoked time=2026-12-01T19:11:47.0602742+00:00 appMem=168 MB
-tag=menu-item-found time=2026-12-01T19:11:59.9836531+00:00 appMem=164 MB
-tag=menu-item-invoked time=2026-12-01T19:12:13.1423452+00:00 appMem=161 MB
-tag=step-start U059 time=2026-12-01T19:12:29.7388812+00:00 appMem=159 MB
-tag=step-start U064 time=2026-12-01T19:13:04.5221956+00:00 appMem=140 MB
-tag=menu-find-start time=2026-12-01T19:13:25.1009905+00:00 appMem=130 MB
-tag=menu-button-found time=2026-12-01T19:13:36.8561199+00:00 appMem=128 MB
-tag=menu-button-invoked time=2026-12-01T19:13:47.9262509+00:00 appMem=124 MB
-tag=menu-item-found time=2026-12-01T19:14:00.3695659+00:00 appMem=123 MB
-tag=menu-item-invoked time=2026-12-01T19:14:13.7611619+00:00 appMem=130 MB
-tag=step-start U065 time=2026-12-01T19:14:28.7758750+00:00 appMem=138 MB
-tag=step-start U066 time=2026-12-01T19:15:02.9273333+00:00 appMem=131 MB
-tag=menu-find-start time=2026-12-01T19:15:21.2449723+00:00 appMem=126 MB
-tag=menu-button-found time=2026-12-01T19:15:33.8128925+00:00 appMem=125 MB
-tag=menu-button-invoked time=2026-12-01T19:15:46.1854981+00:00 appMem=124 MB
-tag=menu-item-found time=2026-12-01T19:15:57.2404956+00:00 appMem=129 MB
-tag=menu-item-invoked time=2026-12-01T19:16:09.2174638+00:00 appMem=131 MB
-tag=step-start U067 time=2026-12-01T19:16:24.1796304+00:00 appMem=144 MB
-tag=step-start U078 time=2026-12-01T19:17:01.8332764+00:00 appMem=141 MB
-tag=step-start U078a time=2026-12-01T19:17:18.6309449+00:00 appMem=149 MB
-tag=U078a pre-close time=2026-12-01T19:17:31.3897058+00:00 appMem=148 MB
-tag=SP closed time=2026-12-01T19:17:43.4677228+00:00 appMem=147 MB
-tag=step-start U079 time=2026-12-01T19:17:55.9544988+00:00 appMem=146 MB
-tag=step-start U079a time=2026-12-01T19:18:32.6254897+00:00 appMem=141 MB
-tag=step-start U079b time=2026-12-01T19:18:53.5965018+00:00 appMem=199 MB
-tag=U079b pre-close time=2026-12-01T19:19:04.8244569+00:00 appMem=198 MB
-tag=SP closed time=2026-12-01T19:19:16.9807973+00:00 appMem=197 MB
-tag=step-start U079c time=2026-12-01T19:19:30.4741728+00:00 appMem=196 MB
-tag=step-start U088 time=2026-12-01T19:20:06.0233316+00:00 appMem=191 MB
-tag=tour-ok 备份计划 tour-db-01.png time=2026-12-01T19:20:36.8583705+00:00 appMem=200 MB
-tag=tour-ok 备份演练 tour-db-02.png time=2026-12-01T19:21:09.2728824+00:00 appMem=210 MB
-tag=tour-ok 数据脱敏 tour-db-03.png time=2026-12-01T19:21:33.4334938+00:00 appMem=208 MB
-tag=tour-ok 数据对账 tour-db-04.png time=2026-12-01T19:21:58.2066072+00:00 appMem=198 MB
-tag=tour-ok 误删恢复 tour-db-05.png time=2026-12-01T19:22:22.6169040+00:00 appMem=187 MB
-tag=tour-ok 留痕审计 tour-db-06.png time=2026-12-01T19:22:47.5513562+00:00 appMem=217 MB
-tag=tour-ok 问库 tour-db-07.png time=2026-12-01T19:23:16.0709699+00:00 appMem=222 MB
-tag=tour-ok 快照包 tour-db-08.png time=2026-12-01T19:23:39.8850771+00:00 appMem=221 MB
-tag=tour-ok 批量清理 tour-db-09.png time=2026-12-01T19:24:03.9251489+00:00 appMem=222 MB
-tag=tour-ok 设计辅助 tour-db-10.png time=2026-12-01T19:24:40.1871703+00:00 appMem=225 MB
-tag=tour-ok 例程管理 tour-db-11.png time=2026-12-01T19:25:15.4075119+00:00 appMem=218 MB
-tag=tour-ok 一键诊断 tour-db-12.png time=2026-12-01T19:25:40.3124292+00:00 appMem=217 MB
-tag=tour-ok 告警中心 tour-db-13.png time=2026-12-01T19:26:05.3028513+00:00 appMem=215 MB
-tag=tour-ok 三层模型 tour-db-14.png time=2026-12-01T19:26:36.4080020+00:00 appMem=199 MB
-tag=tour-summary OK 备份计划 ;; OK 备份演练 ;; OK 数据脱敏 ;; OK 数据对账 ;; OK 误删恢复 ;; OK 留痕审计 ;; OK 问库 ;; OK 快照包 ;; OK 批量清理 ;; OK 设计辅助 ;; OK 例程管理 ;; OK 一键诊断 ;; OK 告警中心 ;; OK 三层模型 time=2026-12-01T19:26:51.9607479+00:00 appMem=188 MB
-tag=step-start U088a time=2026-12-01T19:27:25.1267921+00:00 appMem=176 MB
-tag=step-start U088b time=2026-12-01T19:27:43.5827477+00:00 appMem=179 MB
-tag=step-start U088c time=2026-12-01T19:27:56.0986606+00:00 appMem=183 MB
-tag=U088c pre-close time=2026-12-01T19:28:14.1209510+00:00 appMem=182 MB
-tag=SP closed time=2026-12-01T19:28:31.0739238+00:00 appMem=180 MB
-tag=step-start U088d time=2026-12-01T19:28:42.7294648+00:00 appMem=178 MB
-tag=step-start U088e time=2026-12-01T19:29:17.9268300+00:00 appMem=167 MB
-tag=step-start U088f time=2026-12-01T19:29:36.0035372+00:00 appMem=168 MB
-tag=U088f set-text ok time=2026-12-01T19:29:47.5643716+00:00 appMem=163 MB
-tag=step-start U088g time=2026-12-01T19:30:03.1384459+00:00 appMem=156 MB
-tag=U088g set-text ok time=2026-12-01T19:30:31.5701929+00:00 appMem=151 MB
-tag=step-start U088h time=2026-12-01T19:30:46.8124669+00:00 appMem=151 MB
-tag=step-start U088i time=2026-12-01T19:30:59.3075775+00:00 appMem=154 MB
-tag=U088i pre-close time=2026-12-01T19:31:13.7116209+00:00 appMem=152 MB
-tag=SP closed time=2026-12-01T19:31:26.0378743+00:00 appMem=150 MB
-tag=step-start U088j time=2026-12-01T19:31:38.4265998+00:00 appMem=148 MB
-tag=step-start U088k time=2026-12-01T19:32:13.3081340+00:00 appMem=142 MB
-tag=step-start U088l0 time=2026-12-01T19:32:40.5262949+00:00 appMem=146 MB
-tag=step-start U088l time=2026-12-01T19:32:53.3225734+00:00 appMem=153 MB
-tag=step-start U088m time=2026-12-01T19:33:05.9650228+00:00 appMem=173 MB
-tag=U088m pre-close time=2026-12-01T19:33:17.6257557+00:00 appMem=173 MB
-tag=SP closed time=2026-12-01T19:33:30.0267690+00:00 appMem=172 MB
-tag=step-start U088n time=2026-12-01T19:33:42.2896988+00:00 appMem=171 MB
-tag=step-start U104 time=2026-12-01T19:34:17.7456936+00:00 appMem=168 MB
-tag=step-start U104a time=2026-12-01T19:34:35.6869611+00:00 appMem=170 MB
-tag=U104a menu-item-mouse-click time=2026-12-01T19:34:48.1837388+00:00 appMem=170 MB
-tag=step-start U104b time=2026-12-01T19:35:02.0384539+00:00 appMem=191 MB
-tag=step-start U105 time=2026-12-01T19:35:36.5677535+00:00 appMem=186 MB
-tag=step-start U106 time=2026-12-01T19:35:50.8024531+00:00 appMem=201 MB
-tag=step-start U107 time=2026-12-01T19:36:32.0060850+00:00 appMem=196 MB
-tag=U107 pre-close time=2026-12-01T19:36:45.5588640+00:00 appMem=193 MB
-tag=SP closed time=2026-12-01T19:36:58.2971286+00:00 appMem=189 MB
-tag=step-start U108 time=2026-12-01T19:37:10.3007890+00:00 appMem=184 MB
-tag=U108 pre-close time=2026-12-01T19:37:23.8167073+00:00 appMem=178 MB
-tag=SP closed time=2026-12-01T19:37:36.3947095+00:00 appMem=175 MB
-tag=step-start U109 time=2026-12-01T19:37:48.6828818+00:00 appMem=170 MB
-tag=U109 pre-close time=2026-12-01T19:38:01.9627007+00:00 appMem=167 MB
-tag=SP closed time=2026-12-01T19:38:14.7593764+00:00 appMem=165 MB
+tag=step-start U000 time=2026-12-01T19:14:07.7230805+00:00 appMem=136 MB
+tag=U000 pre-close time=2026-12-01T19:14:23.3723104+00:00 appMem=136 MB
+tag=SP closed time=2026-12-01T19:14:36.3047252+00:00 appMem=136 MB
+tag=step-start U001 time=2026-12-01T19:14:48.9881302+00:00 appMem=136 MB
+tag=step-start U002 time=2026-12-01T19:15:04.9274357+00:00 appMem=148 MB
+tag=step-start U003 time=2026-12-01T19:15:26.2580671+00:00 appMem=158 MB
+tag=step-start U004 time=2026-12-01T19:15:43.7414868+00:00 appMem=158 MB
+tag=step-start U005 time=2026-12-01T19:15:58.8301939+00:00 appMem=158 MB
+tag=step-start U006 time=2026-12-01T19:16:14.6361229+00:00 appMem=153 MB
+tag=step-start U007 time=2026-12-01T19:16:31.4382678+00:00 appMem=149 MB
+tag=step-start U007a time=2026-12-01T19:17:08.0744148+00:00 appMem=138 MB
+tag=step-start U007b time=2026-12-01T19:17:20.6939776+00:00 appMem=139 MB
+tag=step-start U007c time=2026-12-01T19:17:35.5846128+00:00 appMem=131 MB
+tag=step-start U007d time=2026-12-01T19:17:48.3218691+00:00 appMem=130 MB
+tag=step-start U007e time=2026-12-01T19:18:01.1651167+00:00 appMem=123 MB
+tag=step-start U010 time=2026-12-01T19:18:16.7101379+00:00 appMem=120 MB
+tag=expand-ok ui-auto-sqlite time=2026-12-01T19:18:37.5400386+00:00 appMem=116 MB
+tag=step-start U011 time=2026-12-01T19:18:58.3123996+00:00 appMem=121 MB
+tag=kb-tree-items Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Restore | Close | 表 | 查询 | 备份 | 任务中心 | ER 图 | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 新建查询 | 备份 | 任务中心 | 筛选连接（名称 / 主机） | ui-auto-sqlite（SQLite） time=2026-12-01T19:19:10.9312016+00:00 appMem=118 MB
+tag=kb-state main Collapsed time=2026-12-01T19:19:22.2983524+00:00 appMem=118 MB
+tag=kb-state-afterA main Collapsed time=2026-12-01T19:19:37.9284391+00:00 appMem=120 MB
+tag=kb-state-afterB main Expanded time=2026-12-01T19:19:52.4603266+00:00 appMem=117 MB
+tag=kb-tree-items-after Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Restore | Close | 表 | 查询 | 备份 | 任务中心 | ER 图 | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 新建表 | 新建查询 | 备份 | 还原 | 筛选连接（名称 / 主机） | ui-auto-sqlite（SQLite） | ui-auto-sqlite（SQLite） | main | main time=2026-12-01T19:20:04.0058862+00:00 appMem=116 MB
+tag=expand-kb-ok ui-auto-sqlite child=main state=Expanded time=2026-12-01T19:20:20.6625501+00:00 appMem=115 MB
+tag=step-start U012 time=2026-12-01T19:20:55.9497085+00:00 appMem=106 MB
+tag=step-start U013 time=2026-12-01T19:21:10.4246394+00:00 appMem=109 MB
+tag=step-start U014 time=2026-12-01T19:21:26.9619339+00:00 appMem=213 MB
+tag=U014 pre-close time=2026-12-01T19:21:39.1893177+00:00 appMem=212 MB
+tag=SP closed time=2026-12-01T19:21:51.6858184+00:00 appMem=212 MB
+tag=step-start U014a time=2026-12-01T19:22:04.0638150+00:00 appMem=212 MB
+tag=step-start U014b time=2026-12-01T19:22:28.7330226+00:00 appMem=210 MB
+tag=step-start U014c time=2026-12-01T19:22:58.7055969+00:00 appMem=205 MB
+tag=U014c pre-close time=2026-12-01T19:23:12.0056177+00:00 appMem=205 MB
+tag=SP closed time=2026-12-01T19:23:24.9776954+00:00 appMem=205 MB
+tag=step-start U014d time=2026-12-01T19:23:40.0803429+00:00 appMem=204 MB
+tag=click-fail-buttons Minimize | Restore | Close | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Add New Tab | ▶ 执行 | ■ 停止 | 导出 ▾ | 结构 | 新增行 | 导入 | 设计表 | 更多 ▾ | ◀ 上一页 | 下一页 ▶ | 结果 | 执行计划 | 消息 | » time=2026-12-01T19:24:01.5844633+00:00 appMem=186 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | System Properties | Program Manager time=2026-12-01T19:24:16.3790166+00:00 appMem=177 MB
+tag=step-start U014e time=2026-12-01T19:24:37.4117944+00:00 appMem=160 MB
+tag=U014e pre-close time=2026-12-01T19:25:01.4688932+00:00 appMem=138 MB
+tag=SP closed time=2026-12-01T19:25:14.7444744+00:00 appMem=128 MB
+tag=step-start U014f time=2026-12-01T19:25:26.8155206+00:00 appMem=122 MB
+tag=step-start U014g time=2026-12-01T19:26:02.0271010+00:00 appMem=91 MB
+tag=step-start U015 time=2026-12-01T19:26:39.7759867+00:00 appMem=71 MB
+tag=step-start U016 time=2026-12-01T19:26:55.6033404+00:00 appMem=125 MB
+tag=step-start U017a time=2026-12-01T19:27:48.2677559+00:00 appMem=116 MB
+tag=step-start U017 time=2026-12-01T19:28:00.5475910+00:00 appMem=126 MB
+tag=step-start U018 time=2026-12-01T19:28:22.3753166+00:00 appMem=139 MB
+tag=step-start U019 time=2026-12-01T19:28:57.3180261+00:00 appMem=137 MB
+tag=step-start U020 time=2026-12-01T19:29:14.4766034+00:00 appMem=146 MB
+tag=step-start U021a time=2026-12-01T19:29:48.7880365+00:00 appMem=133 MB
+tag=click-fail-buttons Minimize | Restore | Close | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Close Tab | Add New Tab | 姓名 | 手机 | 身份证段 | 地址 | 生成预览 | 执行写入 | » time=2026-12-01T19:30:10.8534355+00:00 appMem=135 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | System Properties | Program Manager time=2026-12-01T19:30:35.7292094+00:00 appMem=133 MB
+tag=step-start U021 time=2026-12-01T19:30:48.9469857+00:00 appMem=131 MB
+tag=click-fail-buttons Minimize | Restore | Close | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Close Tab | Add New Tab | 姓名 | 手机 | 身份证段 | 地址 | 生成预览 | 执行写入 | » time=2026-12-01T19:31:07.8777951+00:00 appMem=130 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | System Properties | Program Manager time=2026-12-01T19:31:19.5876586+00:00 appMem=124 MB
+tag=step-start U022 time=2026-12-01T19:31:31.0466828+00:00 appMem=123 MB
+tag=step-start U023 time=2026-12-01T19:32:04.9500856+00:00 appMem=108 MB
+tag=step-start U024 time=2026-12-01T19:32:29.6947441+00:00 appMem=150 MB
+tag=step-start U030 time=2026-12-01T19:33:08.1162025+00:00 appMem=145 MB
+tag=menu-find-start time=2026-12-01T19:33:18.6332397+00:00 appMem=145 MB
+tag=menu-button-found time=2026-12-01T19:33:29.8241151+00:00 appMem=144 MB
+tag=menu-button-invoked time=2026-12-01T19:33:40.5035708+00:00 appMem=142 MB
+tag=menu-item-found time=2026-12-01T19:33:51.6873866+00:00 appMem=141 MB
+tag=menu-item-invoked time=2026-12-01T19:34:04.1659462+00:00 appMem=144 MB
+tag=step-start U030c time=2026-12-01T19:34:27.4316198+00:00 appMem=207 MB
+tag=step-start U031 time=2026-12-01T19:34:42.7365871+00:00 appMem=190 MB
+tag=U031 pre-close time=2026-12-01T19:34:55.1410542+00:00 appMem=191 MB
+tag=SP closed time=2026-12-01T19:35:06.9751187+00:00 appMem=190 MB
+tag=step-start U031c time=2026-12-01T19:35:18.8770275+00:00 appMem=190 MB
+tag=step-start U032open time=2026-12-01T19:35:30.9024199+00:00 appMem=190 MB
+tag=step-start U032 time=2026-12-01T19:35:43.3415606+00:00 appMem=191 MB
+tag=step-start U033 time=2026-12-01T19:35:56.7719493+00:00 appMem=189 MB
+tag=step-start U034a time=2026-12-01T19:36:40.1684797+00:00 appMem=178 MB
+tag=step-start U034open time=2026-12-01T19:36:51.7656157+00:00 appMem=174 MB
+tag=step-start U034 time=2026-12-01T19:37:04.0179170+00:00 appMem=166 MB
+tag=step-start U035 time=2026-12-01T19:37:16.5837385+00:00 appMem=158 MB
+tag=step-start U036 time=2026-12-01T19:37:51.6397047+00:00 appMem=145 MB
+tag=step-start U037 time=2026-12-01T19:38:04.3499879+00:00 appMem=143 MB
+tag=step-start U038a time=2026-12-01T19:38:39.6534429+00:00 appMem=127 MB
+tag=step-start U038 time=2026-12-01T19:39:00.6376333+00:00 appMem=124 MB
+tag=step-start U039 time=2026-12-01T19:39:25.3839424+00:00 appMem=122 MB
+tag=step-start U040a time=2026-12-01T19:40:01.8972844+00:00 appMem=116 MB
+tag=step-start U040 time=2026-12-01T19:40:15.5440638+00:00 appMem=117 MB
+tag=step-start U041 time=2026-12-01T19:40:35.8120288+00:00 appMem=117 MB
+tag=step-start U042a time=2026-12-01T19:41:17.3027771+00:00 appMem=113 MB
+tag=step-start U042 time=2026-12-01T19:41:29.4905921+00:00 appMem=115 MB
+tag=step-start U043 time=2026-12-01T19:41:41.8706667+00:00 appMem=111 MB
+tag=step-start U044 time=2026-12-01T19:42:17.3411882+00:00 appMem=108 MB
+tag=step-start U045 time=2026-12-01T19:42:34.8396373+00:00 appMem=136 MB
+tag=step-start U045a time=2026-12-01T19:43:19.5270304+00:00 appMem=134 MB
+tag=click-fail-buttons Minimize | Restore | Close | ＋ 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Add New Tab | 推荐图型 | 生成表单 | 校验填写 | 提交写入 | 建血缘图 | 追溯影响 | » time=2026-12-01T19:43:38.8581130+00:00 appMem=133 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | System Properties | Program Manager time=2026-12-01T19:43:50.9682782+00:00 appMem=133 MB
+tag=step-start U045b time=2026-12-01T19:44:04.0377860+00:00 appMem=133 MB
+tag=U045b pre-close time=2026-12-01T19:44:16.8769502+00:00 appMem=133 MB
+tag=SP closed time=2026-12-01T19:44:29.4697029+00:00 appMem=132 MB
+tag=step-start U046a time=2026-12-01T19:44:48.5981650+00:00 appMem=128 MB
+tag=step-start U046 time=2026-12-01T19:45:17.2409336+00:00 appMem=110 MB
+tag=step-start U047 time=2026-12-01T19:45:43.3252225+00:00 appMem=101 MB
+tag=step-start U047a time=2026-12-01T19:46:18.2693506+00:00 appMem=82 MB
+tag=step-start U047b time=2026-12-01T19:46:42.9552010+00:00 appMem=72 MB
+tag=step-start U047c time=2026-12-01T19:47:17.5862315+00:00 appMem=61 MB
+tag=step-start U046b time=2026-12-01T19:47:53.0585416+00:00 appMem=52 MB
+tag=step-start U046c time=2026-12-01T19:48:16.6623655+00:00 appMem=49 MB
+tag=step-start U046d time=2026-12-01T19:48:40.2323077+00:00 appMem=49 MB
+tag=step-start U050 time=2026-12-01T19:49:21.6621935+00:00 appMem=46 MB
+tag=tour-ok 权限审计 tour-conn-01.png time=2026-12-01T19:49:45.3106928+00:00 appMem=121 MB
+tag=tour-ok 主从管理面 tour-conn-02.png time=2026-12-01T19:50:08.8130035+00:00 appMem=124 MB
+tag=tour-ok 部署向导 tour-conn-03.png time=2026-12-01T19:50:33.7993158+00:00 appMem=126 MB
+tag=tour-ok 分片向导 tour-conn-04.png time=2026-12-01T19:51:13.3223820+00:00 appMem=130 MB
+tag=tour-ok 一键诊断 tour-conn-05.png time=2026-12-01T19:51:38.6530533+00:00 appMem=145 MB
+tag=tour-ok 高危 SQL 拦截 tour-conn-06.png time=2026-12-01T19:52:02.4864639+00:00 appMem=148 MB
+tag=tour-ok 上线审查 tour-conn-07.png time=2026-12-01T19:52:27.8066504+00:00 appMem=147 MB
+tag=tour-ok 任务中心 tour-conn-08.png time=2026-12-01T19:52:49.8492353+00:00 appMem=154 MB
+tag=tour-ok 流式开关 tour-conn-09.png time=2026-12-01T19:53:09.1844883+00:00 appMem=164 MB
+tag=tour-ok 读路由预演 tour-conn-10.png time=2026-12-01T19:53:33.2573322+00:00 appMem=174 MB
+tag=tour-ok 热点检测 tour-conn-11.png time=2026-12-01T19:53:57.7774277+00:00 appMem=176 MB
+tag=tour-ok 再均衡规划 tour-conn-12.png time=2026-12-01T19:54:21.4999733+00:00 appMem=182 MB
+tag=tour-ok 分片键评估 tour-conn-13.png time=2026-12-01T19:54:45.0327102+00:00 appMem=185 MB
+tag=tour-ok 迁移续传 tour-conn-14.png time=2026-12-01T19:55:09.8587489+00:00 appMem=185 MB
+tag=tour-ok 团队合并 tour-conn-15.png time=2026-12-01T19:55:33.8476219+00:00 appMem=184 MB
+tag=tour-ok 共享包 tour-conn-16.png time=2026-12-01T19:55:57.8836627+00:00 appMem=181 MB
+tag=tour-ok 智能工具 tour-conn-17.png time=2026-12-01T19:56:22.2420897+00:00 appMem=182 MB
+tag=tour-ok 看板管理 tour-conn-18.png time=2026-12-01T19:56:46.9853235+00:00 appMem=177 MB
+tag=tour-ok 服务器监控 tour-conn-19.png time=2026-12-01T19:57:10.5884537+00:00 appMem=177 MB
+tag=tour-ok 命令监控 tour-conn-20.png time=2026-12-01T19:57:34.2379022+00:00 appMem=183 MB
+tag=tour-ok 仪表板 tour-conn-21.png time=2026-12-01T19:57:58.4618640+00:00 appMem=180 MB
+tag=tour-summary OK 权限审计 ;; OK 主从管理面 ;; OK 部署向导 ;; OK 分片向导 ;; OK 一键诊断 ;; OK 高危 SQL 拦截 ;; OK 上线审查 ;; OK 任务中心 ;; OK 流式开关 ;; OK 读路由预演 ;; OK 热点检测 ;; OK 再均衡规划 ;; OK 分片键评估 ;; OK 迁移续传 ;; OK 团队合并 ;; OK 共享包 ;; OK 智能工具 ;; OK 看板管理 ;; OK 服务器监控 ;; OK 命令监控 ;; OK 仪表板 time=2026-12-01T19:58:10.3879499+00:00 appMem=180 MB
+tag=step-start U058 time=2026-12-01T19:58:23.4063643+00:00 appMem=178 MB
+tag=menu-find-start time=2026-12-01T19:58:37.3193547+00:00 appMem=176 MB
+tag=menu-button-found time=2026-12-01T19:58:48.1637089+00:00 appMem=174 MB
+tag=menu-button-invoked time=2026-12-01T19:58:59.6421200+00:00 appMem=172 MB
+tag=menu-item-found time=2026-12-01T19:59:10.6444841+00:00 appMem=171 MB
+tag=menu-item-invoked time=2026-12-01T19:59:21.6139477+00:00 appMem=169 MB
+tag=step-start U059 time=2026-12-01T19:59:36.8919036+00:00 appMem=166 MB
+tag=step-start U064 time=2026-12-01T20:00:12.4244298+00:00 appMem=148 MB
+tag=menu-find-start time=2026-12-01T20:00:26.7826189+00:00 appMem=144 MB
+tag=menu-button-found time=2026-12-01T20:00:39.2249762+00:00 appMem=140 MB
+tag=menu-button-invoked time=2026-12-01T20:00:51.6541002+00:00 appMem=139 MB
+tag=menu-item-found time=2026-12-01T20:01:02.9518339+00:00 appMem=139 MB
+tag=menu-item-invoked time=2026-12-01T20:01:16.2483445+00:00 appMem=141 MB
+tag=step-start U065 time=2026-12-01T20:01:33.5277858+00:00 appMem=146 MB
+tag=step-start U066 time=2026-12-01T20:02:18.2729628+00:00 appMem=131 MB
+tag=menu-find-start time=2026-12-01T20:02:30.0951619+00:00 appMem=127 MB
+tag=menu-button-found time=2026-12-01T20:02:42.6996981+00:00 appMem=127 MB
+tag=menu-button-invoked time=2026-12-01T20:02:54.8776572+00:00 appMem=126 MB
+tag=menu-item-found time=2026-12-01T20:03:12.2588924+00:00 appMem=127 MB
+tag=menu-item-invoked time=2026-12-01T20:03:23.8281545+00:00 appMem=131 MB
+tag=step-start U067 time=2026-12-01T20:03:39.8223811+00:00 appMem=142 MB
+tag=step-start U078 time=2026-12-01T20:04:14.8781737+00:00 appMem=137 MB
+tag=step-start U078a time=2026-12-01T20:04:33.6514309+00:00 appMem=144 MB
+tag=U078a pre-close time=2026-12-01T20:04:47.0050646+00:00 appMem=143 MB
+tag=SP closed time=2026-12-01T20:05:00.1597505+00:00 appMem=142 MB
+tag=step-start U079 time=2026-12-01T20:05:12.5148539+00:00 appMem=141 MB
+tag=step-start U079a time=2026-12-01T20:05:47.1738930+00:00 appMem=138 MB
+tag=step-start U079b time=2026-12-01T20:06:11.4727291+00:00 appMem=155 MB
+tag=U079b pre-close time=2026-12-01T20:06:27.5824526+00:00 appMem=153 MB
+tag=SP closed time=2026-12-01T20:06:39.6136815+00:00 appMem=151 MB
+tag=step-start U079c time=2026-12-01T20:06:51.8316068+00:00 appMem=150 MB
+tag=step-start U088 time=2026-12-01T20:07:27.0858638+00:00 appMem=144 MB
+tag=tour-ok 备份计划 tour-db-01.png time=2026-12-01T20:07:51.6270961+00:00 appMem=198 MB
+tag=tour-ok 备份演练 tour-db-02.png time=2026-12-01T20:08:18.9994047+00:00 appMem=208 MB
+tag=tour-ok 数据脱敏 tour-db-03.png time=2026-12-01T20:08:43.8818612+00:00 appMem=212 MB
+tag=tour-ok 数据对账 tour-db-04.png time=2026-12-01T20:09:08.3920415+00:00 appMem=216 MB
+tag=tour-ok 误删恢复 tour-db-05.png time=2026-12-01T20:09:31.6890195+00:00 appMem=220 MB
+tag=tour-ok 留痕审计 tour-db-06.png time=2026-12-01T20:09:56.6478908+00:00 appMem=220 MB
+tag=tour-ok 问库 tour-db-07.png time=2026-12-01T20:10:27.5631025+00:00 appMem=218 MB
+tag=tour-ok 快照包 tour-db-08.png time=2026-12-01T20:10:51.6827482+00:00 appMem=221 MB
+tag=tour-ok 批量清理 tour-db-09.png time=2026-12-01T20:11:17.4179255+00:00 appMem=228 MB
+tag=tour-ok 设计辅助 tour-db-10.png time=2026-12-01T20:11:42.5731616+00:00 appMem=226 MB
+tag=tour-ok 例程管理 tour-db-11.png time=2026-12-01T20:12:06.8631067+00:00 appMem=226 MB
+tag=tour-ok 一键诊断 tour-db-12.png time=2026-12-01T20:12:31.3162960+00:00 appMem=232 MB
+tag=tour-ok 告警中心 tour-db-13.png time=2026-12-01T20:12:57.4627001+00:00 appMem=219 MB
+tag=tour-ok 三层模型 tour-db-14.png time=2026-12-01T20:13:22.0734919+00:00 appMem=211 MB
+tag=tour-summary OK 备份计划 ;; OK 备份演练 ;; OK 数据脱敏 ;; OK 数据对账 ;; OK 误删恢复 ;; OK 留痕审计 ;; OK 问库 ;; OK 快照包 ;; OK 批量清理 ;; OK 设计辅助 ;; OK 例程管理 ;; OK 一键诊断 ;; OK 告警中心 ;; OK 三层模型 time=2026-12-01T20:13:34.7076688+00:00 appMem=204 MB
+tag=step-start U088a time=2026-12-01T20:13:51.9984006+00:00 appMem=195 MB
+tag=step-start U088b time=2026-12-01T20:14:10.3829897+00:00 appMem=196 MB
+tag=step-start U088c time=2026-12-01T20:14:24.3243469+00:00 appMem=195 MB
+tag=U088c pre-close time=2026-12-01T20:14:36.6638474+00:00 appMem=195 MB
+tag=SP closed time=2026-12-01T20:14:49.0312849+00:00 appMem=193 MB
+tag=step-start U088d time=2026-12-01T20:15:02.8645828+00:00 appMem=192 MB
+tag=step-start U088e time=2026-12-01T20:15:40.0344042+00:00 appMem=179 MB
+tag=step-start U088f time=2026-12-01T20:15:57.9248214+00:00 appMem=181 MB
+tag=U088f set-text ok time=2026-12-01T20:16:09.5519176+00:00 appMem=179 MB
+tag=step-start U088g time=2026-12-01T20:16:22.1466368+00:00 appMem=173 MB
+tag=U088g set-text ok time=2026-12-01T20:16:33.0992583+00:00 appMem=171 MB
+tag=step-start U088h time=2026-12-01T20:16:46.1193856+00:00 appMem=167 MB
+tag=step-start U088i time=2026-12-01T20:16:58.5009828+00:00 appMem=160 MB
+tag=U088i pre-close time=2026-12-01T20:17:10.5894030+00:00 appMem=158 MB
+tag=SP closed time=2026-12-01T20:17:23.3553786+00:00 appMem=157 MB
+tag=step-start U088j time=2026-12-01T20:17:35.8610136+00:00 appMem=155 MB
+tag=step-start U088k time=2026-12-01T20:18:11.0964211+00:00 appMem=151 MB
+tag=step-start U088l0 time=2026-12-01T20:18:32.8262350+00:00 appMem=158 MB
+tag=step-start U088l time=2026-12-01T20:18:45.0091258+00:00 appMem=158 MB
+tag=step-start U088m time=2026-12-01T20:18:58.9709952+00:00 appMem=179 MB
+tag=U088m pre-close time=2026-12-01T20:19:11.4085543+00:00 appMem=177 MB
+tag=SP closed time=2026-12-01T20:19:24.7358870+00:00 appMem=175 MB
+tag=step-start U088n time=2026-12-01T20:19:38.1638482+00:00 appMem=174 MB
+tag=step-start U104 time=2026-12-01T20:20:12.9488473+00:00 appMem=169 MB
+tag=step-start U104a time=2026-12-01T20:20:28.1703198+00:00 appMem=170 MB
+tag=U104a menu-item-mouse-click time=2026-12-01T20:20:41.8570916+00:00 appMem=169 MB
+tag=step-start U104b time=2026-12-01T20:20:55.9319975+00:00 appMem=191 MB
+tag=step-start U105 time=2026-12-01T20:21:30.8017080+00:00 appMem=182 MB
+tag=step-start U106 time=2026-12-01T20:21:45.8054380+00:00 appMem=194 MB
+tag=step-start U107 time=2026-12-01T20:22:20.8108350+00:00 appMem=195 MB
+tag=U107 pre-close time=2026-12-01T20:22:34.2324733+00:00 appMem=196 MB
+tag=SP closed time=2026-12-01T20:22:47.0971357+00:00 appMem=195 MB
+tag=step-start U108 time=2026-12-01T20:22:59.6223536+00:00 appMem=192 MB
+tag=U108 pre-close time=2026-12-01T20:23:12.7264120+00:00 appMem=190 MB
+tag=SP closed time=2026-12-01T20:23:25.7158122+00:00 appMem=183 MB
+tag=step-start U109 time=2026-12-01T20:23:38.2165198+00:00 appMem=176 MB
+tag=U109 pre-close time=2026-12-01T20:23:51.0652098+00:00 appMem=174 MB
+tag=SP closed time=2026-12-01T20:24:03.6575752+00:00 appMem=169 MB
