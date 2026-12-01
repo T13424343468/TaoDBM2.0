@@ -710,9 +710,9 @@
       "id": "S70",
       "feature": "P1-格5 索引外键区可见",
       "action": "window-contains",
-      "value": "＋ 加索引",
+      "value": "🔑 添加索引",
       "critical": true,
-      "note": "页签化改造：设计器三分区改 Pivot（列/索引/外键），断言工具栏「＋ 加索引」按钮文本"
+      "note": "页签化改造：设计器三分区改 Pivot（列/索引/外键），未选中页签的内容不进 UIA 树——改断言常驻工具栏「🔑 添加索引」按钮文本（云492修红：run46543628598 a 段两处实锤）"
     },
     {
       "id": "S71",
@@ -720,9 +720,10 @@
       "action": "click",
       "find": {
         "controlType": "Button",
-        "name": "生成 SQL"
+        "name": "生成 DDL"
       },
-      "critical": true
+      "critical": true,
+      "note": "评分打回201补落：生成按钮更名「📋 生成 DDL」（复制到剪贴板），SQL 预览随编辑实时刷新——S72 断言预览 ALTER TABLE 不依赖本步点击（云492修红）"
     },
     {
       "id": "S72",

@@ -565,6 +565,9 @@ function Set-EditorSqlRobust([System.Windows.Automation.AutomationElement]$ed, [
       Set-Clipboard -Value $want
       $ed.SetFocus()
       Start-Sleep -Milliseconds 300
+      # 云492修红：粘贴前 ^a 全选（editor-set 同口径）——落点不再是光标处，残留长句整段被替换
+      [System.Windows.Forms.SendKeys]::SendWait("^a")
+      Start-Sleep -Milliseconds 200
       [System.Windows.Forms.SendKeys]::SendWait("^v")
     } catch { }
     Start-Sleep -Milliseconds 600
@@ -1527,10 +1530,16 @@ foreach ($s in $plan.steps) {
           $got = Read-ElTextOwn $ed
           if ($null -ne $got -and $got.Trim() -eq $want.Trim()) { $done = $true; break }
           # 通道二：剪贴板整段粘贴（键盘级输入，不受 UIA 写限制；干净编辑器上无叠加源）
+          # 云492修红（run46543628598 十段 S63g＋a 段 S74 定谳）：粘贴前不选中，落点=光标处——
+          # S63e 实锤插进旧句中间（__no_such_SELECT 1 AS p1ok;table_p1__），重试自愈开新页签后横幅状态随旧页签丢，
+          # S63g 收起账十段全空；S74 的 SE 叠在 R 段残留长句上（SESELECT…）。改 ^a 全选后 ^v 整段替换，
+          # 同页签即可落准，不再依赖开新页签，横幅/脏标记状态全程同页签
           try {
             Set-Clipboard -Value $want
             try { $ed.SetFocus() } catch { }
             Start-Sleep -Milliseconds 300
+            [System.Windows.Forms.SendKeys]::SendWait('^a')
+            Start-Sleep -Milliseconds 200
             [System.Windows.Forms.SendKeys]::SendWait('^v')
           } catch { Log "$id editor-set paste attempt $attempt threw: $($_.Exception.Message)" }
           Start-Sleep -Milliseconds 800
