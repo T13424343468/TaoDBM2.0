@@ -1,55 +1,55 @@
-2026-12-01 02:57:26.951 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
-2026-12-01 02:57:27.081 TaoDBM 启动 TaoDBM v2.0.0
-2026-12-01 02:57:27.130 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
-2026-12-01 02:57:27.130 托盘: 消息托管到主窗 hwnd=0x701EC
-2026-12-01 02:57:27.142 托盘: 向系统注册成功
-2026-12-01 02:57:27.149 [连接树] filter= shown=0 groups=0 hidden=0
-2026-12-01 02:57:27.816 布局分档切换: Compact @ 1008 DIP
-2026-12-01 03:01:29.864 [连接树] filter= shown=1 groups=0 hidden=0
-2026-12-01 03:01:41.703 [对象树] 连接展开 engine=SQLite dbs=1 [main]
-2026-12-01 03:02:32.775 [对象树] 库展开 db=main children=2 [orders,products]
-2026-12-01 03:03:55.392 [Flyout] opening
-2026-12-01 03:03:56.498 [库下拉] 已加载 1 个库
-2026-12-01 03:09:28.090 [表单视图] 行=1
-2026-12-01 03:12:33.221 [Flyout] opening
-2026-12-01 03:13:46.593 [Flyout] opening
-2026-12-01 03:14:08.198 [新建查询] enter kind=Table name=orders provider=ok
-2026-12-01 03:14:08.213 [新建查询] worktab built db=main
-2026-12-01 03:14:08.238 [新建查询] tab selected
-2026-12-01 03:14:08.243 [库下拉] 已加载 1 个库
-2026-12-01 03:18:21.688 [气泡] open id=bubble-fav-empty
-2026-12-01 03:19:21.139 [气泡] open id=bubble-hist-empty
-2026-12-01 03:22:23.300 [执行账] sql=SELECT * FROM orders LIMIT 50;  | title=SELECT * FROM orders LIMIT 50 rows=50 cols=id/product_id/amount/note row0=1,4,137,order note 1 row1=2,7,174,order note 2 row2=3,10,211,order note 3 row3=4,13,248,order note 4 row4=5,16,285,order note 5 row5=6,19,322,order note 6 row6=7,22,359,order note 7 row7=8,25,396,order note 8
-2026-12-01 03:23:26.065 [编辑器] beautify
-2026-12-01 03:26:33.115 [Flyout] opening
-2026-12-01 03:26:56.351 [Flyout] opening
-2026-12-01 03:27:19.566 [Flyout] opening
-2026-12-01 03:27:42.942 [Flyout] opening
-2026-12-01 03:28:06.446 [Flyout] opening
-2026-12-01 03:28:30.728 [Flyout] opening
-2026-12-01 03:28:54.337 [Flyout] opening
-2026-12-01 03:29:18.345 [Flyout] opening
-2026-12-01 03:29:39.623 [Flyout] opening
-2026-12-01 03:29:58.507 [Flyout] opening
-2026-12-01 03:30:22.559 [Flyout] opening
-2026-12-01 03:30:46.405 [Flyout] opening
-2026-12-01 03:31:10.575 [Flyout] opening
-2026-12-01 03:31:34.588 [Flyout] opening
-2026-12-01 03:31:58.658 [Flyout] opening
-2026-12-01 03:32:22.443 [Flyout] opening
-2026-12-01 03:32:46.164 [Flyout] opening
-2026-12-01 03:33:10.348 [Flyout] opening
-2026-12-01 03:33:34.107 [Flyout] opening
-2026-12-01 03:33:36.088 [监控] 采样=1
-2026-12-01 03:33:41.086 [监控] 采样=1
-2026-12-01 03:33:46.087 [监控] 采样=1
-2026-12-01 03:33:51.111 [监控] 采样=1
-2026-12-01 03:33:56.114 [监控] 采样=1
-2026-12-01 03:33:57.766 [Flyout] opening
-2026-12-01 03:34:22.325 [Flyout] opening
-2026-12-01 03:34:24.288 [仪表板] 卡=0
-2026-12-01 03:35:29.953 [Flyout] opening
-2026-12-01 03:37:12.730 [Flyout] opening
-2026-12-01 03:38:56.491 [Flyout] opening
-2026-12-01 03:40:18.898 [Flyout] opening
-2026-12-01 03:40:19.921 [库搜索] 打开失败: Unable to cast object of type 'Microsoft.UI.Xaml.Controls.TextBox' to type 'Microsoft.UI.Xaml.Controls.Button'.
+2026-12-01 03:48:02.046 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
+2026-12-01 03:48:02.222 TaoDBM 启动 TaoDBM v2.0.0
+2026-12-01 03:48:02.274 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
+2026-12-01 03:48:02.275 托盘: 消息托管到主窗 hwnd=0x50074
+2026-12-01 03:48:02.284 托盘: 向系统注册成功
+2026-12-01 03:48:02.289 [连接树] filter= shown=0 groups=0 hidden=0
+2026-12-01 03:48:03.121 布局分档切换: Compact @ 1008 DIP
+2026-12-01 03:52:10.526 [连接树] filter= shown=1 groups=0 hidden=0
+2026-12-01 03:52:22.186 [对象树] 连接展开 engine=SQLite dbs=1 [main]
+2026-12-01 03:53:13.483 [对象树] 库展开 db=main children=2 [orders,products]
+2026-12-01 03:54:32.535 [Flyout] opening
+2026-12-01 03:54:33.577 [库下拉] 已加载 1 个库
+2026-12-01 04:00:17.790 [表单视图] 行=1
+2026-12-01 04:03:18.421 [Flyout] opening
+2026-12-01 04:04:29.820 [Flyout] opening
+2026-12-01 04:04:50.947 [新建查询] enter kind=Table name=orders provider=ok
+2026-12-01 04:04:50.962 [新建查询] worktab built db=main
+2026-12-01 04:04:50.983 [新建查询] tab selected
+2026-12-01 04:04:50.987 [库下拉] 已加载 1 个库
+2026-12-01 04:09:01.887 [气泡] open id=bubble-fav-empty
+2026-12-01 04:10:00.685 [气泡] open id=bubble-hist-empty
+2026-12-01 04:13:03.191 [执行账] sql=SELECT * FROM orders LIMIT 50;  | title=SELECT * FROM orders LIMIT 50 rows=50 cols=id/product_id/amount/note row0=1,4,137,order note 1 row1=2,7,174,order note 2 row2=3,10,211,order note 3 row3=4,13,248,order note 4 row4=5,16,285,order note 5 row5=6,19,322,order note 6 row6=7,22,359,order note 7 row7=8,25,396,order note 8
+2026-12-01 04:14:06.497 [编辑器] beautify
+2026-12-01 04:17:13.645 [Flyout] opening
+2026-12-01 04:17:37.105 [Flyout] opening
+2026-12-01 04:18:00.453 [Flyout] opening
+2026-12-01 04:18:24.074 [Flyout] opening
+2026-12-01 04:18:48.779 [Flyout] opening
+2026-12-01 04:19:12.413 [Flyout] opening
+2026-12-01 04:19:35.789 [Flyout] opening
+2026-12-01 04:19:59.209 [Flyout] opening
+2026-12-01 04:20:20.731 [Flyout] opening
+2026-12-01 04:20:39.793 [Flyout] opening
+2026-12-01 04:21:03.453 [Flyout] opening
+2026-12-01 04:21:27.188 [Flyout] opening
+2026-12-01 04:21:50.823 [Flyout] opening
+2026-12-01 04:22:14.630 [Flyout] opening
+2026-12-01 04:22:38.227 [Flyout] opening
+2026-12-01 04:23:02.577 [Flyout] opening
+2026-12-01 04:23:26.575 [Flyout] opening
+2026-12-01 04:23:51.367 [Flyout] opening
+2026-12-01 04:24:15.783 [Flyout] opening
+2026-12-01 04:24:17.764 [监控] 采样=1
+2026-12-01 04:24:22.745 [监控] 采样=1
+2026-12-01 04:24:27.757 [监控] 采样=1
+2026-12-01 04:24:32.758 [监控] 采样=1
+2026-12-01 04:24:37.758 [监控] 采样=1
+2026-12-01 04:24:39.764 [Flyout] opening
+2026-12-01 04:25:03.538 [Flyout] opening
+2026-12-01 04:25:05.488 [仪表板] 卡=0
+2026-12-01 04:26:13.718 [Flyout] opening
+2026-12-01 04:28:00.642 [Flyout] opening
+2026-12-01 04:29:49.218 [Flyout] opening
+2026-12-01 04:31:14.837 [Flyout] opening
+2026-12-01 04:31:15.877 [库搜索] 打开失败: Unable to cast object of type 'Microsoft.UI.Xaml.Controls.TextBox' to type 'Microsoft.UI.Xaml.Controls.Button'.
