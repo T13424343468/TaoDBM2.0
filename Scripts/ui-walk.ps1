@@ -1287,6 +1287,10 @@ foreach ($s in $plan.steps) {
         # 坐标点击环 0 次进入（no stop receipt after 0 clicks）。改后台 MTA 线程直调＋4s 等待：
         # 超时不再等（线程自生自灭，UIA 自身超时后自行退出），主流程照进坐标点击环；回执判定仍以 applog 为准。
         $invState = @{ ok = $false }
+        # 云494插桩（run46563813121/46570085390/46574760911 三轮定谳）：S20 死亡窗口收窄到 run-invoked 与
+        # stop-invoke 证据之间（ev-meta 末笔 run-invoked-before-stop 04:39:41，job 止 04:40:01，无 step-fail 无 APP EXITED
+        # ＝pwsh 进程级死亡；云483插桩只盖到 caching stop rect，本轮把窗口内逐点落日志，死亡定到位）
+        Log "$id stop-query run invoked, esc then stop-invoke next"
         $invThread = [System.Threading.Thread]::new([System.Threading.ThreadStart] {
           try {
             $pat = $stop.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
@@ -1296,8 +1300,11 @@ foreach ($s in $plan.steps) {
         })
         $invThread.IsBackground = $true
         try { $invThread.SetApartmentState([System.Threading.ApartmentState]::MTA) } catch { }
+        Log "$id stop-query invoke thread starting"
         $invThread.Start()
+        Log "$id stop-query invoke thread started, joining 4s"
         if ($invThread.Join(4000)) { Push-Evidence "$id stop-invoke-sent" } else { Push-Evidence "$id stop-invoke-timeout" }
+        Log "$id stop-query invoke join done, waiting receipt"
         $dlHit = (Get-Date).AddSeconds(3)
         do {
           $tail = (Get-AppLogTail 400) -join "`n"
@@ -1536,8 +1543,14 @@ foreach ($s in $plan.steps) {
           # 同页签即可落准，不再依赖开新页签，横幅/脏标记状态全程同页签
           try {
             Set-Clipboard -Value $want
+            # 云494插桩（b74 轮 S74 定谳待深）：真库段粘贴四轮全不落（回读恒默认句），先验剪贴板与焦点两条前件
+            try {
+              $cbv = Get-Clipboard -Raw
+              if ($cbv -ne $want) { Log "$id clipboard verify failed (got-len=$([int]($cbv | Out-String).Length))" }
+            } catch { Log "$id clipboard readback threw: $($_.Exception.Message)" }
             try { $ed.SetFocus() } catch { }
             Start-Sleep -Milliseconds 300
+            try { $fe2 = [System.Windows.Automation.AutomationElement]::FocusedElement; Log "$id paste focus=$($fe2.AutomationId)" } catch { }
             [System.Windows.Forms.SendKeys]::SendWait('^a')
             Start-Sleep -Milliseconds 200
             [System.Windows.Forms.SendKeys]::SendWait('^v')
