@@ -521,6 +521,14 @@ function Set-EditorSqlRobust([System.Windows.Automation.AutomationElement]$ed, [
   # 改 editor-set 同口径：清空（ValuePattern 先行＋^a DEL 兜底）＋剪贴板整段粘贴重试；
   # 云441 追修：回读改 Read-ElTextOwn 只读本元素（两页签并存时 root 重找会读到错页签）；
   # null 读回＝脚本不可验证，放行交账本裁决；读到错内容才硬红
+  # 云496根修：置文前编辑器非空先开新查询页签（query/editor-set 同口径），粘贴不依赖 ^a（云机 ^a 被吞实锤）
+  try {
+    $cur0 = Read-ElTextOwn $ed
+    if (-not (Test-EditorBlank $cur0)) {
+      $fresh0 = Open-FreshQueryTab $root
+      if ($null -ne $fresh0) { $ed = $fresh0 }
+    }
+  } catch { }
   foreach ($attempt in 1..3) {
     # 云469修红：置文前先 {ESC} 收补全浮层（真库十段追加签名同源，浮层吞键实锤）
     try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
@@ -597,13 +605,14 @@ function Read-EditorTextSafe([System.Windows.Automation.AutomationElement]$el, [
 }
 function Open-FreshQueryTab([System.Windows.Automation.AutomationElement]$root) {
   # #245 追修：第二查询步起 ^a 清空竞态实锤（DEL 吃旧句首字母→粘贴叠罗汉）——编辑器有内容时直接开新查询页签，绕开清空按键
+  # 云496根修：失败不再静默——哪一步找不到落日志（真库段 S74 重试四轮 fresh-tab 全败实锤，静默失败无从查）
   try {
     $btn = Find-ElWait @{ automationId = 'BtnLogo' } 6 $root
-    if ($null -eq $btn) { return $null }
+    if ($null -eq $btn) { Log "fresh-tab: BtnLogo not found"; return $null }
     $null = Invoke-El $btn
     $item = Find-ElWait @{ name = '新建查询' } 6 $root
     if ($null -eq $item) { $item = Find-ElWait @{ name = '新建查询' } 4 $null }
-    if ($null -eq $item) { return $null }
+    if ($null -eq $item) { Log "fresh-tab: 新建查询 item not found"; return $null }
     $null = Invoke-El $item
     # 云466修红（seg2 S20 七红定谳，run b7f3ef8 现场）：logo 菜单经 UIA Invoke 调「新建查询」后浮层不散——
     # 红场截图实锤整个 20s 点停窗都开着，XAML 浮层轻消散层吃掉后续全部实体输入（4 次坐标点击＋ESC 全落空，
@@ -1134,9 +1143,25 @@ foreach ($s in $plan.steps) {
           if ($null -ne $got -and $got.Trim() -eq $sqlText.Trim()) { $setOk = $true; break }
           if ($null -eq $got) { Log "$id editor-verify retry $attempt unreadable (defer to ledger)" }
           else { Log "$id editor-verify retry $attempt got=$got" }
-          # 未中即开新页签拿干净编辑器，杜绝脏底叠加
-          $fresh = Open-FreshQueryTab $mainRoot
-          if ($null -ne $fresh) { $ed = $fresh }
+          # 未中即开新页签拿干净编辑器，杜绝脏底叠加；云496根修：开不出重试三次（云机静默失败实锤），全败退回原地清空
+          $freshOk = $false
+          foreach ($fr in 1..3) {
+            $fresh = Open-FreshQueryTab $mainRoot
+            if ($null -ne $fresh) { $ed = $fresh; $freshOk = $true; break }
+            Start-Sleep -Seconds 1
+          }
+          if (-not $freshOk) {
+            Log "$id fresh-tab failed x3, fallback in-place clear"
+            try { ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue('') } catch { }
+            Start-Sleep -Milliseconds 400
+            try {
+              $ed.SetFocus() | Out-Null
+              Start-Sleep -Milliseconds 300
+              [System.Windows.Forms.SendKeys]::SendWait("^a")
+              Start-Sleep -Milliseconds 150
+              [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
+            } catch { }
+          }
           Start-Sleep -Seconds 1
         }
         if (-not $setOk) {
@@ -1522,6 +1547,20 @@ exit 0
         # 异常消息落日志可查；读不回交账本裁决
         $want = (Tpl $s.sql)
         $done = $false
+        # 云496根修（run46579556999 十段插桩定谳）：^a 全选在云机被吞——S74 四轮回读恒「SE+新句」＝^a 未选中、
+        # 粘贴落光标处（SE 为上步补全测试键入残底）；S63e 回读「新句+旧句」同因。重试路径 fresh-tab 又静默失败。
+        # 改：置文前编辑器非空先开新查询页签拿干净编辑器（query 动作同口径），粘贴不再依赖 ^a；
+        # 重试路径 fresh-tab 失败重试三次并落日志，全败才退回 ^a+DEL 原地清空
+        try {
+          $ed0 = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
+          if ($null -ne $ed0) {
+            $cur0 = Read-ElTextOwn $ed0
+            if (-not (Test-EditorBlank $cur0)) {
+              Push-Evidence "$id editor-dirty, fresh tab pre-emptive"
+              $null = Open-FreshQueryTab $mainRoot
+            }
+          }
+        } catch { }
         foreach ($attempt in 1..4) {
           $ed = Find-ElWait @{ automationId = 'work-editor' } 10 $mainRoot
           if ($null -eq $ed) {
@@ -1578,9 +1617,25 @@ exit 0
             $al = Get-AppLogTail 120
             if ($al.Count -gt 0) { Push-Evidence ("$id editor-set applog " + (($al | Select-Object -Last 40) -join ' || ')) }
           } catch { }
-          # 未中即开新页签拿干净编辑器，杜绝脏底叠加
-          $fresh = Open-FreshQueryTab $mainRoot
-          if ($null -ne $fresh) { $ed = $fresh }
+          # 未中即开新页签拿干净编辑器，杜绝脏底叠加；云496根修：开不出重试三次（云机静默失败实锤），全败退回原地清空
+          $freshOk = $false
+          foreach ($fr in 1..3) {
+            $fresh = Open-FreshQueryTab $mainRoot
+            if ($null -ne $fresh) { $ed = $fresh; $freshOk = $true; break }
+            Start-Sleep -Seconds 1
+          }
+          if (-not $freshOk) {
+            Log "$id fresh-tab failed x3, fallback in-place clear"
+            try { ($ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)).SetValue('') } catch { }
+            Start-Sleep -Milliseconds 400
+            try {
+              $ed.SetFocus() | Out-Null
+              Start-Sleep -Milliseconds 300
+              [System.Windows.Forms.SendKeys]::SendWait("^a")
+              Start-Sleep -Milliseconds 150
+              [System.Windows.Forms.SendKeys]::SendWait("{DEL}")
+            } catch { }
+          }
           Start-Sleep -Seconds 1
         }
         if (-not $done) {
