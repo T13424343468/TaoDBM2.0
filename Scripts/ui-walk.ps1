@@ -703,6 +703,14 @@ function Select-ComboItem([System.Windows.Automation.AutomationElement]$combo, [
   Start-Sleep -Milliseconds 1200
   $item = Find-ElWait @{ controlType = 'ListItem'; name = $itemName } 4 $null
   if ($null -eq $item) { return $false }
+  # 云527修红（run519/524/525 mssql-c2b S63g/h 三连红定谳）：引擎下拉 UIA 选中后应用内引擎态未随动
+  # （云345 老账「setcombo 显示 pass 而引擎仍 MySQL」同型——WinUI 下拉浮层只认真鼠标事件，浮层项上
+  # SelectionItem 静默不触发 SelectionChanged），连接落库成 MySQL、S63b 首次执行必抛 MySqlException、
+  # 横幅永不收起。改真鼠标点击主通道（菜单族同款双通道）：浮层项矩形非空直点，UIA Select/Invoke 退兜底
+  try {
+    $ciRect = $item.Current.BoundingRectangle
+    if (-not $ciRect.IsEmpty) { Click-ElMouse $item 'left'; return $true }
+  } catch { }
   try { ($item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)).Select(); return $true } catch { }
   try { Invoke-El $item; return $true } catch { }
   return $false
@@ -1509,6 +1517,11 @@ exit 0
           }
           Log "$id stop-query retry run started, proceed to stop click"
         }
+        # 云527修红（run524/525 seg2 S20 五红定谳，签名 no stop receipt after 0 clicks）：点停窗 30 秒在
+        # 起跑子进程派生前取值——首轮子进程等待＋never-started 重试路径（重置文最多三轮＋二次子进程 12 秒窗）
+        # 合计轻松超 30 秒，进坐标点击环时 (Get-Date) -lt $deadline 已为假，环体一次不进、clickN=0，
+        # 查询明明已起跑却无人点停。修法：进回执等待前重置点停窗，坐标点击环恒有整窗可用
+        $deadline = (Get-Date).AddSeconds(30)
         Log "$id stop-query child invoke handed off, waiting receipt"
         $dlHit = (Get-Date).AddSeconds(3)
         do {
