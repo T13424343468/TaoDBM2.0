@@ -915,6 +915,19 @@ jobs:
           # 取证推送失败不回传红（走查步才是硬闸）
           exit 0
 
+      - name: Install ffmpeg (walk recording)
+        shell: pwsh
+        run: |
+          # 老板令 12-02 录屏随包：runner 默认无 ffmpeg，走查前先装（缺席时 Invoke-WalkWithRecording 会明记跳过）
+          choco install ffmpeg -y --no-progress --limit-output | Out-Host
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::choco ffmpeg failed, recording will be skipped"; exit 0 }
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            $env:Path = "C:\ProgramData\chocolatey\bin;" + $env:Path
+          }
+          if (Get-Command ffmpeg -ErrorAction SilentlyContinue) { Write-Host "[FFMPEG] ready: $((Get-Command ffmpeg).Source)" }
+          else { Write-Host "::warning::ffmpeg still not on PATH, recording will be skipped" }
+          exit 0
+
       - name: Launch and walk real UI (v3.13 real-db, checklist-driven)
         shell: pwsh
         env:
@@ -1382,6 +1395,19 @@ jobs:
           # 取证推送失败不回传红（走查步才是硬闸）
           exit 0
 
+      - name: Install ffmpeg (walk recording)
+        shell: pwsh
+        run: |
+          # 老板令 12-02 录屏随包：runner 默认无 ffmpeg，走查前先装（缺席时 Invoke-WalkWithRecording 会明记跳过）
+          choco install ffmpeg -y --no-progress --limit-output | Out-Host
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::choco ffmpeg failed, recording will be skipped"; exit 0 }
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            $env:Path = "C:\ProgramData\chocolatey\bin;" + $env:Path
+          }
+          if (Get-Command ffmpeg -ErrorAction SilentlyContinue) { Write-Host "[FFMPEG] ready: $((Get-Command ffmpeg).Source)" }
+          else { Write-Host "::warning::ffmpeg still not on PATH, recording will be skipped" }
+          exit 0
+
       - name: Launch and walk real UI (server-db, checklist-driven)
         shell: pwsh
         env:
@@ -1534,6 +1560,19 @@ jobs:
           "DBFILE=$(Resolve-Path testdb/taodbm-ui.db)" | Add-Content $env:GITHUB_ENV
           "EXPECTFILE=$(Resolve-Path testdb/expected.json)" | Add-Content $env:GITHUB_ENV
 
+      - name: Install ffmpeg (walk recording)
+        shell: pwsh
+        run: |
+          # 老板令 12-02 录屏随包：runner 默认无 ffmpeg，走查前先装（缺席时 Invoke-WalkWithRecording 会明记跳过）
+          choco install ffmpeg -y --no-progress --limit-output | Out-Host
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::choco ffmpeg failed, recording will be skipped"; exit 0 }
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            $env:Path = "C:\ProgramData\chocolatey\bin;" + $env:Path
+          }
+          if (Get-Command ffmpeg -ErrorAction SilentlyContinue) { Write-Host "[FFMPEG] ready: $((Get-Command ffmpeg).Source)" }
+          else { Write-Host "::warning::ffmpeg still not on PATH, recording will be skipped" }
+          exit 0
+
       - name: Launch and walk as first-time user
         shell: pwsh
         env:
@@ -1623,6 +1662,19 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::gen-testdb failed"; exit 1 }
           "DBFILE=$(Resolve-Path testdb/taodbm-ui.db)" | Add-Content $env:GITHUB_ENV
           "EXPECTFILE=$(Resolve-Path testdb/expected.json)" | Add-Content $env:GITHUB_ENV
+
+      - name: Install ffmpeg (walk recording)
+        shell: pwsh
+        run: |
+          # 老板令 12-02 录屏随包：runner 默认无 ffmpeg，走查前先装（缺席时 Invoke-WalkWithRecording 会明记跳过）
+          choco install ffmpeg -y --no-progress --limit-output | Out-Host
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::choco ffmpeg failed, recording will be skipped"; exit 0 }
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            $env:Path = "C:\ProgramData\chocolatey\bin;" + $env:Path
+          }
+          if (Get-Command ffmpeg -ErrorAction SilentlyContinue) { Write-Host "[FFMPEG] ready: $((Get-Command ffmpeg).Source)" }
+          else { Write-Host "::warning::ffmpeg still not on PATH, recording will be skipped" }
+          exit 0
 
       - name: Run UX sweep walk (ShotAll)
         shell: pwsh
