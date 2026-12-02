@@ -996,6 +996,8 @@ jobs:
             ui-smoke.png
             install-smoke.log
             walk-recording.mp4
+            walk-recording-first.mp4
+            first-run-red.txt
 
   ui-smoke-servers:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
@@ -1471,6 +1473,8 @@ jobs:
             ui-walk-log.txt
             install-smoke.log
             walk-recording.mp4
+            walk-recording-first.mp4
+            first-run-red.txt
 
   kill-restart-drill:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
@@ -1608,6 +1612,8 @@ jobs:
             ui-walk-report.txt
             ui-walk-log.txt
             walk-recording.mp4
+            walk-recording-first.mp4
+            first-run-red.txt
 
   ux-sweep:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
@@ -1739,3 +1745,5 @@ jobs:
             ui-walk-report.txt
             ui-walk-log.txt
             walk-recording.mp4
+            walk-recording-first.mp4
+            first-run-red.txt

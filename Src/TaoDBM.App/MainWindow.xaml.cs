@@ -1152,7 +1152,22 @@ public partial class MainWindow : Window
 
     /// <summary>#288 S61c/S63 级联修：无选中连接也开空白查询页签（Navicat 主流做法），执行时再选连接，不再弹提示挡走查。</summary>
     private void OnNewQuerySel(object sender, RoutedEventArgs e)
-        => OpenQueryTab(SelectedInfo() ?? new NodeInfo { Kind = NodeKind.Connection, Name = "SQL" });
+    {
+        // mssql-c2b S63 四轮同红定谳（12-02）：无选中时旧实现 new NodeInfo{Profile=new()}——ConnectionProfile
+        // 默认引擎 MySQL，页签绑到幻影 MySQL 连接，存档连接再对执行也必抛 MySqlException（树显 SQL Server、
+        // 异常却是 MySQL hosts，双证）。修法：无选中优先绑第一个已存连接；零连接才保留「SQL」占位口径。
+        var info = SelectedInfo();
+        if (info is null)
+        {
+            var first = _profiles.FirstOrDefault();
+            if (first is not null)
+            {
+                info = new NodeInfo { Kind = NodeKind.Connection, Name = first.DisplayName, Profile = first };
+                Core.AppLog.Write($"[新建查询] 无选中，绑定已存连接 engine={EngineInfo.Name(first.Engine)} name={first.DisplayName}");
+            }
+        }
+        OpenQueryTab(info ?? new NodeInfo { Kind = NodeKind.Connection, Name = "SQL" });
+    }
 
     private void OnBrowseSel(object sender, RoutedEventArgs e) => OpenTableTab(SelectedInfo());
 
