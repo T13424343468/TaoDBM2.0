@@ -799,7 +799,7 @@ jobs:
     # 三段并行拆段走查（2026-11-20 老板令：每次一小段，每段压进免费 runner 随机回收窗口内完赛；
     # 三段互不依赖同时开跑，谁红修谁的；各段取证分支独立避免互相覆盖）
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     needs: [msi, targeted-setup]
     strategy:
       fail-fast: false
@@ -1007,7 +1007,7 @@ jobs:
     # 矩阵隔离：谁红修谁的；装机失败红在装库分支，不连坐其他库型。
     needs: msi
     runs-on: windows-latest
-    timeout-minutes: 75
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       matrix:

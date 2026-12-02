@@ -738,8 +738,9 @@ function Push-Evidence([string]$tag) {
     # #154 定谁：矩阵作业共用 ui-smoke-evidence 时 --force 互相覆盖，MSSQL 现场被并跑作业顶掉（取证通道相撞）
     # 修法：WALK_EVIDENCE_BRANCH 按作业注入独立分支；未注入时保留旧通道兜底
     $evBranch = if ($env:WALK_EVIDENCE_BRANCH) { $env:WALK_EVIDENCE_BRANCH } else { 'ui-smoke-evidence' }
-    git push origin HEAD:$evBranch --force 2>$null | Out-Null
-    Write-Host ("[EV] push -> {0}" -f $evBranch)
+    # 云528修红：push 静默失败（S20 现场证据丢失实锤）——失败显性化，退出码与输出落作业日志
+    $pushOut = git push origin HEAD:$evBranch --force 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) { Write-Host ("[EV] push FAILED exit={0}: {1}" -f $LASTEXITCODE, $pushOut.Trim()) } else { Write-Host ("[EV] push -> {0} ok" -f $evBranch) }
   } catch { }
 }
 function Assert-AppAlive([string]$where) {
@@ -1452,12 +1453,20 @@ while ($sw.Elapsed.TotalSeconds -lt 8) {
 }
 if ($null -eq $stopEl) { Dbg 'work-stop not found in 8s'; exit 3 }
 if (-not $everEnabled) { Dbg 'stop-never-enabled in 8s (query not running, UI idle)'; exit 4 }
-$en2 = ''; try { $en2 = $stopEl.Current.IsEnabled } catch { $en2 = 'err' }
-Dbg ("invoking last index enabled={0}" -f $en2)
-try {
-  $stopEl.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-  Dbg 'invoke sent'
-} catch { Dbg ("invoke threw: " + $_.Exception.Message) }
+# 云528修红（run528 seg2 S20 no stop receipt after 3 clicks）：单发 Invoke 无回执即无二次机会——
+# enabled 后进 25 秒循环窗，每 2 秒重发一次 Invoke，逐发落账；主流程回执环照常，先到先停。
+# 8 秒轮询窗不变，保 never-started 检测时序（exit 4 仍发生在主流程 10 秒等待内）
+$invN = 0
+while ($sw.Elapsed.TotalSeconds -lt 25) {
+  $invN++
+  $en2 = ''; try { $en2 = $stopEl.Current.IsEnabled } catch { $en2 = 'err' }
+  try {
+    $stopEl.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Dbg ("invoke n={0} sent enabled={1} t={2:F1}s" -f $invN, $en2, $sw.Elapsed.TotalSeconds)
+  } catch { Dbg ("invoke n={0} threw: {1}" -f $invN, $_.Exception.Message) }
+  Start-Sleep -Milliseconds 2000
+}
+Dbg ("invoke loop done n={0}" -f $invN)
 exit 0
 '@
         $invScript = Join-Path $env:TEMP 'tao-stop-invoker.ps1'
@@ -1521,7 +1530,8 @@ exit 0
         # 起跑子进程派生前取值——首轮子进程等待＋never-started 重试路径（重置文最多三轮＋二次子进程 12 秒窗）
         # 合计轻松超 30 秒，进坐标点击环时 (Get-Date) -lt $deadline 已为假，环体一次不进、clickN=0，
         # 查询明明已起跑却无人点停。修法：进回执等待前重置点停窗，坐标点击环恒有整窗可用
-        $deadline = (Get-Date).AddSeconds(30)
+        # 云528加高：30→45 秒——环内留证已改轻量 Log，整窗可容纳更多点击
+        $deadline = (Get-Date).AddSeconds(45)
         Log "$id stop-query child invoke handed off, waiting receipt"
         $dlHit = (Get-Date).AddSeconds(3)
         do {
@@ -1538,7 +1548,9 @@ exit 0
           Start-Sleep -Milliseconds 300
           $clickN++
           [MouseNative]::Click($sx, $sy, $false, $false)
-          Push-Evidence "$id stop-click n=$clickN fgPid=$fgPid appPid=$($proc.Id)"
+          # 云528修红（run528 实测）：Push-Evidence（git add/commit/push）在点击环内每轮 ~10 秒，
+          # 30 秒窗只进 3 次点击——环内改轻量 Log，留证挪到环外 throw 前
+          Log "$id stop-click n=$clickN fgPid=$fgPid appPid=$($proc.Id)"
           $dlHit = (Get-Date).AddSeconds(3)
           do {
             $tail = (Get-AppLogTail 400) -join "`n"
@@ -1552,6 +1564,9 @@ exit 0
           # 云444修红：无回执时分流定谳——出现新 [执行账]＝查询先跑完（点停落在完成窗），否则＝点停无回执
           $afterSqlNow = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
           if ($afterSqlNow -gt $beforeSql) { Push-Evidence "$id query-completed-before-stop"; throw "query completed before stop click (new execution ledger, no stop receipt)" }
+          # 云528修红：留证挪出点击环后，红场前在此补一次现场留证（点击数＋子进程诊断账）
+          Push-Evidence "$id no-stop-receipt (clicks=$clickN)"
+          try { if (Test-Path $dbgPath) { Push-Evidence ("$id stop-invoke-dbg-final " + ((Get-Content $dbgPath | Select-Object -Last 12) -join ' || ')) } } catch { }
           throw "stop not effective: no stop receipt after $clickN clicks"
         }
         Push-Evidence "$id stop-receipt-hit"
