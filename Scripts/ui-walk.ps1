@@ -1428,6 +1428,15 @@ param([int]$AppPid)
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 $dbg = Join-Path $env:TEMP 'tao-stop-invoker-dbg.txt'
+# 云534修红：探得可用停止钮即把真实 BoundingRectangle 中心写坐标文件，主流程点停前重读——
+# run 起来后工具栏重排致主流程 run 前缓存 rect 失准（run46963264365 seg2 第6轮定谳：12 击零到达）
+$rectPath = Join-Path $env:TEMP 'tao-stop-rect.txt'
+function Save-StopRect($el, $path) {
+  try {
+    $r = $el.Current.BoundingRectangle
+    if (-not $r.IsEmpty) { Set-Content -Path $path -Value ('{0} {1}' -f [int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) -Encoding Ascii }
+  } catch { }
+}
 function Dbg([string]$m) { try { ("{0} {1}" -f (Get-Date -Format 'HH:mm:ss.fff'), $m) | Add-Content -Path $dbg } catch { } }
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $stopEl = $null
@@ -1453,7 +1462,7 @@ while ($sw.Elapsed.TotalSeconds -lt 150) {
     }
     $stopEl = $all[$all.Count - 1]
     $en = ''; try { $en = $stopEl.Current.IsEnabled } catch { $en = 'err' }
-    if ($en -eq 'True') { $everEnabled = $true; break }
+    if ($en -eq 'True') { $everEnabled = $true; Save-StopRect $stopEl $rectPath; break }
     if (($sw.Elapsed.TotalSeconds - $lastPoll) -ge 2) {
       $lastPoll = $sw.Elapsed.TotalSeconds
       Dbg ("poll t={0:F1}s enabled={1}" -f $sw.Elapsed.TotalSeconds, $en)
@@ -1479,6 +1488,7 @@ while ($sw.Elapsed.TotalSeconds -lt 150) {
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'work-stop')))
   $all2 = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond2)
   if ($null -ne $all2 -and $all2.Count -gt 0) { $stopEl = $all2[$all2.Count - 1] }
+  Save-StopRect $stopEl $rectPath
   $en2 = ''; try { $en2 = $stopEl.Current.IsEnabled } catch { $en2 = 'err' }
   try {
     $stopEl.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -1495,6 +1505,9 @@ exit 0
         # 诊断账每次尝试从零起，杜绝跨轮/跨尝试串账（run530 实锤：二轮读到一轮旧账 06:36:18 误判）
         $dbgPath = Join-Path $env:TEMP 'tao-stop-invoker-dbg.txt'
         try { Remove-Item $dbgPath -Force -ErrorAction SilentlyContinue } catch { }
+        # 云534修红：坐标文件每次尝试从零起，杜绝跨轮串坐标
+        $rectPath = Join-Path $env:TEMP 'tao-stop-rect.txt'
+        try { Remove-Item $rectPath -Force -ErrorAction SilentlyContinue } catch { }
         Log "$id stop-query pre-warming isolated child invoker"
         $invProc = Start-Process -FilePath $pwshExe -ArgumentList @('-NoProfile', '-File', $invScript, [string]$proc.Id) -PassThru -WindowStyle Hidden
         Log ("$id stop-query child invoker pre-warmed pid={0}" -f $invProc.Id)
@@ -1539,6 +1552,21 @@ exit 0
             Force-AppForeground 'stop-click' | Out-Null
             Start-Sleep -Milliseconds 300
             $clickN++
+            # 云534修红（run46963264365 seg2 第6轮定谳）：停止 rect 在 run invoked 前缓存，run 起来后工具栏
+            # 重排致缓存坐标失准＝12 击全部点空（探针账点击到达零命中、UI 线程存活）。修法：每击前重读子进程
+            # 实时回写的真实坐标文件，命中即刷新；忙窗零 UIA，应用侧行为零改动。无文件＝子进程未探得，退缓存坐标。
+            try {
+              if (Test-Path $rectPath) {
+                $rcParts = @((Get-Content $rectPath -First 1) -split '\s+' | Where-Object { $_ -ne '' })
+                if ($rcParts.Count -ge 2) {
+                  $nx = [int]$rcParts[0]; $ny = [int]$rcParts[1]
+                  if ($nx -ne $sx -or $ny -ne $sy) {
+                    Log ("$id stop-rect refreshed ({0},{1})->({2},{3})" -f $sx, $sy, $nx, $ny)
+                    $sx = $nx; $sy = $ny
+                  }
+                }
+              }
+            } catch { }
             [MouseNative]::Click($sx, $sy, $false, $false)
             # 云528修红：Push-Evidence（git add/commit/push）在点击环内每轮 ~10 秒——环内改轻量 Log
             Log "$id stop-click n=$clickN att=$stopAtt fgPid=$fgPid appPid=$($proc.Id)"
