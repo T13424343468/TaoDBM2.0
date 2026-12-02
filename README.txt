@@ -1,7 +1,7 @@
 # TaoDBM MSI latest
 
-run 537
-file: TaoDBM-2.0.0-x64-537.msi
-sha256: 35B2C565EE862B24852136050A58C40F38FBB96D44FFE6AB3179A722A14A530B
-release: https://github.com/T13424343468/TaoDBM2.0/releases/download/msi-run-537/TaoDBM-2.0.0-x64-537.msi
+run 538
+file: TaoDBM-2.0.0-x64-538.msi
+sha256: 6C32E8951B655EF59D1F8C6CF6F29F96A13278223F4A0F129A1DC5D158157DA9
+release: https://github.com/T13424343468/TaoDBM2.0/releases/download/msi-run-538/TaoDBM-2.0.0-x64-538.msi
 
