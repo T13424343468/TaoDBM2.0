@@ -160,6 +160,19 @@ function Get-AppLogTail([int]$n) {
   return @()
 }
 
+function Save-AppLogSnapshot([string]$tag, [int]$n = 4000) {
+  # 云532修红（run46934654690 seg2 定谳）：S20 判红时刻的探针账（执行启动/心跳/点击到达）被 45 分钟后
+  # 收尾段补全测试刷屏冲出 tail-400 尾窗——Push-Evidence 每次用当下 tail-400 覆盖 ev-applog.txt 并
+  # force-push，S20 现场永远只留最后一刻。修法（纯证据侧，不动应用行为）：判红当场把应用日志大窗
+  # 快照落独立证据文件 ev-applog-<tag>.txt，该文件此后只被重读提交、不再改写，S20 时刻账面定格保留。
+  foreach ($lg in @('D:\TaoDBMData\TaoDBM\logs\taodbm.log', (Join-Path $env:LOCALAPPDATA 'TaoDBM\logs\taodbm.log'))) {
+    if (Test-Path $lg) {
+      try { Get-Content $lg -Tail $n | Set-Content ("ev-applog-" + $tag + ".txt") -Encoding utf8; Log ("applog snapshot saved: ev-applog-" + $tag + ".txt n<=" + $n) } catch { Log ("applog snapshot failed: " + $_.Exception.Message) }
+      break
+    }
+  }
+}
+
 
 $shots = New-Object System.Collections.Generic.List[string]
 $walkLog = New-Object System.Collections.Generic.List[string]
@@ -737,6 +750,8 @@ function Push-Evidence([string]$tag) {
     try { $script:proc.Refresh(); $amem = [int]($script:proc.WorkingSet64 / 1MB) } catch { }
     "tag=$tag time=$(Get-Date -Format o) appMem=$amem MB" | Add-Content ev-meta.txt
     git add ev-walklog.txt ev-applog.txt ev-meta.txt ev-crash.txt 2>$null
+    # 云532修红：S20 判红当场快照（Save-AppLogSnapshot）独立留证——存在即入账，后续每次推送都带出，不被尾窗覆盖
+    if (Test-Path ev-applog-s20.txt) { git add ev-applog-s20.txt 2>$null }
     # 云472追证：选择性 add 曾静默漏采（ev-meta 自产却未入账），补一次全量 add 兜底
     git add -A 2>$null
     git add ev-shot-*.png 2>$null
@@ -1539,13 +1554,14 @@ exit 0
           if ($hit) { break }
           # 云444修红：无回执时分流定谳——出现新 [执行账]＝查询先跑完（点停落在完成窗），否则读诊断账分流
           $afterSqlNow = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
-          if ($afterSqlNow -gt $beforeSql) { Push-Evidence "$id query-completed-before-stop"; throw "query completed before stop click (new execution ledger, no stop receipt)" }
+          if ($afterSqlNow -gt $beforeSql) { Save-AppLogSnapshot 's20'; Push-Evidence "$id query-completed-before-stop"; throw "query completed before stop click (new execution ledger, no stop receipt)" }
           # 云531：点停窗后读子进程诊断账定谳——钮未出现/始终禁用＝查询没起跑，重置文重执行后再试
           # 云531审核修：诊断账只在子进程派生前清一次，重试轮会同时含首轮 stop-never-enabled 与次轮
           # invoke sent 两类行——整文件匹配会把「发过 Invoke 仍无回执」误判成「查询没起跑」，
           # app-side silent 签名在重试路径永远不可达。改判据：只要出现过 invoke sent＝应用侧静默；
           # 全程零 invoke 且钮未出现/始终禁用才走 never-started
           Start-Sleep -Seconds 3
+          Save-AppLogSnapshot 's20'
           $dbgAll = @()
           try { if (Test-Path $dbgPath) { $dbgAll = Get-Content $dbgPath } } catch { }
           Push-Evidence "$id no-stop-receipt (clicks=$clickN att=$stopAtt)"
