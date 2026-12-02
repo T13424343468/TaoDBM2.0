@@ -1607,6 +1607,7 @@ jobs:
             ui-coverage.txt
             ui-walk-report.txt
             ui-walk-log.txt
+            walk-recording.mp4
 
   ux-sweep:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
@@ -1737,3 +1738,4 @@ jobs:
             ui-coverage.txt
             ui-walk-report.txt
             ui-walk-log.txt
+            walk-recording.mp4
