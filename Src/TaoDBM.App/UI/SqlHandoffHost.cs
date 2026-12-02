@@ -118,7 +118,7 @@ public static class SqlHandoffHost
             catch (Exception ex)
             {
                 Core.AppLog.Write($".sql 交接-管道: {ex.Message}");
-                Task.Delay(500).Wait();
+                Thread.Sleep(500);   // 审查黄12：专用后台线程直接睡，不再 Task.Delay().Wait() 绕异步
             }
         }
     }

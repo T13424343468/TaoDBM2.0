@@ -89,7 +89,11 @@ public static class ConnectionStore
             if (!System.IO.File.Exists(File)) return new List<ConnectionProfile>();
             var json = System.IO.File.ReadAllText(File);
             var list = JsonSerializer.Deserialize<List<ConnectionProfile>>(json) ?? new();
-            foreach (var p in list) p.Password = ProfileCrypto.Unprotect(p.Password);
+            foreach (var p in list)
+            {
+                p.Password = ProfileCrypto.Unprotect(p.Password);
+                p.SshPassword = ProfileCrypto.Unprotect(p.SshPassword);   // 审查红1：SSH 密码与主密码同口径加密落盘
+            }
             return list;
         }
         catch { return new List<ConnectionProfile>(); }
@@ -102,6 +106,7 @@ public static class ConnectionStore
             var c = Clone(p);
             if (c.SavePassword) c.Password = ProfileCrypto.Protect(c.Password);
             else c.Password = "";
+            c.SshPassword = ProfileCrypto.Protect(c.SshPassword);   // 审查红1：SSH 密码与主密码同口径加密落盘
             return c;
         }).ToList();
         var opt = new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };

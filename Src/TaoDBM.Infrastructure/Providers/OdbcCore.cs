@@ -137,8 +137,8 @@ public static class OdbcCore
         if (p.User.Length > 0) sb.Append(";UID=").Append(EscapeValue(p.User));
         if (p.Password.Length > 0) sb.Append(";PWD=").Append(EscapeValue(p.Password));
         if (p.Parameters.Length > 0)
-            foreach (var kv in p.Parameters.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                sb.Append(';').Append(kv);
+            foreach (var (k, v) in ConnParams.Parse(p.Parameters))   // 审查黄9：参数解析收敛 ConnParams，值按发现101 口径转义
+                sb.Append(';').Append(k).Append('=').Append(EscapeValue(v));
         return sb.ToString();
     }
 

@@ -24,11 +24,7 @@ public class MySqlProvider : RelationalProvider
             ConnectionTimeout = 10,
         };
         if (!string.IsNullOrEmpty(db)) sb.Database = db;
-        foreach (var kv in Profile.Parameters.Split(';', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var i = kv.IndexOf('=');
-            if (i > 0) sb[kv[..i].Trim()] = kv[(i + 1)..].Trim();
-        }
+        foreach (var (k, v) in ConnParams.Parse(Profile.Parameters)) sb[k] = v;   // 审查黄9：参数解析收敛 ConnParams
         return new MySqlConnector.MySqlConnection(sb.ConnectionString);
     }
 
@@ -72,11 +68,7 @@ public class PostgreSqlProvider : RelationalProvider
         // 批次三格5：Windows 集成认证（GSSAPI/SSPI）——选集成时忽略账号密码字段（Npgsql 6+ 移除 IntegratedSecurity，账号留空即走 SSPI）
         if (Profile.AuthMode == "integrated") { sb.Username = null; sb.Password = null; }
         sb.Database = string.IsNullOrEmpty(db) ? (string.IsNullOrEmpty(Profile.Database) ? "postgres" : Profile.Database) : db;
-        foreach (var kv in Profile.Parameters.Split(';', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var i = kv.IndexOf('=');
-            if (i > 0) sb[kv[..i].Trim()] = kv[(i + 1)..].Trim();
-        }
+        foreach (var (k, v) in ConnParams.Parse(Profile.Parameters)) sb[k] = v;   // 审查黄9：参数解析收敛 ConnParams
         return new Npgsql.NpgsqlConnection(sb.ConnectionString);
     }
 
@@ -131,11 +123,7 @@ public class SqlServerProvider : RelationalProvider
         // 批次三格5：Windows 集成认证——选集成时忽略账号密码字段（驱动自带 SSPI）
         if (Profile.AuthMode == "integrated") sb.IntegratedSecurity = true;
         if (!string.IsNullOrEmpty(db)) sb.InitialCatalog = db;
-        foreach (var kv in Profile.Parameters.Split(';', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var i = kv.IndexOf('=');
-            if (i > 0) sb[kv[..i].Trim()] = kv[(i + 1)..].Trim();
-        }
+        foreach (var (k, v) in ConnParams.Parse(Profile.Parameters)) sb[k] = v;   // 审查黄9：参数解析收敛 ConnParams
         return new Microsoft.Data.SqlClient.SqlConnection(sb.ConnectionString);
     }
 

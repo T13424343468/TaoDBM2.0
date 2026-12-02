@@ -22,6 +22,20 @@ public interface IDbProvider : IDisposable
     string Quote(string ident);
 }
 
+/// <summary>审查黄9：连接附加参数解析收敛一处——分号分隔 k=v，键值统一 Trim（原四处口径不一，MySQL/PG/SqlServer 与 ODBC 各写一份）。</summary>
+public static class ConnParams
+{
+    public static IEnumerable<(string Key, string Value)> Parse(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) yield break;
+        foreach (var kv in raw.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var i = kv.IndexOf('=');
+            if (i > 0) yield return (kv[..i].Trim(), kv[(i + 1)..].Trim());
+        }
+    }
+}
+
 public static class ProviderFactory
 {
     public static IDbProvider Create(ConnectionProfile p) => p.Engine switch

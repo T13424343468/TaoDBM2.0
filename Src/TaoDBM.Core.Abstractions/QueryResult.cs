@@ -16,6 +16,13 @@ public class QueryResult
     public bool HasRows => Rows.Count > 0;
 }
 
+/// <summary>审查黄9：失败判定收敛一处——结构化 IsError 优先，文案子串退兜底（旧账兼容），各调用点统一走 Failed()。</summary>
+public static class QueryResultChecks
+{
+    public static bool Failed(this QueryResult r) =>
+        r.IsError || r.Message.StartsWith("错误", StringComparison.Ordinal) || r.Message.Contains("没成功：");
+}
+
 public class ColumnSpec
 {
     public string Name { get; set; } = "";

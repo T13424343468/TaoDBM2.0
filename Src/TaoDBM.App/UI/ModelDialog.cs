@@ -154,7 +154,7 @@ public static class ModelDialog
             {
                 List<ColumnSpec> cols;
                 try { cols = await _prov.GetColumns(_db, tables[i]); }
-                catch { continue; }
+                catch (Exception ex) { AppLog.Debug($"[模型] 取列失败跳过 {tables[i]}：{ex.Message}"); continue; }   // 审查黄10：静默补痕
                 if (cols.Count == 0) continue;
                 m.Tables.Add(ErdModel.FromSpecs(tables[i], cols));
             }
@@ -257,7 +257,7 @@ public static class ModelDialog
             {
                 List<ColumnSpec> cols;
                 try { cols = await _prov.GetColumns(_db, tables[i]); }
-                catch { continue; }
+                catch (Exception ex) { AppLog.Debug($"[模型] 取列失败跳过 {tables[i]}：{ex.Message}"); continue; }   // 审查黄10：静默补痕
                 if (cols.Count == 0) continue;
                 live.Add((tables[i], cols));
             }

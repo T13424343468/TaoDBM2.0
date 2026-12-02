@@ -13,6 +13,7 @@ public class RedisProvider : IDbProvider
     public string BrowseLabel => "键";
 
     private ConnectionMultiplexer? _conn;
+    private readonly object _connGate = new();   // 审查黄6：懒连接加锁，防并发首连重复建连
     private int _db = -1;
 
     public RedisProvider(ConnectionProfile p) => Profile = p;
@@ -21,30 +22,33 @@ public class RedisProvider : IDbProvider
 
     private ConnectionMultiplexer Connect()
     {
-        if (_conn is not null) return _conn;
-        var cfg = new ConfigurationOptions
+        lock (_connGate)
         {
-            ConnectTimeout = 8000,
-            SyncTimeout = 8000,
-            AbortOnConnectFail = false,
-        };
-        if (!string.IsNullOrEmpty(Profile.User)) cfg.User = Profile.User;
-        if (!string.IsNullOrEmpty(Profile.Password)) cfg.Password = Profile.Password;
-        // E①：哨兵模式——ServiceName 走哨兵服务发现，主从切换自动跟随；直连保持原口径
-        if (Profile.RedisMode == "sentinel" && Profile.SentinelMaster.Length > 0)
-        {
-            cfg.ServiceName = Profile.SentinelMaster;
-            foreach (var ep in ParseEndpoints(Profile.SentinelNodes))
-                cfg.EndPoints.Add(ep);
-            if (cfg.EndPoints.Count == 0)
-                cfg.EndPoints.Add(new DnsEndPoint(Profile.Host, Profile.Port > 0 ? Profile.Port : 26379));
+            if (_conn is not null) return _conn;
+            var cfg = new ConfigurationOptions
+            {
+                ConnectTimeout = 8000,
+                SyncTimeout = 8000,
+                AbortOnConnectFail = false,
+            };
+            if (!string.IsNullOrEmpty(Profile.User)) cfg.User = Profile.User;
+            if (!string.IsNullOrEmpty(Profile.Password)) cfg.Password = Profile.Password;
+            // E①：哨兵模式——ServiceName 走哨兵服务发现，主从切换自动跟随；直连保持原口径
+            if (Profile.RedisMode == "sentinel" && Profile.SentinelMaster.Length > 0)
+            {
+                cfg.ServiceName = Profile.SentinelMaster;
+                foreach (var ep in ParseEndpoints(Profile.SentinelNodes))
+                    cfg.EndPoints.Add(ep);
+                if (cfg.EndPoints.Count == 0)
+                    cfg.EndPoints.Add(new DnsEndPoint(Profile.Host, Profile.Port > 0 ? Profile.Port : 26379));
+            }
+            else
+            {
+                cfg.EndPoints.Add(new DnsEndPoint(Profile.Host, Profile.Port > 0 ? Profile.Port : 6379));
+            }
+            _conn = ConnectionMultiplexer.Connect(cfg);
+            return _conn;
         }
-        else
-        {
-            cfg.EndPoints.Add(new DnsEndPoint(Profile.Host, Profile.Port > 0 ? Profile.Port : 6379));
-        }
-        _conn = ConnectionMultiplexer.Connect(cfg);
-        return _conn;
     }
 
     /// <summary>E①：解析哨兵节点列表——分号 / 逗号 / 换行分隔的 host:port。</summary>

@@ -237,7 +237,7 @@ public static class DataSyncDialog
                                     finally { await sq.DisposeAsync(); }
                                 }
                                 catch (OperationCanceledException) { throw; }
-                                catch { streamed = false; } // 流式不可用退整包路径
+                                catch (Exception ex) { AppLog.Debug($"[同步] 流式通道不可用退整包：{ex.Message}"); streamed = false; } // 审查黄10：降级落痕
                             }
                             if (!streamed)
                             {

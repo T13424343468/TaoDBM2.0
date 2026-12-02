@@ -93,7 +93,7 @@ public static class BackupPlanRunner
                     ? BackupTools.SqlServerBackupSql(db, file).Replace("WITH FORMAT, INIT", "WITH DIFFERENTIAL")
                     : BackupTools.SqlServerBackupSql(db, file);
                 var rs = await prov.Execute("", sql);
-                var err = rs.FirstOrDefault(r => r.IsError || r.Message.StartsWith("错误", StringComparison.Ordinal) || r.Message.Contains("没成功："));
+                var err = rs.FirstOrDefault(r => r.Failed());   // 审查黄9：失败判定收敛 Failed()
                 result = err is null ? $"备份完成：服务器已写入 {file}" : err.Message;
                 break;
             }
@@ -156,7 +156,7 @@ public static class BackupPlanRunner
             case DbEngine.SqlServer:
             {
                 var rs = await prov.Execute("", BackupTools.SqlServerRestoreSql(db, file));
-                var err = rs.FirstOrDefault(r => r.IsError || r.Message.StartsWith("错误", StringComparison.Ordinal) || r.Message.Contains("没成功："));
+                var err = rs.FirstOrDefault(r => r.Failed());   // 审查黄9：失败判定收敛 Failed()
                 return err is null ? $"还原完成：{db} 已从 {file} 恢复" : err.Message;
             }
             case DbEngine.MySQL or DbEngine.PostgreSQL:

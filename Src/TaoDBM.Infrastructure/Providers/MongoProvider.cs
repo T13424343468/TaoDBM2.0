@@ -74,7 +74,24 @@ public class MongoProvider : IDbProvider
 
         // 约定：输入为 JSON 过滤器（可为空 {}），对选中集合执行 find
         var col = CurrentCollection ?? throw new InvalidOperationException("请先在左侧树中选择集合，或新建查询时选中集合节点。");
-        var filter = BsonDocument.Parse(string.IsNullOrWhiteSpace(script) ? "{}" : script.Trim());
+        BsonDocument filter;
+        try
+        {
+            filter = BsonDocument.Parse(string.IsNullOrWhiteSpace(script) ? "{}" : script.Trim());
+        }
+        catch (FormatException ex)
+        {
+            // 审查黄8：过滤器 JSON 写错不再抛英文 FormatException，转结构化错误给人话
+            return new List<QueryResult>
+            {
+                new QueryResult
+                {
+                    Title = $"{col} · find",
+                    IsError = true,
+                    Message = $"过滤器不是合法的 JSON：{ex.Message}。请检查引号、逗号和括号是否配对。",
+                }
+            };
+        }
         var qr = new QueryResult { Title = $"{col} · find({script.Trim()})" };
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var docs = await DB(db).GetCollection<BsonDocument>(col).Find(filter).Limit(200).ToListAsync();

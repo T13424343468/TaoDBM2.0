@@ -362,7 +362,7 @@ public static class DesignAssistDialog
         try
         {
             var list = await draft.Prov.Execute(draft.Db, literal);
-            var errs = list.Where(r => (r.Message.StartsWith("错误", StringComparison.Ordinal) || r.Message.Contains("没成功："))).ToList();
+            var errs = list.Where(r => r.Failed()).ToList();   // 审查黄9：失败判定收敛 Failed()
             if (errs.Count == 0)
             {
                 QueryHistory.Add(draft.Prov.EngineName, draft.Db, "-- 表单录入：" + draft.Table + "\n" + literal);

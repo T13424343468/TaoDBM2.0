@@ -47,9 +47,8 @@ public static class ExportProfiles
             p.Name, p.Format, p.LastDir, p.BrowseScopeDefault, p.IsDefault,
             SavedAt = DateTimeOffset.Now,
         } };
-        System.IO.File.WriteAllText(PathOf(p.Name),
-            JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }),
-            new System.Text.UTF8Encoding(false));
+        AtomicWrite.Text(PathOf(p.Name),
+            JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }));   // 审查黄1：落盘走原子替换，防半截文件
     }
 
     public static List<ExportProfile> LoadAll()

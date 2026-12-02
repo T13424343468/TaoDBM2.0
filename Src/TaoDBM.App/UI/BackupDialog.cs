@@ -28,9 +28,7 @@ public static class BackupDialog
             };
         }
 
-        List<string> dbs = new();
-        try { dbs = prov.GetDatabases().GetAwaiter().GetResult(); }
-        catch { dbs = new List<string> { profile.Database }; }
+        List<string> dbs = new();   // 审查黄5：库列表改异步填充（见 FillDbsAsync），先出骨架不再卡 UI 线程
 
         bool[] done = new bool[4];
         var stepBar = new TextBlock { FontSize = AntTokens.FontMinor, TextWrapping = TextWrapping.Wrap, Foreground = Ant.TextSub };
@@ -103,9 +101,16 @@ public static class BackupDialog
         modePanel.Children.Add(isRestore);
 
         var dbBox = new ComboBox { MinWidth = 240, PlaceholderText = "选择数据库" };
-        foreach (var d in dbs) dbBox.Items.Add(d);
-        if (profile.Database.Length > 0 && dbs.Contains(profile.Database)) dbBox.SelectedItem = profile.Database;
-        else if (dbs.Count > 0) dbBox.SelectedIndex = 0;
+        // 审查黄5：库列表异步拉取后回填，骨架先出、界面不冻结
+        _ = FillDbsAsync();
+        async Task FillDbsAsync()
+        {
+            try { dbs = await prov.GetDatabases(); }
+            catch { dbs = new List<string> { profile.Database }; }
+            foreach (var d in dbs) dbBox.Items.Add(d);
+            if (profile.Database.Length > 0 && dbs.Contains(profile.Database)) dbBox.SelectedItem = profile.Database;
+            else if (dbs.Count > 0) dbBox.SelectedIndex = 0;
+        }
 
         var scopeInfo = new TextBlock { FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap };
         var step1 = new StackPanel { Spacing = 8 };
@@ -490,7 +495,7 @@ public static class BackupDialog
                 });
                 checksumText.Text = $"{hex[..16]}…（可用于校验备份文件一致性）";
             }
-            catch { checksumCard.Visibility = Visibility.Collapsed; }
+            catch (Exception ex) { AppLog.Debug($"[备份] 校验和计算失败隐藏卡片：{ex.Message}"); checksumCard.Visibility = Visibility.Collapsed; }   // 审查黄10：静默补痕
         }
 
         void RefreshConfirm()
@@ -610,7 +615,7 @@ public static class BackupDialog
                     var sql = BackupTools.SqlServerBackupSql(db, file);
                     ct.ThrowIfCancellationRequested(); // 格10：T-SQL 执行前检查点
                     var list = await prov.Execute("", sql);
-                    var err = list.FirstOrDefault(r => (r.Message.StartsWith("错误", StringComparison.Ordinal) || r.Message.Contains("没成功：")));
+                    var err = list.FirstOrDefault(r => r.Failed());   // 审查黄9：失败判定收敛 Failed()
                     return err is null ? $"备份完成：服务器已写入 {file}" : err.Message;
                 }
                 case DbEngine.SQLite:
@@ -657,7 +662,7 @@ public static class BackupDialog
                     var sql = BackupTools.SqlServerRestoreSql(db, file);
                     ct.ThrowIfCancellationRequested(); // 格10：T-SQL 执行前检查点
                     var list = await prov.Execute("", sql);
-                    var err = list.FirstOrDefault(r => (r.Message.StartsWith("错误", StringComparison.Ordinal) || r.Message.Contains("没成功：")));
+                    var err = list.FirstOrDefault(r => r.Failed());   // 审查黄9：失败判定收敛 Failed()
                     return err is null ? $"还原完成：{db} 已从 {file} 恢复" : err.Message;
                 }
                 case DbEngine.SQLite:
@@ -791,30 +796,24 @@ public static class BackupDialog
         return body;
     }
 
-    /// <summary>格10：后台化执行外部工具——逐行泵输出做不确定进度，取消走进程树 Kill。</summary>
-    private static async Task<(int Code, string Output)> RunTool(ToolSpec spec, CancellationToken ct = default, IProgress<int>? progress = null)
+    /// <summary>格10：后台化执行外部工具——逐行泵输出做不确定进度，取消走进程树 Kill。
+    /// 审查红2：部署向导同链路复用本通道（归一），辅助文件统一随机子目录落盘＋退出清理。</summary>
+    internal static async Task<(int Code, string Output)> RunTool(ToolSpec spec, CancellationToken ct = default, IProgress<int>? progress = null)
     {
-        var psi = new ProcessStartInfo(spec.FileName, spec.Arguments)
-        {
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true,
-        };
-        foreach (var kv in spec.Env) psi.Environment[kv.Key] = kv.Value;
-        if (spec.InputFile != null) psi.RedirectStandardInput = true;
-
         // 辅助文件（mongodump --config / expdp parfile）：启动前落盘，退出后删除；内容不进命令行与展示文本。
+        // 审查红2：改独立随机子目录——固定名在临时目录可被预置/覆盖，崩溃残留即明文凭据落盘。
+        var tempDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "taodbm-" + System.IO.Path.GetRandomFileName());
         var tempFiles = new List<string>();
+        if (spec.Files.Count > 0) Directory.CreateDirectory(tempDir);
         foreach (var kv in spec.Files)
         {
-            var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), kv.Key);
+            var path = System.IO.Path.Combine(tempDir, kv.Key);
             await File.WriteAllTextAsync(path, kv.Value);
             tempFiles.Add(path);
             // parfile/--config 为相对文件名时依赖工作目录；统一改写为绝对路径引用。
             spec.Arguments = spec.Arguments.Replace(BackupTools.QuoteArg(kv.Key), BackupTools.QuoteArg(path));
         }
-        psi = new ProcessStartInfo(spec.FileName, spec.Arguments)
+        var psi = new ProcessStartInfo(spec.FileName, spec.Arguments)
         {
             UseShellExecute = false,
             RedirectStandardOutput = true,
@@ -865,6 +864,8 @@ public static class BackupDialog
             {
                 try { File.Delete(f); } catch { /* 清理失败不掩盖主流程结果 */ }
             }
+            // 审查红2：随机子目录一并清掉，崩溃残留面收敛到单次调用
+            try { if (tempFiles.Count > 0) Directory.Delete(tempDir, recursive: true); } catch { /* 同上 */ }
         }
     }
 }

@@ -206,6 +206,10 @@ public partial class WorkTab : Grid
     private int _offset;
     private int _pageSize = 200;   // D⑦：分页可调（原写死 200）
     private bool _busy;
+    /// <summary>审查黄3：执行中状态对外可见，关页签链路据此先走停止。</summary>
+    public bool IsBusy => _busy;
+    /// <summary>审查黄3：页签是否仍在页签栏在册；销册前置假，执行回写前判在册。</summary>
+    public bool TabAttached { get; internal set; } = true;
 
     // 表名候选预载（融合远端 D-12 能力：补全候选含当前库表名；弹层本体用格1 键盘化实现）
     private List<string> _tables = new();
@@ -370,7 +374,7 @@ public partial class WorkTab : Grid
             _editor.TextChanged += OnAutoCompleteTextChanged;   // ㉔：输入即弹（设置页开关默认开，Ctrl+Space 兜底不变）
             _editor.Loaded += (_, _) => SetEditorFont();
             Ant.ThemeApplied += OnThemeApplied;
-            Unloaded += (_, _) => Ant.ThemeApplied -= OnThemeApplied;
+            Unloaded += (_, _) => { Ant.ThemeApplied -= OnThemeApplied; _hlTimer.Stop(); };   // 审查黄4：页签卸载补停高亮定时器，防关闭后仍触发
             AttachEditorOps();   // 批次一：编辑器右键菜单＋快捷键操作集
             EnsureTables();   // 融合远端 D-12：补全候选预载当前库表名（弹层本体用格1 键盘化实现）
         }
@@ -634,25 +638,7 @@ public partial class WorkTab : Grid
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_resultsHost, "work-results");
 
         _runBtn.Click += (_, _) => _ = RunOrRefresh();
-        _stopBtn.Click += (_, _) =>
-        {
-            if (_cancelable)
-            {
-                // 发现175拍板方案2（2026-11-28 老板令，177 修正）：SQLite 驱动不支持中断运行中的命令——
-                // 点停只给明示＋落账，不取消令牌，查询自然完成、结果正常出显；其余引擎照旧令牌中止
-                if (_provider is SqliteProvider)
-                {
-                    _owner.SetStatus("SQLite 暂不支持中断运行中的查询，本查询完成后即停止");
-                    _messageBox.Text = "已请求停止：SQLite 驱动不支持中断运行中的查询，本查询完成后即停止。";
-                    AppLog.Write("[执行账] stop-sqlite-noninterruptible=1");
-                    return;
-                }
-                _runCts?.Cancel();
-                return;
-            }
-            _owner.SetStatus("当前执行不支持中途停止，请等待完成");   // 发现69：整包 Execute/Browse 翻页点了给明示，不再无效果无提示
-            AppLog.Write("[执行账] stop-unsupported=1");
-        };
+        _stopBtn.Click += (_, _) => RequestStop();
         // D⑤：导出收成一个菜单——CSV / INSERT 并入「导出 ▾」（原三个并列按钮）
         // 页签化对账批：多结果集与浏览范围轻选择改菜单内联子菜单，打开时按当前结果态重建，不再弹窗打断
         var exportMenu = new MenuFlyout();
@@ -920,6 +906,7 @@ public partial class WorkTab : Grid
                     return;
                 }
                 r = await _provider.Browse(_db, _child, _offset, _pageSize);
+                if (!TabAttached) return;   // 审查黄3：页签已销册，不再回写
                 _browseResult = r;
                 if (_provider is RedisProvider)
                 {
@@ -928,7 +915,7 @@ public partial class WorkTab : Grid
                 }
                 else if (_isRelational)
                 {
-                    try { _cols = await _provider.GetColumns(_db, _child); } catch { _cols.Clear(); }
+                    try { _cols = await _provider.GetColumns(_db, _child); } catch (Exception ex) { AppLog.Debug($"[浏览] 取列失败清空：{ex.Message}"); _cols.Clear(); }   // 审查黄10：静默补痕
                     ShowBrowsePage(r, editable: true, unit: "行", suffix: " · 单击行可编辑");
                 }
                 else
@@ -970,6 +957,7 @@ public partial class WorkTab : Grid
                                 : res.Message;
                     }
                 }
+                if (!TabAttached) return;   // 审查黄3：页签已销册，不再回写
                 QueryHistory.Add(_provider.EngineName, _db, sql);
                 ShowResults(list);
                 // 执行账（2026-11-19）：执行值直接落应用日志，供云端走查零 UIA 对账（run 94-96 实锤 UIA 读结果轮询带走云机器）
@@ -998,6 +986,7 @@ public partial class WorkTab : Grid
         }
         catch (OperationCanceledException)
         {
+            if (!TabAttached) return;   // 审查黄3：页签已销册，不再回写
             if (_mode == WorkMode.TableData) { _offset = prevOffset; UpdateButtons(); }   // 发现51：翻页被停止也回滚
             _messageBox.Text = "已取消：执行被手动停止。";
             _owner.SetStatus("执行已停止");
@@ -1005,6 +994,7 @@ public partial class WorkTab : Grid
         }
         catch (Exception ex)
         {
+            if (!TabAttached) return;   // 审查黄3：页签已销册，不再回写
             if (_mode == WorkMode.TableData) { _offset = prevOffset; UpdateButtons(); }   // 发现51：翻页失败回滚 offset
             // 发现79：连接/登录类异常走 catch 直接 ShowError(HumanError.Say)，横幅成「执行没成功：…」缺「执行失败」前缀，
             // 与流式路径（RenderResults→「执行失败：没成功：…」）口径不一，S63c/S63d 断言落空——异常路径补齐同前缀
@@ -1021,6 +1011,28 @@ public partial class WorkTab : Grid
             _runCts?.Dispose();
             _runCts = null;
         }
+    }
+
+    /// <summary>审查黄3：停止链路收敛一处——可中止的取消令牌，SQLite 与整包通道给明示；关页签复用同链路。</summary>
+    public void RequestStop()
+    {
+        if (!_busy) return;
+        if (_cancelable)
+        {
+            // 发现175拍板方案2（2026-11-28 老板令，177 修正）：SQLite 驱动不支持中断运行中的命令——
+            // 点停只给明示＋落账，不取消令牌，查询自然完成、结果正常出显；其余引擎照旧令牌中止
+            if (_provider is SqliteProvider)
+            {
+                _owner.SetStatus("SQLite 暂不支持中断运行中的查询，本查询完成后即停止");
+                _messageBox.Text = "已请求停止：SQLite 驱动不支持中断运行中的查询，本查询完成后即停止。";
+                AppLog.Write("[执行账] stop-sqlite-noninterruptible=1");
+                return;
+            }
+            _runCts?.Cancel();
+            return;
+        }
+        _owner.SetStatus("当前执行不支持中途停止，请等待完成");   // 发现69：整包 Execute/Browse 翻页点了给明示，不再无效果无提示
+        AppLog.Write("[执行账] stop-unsupported=1");
     }
 
     /// <summary>格9：列宽记忆键——查询模式用 SQL 文本，表数据浏览用 browse:库.表（EditorText 为空）。</summary>
@@ -1069,7 +1081,7 @@ public partial class WorkTab : Grid
             if (r.Message.Length > 0) msgs.AppendLine($"[{r.Title}] {r.Message}");
             // P1-01：流式/分页通道不抛异常，SQL 错误以「错误：」前缀落在结果消息里——识别后转错误横幅，与异常路径同口径
             // ㊴ 统一错误文案层后 Provider 侧消息为「执行没成功：…」人话格式，两种口径都识别
-            if (errResult is null && (r.Message.StartsWith("错误：", StringComparison.Ordinal) || r.Message.Contains("没成功："))) errResult = r;
+            if (errResult is null && r.Failed()) errResult = r;   // 审查黄9：失败判定收敛 Failed()
         }
         _resultsHost.Content = panel;
         if (errResult is not null)
@@ -2234,7 +2246,7 @@ public partial class WorkTab : Grid
                         var list = await _provider.Execute(_db, s);
                         foreach (var qr in list)
                         {
-                            if (qr.Message.StartsWith("错误", StringComparison.Ordinal) || qr.Message.Contains("没成功："))
+                            if (qr.Failed())   // 审查红3＋黄9：失败判定收敛 Failed()（IsError 优先，文案子串退兜底）
                             {
                                 AddErr(qr.Message);
                                 if (plan is not null && !plan.SkipErrors) throw new ImportAbortException("错误行中止");
@@ -2273,7 +2285,7 @@ public partial class WorkTab : Grid
                             var list = await _provider.Execute(_db, s);
                             foreach (var qr in list)
                             {
-                                if (qr.Message.StartsWith("错误", StringComparison.Ordinal) || qr.Message.Contains("没成功："))
+                                if (qr.Failed())   // 审查红3＋黄9：失败判定收敛 Failed()（IsError 优先，文案子串退兜底）
                                 {
                                     AddErr(qr.Message);
                                     if (plan is not null && !plan.SkipErrors) throw new ImportAbortException("错误行中止");
@@ -2502,7 +2514,7 @@ public partial class WorkTab : Grid
                 {
                     List<ColumnSpec> cols;
                     try { cols = await _provider.GetColumns(_db, name); }
-                    catch { continue; }
+                    catch (Exception ex) { AppLog.Debug($"[数据字典] 取列失败跳过 {name}：{ex.Message}"); continue; }   // 审查黄10：静默补痕
                     if (cols.Count == 0) continue;
                     tables.Add(DataDictionary.FromSpecs(name, cols));
                 }
@@ -2581,7 +2593,7 @@ public partial class WorkTab : Grid
         get
         {
             try { _editor.Document.GetText(Microsoft.UI.Text.TextGetOptions.None, out var t); return t ?? ""; }
-            catch { return ""; }
+            catch (Exception ex) { AppLog.Debug($"[编辑器] 读文本失败回空：{ex.Message}"); return ""; }   // 审查黄10：静默补痕
         }
         set
         {

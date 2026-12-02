@@ -26,9 +26,8 @@ public static class TaskCombos
             Steps = combo.Steps.Select(s => new { s.Title, s.Db, s.Sql }).ToList(),
             SavedAt = DateTimeOffset.Now,
         };
-        System.IO.File.WriteAllText(PathOf(combo.Name),
-            JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }),
-            new System.Text.UTF8Encoding(false));
+        AtomicWrite.Text(PathOf(combo.Name),
+            JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }));   // 审查黄1：落盘走原子替换，防半截文件
         AppLog.Write($"[任务组合] 已保存 {combo.Name}（{combo.Steps.Count} 步）");
     }
 

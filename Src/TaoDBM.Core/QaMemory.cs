@@ -168,7 +168,7 @@ public sealed class QaMemoryStore
     {
         var dir = Path.GetDirectoryName(_path);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        File.WriteAllLines(_path, _items.Select(ToJson));
+        AtomicWrite.Text(_path, string.Concat(_items.Select(e => ToJson(e) + "\n")));   // 审查黄1：落盘走原子替换，防半截文件
     }
 
     static string ToJson(QaMemoryEntry e) => JsonSerializer.Serialize(e, JsonOpt);

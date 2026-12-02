@@ -14,14 +14,18 @@ public static class NaturalQueryDialog
         var prov = info.Provider ?? ProviderFactory.Create(info.Profile);
         string db = info.Db.Length > 0 ? info.Db : info.Profile.Database;
 
-        // 表选择：表节点直接带入；库节点列全表
+        // 表选择：表节点直接带入；库节点列全表（审查黄5：表列表异步拉取后回填，先出骨架不再卡 UI 线程）
         var tableBox = new ComboBox { MinWidth = 260, PlaceholderText = "选择要问的表", Header = "目标表" };
-        List<string> tables = new();
-        try { tables = prov.GetChildren(db).GetAwaiter().GetResult(); }
-        catch { tables = new List<string>(); }
-        foreach (var t in tables) tableBox.Items.Add(t);
-        if (info.Kind == NodeKind.Table && tables.Contains(info.Name)) tableBox.SelectedItem = info.Name;
-        else if (tables.Count > 0) tableBox.SelectedIndex = 0;
+        _ = FillTablesAsync();
+        async Task FillTablesAsync()
+        {
+            List<string> tables;
+            try { tables = await prov.GetChildren(db); }
+            catch { tables = new List<string>(); }
+            foreach (var t in tables) tableBox.Items.Add(t);
+            if (info.Kind == NodeKind.Table && tables.Contains(info.Name)) tableBox.SelectedItem = info.Name;
+            else if (tables.Count > 0) tableBox.SelectedIndex = 0;
+        }
 
         var questionBox = new TextBox
         {

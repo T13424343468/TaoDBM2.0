@@ -31,8 +31,7 @@ public static class ConnectionGroups
 
     private static void Save(List<ConnGroup> list)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(StorePath)!);
-        File.WriteAllText(StorePath, JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = true }));
+        AtomicWrite.Text(StorePath, JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = true }));   // 审查黄1：落盘走原子替换，防半截文件
     }
 
     public static List<ConnGroup> List() { lock (Gate) return Load(); }

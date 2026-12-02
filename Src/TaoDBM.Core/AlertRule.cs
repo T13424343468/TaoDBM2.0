@@ -128,7 +128,7 @@ public static class AlertEngine
     public static void SaveRules(string path, IReadOnlyList<AlertRule> rules)
     {
         var opts = new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true };
-        File.WriteAllText(path, JsonSerializer.Serialize(rules, opts), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        AtomicWrite.Text(path, JsonSerializer.Serialize(rules, opts));   // 审查黄1：落盘走原子替换，防半截文件
     }
 
     public static List<AlertRule> LoadRules(string path)

@@ -67,8 +67,7 @@ public static class DeletedRowRecovery
 
     /// <summary>快照落 JSONL（整表一文件，一行一账式转义由 JSON 承担）。</summary>
     public static void SaveJsonl(string path, TableSnapshot snapshot) =>
-        File.WriteAllText(path, JsonSerializer.Serialize(snapshot, JsonOpts) + "\n",
-            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        AtomicWrite.Text(path, JsonSerializer.Serialize(snapshot, JsonOpts) + "\n");   // 审查黄1：落盘走原子替换，防半截文件
 
     /// <summary>从 JSONL 读回快照；文件缺失或损坏返回 null（调用方按无快照提示重建）。</summary>
     public static TableSnapshot? LoadJsonl(string path)

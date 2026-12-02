@@ -242,22 +242,7 @@ public static class DeploymentWizardDialog
         return new ScrollViewer { Content = body, MaxHeight = 620, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
 
-    private static async Task<(int Code, string Output)> RunTool(ToolSpec spec)
-    {
-        var psi = new ProcessStartInfo(spec.FileName, spec.Arguments)
-        {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
-        using var p = Process.Start(psi)!;
-        var sb = new StringBuilder();
-        p.OutputDataReceived += (_, e) => { if (e.Data != null) sb.AppendLine(e.Data); };
-        p.ErrorDataReceived += (_, e) => { if (e.Data != null) sb.AppendLine(e.Data); };
-        p.BeginOutputReadLine();
-        p.BeginErrorReadLine();
-        await p.WaitForExitAsync();
-        return (p.ExitCode, sb.ToString());
-    }
+    // 审查红2：原私有 RunTool 不处理 spec.Files（Oracle/Mongo 部署路径因找不到 parfile 直接失败），
+    // 且与 BackupDialog.RunTool 重复实现。归一：统一复用备份通道（随机子目录落盘＋退出清理＋进程树 Kill）。
+    private static Task<(int Code, string Output)> RunTool(ToolSpec spec) => BackupDialog.RunTool(spec);
 }

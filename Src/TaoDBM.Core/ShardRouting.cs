@@ -129,7 +129,7 @@ public static class ShardRouting
 
     /// <summary>把分片计划持久化到用户配置目录（按表名一文件），覆盖旧计划。</summary>
     public static void SavePlan(ShardPlan plan)
-        => File.WriteAllText(PlanFile(plan.Table), JsonSerializer.Serialize(plan, JsonOpts), System.Text.Encoding.UTF8);
+        => AtomicWrite.Text(PlanFile(plan.Table), JsonSerializer.Serialize(plan, JsonOpts));   // 审查黄1：落盘走原子替换，防半截文件
 
     /// <summary>读取某表已注册的分片计划；无计划或解析失败返回 null（联动未开启属正常态）。</summary>
     public static ShardPlan? LoadPlan(string table)

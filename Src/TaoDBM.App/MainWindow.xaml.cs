@@ -552,7 +552,7 @@ public partial class MainWindow : Window
         TunnelResolver.StopProfile(info.Profile.Id);
         info.Provider?.Dispose();
         var dead = _workTabs.Where(kv => kv.Value.SessionConnectionId == info.Profile.Id).Select(kv => kv.Key).ToList();
-        foreach (var tab in dead) { _workTabs.Remove(tab); WorkTabs.TabItems.Remove(tab); }
+        foreach (var tab in dead) { _workTabs[tab].TabAttached = false; _workTabs.Remove(tab); WorkTabs.TabItems.Remove(tab); }   // 审查黄3：销册前置假，防回写
         _profiles.Remove(info.Profile);
         string? saveErr = null;
         try
@@ -1432,7 +1432,7 @@ public partial class MainWindow : Window
     private void OnTabAdd(TabView sender, object args)
         => OnNewQuerySel(this, new RoutedEventArgs());
 
-    /// <summary>关页签公共链路：脏页签三选确认不绕过，干净页签直接关并落会话。</summary>
+    /// <summary>关页签公共链路：脏页签三选确认不绕过，干净页签直接关并落会话；执行中的页签先走停止链路再销册。</summary>
     private void CloseTabItem(TabView tabView, TabViewItem tab)
     {
         // P1-02：脏页签先三选确认（保存并关闭 / 不保存 / 取消），干净页签直接关
@@ -1441,6 +1441,13 @@ public partial class MainWindow : Window
             _ = ConfirmCloseDirtyAsync(tabView, tab, dirtyWt);
             return;
         }
+        // 审查黄3：执行中的页签先走停止链路（可中止的取消令牌、不可中止的给明示），不再静默带任务销册
+        if (_workTabs.TryGetValue(tab, out var wt) && wt.IsBusy)
+        {
+            wt.RequestStop();
+            Core.AppLog.Write("[页签] 关闭执行中的页签：已请求停止");
+        }
+        if (wt is not null) wt.TabAttached = false;   // 审查黄3：销册前置假，执行回写前判页签在册
         tabView.TabItems.Remove(tab);
         _panelTabs.Remove(tab);   // 页签化对账批：面板页签关闭即销册
         if (_workTabs.Remove(tab)) SaveSession();
@@ -1487,6 +1494,8 @@ public partial class MainWindow : Window
             if (wt.IsDirty) { Core.AppLog.Write("[未保存保护] 另存取消 页签保留"); return; }   // 另存对话框被取消 → 留在页签
         }
         else if (r == ContentDialogResult.None) { Core.AppLog.Write("[未保存保护] 取消 页签保留"); return; }   // 取消/关闭 → 留在页签（枚举无 Close，关闭返回 None）
+        if (wt.IsBusy) wt.RequestStop();   // 审查黄3：执行中的页签先走停止链路再销册
+        wt.TabAttached = false;   // 审查黄3：销册前置假，执行回写前判页签在册
         sender.TabItems.Remove(tab);
         if (_workTabs.Remove(tab)) SaveSession();
         Core.AppLog.Write("[未保存保护] 页签移除");

@@ -42,9 +42,8 @@ public static class ImportProfiles
             profile.SkipErrors,
             SavedAt = DateTimeOffset.Now,
         };
-        System.IO.File.WriteAllText(PathOf(profile.Name),
-            JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }),
-            new System.Text.UTF8Encoding(false));
+        AtomicWrite.Text(PathOf(profile.Name),
+            JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }));   // 审查黄1：落盘走原子替换，防半截文件
         AppLog.Write($"[导入配置] 已保存 {profile.Name}（映射 {profile.TargetColumns.Count(t => t is not null)} 列）");
     }
 

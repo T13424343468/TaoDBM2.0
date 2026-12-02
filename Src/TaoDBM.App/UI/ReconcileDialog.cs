@@ -16,21 +16,25 @@ public static class ReconcileDialog
         var prov = info.Provider ?? ProviderFactory.Create(profile);
         var status = new TextBlock { FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap };
 
-        List<string> dbs = new();
-        try { dbs = prov.GetDatabases().GetAwaiter().GetResult(); }
-        catch { dbs = new List<string>(); }
+        List<string> dbs = new();   // 审查黄5：库列表改异步填充（见 FillDbsAsync），先出骨架不再卡 UI 线程
         string defDb = CurrentDb(info);
 
         var srcDbBox = new ComboBox { MinWidth = 150, PlaceholderText = "源库" };
-        foreach (var d in dbs) srcDbBox.Items.Add(d);
-        if (profile.Engine != DbEngine.SQLite && dbs.Contains(defDb)) srcDbBox.SelectedItem = defDb;
-        else if (dbs.Count > 0) srcDbBox.SelectedIndex = 0;
-
         var srcTableBox = new TextBox { PlaceholderText = "源表名", MinWidth = 130 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(srcTableBox, "Reconcile_SrcTable");   // 评分补步306：走查置文定位
         var dstDbBox = new ComboBox { MinWidth = 150, PlaceholderText = "目标库" };
-        foreach (var d in dbs) dstDbBox.Items.Add(d);
-        if (profile.Engine != DbEngine.SQLite && dbs.Count > 0) dstDbBox.SelectedIndex = 0;
+        // 审查黄5：库列表异步拉取后回填，骨架先出、界面不冻结
+        _ = FillDbsAsync();
+        async Task FillDbsAsync()
+        {
+            try { dbs = await prov.GetDatabases(); }
+            catch { dbs = new List<string>(); }
+            foreach (var d in dbs) srcDbBox.Items.Add(d);
+            if (profile.Engine != DbEngine.SQLite && dbs.Contains(defDb)) srcDbBox.SelectedItem = defDb;
+            else if (dbs.Count > 0) srcDbBox.SelectedIndex = 0;
+            foreach (var d in dbs) dstDbBox.Items.Add(d);
+            if (profile.Engine != DbEngine.SQLite && dbs.Count > 0) dstDbBox.SelectedIndex = 0;
+        }
 
         var dstTableBox = new TextBox { PlaceholderText = "目标表名", MinWidth = 130 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(dstTableBox, "Reconcile_DstTable");   // 评分补步306：走查置文定位

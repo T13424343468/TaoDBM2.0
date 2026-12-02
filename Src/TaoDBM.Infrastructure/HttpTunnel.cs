@@ -106,7 +106,11 @@ public sealed class HttpTunnelSession : IDisposable
             }
         }
         catch (OperationCanceledException) { /* 正常关停 */ }
-        catch { /* 监听异常：会话作废，下次 Resolve 重建 */ }
+        catch (Exception ex)
+        {
+            AppLog.Write($"[HTTP隧道] 监听异常，会话作废待重建：{ex.Message}");   // 审查黄2：错误路径落日志，不再静默
+            _listener = null;   // 审查黄2：置空让 Alive=false，下次 Resolve 重建
+        }
     }
 
     /// <summary>单条客户端连接的双向泵：驱动 → 端点 → 远端，远端回包 → 端点 → 驱动。</summary>
@@ -144,14 +148,16 @@ public sealed class HttpTunnelSession : IDisposable
             using var resp = _http.PostAsync($"{_endpoint}?act={act}&host={Uri.EscapeDataString(_remoteHost)}&port={_remotePort}&cid={_connId}",
                 content).GetAwaiter().GetResult();
             Interlocked.Increment(ref _roundTrips);
-            if (!resp.IsSuccessStatusCode) return Array.Empty<byte>();
+            if (!resp.IsSuccessStatusCode)
+                throw new InvalidOperationException($"隧道端点返回 {(int)resp.StatusCode}（act={act}）");   // 审查黄2：失败与无数据分账，失败不再装成空回包
             var body = resp.Content.ReadAsStringAsync().GetAwaiter().GetResult().Trim();
             if (act == "open") return System.Text.Encoding.UTF8.GetBytes(body);   // open 回连接 Id
             return body.Length == 0 ? Array.Empty<byte>() : Convert.FromBase64String(body);
         }
-        catch
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            return Array.Empty<byte>();
+            AppLog.Write($"[HTTP隧道] 端点请求失败（act={act}）：{ex.Message}");   // 审查黄2：错误路径落日志，不再静默
+            throw new InvalidOperationException($"隧道端点不可达（act={act}）：{ex.Message}", ex);
         }
     }
 

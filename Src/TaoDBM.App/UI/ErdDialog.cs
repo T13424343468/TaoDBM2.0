@@ -210,7 +210,7 @@ public static class ErdDialog
                 var name = tables[i];
                 List<ColumnSpec> cols;
                 try { cols = await prov.GetColumns(db, name); }
-                catch { continue; }
+                catch (Exception ex) { AppLog.Debug($"[ERD] 取列失败跳过 {name}：{ex.Message}"); continue; }   // 审查黄10：静默补痕
                 if (cols.Count == 0) continue;
                 _model.Tables.Add(ErdModel.FromSpecs(name, cols));
                 _pkOf[name] = cols.FirstOrDefault(c => c.IsKey)?.Name ?? "";
@@ -253,7 +253,7 @@ public static class ErdDialog
         {
             List<ColumnSpec> cols;
             try { cols = await prov.GetColumns(db, live[i]); }
-            catch { continue; }
+            catch (Exception ex) { AppLog.Debug($"[ERD] 取列失败跳过 {live[i]}：{ex.Message}"); continue; }   // 审查黄10：静默补痕
             if (cols.Count == 0) continue;
             if (!byName.TryGetValue(live[i], out var t)) { added.Add((live[i], cols)); continue; }
             var delta = new List<string>();

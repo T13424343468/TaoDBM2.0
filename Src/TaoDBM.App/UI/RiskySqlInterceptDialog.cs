@@ -10,8 +10,8 @@ namespace TaoDBM.UI;
 /// 本会话不再拦截（二次确认+留痕）。确认后由调用方继续执行，本窗不代执行。</summary>
 public static class RiskySqlInterceptDialog
 {
-    /// <summary>会话级豁免（engine|db|table|op，整改三批三-6 粒度细化）：勾选「本会话不再拦截」并二次确认后生效，进程内有效。</summary>
-    public static readonly HashSet<string> SessionBypass = new();
+    /// <summary>会话级豁免（engine|db|table|op，整改三批三-6 粒度细化）：勾选「本会话不再拦截」并二次确认后生效，进程内有效。审查黄7：并发安全容器。</summary>
+    public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> SessionBypass = new();
 
     public sealed record Result(bool Proceed, string SqlToRun, bool Bypassed);
 
@@ -24,7 +24,7 @@ public static class RiskySqlInterceptDialog
 
         // 整改三批三-6：豁免粒度 engine|db → engine|db|table|op——先算检查结论再查豁免，只放行同表同操作
         var key = $"{prov.EngineName}|{db}|{worst.Table}|{worst.Kind}";
-        if (SessionBypass.Contains(key)) return new Result(true, sql, false);
+        if (SessionBypass.ContainsKey(key)) return new Result(true, sql, false);
 
         bool proceed = false;
         string runSql = sql;
@@ -156,7 +156,7 @@ public static class RiskySqlInterceptDialog
             if (await confirm.ShowThemedAsync() == ContentDialogResult.Primary && confirmBox.Text.Trim() == db)
             {
                 bypass = true;
-                SessionBypass.Add(key);
+                SessionBypass[key] = 1;
                 proceed = true;
                 AppLog.Write($"[拦截留痕] 会话豁免 engine={prov.EngineName} db={db} table={worst.Table} op={worst.Kind} sql={sql.Replace('\r', ' ').Replace('\n', ' ')}");
             }

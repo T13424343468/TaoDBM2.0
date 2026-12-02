@@ -79,10 +79,10 @@ public static class ChangeAudit
         var sb = new StringBuilder();
         foreach (var e in entries)
             sb.AppendLine(JsonSerializer.Serialize(e, JsonOpts));
-        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        AtomicWrite.Text(path, sb.ToString());   // 审查黄1：落盘走原子替换，防半截文件
     }
 
-    /// <summary>从 JSONL 读回留痕账；空或损坏文件按空账容错。</summary>
+    /// <summary>从 JSONL 读回留痕账；空或损坏文件按空账容错。审查黄11 已核验：逐行 try/catch，末尾断电残行解析失败即跳过，整账不中断。</summary>
     public static List<AuditEntry> LoadJsonl(string path)
     {
         if (!File.Exists(path)) return new List<AuditEntry>();
@@ -91,7 +91,7 @@ public static class ChangeAudit
         {
             if (string.IsNullOrWhiteSpace(line)) continue;
             try { list.Add(JsonSerializer.Deserialize<AuditEntry>(line, JsonOpts) ?? throw new JsonException()); }
-            catch (JsonException) { /* 损坏行跳过，账目不中断 */ }
+            catch (JsonException) { /* 残行/损坏行跳过，账目不中断（审查黄11 逐行容错确认） */ }
         }
         return list;
     }

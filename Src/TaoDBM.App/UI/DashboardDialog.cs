@@ -21,7 +21,7 @@ public static class DashboardDialog
             var json = System.IO.File.ReadAllText(LayoutFile);
             return System.Text.Json.JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
         }
-        catch { return new List<string>(); }
+        catch (Exception ex) { AppLog.Debug($"[仪表盘] 布局读取失败回默认顺序：{ex.Message}"); return new List<string>(); }   // 审查黄10：静默补痕
     }
 
     private static void SaveOrder(List<string> order)

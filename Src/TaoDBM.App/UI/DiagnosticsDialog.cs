@@ -840,7 +840,7 @@ public static class DiagnosticsDialog
             if (rows <= 0 || rows > 5_000_000) continue;   // 大表不抽样计数，避免全表扫
             List<ColumnSpec> cols;
             try { cols = await prov.GetColumns(dbName, table); }
-            catch { continue; }
+            catch (Exception ex) { AppLog.Debug($"[诊断] 取列失败跳过 {table}：{ex.Message}"); continue; }   // 审查黄10：静默补痕
             foreach (var col in cols.Take(2))
             {
                 try
