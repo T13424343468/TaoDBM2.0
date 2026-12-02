@@ -213,6 +213,12 @@ function Save-Shot([string]$name) {
 
 # ---------- 1. 真启动（硬闸） ----------
 $dir = Split-Path $ExePath -Parent
+# 云531修红（run530 seg1/seg2 留证定谳）：连接档案跨轮持久（TaoPaths connections.json），重跑协议二轮启动
+# 带进首轮连接——树显两个同名连接、状态栏「2 连接 · 1 已连接」，S83b 单连接守卫断言落空，树定位也被同名节点搅浑。
+# 修法：走查启动前清空连接档案，每轮从零建连，跑法彻底密闭化
+foreach ($cj in @('D:\TaoDBMData\TaoDBM\connections.json', (Join-Path $env:LOCALAPPDATA 'TaoDBM\connections.json'))) {
+  if (Test-Path $cj) { try { Remove-Item $cj -Force; Log "hermetic: removed $($cj)" } catch { } }
+}
 # 云464修红（run464 定谳）：去 pid 过滤枚举仍零 dlg-found、UIA 桌面子级同盲，跨进程对 out-of-proc
 # 文件对话框不可见是云机环境事实，测试侧关闭通道无解——启动 app 时声明 30s 自动关闭窗，S65d 等
 # 打开账后框由 app 自己收（WM_CLOSE=取消），关闭账必落；正常交互流程 30s 内完成，看护不触发。
@@ -1141,11 +1147,23 @@ foreach ($s in $plan.steps) {
         if ($null -eq $btn) { $btn = Find-ElWait @{ controlType = 'Button'; name = $s.buttonAutomationId } 3 $mainRoot }
         if ($null -eq $btn) { throw "menu button not found: $($s.buttonAutomationId)" }
         Push-Evidence "menu-button-found"
-        Invoke-El $btn
-        Push-Evidence "menu-button-invoked"
-        # 菜单项先从主窗根找（弹层挂在应用窗 UIA 树内），桌面全根全扫是压舱雷，找不到再降级全根
-        $item = Find-ElWait @{ name = (Tpl $s.itemName) } 6 $mainRoot
-        if ($null -eq $item) { $item = Find-ElWait @{ name = (Tpl $s.itemName) } 4 $null }
+        # 云531修红（run530 seg1/mssql-c1 S79 同签名定谳）：菜单项一次找不到即红——弹层开合是瞬态，
+        # 焦点漂移即收口。改重试：夺前台→Invoke 按钮→找项，两轮不中才红
+        $item = $null
+        for ($mAtt = 1; $mAtt -le 2 -and $null -eq $item; $mAtt++) {
+          Force-AppForeground $id | Out-Null
+          Start-Sleep -Milliseconds 400
+          Invoke-El $btn
+          Push-Evidence "menu-button-invoked att=$mAtt"
+          # 菜单项先从主窗根找（弹层挂在应用窗 UIA 树内），桌面全根全扫是压舱雷，找不到再降级全根
+          $item = Find-ElWait @{ name = (Tpl $s.itemName) } 6 $mainRoot
+          if ($null -eq $item) { $item = Find-ElWait @{ name = (Tpl $s.itemName) } 4 $null }
+          if ($null -eq $item -and $mAtt -eq 1) {
+            Push-Evidence "menu-item-miss att=1, esc and retry"
+            try { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } catch { }
+            Start-Sleep -Milliseconds 700
+          }
+        }
         if ($null -eq $item) { throw "menu item not found: $($s.itemName)" }
         Push-Evidence "menu-item-found"
         Invoke-El $item
@@ -1385,32 +1403,11 @@ foreach ($s in $plan.steps) {
         # 无回执且出现新 [执行账] → 诚实报错 query completed before stop click；无回执无新账 → no stop receipt。
         # 流式默认开（DBM_STREAMING 未设=on），SQLite 走流式通道 _cancelable=true，点停必有回执。
         $beforeSql = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
-        Invoke-El $run
-        Push-Evidence "$id run-invoked-before-stop"
-        Start-Sleep -Seconds 2
-        # 云438修红（seg2 S20 实锤）：连接树右键菜单仍开着，停止键实体点击被菜单吃掉——点停前先发 {ESC} 关菜单再点
-        [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-        Start-Sleep -Milliseconds 400
-        # 云459修红（seg2 S20 六红定谳）：红场截图状态栏 89,041ms——查询共 89 秒，点停在执行第 4.4 秒，
-        # 落点在执行中却零回执＝单次点击不可靠（菜单残影/前台漂移吞点击，445 前台修法未根治）。
-        # 改重试通道：每轮 夺前台→缓存坐标直点→3s 等回执，无回执再点，20s 窗内多轮；点前前台 pid 落证据可查。
-        $deadline = (Get-Date).AddSeconds(30)
-        $hit = $false; $clickN = 0
-        # 云466修红（seg2 S20 七红定谳）：实体点击被残留浮层轻消散层吞（红场截图实锤）——补 UIA InvokePattern
-        # 程序化直调通道：对缓存停止钮直接触发 Click，不吃浮层/焦点/前台；3s 等回执，命中即收，未命中再进坐标点击环
-        # 云467修红（run 6087129 seg2 八红定谳）：执行中 UI 线程忙，前台线程 UIA GetCurrentPattern/Invoke
-        # 跨进程调用阻塞 64s（run-invoked 23:44:40 → stop-invoke-failed 23:45:47），20s 点停窗被吃光、
-        # 坐标点击环 0 次进入（no stop receipt after 0 clicks）。改后台 MTA 线程直调＋4s 等待：
-        # 超时不再等（线程自生自灭，UIA 自身超时后自行退出），主流程照进坐标点击环；回执判定仍以 applog 为准。
-        # 云494插桩（run46563813121/46570085390/46574760911 三轮定谳）：S20 死亡窗口收窄到 run-invoked 与
-        # stop-invoke 证据之间（ev-meta 末笔 run-invoked-before-stop 04:39:41，job 止 04:40:01，无 step-fail 无 APP EXITED
-        # ＝pwsh 进程级死亡；云483插桩只盖到 caching stop rect，本轮把窗口内逐点落日志，死亡定到位）
-        Log "$id stop-query run invoked, esc then stop-invoke next"
-        # 云495根修（run46579556999 seg2 插桩定谳）：日志止于 joining 4s、ev-meta 无 stop-invoke-sent/timeout 落账
-        # ＝pwsh 死在 Join(4000) 窗内，后台 MTA 线程跨进程 UIA GetCurrentPattern/Invoke 触发宿主进程级崩溃
-        # （无异常无落账，四轮同点）。程序化直调挪进独立子 pwsh：子进程崩了带不走主走查，主流程照进
-        # 回执等待与坐标点击环；子进程按进程号+AutomationId 自找停止钮，8 秒自限，FindFirst 阻塞也不沾主流程。
-        Log "$id stop-query spawning isolated child invoker"
+        # 云531根修（run530 seg2 留证定谳）：子进程 pwsh 冷启在重载云机动辄 2-3 分钟（dbg 首笔 06:36:18
+        # vs 派生 06:33:31），8 秒轮询窗还没开跑点停窗已结束——UIA Invoke 通道整轮空转，12 次坐标点击独木难支。
+        # 修法：子进程预热前移到执行派发前，派生即进 150 秒长窗——找到停止钮→等可用→每 2 秒重发 Invoke
+        # 逐发落账；主流程照旧坐标点击环，双通道并行先到先停。never-started 定谳挪到点停窗后读诊断账：
+        # 钮未出现/始终禁用＝查询没起跑走重试；发过 Invoke 仍无回执＝应用侧点停链路红，证据随红场带出。
         $invChild = @'
 param([int]$AppPid)
 Add-Type -AssemblyName UIAutomationClient
@@ -1422,14 +1419,14 @@ $stopEl = $null
 $seenN = -1
 $everEnabled = $false
 $lastPoll = -2.0
-while ($sw.Elapsed.TotalSeconds -lt 8) {
+# 150 秒长窗：pwsh 预热＋等钮出现＋等可用＋循环 Invoke 全在窗内；主流程点停窗后读账定谳
+while ($sw.Elapsed.TotalSeconds -lt 150) {
   $cond = New-Object System.Windows.Automation.AndCondition(
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $AppPid)),
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'work-stop')))
   # 云497修红：多页签并存 FindFirst 恒中最旧页签的停止钮（禁用＝Invoke 空转无回执）——FindAll 取最后一个（活动页签）
   $all = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
   if ($null -ne $all -and $all.Count -gt 0) {
-    # 云512插桩：停止钮清单落诊断账——几个钮、各自可用态与名字，调用的是哪个
     if ($seenN -ne $all.Count) {
       $seenN = $all.Count
       Dbg ("work-stop count={0}" -f $all.Count)
@@ -1440,24 +1437,25 @@ while ($sw.Elapsed.TotalSeconds -lt 8) {
       }
     }
     $stopEl = $all[$all.Count - 1]
-    # 云513修红：禁用态不再空转 Invoke——轮询等起跑（长查起跑后停止钮才可用）；
-    # 8 秒窗内始终禁用＝查询没起跑（UI 线程空闲、UIA 秒回实锤），exit 4 交主流程定谳
     $en = ''; try { $en = $stopEl.Current.IsEnabled } catch { $en = 'err' }
     if ($en -eq 'True') { $everEnabled = $true; break }
     if (($sw.Elapsed.TotalSeconds - $lastPoll) -ge 2) {
       $lastPoll = $sw.Elapsed.TotalSeconds
       Dbg ("poll t={0:F1}s enabled={1}" -f $sw.Elapsed.TotalSeconds, $en)
     }
+  } else {
+    if (($sw.Elapsed.TotalSeconds - $lastPoll) -ge 2) {
+      $lastPoll = $sw.Elapsed.TotalSeconds
+      Dbg ("no work-stop yet t={0:F1}s" -f $sw.Elapsed.TotalSeconds)
+    }
   }
   Start-Sleep -Milliseconds 500
 }
-if ($null -eq $stopEl) { Dbg 'work-stop not found in 8s'; exit 3 }
-if (-not $everEnabled) { Dbg 'stop-never-enabled in 8s (query not running, UI idle)'; exit 4 }
-# 云528修红（run528 seg2 S20 no stop receipt after 3 clicks）：单发 Invoke 无回执即无二次机会——
-# enabled 后进 25 秒循环窗，每 2 秒重发一次 Invoke，逐发落账；主流程回执环照常，先到先停。
-# 8 秒轮询窗不变，保 never-started 检测时序（exit 4 仍发生在主流程 10 秒等待内）
+if ($null -eq $stopEl) { Dbg 'work-stop not found in 150s'; exit 3 }
+if (-not $everEnabled) { Dbg 'stop-never-enabled in 150s (query not running, UI idle)'; exit 4 }
+# 可用后循环 Invoke：每 2 秒重发直到窗结束，逐发落账；主流程回执环照常，先到先停
 $invN = 0
-while ($sw.Elapsed.TotalSeconds -lt 25) {
+while ($sw.Elapsed.TotalSeconds -lt 150) {
   $invN++
   $en2 = ''; try { $en2 = $stopEl.Current.IsEnabled } catch { $en2 = 'err' }
   try {
@@ -1472,85 +1470,38 @@ exit 0
         $invScript = Join-Path $env:TEMP 'tao-stop-invoker.ps1'
         Set-Content -Path $invScript -Value $invChild -Encoding Ascii
         $pwshExe = (Get-Process -Id $PID).Path
+        # 诊断账每次尝试从零起，杜绝跨轮/跨尝试串账（run530 实锤：二轮读到一轮旧账 06:36:18 误判）
+        $dbgPath = Join-Path $env:TEMP 'tao-stop-invoker-dbg.txt'
+        try { Remove-Item $dbgPath -Force -ErrorAction SilentlyContinue } catch { }
+        Log "$id stop-query pre-warming isolated child invoker"
         $invProc = Start-Process -FilePath $pwshExe -ArgumentList @('-NoProfile', '-File', $invScript, [string]$proc.Id) -PassThru -WindowStyle Hidden
-        Log ("$id stop-query child invoker spawned pid={0}" -f $invProc.Id)
-        Start-Sleep -Seconds 3
-        if ($invProc.HasExited) { Push-Evidence ("$id stop-invoke-child-exited code={0}" -f $invProc.ExitCode) } else { Push-Evidence "$id stop-invoke-child-running" }
-        # 云512插桩：子进程诊断账落证据——找到几个停止钮、各自可用态、调用了哪个，回执不到可定谳
-        try {
-          $dbgPath = Join-Path $env:TEMP 'tao-stop-invoker-dbg.txt'
-          if (Test-Path $dbgPath) {
-            $dbgLines = Get-Content $dbgPath -Tail 30
-            if ($dbgLines.Count -gt 0) { Push-Evidence ("$id stop-invoke-dbg " + ($dbgLines -join ' || ')) }
-          } else { Push-Evidence "$id stop-invoke-dbg missing" }
-        } catch { Push-Evidence ("$id stop-invoke-dbg read threw: " + $_.Exception.Message) }
-        # 云513修红（run46634642754 seg2 定谳）：诊断账实锤点停时唯一停止钮 enabled=False、Invoke 抛
-        # "Unrecognized error"（禁用钮不可调）、坐标直点无回执、无新执行账、UIA 读取秒回（UI 线程空闲）
-        # ＝查询根本没起跑（本机置文回读不可验证，执行是否生效无账面凭据）。点停前加起跑断言：
-        # 子进程 8 秒轮询停止钮从未可用＝没起跑，先重试执行一次再验；仍不起跑才红，
-        # 红签名指向置文/执行通道，不再误报 no stop receipt
-        try { if ($invProc.HasExited -eq $false) { $null = $invProc.WaitForExit(10000) } } catch { }
-        $dbgAll = @()
-        try { if (Test-Path $dbgPath) { $dbgAll = Get-Content $dbgPath } } catch { }
-        if (($dbgAll -join ' ') -match 'stop-never-enabled') {
-          Push-Evidence "$id query-never-started, re-set text then retry run"
-          Log "$id stop-query query never started, re-set editor text then retry run invoke"
-          # 云519修红（run46694465410 seg2 定谳）：旧重试只补 Invoke run 不补置文——seg2 置文本就不可回读，
-          # 首轮粘贴整段失败（编辑器空）时补跑 run 依旧空转，重试形同虚设；改重试先重置文（脏编辑器先开
-          # 干净页签，Set-EditorSqlRobust 同口径）再执行，两轮都不起跑才红
-          try {
-            $ed2 = Find-EditorActive $mainRoot
-            if ($null -ne $ed2) {
-              $curEd2 = Read-ElTextOwn $ed2
-              if (-not (Test-EditorBlank $curEd2)) {
-                $fresh2 = Open-FreshQueryTab $mainRoot
-                if ($null -ne $fresh2) { $ed2 = $fresh2 }
-              }
-              $null = Set-EditorSqlRobust $ed2 $wantSql $mainRoot $id
-              Start-Sleep -Milliseconds 600
-              Push-Evidence "$id retry-editor-reset-done"
-            } else { Push-Evidence "$id retry-editor-not-found" }
-          } catch { Push-Evidence "$id retry-editor-set-threw" }
-          $run2 = Find-IdLatest 'work-run' 4 $mainRoot
-          if ($null -ne $run2) { Invoke-El $run2 }
-          Start-Sleep -Seconds 2
-          $invProc2 = Start-Process -FilePath $pwshExe -ArgumentList @('-NoProfile', '-File', $invScript, [string]$proc.Id) -PassThru -WindowStyle Hidden
-          try { if ($invProc2.HasExited -eq $false) { $null = $invProc2.WaitForExit(12000) } } catch { }
-          $dbgAll2 = @()
-          try { if (Test-Path $dbgPath) { $dbgAll2 = Get-Content $dbgPath } } catch { }
-          Push-Evidence ("$id stop-invoke-dbg2 " + (($dbgAll2 | Select-Object -Last 12) -join ' || '))
-          if (($dbgAll2 -join ' ') -match 'stop-never-enabled') {
-            $appTail2 = (Get-AppLogTail 400) -join "`n"
-            if ($appTail2.Contains('[错误横幅]')) { Push-Evidence "$id error-banner-seen (editor content suspect, set channel unverifiable)" }
-            throw "stop-query: query never started (stop button never enabled in two windows; editor set unverifiable on this host)"
-          }
-          Log "$id stop-query retry run started, proceed to stop click"
-        }
-        # 云527修红（run524/525 seg2 S20 五红定谳，签名 no stop receipt after 0 clicks）：点停窗 30 秒在
-        # 起跑子进程派生前取值——首轮子进程等待＋never-started 重试路径（重置文最多三轮＋二次子进程 12 秒窗）
-        # 合计轻松超 30 秒，进坐标点击环时 (Get-Date) -lt $deadline 已为假，环体一次不进、clickN=0，
-        # 查询明明已起跑却无人点停。修法：进回执等待前重置点停窗，坐标点击环恒有整窗可用
-        # 云528加高：30→45 秒——环内留证已改轻量 Log，整窗可容纳更多点击
-        $deadline = (Get-Date).AddSeconds(45)
-        Log "$id stop-query child invoke handed off, waiting receipt"
-        $dlHit = (Get-Date).AddSeconds(3)
-        do {
-          $tail = (Get-AppLogTail 400) -join "`n"
-          if ($tail.Contains('[执行账] cancelled=1') -or $tail.Contains('[执行账] stop-sqlite-noninterruptible=1')) { $hit = $true; break }
-          if (-not $unsupSeen -and $tail.Contains('[执行账] stop-unsupported=1')) { $unsupSeen = $true; Push-Evidence "$id stop-unsupported-seen" }
-          Start-Sleep -Milliseconds 500
-        } while ((Get-Date) -lt $dlHit)
-        while ((Get-Date) -lt $deadline) {
-          $fgH = [WinNative]::GetForegroundWindow()
-          $fgPid = [uint32]0
-          if ($fgH -ne [IntPtr]::Zero) { [void][WinNative]::GetWindowThreadProcessId($fgH, [ref]$fgPid) }
-          Force-AppForeground 'stop-click' | Out-Null
-          Start-Sleep -Milliseconds 300
-          $clickN++
-          [MouseNative]::Click($sx, $sy, $false, $false)
-          # 云528修红（run528 实测）：Push-Evidence（git add/commit/push）在点击环内每轮 ~10 秒，
-          # 30 秒窗只进 3 次点击——环内改轻量 Log，留证挪到环外 throw 前
-          Log "$id stop-click n=$clickN fgPid=$fgPid appPid=$($proc.Id)"
+        Log ("$id stop-query child invoker pre-warmed pid={0}" -f $invProc.Id)
+
+        Invoke-El $run
+        Push-Evidence "$id run-invoked-before-stop"
+        Start-Sleep -Seconds 2
+        # 云438修红（seg2 S20 实锤）：连接树右键菜单仍开着，停止键实体点击被菜单吃掉——点停前先发 {ESC} 关菜单再点
+        [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+        Start-Sleep -Milliseconds 400
+        # 云459修红（seg2 S20 六红定谳）：红场截图状态栏 89,041ms——查询共 89 秒，点停在执行第 4.4 秒，
+        # 落点在执行中却零回执＝单次点击不可靠（菜单残影/前台漂移吞点击，445 前台修法未根治）。
+        # 改重试通道：每轮 夺前台→缓存坐标直点→3s 等回执，无回执再点；点前前台 pid 落证据可查。
+        $hit = $false; $clickN = 0
+        # 云466修红（seg2 S20 七红定谳）：实体点击被残留浮层轻消散层吞（红场截图实锤）——补 UIA InvokePattern
+        # 程序化直调通道：对缓存停止钮直接触发 Click，不吃浮层/焦点/前台；3s 等回执，命中即收，未命中再进坐标点击环
+        # 云467修红（run 6087129 seg2 八红定谳）：执行中 UI 线程忙，前台线程 UIA GetCurrentPattern/Invoke
+        # 跨进程调用阻塞 64s（run-invoked 23:44:40 → stop-invoke-failed 23:45:47），20s 点停窗被吃光、
+        # 坐标点击环 0 次进入（no stop receipt after 0 clicks）。改后台 MTA 线程直调＋4s 等待：
+        # 超时不再等（线程自生自灭，UIA 自身超时后自行退出），主流程照进坐标点击环；回执判定仍以 applog 为准。
+        # 云494插桩（run46563813121/46570085390/46574760911 三轮定谳）：S20 死亡窗口收窄到 run-invoked 与
+        # stop-invoke 证据之间（ev-meta 末笔 run-invoked-before-stop 04:39:41，job 止 04:40:01，无 step-fail 无 APP EXITED
+        # ＝pwsh 进程级死亡；云483插桩只盖到 caching stop rect，本轮把窗口内逐点落日志，死亡定到位）
+        Log "$id stop-query run invoked, child invoker polling, coordinate clicks next"
+        # 云527修红：点停窗在进回执等待前取值，坐标点击环恒有整窗可用；云528加高 45 秒
+        # 云531改：点停窗包进尝试环——首试无回执且诊断账判没起跑时，重置文重执行后再试一轮
+        $hit = $false; $clickN = 0
+        for ($stopAtt = 1; $stopAtt -le 2; $stopAtt++) {
+          $deadline = (Get-Date).AddSeconds(45)
           $dlHit = (Get-Date).AddSeconds(3)
           do {
             $tail = (Get-AppLogTail 400) -join "`n"
@@ -1558,16 +1509,63 @@ exit 0
             if (-not $unsupSeen -and $tail.Contains('[执行账] stop-unsupported=1')) { $unsupSeen = $true; Push-Evidence "$id stop-unsupported-seen" }
             Start-Sleep -Milliseconds 500
           } while ((Get-Date) -lt $dlHit)
+          while ((Get-Date) -lt $deadline) {
+            $fgH = [WinNative]::GetForegroundWindow()
+            $fgPid = [uint32]0
+            if ($fgH -ne [IntPtr]::Zero) { [void][WinNative]::GetWindowThreadProcessId($fgH, [ref]$fgPid) }
+            Force-AppForeground 'stop-click' | Out-Null
+            Start-Sleep -Milliseconds 300
+            $clickN++
+            [MouseNative]::Click($sx, $sy, $false, $false)
+            # 云528修红：Push-Evidence（git add/commit/push）在点击环内每轮 ~10 秒——环内改轻量 Log
+            Log "$id stop-click n=$clickN att=$stopAtt fgPid=$fgPid appPid=$($proc.Id)"
+            $dlHit = (Get-Date).AddSeconds(3)
+            do {
+              $tail = (Get-AppLogTail 400) -join "`n"
+              if ($tail.Contains('[执行账] cancelled=1') -or $tail.Contains('[执行账] stop-sqlite-noninterruptible=1')) { $hit = $true; break }
+              if (-not $unsupSeen -and $tail.Contains('[执行账] stop-unsupported=1')) { $unsupSeen = $true; Push-Evidence "$id stop-unsupported-seen" }
+              Start-Sleep -Milliseconds 500
+            } while ((Get-Date) -lt $dlHit)
+            if ($hit) { break }
+          }
           if ($hit) { break }
-        }
-        if (-not $hit) {
-          # 云444修红：无回执时分流定谳——出现新 [执行账]＝查询先跑完（点停落在完成窗），否则＝点停无回执
+          # 云444修红：无回执时分流定谳——出现新 [执行账]＝查询先跑完（点停落在完成窗），否则读诊断账分流
           $afterSqlNow = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
           if ($afterSqlNow -gt $beforeSql) { Push-Evidence "$id query-completed-before-stop"; throw "query completed before stop click (new execution ledger, no stop receipt)" }
-          # 云528修红：留证挪出点击环后，红场前在此补一次现场留证（点击数＋子进程诊断账）
-          Push-Evidence "$id no-stop-receipt (clicks=$clickN)"
-          try { if (Test-Path $dbgPath) { Push-Evidence ("$id stop-invoke-dbg-final " + ((Get-Content $dbgPath | Select-Object -Last 12) -join ' || ')) } } catch { }
-          throw "stop not effective: no stop receipt after $clickN clicks"
+          # 云531：点停窗后读子进程诊断账定谳——钮未出现/始终禁用＝查询没起跑，重置文重执行后再试
+          Start-Sleep -Seconds 3
+          $dbgAll = @()
+          try { if (Test-Path $dbgPath) { $dbgAll = Get-Content $dbgPath } } catch { }
+          Push-Evidence "$id no-stop-receipt (clicks=$clickN att=$stopAtt)"
+          Push-Evidence ("$id stop-invoke-dbg-final " + (($dbgAll | Select-Object -Last 12) -join ' || '))
+          if (($dbgAll -join ' ') -match 'stop-never-enabled|work-stop not found') {
+            if ($stopAtt -ge 2) {
+              $appTail2 = (Get-AppLogTail 400) -join "`n"
+              if ($appTail2.Contains('[错误横幅]')) { Push-Evidence "$id error-banner-seen (editor content suspect, set channel unverifiable)" }
+              throw "stop-query: query never started (stop button never enabled in two attempts; editor set unverifiable on this host)"
+            }
+            Push-Evidence "$id query-never-started, re-set text then retry run"
+            Log "$id stop-query query never started, re-set editor text then retry run invoke"
+            # 云519修红：重试先重置文（脏编辑器先开干净页签）再执行；预热子进程仍在 150 秒窗内继续轮询
+            try {
+              $ed2 = Find-EditorActive $mainRoot
+              if ($null -ne $ed2) {
+                $curEd2 = Read-ElTextOwn $ed2
+                if (-not (Test-EditorBlank $curEd2)) {
+                  $fresh2 = Open-FreshQueryTab $mainRoot
+                  if ($null -ne $fresh2) { $ed2 = $fresh2 }
+                }
+                $null = Set-EditorSqlRobust $ed2 $wantSql $mainRoot $id
+                Start-Sleep -Milliseconds 600
+                Push-Evidence "$id retry-editor-reset-done"
+              } else { Push-Evidence "$id retry-editor-not-found" }
+            } catch { Push-Evidence "$id retry-editor-set-threw" }
+            $run2 = Find-IdLatest 'work-run' 4 $mainRoot
+            if ($null -ne $run2) { Invoke-El $run2 }
+            Start-Sleep -Seconds 2
+            continue
+          }
+          throw "stop not effective: no stop receipt after $clickN clicks (child invoker sent invokes, app-side stop chain silent)"
         }
         Push-Evidence "$id stop-receipt-hit"
         # 云459修红：红场实测 500M 递归查询 89,041ms——90s 完成等账窗太贴边，放宽 180s

@@ -253,12 +253,8 @@ public partial class WorkTab
         // 入口/空堆栈/异常全落账，下一轮定点跑即定谳
         AppLog.Write("[堆栈] 入口");
         var items = ClipboardStack.Snapshot();
-        if (items.Count == 0)
-        {
-            AppLog.Write("[堆栈] 空");
-            _messageBox.Text = "剪贴板堆栈为空：复制 SQL 片段后会自动入栈（保留最近 20 条）。";
-            return;
-        }
+        // 云531修红（S61 族定谳）：空堆栈时只写 _messageBox.Text 就 return，面板页签不打开——
+        // 云机堆栈空＝expectWindow「剪贴板堆栈」永不达。对齐 S83b 口径：空态也开面板，面板内给指引。
         AppLog.Write($"[堆栈] 打开 items={items.Count}");
         // 页签化对账批：点选插入面板改页签（对账批拍板项），插入/清空就地收口
         _owner.OpenPanelTab("剪贴板堆栈", BuildClipboardStackPanel);
@@ -284,6 +280,13 @@ public partial class WorkTab
         btnRow.Children.Add(clearBtn);
         var panel = new StackPanel { Spacing = AntTokens.SpaceSm, Margin = new Thickness(AntTokens.SpaceMd) };
         panel.Children.Add(lv);
+        if (items.Count == 0)
+        {
+            // 云531修红（S61 族）：空堆栈给面板内空态指引，页签照开
+            var empty = new TextBlock { Text = "剪贴板堆栈为空：复制 SQL 片段后会自动入栈（保留最近 20 条）。", TextWrapping = TextWrapping.Wrap };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(empty, "clipstack-empty");
+            panel.Children.Add(empty);
+        }
         panel.Children.Add(btnRow);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "panel-clipboardstack");
 

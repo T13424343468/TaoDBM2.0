@@ -799,7 +799,8 @@ jobs:
     # 三段并行拆段走查（2026-11-20 老板令：每次一小段，每段压进免费 runner 随机回收窗口内完赛；
     # 三段互不依赖同时开跑，谁红修谁的；各段取证分支独立避免互相覆盖）
     runs-on: windows-latest
-    timeout-minutes: 60
+    # 云531修红：run530 seg2 首轮 55 分钟＋重跑被 60 分钟墙掐死，重跑协议形同虚设——墙 60→90
+    timeout-minutes: 90
     needs: [msi, targeted-setup]
     strategy:
       fail-fast: false
