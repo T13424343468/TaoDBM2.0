@@ -1457,6 +1457,13 @@ if (-not $everEnabled) { Dbg 'stop-never-enabled in 150s (query not running, UI 
 $invN = 0
 while ($sw.Elapsed.TotalSeconds -lt 150) {
   $invN++
+  # 云531审核修：重试路径会开新页签，首轮缓存的停止钮元素可能指旧页签（禁用钮 Invoke 空转）——
+  # 每轮重新 FindAll 取最后一个（活动页签）再发，与轮询段同口径
+  $cond2 = New-Object System.Windows.Automation.AndCondition(
+    (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $AppPid)),
+    (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'work-stop')))
+  $all2 = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond2)
+  if ($null -ne $all2 -and $all2.Count -gt 0) { $stopEl = $all2[$all2.Count - 1] }
   $en2 = ''; try { $en2 = $stopEl.Current.IsEnabled } catch { $en2 = 'err' }
   try {
     $stopEl.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -1499,8 +1506,9 @@ exit 0
         Log "$id stop-query run invoked, child invoker polling, coordinate clicks next"
         # 云527修红：点停窗在进回执等待前取值，坐标点击环恒有整窗可用；云528加高 45 秒
         # 云531改：点停窗包进尝试环——首试无回执且诊断账判没起跑时，重置文重执行后再试一轮
-        $hit = $false; $clickN = 0
+        $hit = $false
         for ($stopAtt = 1; $stopAtt -le 2; $stopAtt++) {
+          $clickN = 0
           $deadline = (Get-Date).AddSeconds(45)
           $dlHit = (Get-Date).AddSeconds(3)
           do {
@@ -1533,12 +1541,17 @@ exit 0
           $afterSqlNow = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
           if ($afterSqlNow -gt $beforeSql) { Push-Evidence "$id query-completed-before-stop"; throw "query completed before stop click (new execution ledger, no stop receipt)" }
           # 云531：点停窗后读子进程诊断账定谳——钮未出现/始终禁用＝查询没起跑，重置文重执行后再试
+          # 云531审核修：诊断账只在子进程派生前清一次，重试轮会同时含首轮 stop-never-enabled 与次轮
+          # invoke sent 两类行——整文件匹配会把「发过 Invoke 仍无回执」误判成「查询没起跑」，
+          # app-side silent 签名在重试路径永远不可达。改判据：只要出现过 invoke sent＝应用侧静默；
+          # 全程零 invoke 且钮未出现/始终禁用才走 never-started
           Start-Sleep -Seconds 3
           $dbgAll = @()
           try { if (Test-Path $dbgPath) { $dbgAll = Get-Content $dbgPath } } catch { }
           Push-Evidence "$id no-stop-receipt (clicks=$clickN att=$stopAtt)"
           Push-Evidence ("$id stop-invoke-dbg-final " + (($dbgAll | Select-Object -Last 12) -join ' || '))
-          if (($dbgAll -join ' ') -match 'stop-never-enabled|work-stop not found') {
+          $invEverSent = [bool]($dbgAll | Where-Object { $_ -match 'invoke n=\d+ sent' })
+          if (-not $invEverSent -and (($dbgAll -join ' ') -match 'stop-never-enabled|work-stop not found')) {
             if ($stopAtt -ge 2) {
               $appTail2 = (Get-AppLogTail 400) -join "`n"
               if ($appTail2.Contains('[错误横幅]')) { Push-Evidence "$id error-banner-seen (editor content suspect, set channel unverifiable)" }
