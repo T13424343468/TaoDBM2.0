@@ -971,6 +971,7 @@ jobs:
           Copy-Item ..\ui-walk-log.txt -Force -ErrorAction SilentlyContinue
           # 云472追证：归档分支补齐应用侧死亡现场（ev-applog/ev-walklog/ev-meta），掉线与吞字定谳不靠猜
           Copy-Item ..\ev-applog.txt -Force -ErrorAction SilentlyContinue
+          Copy-Item ..\ev-applog-*.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ev-walklog.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ev-meta.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\stage-marker.txt -Force -ErrorAction SilentlyContinue
@@ -1453,6 +1454,7 @@ jobs:
           Copy-Item ..\ui-walk-log.txt -Force -ErrorAction SilentlyContinue
           # 云472追证：归档分支补齐应用侧死亡现场（ev-applog/ev-walklog/ev-meta），掉线与吞字定谳不靠猜
           Copy-Item ..\ev-applog.txt -Force -ErrorAction SilentlyContinue
+          Copy-Item ..\ev-applog-*.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ev-walklog.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ev-meta.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\stage-marker.txt -Force -ErrorAction SilentlyContinue
@@ -1726,6 +1728,7 @@ jobs:
           Copy-Item ..\ui-walk-log.txt -Force -ErrorAction SilentlyContinue
           # 云472追证：归档分支补齐应用侧死亡现场（ev-applog/ev-walklog/ev-meta），掉线与吞字定谳不靠猜
           Copy-Item ..\ev-applog.txt -Force -ErrorAction SilentlyContinue
+          Copy-Item ..\ev-applog-*.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ev-walklog.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\ev-meta.txt -Force -ErrorAction SilentlyContinue
           Copy-Item ..\stage-marker.txt -Force -ErrorAction SilentlyContinue
