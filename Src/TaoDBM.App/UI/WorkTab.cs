@@ -638,7 +638,12 @@ public partial class WorkTab : Grid
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_resultsHost, "work-results");
 
         _runBtn.Click += (_, _) => _ = RunOrRefresh();
-        _stopBtn.Click += (_, _) => RequestStop();
+        // 点停插桩批（12-03）：点击到达即落账——「点了没反应」与「点没送到」的分界线就在这条账上
+        _stopBtn.Click += (_, _) =>
+        {
+            AppLog.Write($"[点停账] click received: busy={_busy} cancelable={_cancelable} stopEnabled={_stopBtn.IsEnabled}");
+            RequestStop();
+        };
         // D⑤：导出收成一个菜单——CSV / INSERT 并入「导出 ▾」（原三个并列按钮）
         // 页签化对账批：多结果集与浏览范围轻选择改菜单内联子菜单，打开时按当前结果态重建，不再弹窗打断
         var exportMenu = new MenuFlyout();
@@ -895,6 +900,7 @@ public partial class WorkTab : Grid
         _runCts = new CancellationTokenSource();
         _cancelable = false;   // 发现69：默认不可中止，流式懒加载通道置真
         _stopBtn.IsEnabled = true;
+        AppLog.Write($"[点停账] run start: mode={_mode} engine={_provider.EngineName} streamingSwitch={StreamingSwitch.Enabled}");   // 点停插桩批
         try
         {
             QueryResult r;
@@ -941,10 +947,12 @@ public partial class WorkTab : Grid
                 if (StreamingSwitch.Enabled && _provider is RelationalProvider lazyProv)
                 {
                     _cancelable = true;   // 发现69：令牌贯穿的流式通道才可中止
+                    AppLog.Write("[点停账] channel=streaming cancelable=1");   // 点停插桩批
                     list = await QueryRouter.ExecuteLazyAsync(lazyProv, _db, sql, 64, _runCts.Token);
                 }
                 else
                 {
+                    AppLog.Write("[点停账] channel=whole-package cancelable=0");   // 点停插桩批
                     list = await _provider.Execute(_db, sql);
                     // 评分打回311补落：整包回退模式下结果超过流式触发阈值——落提示引导开流式，不擅自改通道
                     long totalRows = list.Sum(seg => (long)seg.Rows.Count);
@@ -1016,7 +1024,8 @@ public partial class WorkTab : Grid
     /// <summary>审查黄3：停止链路收敛一处——可中止的取消令牌，SQLite 与整包通道给明示；关页签复用同链路。</summary>
     public void RequestStop()
     {
-        if (!_busy) return;
+        AppLog.Write($"[点停账] RequestStop enter: busy={_busy} cancelable={_cancelable}");   // 点停插桩批
+        if (!_busy) { AppLog.Write("[点停账] stop ignored: not busy"); return; }   // 点停插桩批：早退也落账
         if (_cancelable)
         {
             // 发现175拍板方案2（2026-11-28 老板令，177 修正）：SQLite 驱动不支持中断运行中的命令——
@@ -1029,6 +1038,7 @@ public partial class WorkTab : Grid
                 return;
             }
             _runCts?.Cancel();
+            AppLog.Write("[点停账] cancel issued: reader step observes token next");   // 点停插桩批
             return;
         }
         _owner.SetStatus("当前执行不支持中途停止，请等待完成");   // 发现69：整包 Execute/Browse 翻页点了给明示，不再无效果无提示

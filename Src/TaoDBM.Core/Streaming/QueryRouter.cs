@@ -117,9 +117,17 @@ public static class QueryRouter
                     // 慢机上一饿几十秒——停止钮 UIA 六秒找不到、点了 cancelled 落账超 20 秒窗，段超时被掐。
                     // 让出改双口径：行数节奏保留（快产快消低开销），加时间节奏 40ms 必让，饿死量子与行产速脱钩
                     var sinceYield = System.Diagnostics.Stopwatch.StartNew();
+                    long lastBeatMs = -5000;   // 点停插桩批：首行即打一拍
                     while (await reader.ReadAsync(ct))
                     {
                         ct.ThrowIfCancellationRequested();
+                        // 点停插桩批：UI 线程存活心跳——本循环续接都回 UI 线程，有账＝线程活着能收点击；
+                        // 若测试连点期间心跳不断而 click received 零账，即「点没送到」实锤
+                        if (sw.ElapsedMilliseconds - lastBeatMs >= 5000)
+                        {
+                            lastBeatMs = sw.ElapsedMilliseconds;
+                            AppLog.Write($"[点停账] run-alive: rows={rows} t={lastBeatMs / 1000.0:F1}s");
+                        }
                         // 内存封顶与整包通道 ExecuteAsync 同口径：#273 实锤无封顶时 1 亿行递归 CTE 把应用吃爆（0xC0000407 fail-fast）
                         if (MaxRowsPerStatement > 0 && rows >= MaxRowsPerStatement) { capped = true; break; }
                         // 评分打回311补落：单查询内存上限（MB）——物化字节数按可见列估算，超限即封顶
