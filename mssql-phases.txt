@@ -1,28 +1,30 @@
-2026-12-03T08:29:33.9755745Z step-start pwsh=7.6.10
-2026-12-03T08:29:39.3275903Z direct-download-ok size=261082544
-2026-12-03T08:29:47.8153902Z unpack-exit=0
-2026-12-03T08:29:47.8280572Z setup-found C:\SQLMedia\SETUP.EXE
-2026-12-03T08:29:47.8309493Z setup-start
-2026-12-03T08:32:28.7945515Z setup-exit=0
-2026-12-03T08:32:34.7897715Z service-running
-2026-12-03T08:32:34.8008341Z registry-key=MSSQL15.SQLEXPRESS
-2026-12-03T08:32:34.8062306Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\AdminConnection
-2026-12-03T08:32:34.8075538Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\AdminConnection\Tcp
-2026-12-03T08:32:34.8089738Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Np
-2026-12-03T08:32:34.8101576Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Sm
-2026-12-03T08:32:34.8112507Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp
-2026-12-03T08:32:34.8123525Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IP1
-2026-12-03T08:32:34.8133985Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IP2
-2026-12-03T08:32:34.8144865Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IP3
-2026-12-03T08:32:34.8156160Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IP4
-2026-12-03T08:32:34.8166660Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IPAll
-2026-12-03T08:32:34.8177261Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Via
-2026-12-03T08:32:34.8215847Z ipall-key-ensured
-2026-12-03T08:32:34.8253513Z port-tcpport-set
-2026-12-03T08:32:34.8266828Z port-dynamic-cleared
-2026-12-03T08:32:34.8278298Z port-enabled-set
-2026-12-03T08:32:34.8288844Z skip-restart: use running instance + dynamic-port fallback
-2026-12-03T08:32:53.7597884Z connect-first-fail port=1433 : Exception calling "Open" with "0" argument(s): "A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: TCP Provider, error: 0 - No connection could be made because the target machine actively refused it.)"
-2026-12-03T08:33:03.7744611Z dynamic-port-detected=63727
-2026-12-03T08:33:03.7758349Z connect-poll: attempt=0 port=63727
-2026-12-03T08:33:04.0765132Z tcp-connect-ok port=63727
+2026-12-03T10:54:50.4414161Z step-start pwsh=7.6.10
+2026-12-03T10:54:55.5801717Z direct-download-ok size=261082544
+2026-12-03T10:54:58.8988574Z unpack-exit=0
+2026-12-03T10:54:58.9119422Z setup-found C:\SQLMedia\SETUP.EXE
+2026-12-03T10:54:58.9152102Z setup-start
+2026-12-03T10:57:31.9018340Z setup-exit=0
+2026-12-03T10:57:36.9451607Z service-running
+2026-12-03T10:57:36.9547682Z registry-key=MSSQL15.SQLEXPRESS
+2026-12-03T10:57:36.9593565Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\AdminConnection
+2026-12-03T10:57:36.9605095Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\AdminConnection\Tcp
+2026-12-03T10:57:36.9617681Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Np
+2026-12-03T10:57:36.9629962Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Sm
+2026-12-03T10:57:36.9640742Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp
+2026-12-03T10:57:36.9652024Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IP1
+2026-12-03T10:57:36.9662744Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IP2
+2026-12-03T10:57:36.9673551Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IP3
+2026-12-03T10:57:36.9683973Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IP4
+2026-12-03T10:57:36.9695117Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IP5
+2026-12-03T10:57:36.9706122Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IP6
+2026-12-03T10:57:36.9717111Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Tcp\IPAll
+2026-12-03T10:57:36.9727916Z regtree: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL15.SQLEXPRESS\MSSQLServer\SuperSocketNetLib\Via
+2026-12-03T10:57:36.9763680Z ipall-key-ensured
+2026-12-03T10:57:36.9806299Z port-tcpport-set
+2026-12-03T10:57:36.9819930Z port-dynamic-cleared
+2026-12-03T10:57:36.9831461Z port-enabled-set
+2026-12-03T10:57:36.9840051Z skip-restart: use running instance + dynamic-port fallback
+2026-12-03T10:57:55.6859551Z connect-first-fail port=1433 : Exception calling "Open" with "0" argument(s): "A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: TCP Provider, error: 0 - No connection could be made because the target machine actively refused it.)"
+2026-12-03T10:58:05.7089306Z dynamic-port-detected=57893
+2026-12-03T10:58:05.7102920Z connect-poll: attempt=0 port=57893
+2026-12-03T10:58:05.9421513Z tcp-connect-ok port=57893
