@@ -1,80 +1,40 @@
-2026-12-03 13:37:40.855 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
-2026-12-03 13:37:40.981 TaoDBM 启动 TaoDBM v2.0.0
-2026-12-03 13:37:41.046 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
-2026-12-03 13:37:41.047 托盘: 消息托管到主窗 hwnd=0x40066
-2026-12-03 13:37:41.058 托盘: 向系统注册成功
-2026-12-03 13:37:41.082 [连接树] filter= shown=0 groups=0 hidden=0
-2026-12-03 13:37:41.676 布局分档切换: Compact @ 1008 DIP
-2026-12-03 13:41:59.388 [连接树] filter= shown=1 groups=0 hidden=0
-2026-12-03 13:42:11.876 [对象树] 连接展开 engine=SQLite dbs=1 [main]
-2026-12-03 13:43:07.802 [对象树] 库展开 db=main children=2 [orders,products]
-2026-12-03 13:44:31.723 [Flyout] opening
-2026-12-03 13:44:32.749 [点停账] run start: mode=TableData engine=SQLite streamingSwitch=True
-2026-12-03 13:44:32.770 [库下拉] 已加载 1 个库
-2026-12-03 13:50:54.988 [表单视图] 行=1
-2026-12-03 13:51:42.754 [Flyout] opening
-2026-12-03 13:54:37.055 [Flyout] opening
-2026-12-03 13:55:59.850 [Flyout] opening
-2026-12-03 13:56:23.533 [新建查询] enter kind=Table name=orders provider=ok
-2026-12-03 13:56:23.548 [新建查询] worktab built db=main
-2026-12-03 13:56:23.570 [新建查询] tab selected
-2026-12-03 13:56:23.574 [库下拉] 已加载 1 个库
-2026-12-03 13:56:50.003 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-2026-12-03 13:57:39.928 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-2026-12-03 14:01:13.197 [气泡] open id=bubble-fav-empty
-2026-12-03 14:02:14.777 [气泡] open id=bubble-hist-empty
-2026-12-03 14:04:06.935 [Flyout] opening
-2026-12-03 14:04:07.959 [设计辅助] 上下文 表=orders
-2026-12-03 14:10:37.665 [Flyout] opening
-2026-12-03 14:11:06.002 [Flyout] opening
-2026-12-03 14:11:30.444 [Flyout] opening
-2026-12-03 14:11:54.932 [Flyout] opening
-2026-12-03 14:12:20.453 [Flyout] opening
-2026-12-03 14:12:44.818 [Flyout] opening
-2026-12-03 14:13:09.707 [Flyout] opening
-2026-12-03 14:13:37.537 [Flyout] opening
-2026-12-03 14:13:59.216 [Flyout] opening
-2026-12-03 14:14:19.613 [Flyout] opening
-2026-12-03 14:14:45.371 [Flyout] opening
-2026-12-03 14:15:09.959 [Flyout] opening
-2026-12-03 14:15:36.066 [Flyout] opening
-2026-12-03 14:16:01.490 [Flyout] opening
-2026-12-03 14:16:25.767 [Flyout] opening
-2026-12-03 14:16:49.769 [Flyout] opening
-2026-12-03 14:17:15.453 [Flyout] opening
-2026-12-03 14:17:40.327 [Flyout] opening
-2026-12-03 14:18:05.682 [Flyout] opening
-2026-12-03 14:18:07.669 [监控] 采样=1
-2026-12-03 14:18:12.679 [监控] 采样=1
-2026-12-03 14:18:17.681 [监控] 采样=1
-2026-12-03 14:18:22.683 [监控] 采样=1
-2026-12-03 14:18:27.684 [监控] 采样=1
-2026-12-03 14:18:31.216 [Flyout] opening
-2026-12-03 14:18:32.698 [监控] 采样=1
-2026-12-03 14:18:56.717 [Flyout] opening
-2026-12-03 14:18:58.689 [仪表板] 卡=0
-2026-12-03 14:20:13.408 [Flyout] opening
-2026-12-03 14:22:08.458 [Flyout] opening
-2026-12-03 14:24:02.050 [Flyout] opening
-2026-12-03 14:25:30.862 [Flyout] opening
-2026-12-03 14:25:31.882 [库搜索] 打开失败: Unable to cast object of type 'Microsoft.UI.Xaml.Controls.TextBox' to type 'Microsoft.UI.Xaml.Controls.Button'.
-2026-12-03 14:27:08.392 [Flyout] opening
-2026-12-03 14:29:10.743 [Flyout] opening
-2026-12-03 14:29:35.520 [Flyout] opening
-2026-12-03 14:30:00.062 [Flyout] opening
-2026-12-03 14:30:25.445 [Flyout] opening
-2026-12-03 14:30:51.629 [Flyout] opening
-2026-12-03 14:31:16.587 [Flyout] opening
-2026-12-03 14:31:42.573 [Flyout] opening
-2026-12-03 14:32:07.756 [Flyout] opening
-2026-12-03 14:32:32.723 [Flyout] opening
-2026-12-03 14:32:57.028 [Flyout] opening
-2026-12-03 14:33:21.617 [Flyout] opening
-2026-12-03 14:33:47.737 [Flyout] opening
-2026-12-03 14:34:12.398 [Flyout] opening
-2026-12-03 14:34:36.985 [Flyout] opening
-2026-12-03 14:35:26.375 [Flyout] opening
-2026-12-03 14:37:12.725 [Flyout] opening
-2026-12-03 14:39:48.883 [Flyout] opening
-2026-12-03 14:41:49.215 [Flyout] opening
-2026-12-03 14:43:57.220 [气泡] open id=bubble-about
+2026-12-03 16:00:33.797 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
+2026-12-03 16:00:33.901 TaoDBM 启动 TaoDBM v2.0.0
+2026-12-03 16:00:33.968 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
+2026-12-03 16:00:33.968 托盘: 消息托管到主窗 hwnd=0x30218
+2026-12-03 16:00:33.977 托盘: 向系统注册成功
+2026-12-03 16:00:33.993 [连接树] filter= shown=0 groups=0 hidden=0
+2026-12-03 16:00:34.529 布局分档切换: Compact @ 1008 DIP
+2026-12-03 16:21:00.689 [Flyout] opening
+2026-12-03 16:21:16.025 [新建查询] enter kind=Connection name=SQL provider=null
+2026-12-03 16:21:16.053 [新建查询] worktab built db=
+2026-12-03 16:21:16.083 [新建查询] tab selected
+2026-12-03 16:21:18.089 [人话文案] 库列表加载失败｜原始异常 MySqlException: Unable to connect to any of the specified MySQL hosts.
+2026-12-03 16:21:18.090 [错误横幅] 库列表加载没成功：连不上数据库（地址不通或服务没起）。建议确认地址、端口与服务状态，再点「测试连接」
+2026-12-03 16:21:18.090 [库下拉] error=Unable to connect to any of the specified MySQL hosts.
+2026-12-03 16:21:47.543 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+2026-12-03 16:22:40.806 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+2026-12-03 16:25:40.273 [气泡] open id=bubble-fav-empty
+2026-12-03 16:26:33.627 [气泡] open id=bubble-hist-empty
+2026-12-03 16:29:14.959 [点停账] run start: mode=Query engine=MySQL streamingSwitch=True
+2026-12-03 16:34:16.037 [Flyout] opening
+2026-12-03 16:35:44.985 [Flyout] opening
+2026-12-03 16:37:21.899 [Flyout] opening
+2026-12-03 16:37:55.075 [引导提示] 请先选中一个连接（或库、表）再备份 / 还原。
+2026-12-03 16:50:11.580 [Flyout] opening
+2026-12-03 16:52:00.870 [气泡] open id=bubble-about
+2026-12-03 16:53:21.479 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
+2026-12-03 16:53:21.569 TaoDBM 启动 TaoDBM v2.0.0
+2026-12-03 16:53:21.617 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
+2026-12-03 16:53:21.618 托盘: 消息托管到主窗 hwnd=0x3024C
+2026-12-03 16:53:21.627 托盘: 向系统注册成功
+2026-12-03 16:53:21.644 [连接树] filter= shown=0 groups=0 hidden=0
+2026-12-03 16:53:21.874 布局分档切换: Compact @ 1008 DIP
+2026-12-03 17:13:19.163 [Flyout] opening
+2026-12-03 17:13:37.548 [新建查询] enter kind=Connection name=SQL provider=null
+2026-12-03 17:13:37.582 [新建查询] worktab built db=
+2026-12-03 17:13:37.594 [新建查询] tab selected
+2026-12-03 17:13:39.620 [人话文案] 库列表加载失败｜原始异常 MySqlException: Unable to connect to any of the specified MySQL hosts.
+2026-12-03 17:13:39.621 [错误横幅] 库列表加载没成功：连不上数据库（地址不通或服务没起）。建议确认地址、端口与服务状态，再点「测试连接」
+2026-12-03 17:13:39.621 [库下拉] error=Unable to connect to any of the specified MySQL hosts.
+2026-12-03 17:13:58.718 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
