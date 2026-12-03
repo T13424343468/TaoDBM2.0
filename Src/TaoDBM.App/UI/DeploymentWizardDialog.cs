@@ -35,7 +35,7 @@ public static class DeploymentWizardDialog
         bool[] done = new bool[5];
         var stepBar = new TextBlock { FontSize = AntTokens.FontMinor, TextWrapping = TextWrapping.Wrap, Foreground = Ant.TextSub };
         var status = new TextBlock { FontSize = AntTokens.FontMinor, TextWrapping = TextWrapping.Wrap };
-        var body = new StackPanel { Spacing = 10, MinWidth = 620 };
+        var body = new StackPanel { Spacing = 10 };
 
         void UpdateStepBar()
         {

@@ -63,8 +63,8 @@ public static class SettingsDialog
         var notify = Core.NotifyPrefs.Load();
         var chkNotify = new CheckBox { Content = "启用系统级通知", IsChecked = notify.Enabled };
         var chkDnd = new CheckBox { Content = "免打扰时段", IsChecked = notify.DndEnabled };
-        var tpStart = new TimePicker { Time = new TimeSpan(notify.DndStart.Hour, notify.DndStart.Minute, 0), MinuteIncrement = 1 };
-        var tpEnd = new TimePicker { Time = new TimeSpan(notify.DndEnd.Hour, notify.DndEnd.Minute, 0), MinuteIncrement = 1 };
+        var tpStart = new TimePicker { Time = new TimeSpan(notify.DndStart.Hour, notify.DndStart.Minute, 0), MinuteIncrement = 1, Width = 100 };   // 拍板12-03：定宽防窄窗右缘裁切
+        var tpEnd = new TimePicker { Time = new TimeSpan(notify.DndEnd.Hour, notify.DndEnd.Minute, 0), MinuteIncrement = 1, Width = 100 };
         var dndRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(20, 0, 0, 0) };
         dndRow.Children.Add(chkDnd);
         dndRow.Children.Add(tpStart);

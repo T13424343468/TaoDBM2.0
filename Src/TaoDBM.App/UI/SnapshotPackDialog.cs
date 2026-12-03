@@ -75,7 +75,7 @@ public static class SnapshotPackDialog
         var row2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         row2.Children.Add(packBtn); row2.Children.Add(saveBtn);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 680 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = "只读采集：把当前查询结果打成带指纹的快照包，可另存 JSON 归档或留作上线前后比对。",

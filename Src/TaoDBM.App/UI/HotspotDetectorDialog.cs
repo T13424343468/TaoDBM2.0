@@ -27,7 +27,7 @@ public static class HotspotDetectorDialog
         var analyzeBtn = new Button { Content = "检测倾斜", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
         analyzeBtn.Click += async (_, _) => await RunAnalyzeAsync(loadsBox.Text, report, status);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 620 };
+        var panel = new StackPanel { Spacing = 12 };
         // 410 原型：面板标题行
         panel.Children.Add(new TextBlock { Text = "热点检测", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = AntTokens.FontBody });
         panel.Children.Add(new TextBlock

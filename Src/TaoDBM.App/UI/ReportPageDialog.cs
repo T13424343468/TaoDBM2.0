@@ -14,7 +14,7 @@ public static class ReportPageDialog
 {
     public static FrameworkElement BuildPanel(MainWindow owner, NodeInfo info)
     {
-        var grid = new Grid { MinWidth = 680 };
+        var grid = new Grid {};
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(grid, "ReportPage");
@@ -28,7 +28,7 @@ public static class ReportPageDialog
         rangeRow.Children.Add(new TextBlock { Text = "时间范围", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, VerticalAlignment = VerticalAlignment.Center });
         rangeRow.Children.Add(rangeCombo);
 
-        var panel = new StackPanel { Spacing = 8, MinWidth = 700, MinHeight = 560 };
+        var panel = new StackPanel { Spacing = 8, MinHeight = 560 };
         panel.Children.Add(rangeRow);
         panel.Children.Add(kpiRow);
         panel.Children.Add(status);

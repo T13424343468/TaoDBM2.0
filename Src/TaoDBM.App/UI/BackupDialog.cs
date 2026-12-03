@@ -33,7 +33,7 @@ public static class BackupDialog
         bool[] done = new bool[4];
         var stepBar = new TextBlock { FontSize = AntTokens.FontMinor, TextWrapping = TextWrapping.Wrap, Foreground = Ant.TextSub };
         var status = new TextBlock { FontSize = AntTokens.FontMinor, TextWrapping = TextWrapping.Wrap };
-        var body = new StackPanel { Spacing = 10, MinWidth = 620 };
+        var body = new StackPanel { Spacing = 10 };
 
         // 发现301原型：头部面包屑——连接 · 数据库，一眼确认操作对象
         var crumb = new TextBlock

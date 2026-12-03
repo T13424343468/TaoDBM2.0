@@ -131,7 +131,7 @@ public static class NaturalQueryDialog
             }
         }
 
-        var panel = new StackPanel { Spacing = 10, MinWidth = 560 };
+        var panel = new StackPanel { Spacing = 10 };
         panel.Children.Add(tableBox);
         var qRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         questionBox.MinWidth = 420;

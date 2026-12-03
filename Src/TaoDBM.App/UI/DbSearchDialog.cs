@@ -27,7 +27,7 @@ public static class DbSearchDialog
             Foreground = Ant.TextSub,
         };
         // 对齐批：结果清单上釉面卡底（随主题换肤），与原型卡片质感一致
-        var content = new StackPanel { Spacing = 10, MinWidth = 560,
+        var content = new StackPanel { Spacing = 10,
             Children = { scope, kw, new Button { Content = "开始搜索", HorizontalAlignment = HorizontalAlignment.Left }, progress, status,
                 new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusLg), BorderThickness = new Thickness(1), BorderBrush = Ant.Border, Background = (Microsoft.UI.Xaml.Media.Brush?)Microsoft.UI.Xaml.Application.Current.Resources["AntCard"], Child = results } } };
         // 弹窗改页签（2026-11-28 老板令）：内嵌页签承载；页签关闭（Unloaded）即取消在途搜索

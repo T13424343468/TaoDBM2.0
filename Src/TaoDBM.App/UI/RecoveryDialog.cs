@@ -69,7 +69,7 @@ public static class RecoveryDialog
         row2.Children.Add(pathBox);
         row2.Children.Add(restoreBtn);
 
-        var panel = new StackPanel { Spacing = 10, MinWidth = 680 };
+        var panel = new StackPanel { Spacing = 10 };
         // 303 原型：面板标题行
         panel.Children.Add(new TextBlock { Text = "恢复向导", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = AntTokens.FontBody });
         panel.Children.Add(new TextBlock

@@ -52,9 +52,10 @@ public partial class MainWindow
         if (saved.LeftPaneWidth > 0)
             TreeCol.Width = new GridLength(Core.WindowStateStore.ClampLeftPane(saved.LeftPaneWidth, Content is FrameworkElement fe && fe.ActualWidth > 0 ? fe.ActualWidth : area.Width));
 
-        // 布局三问（12-01）：恢复详情栏宽度与收起态
+        // 布局三问（12-01）：恢复详情栏宽度与收起态；收起态也先恢复宽度，
+        // 由 ApplyDetailState 记入折叠前宽度（展开时用）后再收列宽
         _detailCollapsed = saved.DetailCollapsed;
-        if (!_detailCollapsed && saved.DetailWidth > 0)
+        if (saved.DetailWidth > 0)
             DetailCol.Width = new GridLength(ClampDetailWidth(saved.DetailWidth,
                 Content is FrameworkElement fe2 && fe2.ActualWidth > 0 ? fe2.ActualWidth : area.Width));
         ApplyDetailState();
@@ -77,7 +78,9 @@ public partial class MainWindow
                 Maximized = presenter is { State: OverlappedPresenterState.Maximized },
                 LeftPaneWidth = TreeCol.Width.IsAbsolute ? TreeCol.Width.Value : 300,
                 TreeCollapsed = TreeCol.Width.Value <= 0.5,
-                DetailWidth = DetailCol.Width.IsAbsolute ? DetailCol.Width.Value : 260,
+                DetailWidth = _detailCollapsed
+                    ? Math.Max(200, _detailSavedWidth)   // 收起态列宽已收 28，落盘保留折叠前真实宽度
+                    : (DetailCol.Width.IsAbsolute ? DetailCol.Width.Value : 260),
                 DetailCollapsed = _detailCollapsed,
             };
             if (item.Maximized)

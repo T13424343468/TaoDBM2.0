@@ -159,7 +159,7 @@ public static class ImportPreviewDialog
 
         // 步骤条与内容容器
         var stepLabel = new TextBlock { FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub };
-        var contentHost = new ContentControl { MinWidth = 520 };
+        var contentHost = new ContentControl {};
         var hint = new TextBlock { FontSize = AntTokens.FontMinor, Foreground = Ant.Error, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
         var prevBtn = new Button { Content = "上一步", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), IsEnabled = false };
         var nextBtn = new Button { Content = "下一步", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
@@ -249,7 +249,7 @@ public static class ImportPreviewDialog
             hint.Visibility = Visibility.Collapsed;
         }
 
-        var panel = new StackPanel { Spacing = 10, MinWidth = 540 };
+        var panel = new StackPanel { Spacing = 10 };
         panel.Children.Add(stepLabel);
         panel.Children.Add(contentHost);
         panel.Children.Add(hint);

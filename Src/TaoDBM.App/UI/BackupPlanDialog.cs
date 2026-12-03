@@ -132,7 +132,7 @@ public static class BackupPlanDialog
         row2.Children.Add(anchorBox);
         row2.Children.Add(runBtn);
 
-        var panel = new StackPanel { Spacing = 10, MinWidth = 620 };
+        var panel = new StackPanel { Spacing = 10 };
         panel.Children.Add(new TextBlock
         {
             Text = "生成未来 7 天的备份槽位计划与保留清理预览；挂到任务中心后到点自动执行（执行走任务中心分派，结果落备份账）。",

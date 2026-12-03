@@ -58,7 +58,7 @@ public static class RiskySqlGuardDialog
             await Task.CompletedTask;
         };
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 680 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = "只检查不执行：逐条标注风险档位与原因；行数预估语句请自行复制到查询窗口查看。",

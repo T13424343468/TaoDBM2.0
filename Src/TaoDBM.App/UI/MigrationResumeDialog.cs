@@ -107,7 +107,7 @@ public static class MigrationResumeDialog
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         row.Children.Add(planBtn); row.Children.Add(saveBtn); row.Children.Add(genBtn);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 680 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = $"断点续传预演（{source}）：清单记基线，状态记水位，重启后重算——完成的表只校验、半途的表从水位续、未动的表整表拷。只预演不执行。",

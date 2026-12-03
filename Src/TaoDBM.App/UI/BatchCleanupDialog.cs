@@ -108,7 +108,7 @@ public static class BatchCleanupDialog
         var row2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         row2.Children.Add(planBtn); row2.Children.Add(execBtn); row2.Children.Add(runAllBtn);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 720 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = "危险操作：删除类语句全部走草稿逐条确认；分批执行降低长事务与锁表风险，默认首批一小步。",

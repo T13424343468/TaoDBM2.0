@@ -113,7 +113,7 @@ public static class ModelDialog
         bar.Children.Add(cmpBtn);
         bar.Children.Add(menuBtn);
 
-        var panel = new StackPanel { Spacing = 4, MinWidth = 800, MinHeight = 640 };
+        var panel = new StackPanel { Spacing = 4, MinHeight = 640 };
         panel.Children.Add(bar);
         panel.Children.Add(_hint);
         panel.Children.Add(new Border

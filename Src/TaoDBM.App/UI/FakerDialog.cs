@@ -123,7 +123,7 @@ public static class FakerDialog
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(cancelBtn, "FakerCancel");
         CancellationTokenSource? fakerCts = null;
         cancelBtn.Click += (_, _) => fakerCts?.Cancel();
-        var panel = new StackPanel { Spacing = 10, MinWidth = 520, Margin = new Thickness(0, 0, 12, 0) };
+        var panel = new StackPanel { Spacing = 10, Margin = new Thickness(0, 0, 12, 0) };
         // 405 原型：面板标题行
         panel.Children.Add(new TextBlock { Text = "测试数据生成器", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = AntTokens.FontBody });
 

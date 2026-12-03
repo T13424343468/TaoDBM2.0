@@ -21,7 +21,6 @@ public static class DesignAssistDialog
         var chartBox = new TextBox
         {
             PlaceholderText = "查询结果（列名逗号分隔 + 数据行，分号分隔），如：name,amount; 张三,100; 李四,250",
-            MinWidth = 560,
             AcceptsReturn = true,
             Height = 64,
         };
@@ -46,7 +45,6 @@ public static class DesignAssistDialog
         var lineageBox = new TextBox
         {
             PlaceholderText = "对象定义语料（CREATE TABLE / VIEW / PROC 逐段粘贴，可多段）",
-            MinWidth = 560,
             AcceptsReturn = true,
             Height = 72,
         };
@@ -71,7 +69,7 @@ public static class DesignAssistDialog
         lineageRow.Children.Add(lineageBuildBtn);
         lineageRow.Children.Add(lineageImpactBtn);
 
-        var panel = new StackPanel { Spacing = 10, MinWidth = 680 };
+        var panel = new StackPanel { Spacing = 10 };
         // 404 原型：面板标题行
         panel.Children.Add(new TextBlock { Text = "设计助手", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = AntTokens.FontBody });
         panel.Children.Add(new TextBlock

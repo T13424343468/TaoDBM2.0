@@ -42,7 +42,7 @@ public static class ReadRouterDialog
         btnRow.Children.Add(toggleBtn);
         btnRow.Children.Add(realBtn);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 620 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = "每行一个副本：名称,延迟秒,健康(1/0)。引擎按健康且延迟达标的副本排序选读节点，全部不达标回落主库；纯计算，不触库。",

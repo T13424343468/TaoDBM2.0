@@ -636,7 +636,7 @@ public static class ShardingWizardDialog
         estRow.Children.Add(batchBox);
         estRow.Children.Add(pkBox);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 580 };
+        var panel = new StackPanel { Spacing = 12 };
         // 307 原型：面板标题行
         panel.Children.Add(new TextBlock { Text = "分库分表向导", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = AntTokens.FontBody });
         panel.Children.Add(Head("四步向导：选表 → 选拆分方式 → 选分片键 → 确认方案"));

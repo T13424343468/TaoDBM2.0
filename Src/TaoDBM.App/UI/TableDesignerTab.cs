@@ -287,7 +287,8 @@ public class TableDesignerTab : Grid
             Orientation = Orientation.Horizontal,
             Children = { new TextBlock { Text = header, VerticalAlignment = VerticalAlignment.Center }, badge },
         };
-        return new PivotItem { Header = headObj, Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
+        // 拍板12-03「窄窗不裁」：列/索引/外键行是多栏栅格，窄窗放不下时出横向滚动条（Navicat 同口径），不硬裁右缘控件
+        return new PivotItem { Header = headObj, Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto } };
     }
 
     // ---------- 评分打回201补落：工具栏钮 / 撤销重做 / 生成 DDL / 对比线上结构 ----------

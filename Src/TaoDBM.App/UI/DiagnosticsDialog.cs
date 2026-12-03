@@ -29,7 +29,6 @@ public static class DiagnosticsDialog
         var sqlBox = new TextBox
         {
             PlaceholderText = "粘贴一条 SELECT / UPDATE 等 SQL，跑执行计划并标注瓶颈",
-            MinWidth = 520,
         };
         var planBtn = new Button { Content = "诊断这条 SQL", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
 
@@ -45,7 +44,7 @@ public static class DiagnosticsDialog
 
         // 发现312老板令：照原型重排页签——慢查询 / 锁等待 / 连接池 / 会话 四页签前置；
         // 既有体检 / 变量 / 状态内容保留在后不丢功能。各页签口径不变，只动结构。
-        var slowTabContent = new StackPanel { Spacing = 10, MinWidth = 660 };
+        var slowTabContent = new StackPanel { Spacing = 10 };
         slowTabContent.Children.Add(new TextBlock
         {
             Text = "慢查询清单来自本机查询历史逐条静态体检；耗时与扫描行数以引擎侧慢日志为准，本机历史无此口径，如实不估算。下方粘贴 SQL 可跑执行计划诊断（只跑 EXPLAIN，不改数据）。",
@@ -59,7 +58,7 @@ public static class DiagnosticsDialog
         slowTabContent.Children.Add(new ScrollViewer { Content = slowListPanel, MaxHeight = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         var slowTab = new TabViewItem { Header = "慢查询", IsClosable = false, Content = slowTabContent };
 
-        var lockTabContent = new StackPanel { Spacing = 10, MinWidth = 660 };
+        var lockTabContent = new StackPanel { Spacing = 10 };
         lockTabContent.Children.Add(new TextBlock
         {
             Text = "锁等待与死锁检出（LockAnalyzer）：持锁 → 等待链可视化，被阻塞方标红；发现的阻塞会话只生成 KILL 草稿，确认后才执行。",
@@ -82,7 +81,7 @@ public static class DiagnosticsDialog
         lockTabContent.Children.Add(lockBtn);
         lockTabContent.Children.Add(new ScrollViewer { Content = lockReport, MaxHeight = 440, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
 
-        var poolTabContent = new StackPanel { Spacing = 10, MinWidth = 660 };
+        var poolTabContent = new StackPanel { Spacing = 10 };
         poolTabContent.Children.Add(new TextBlock
         {
             Text = "连接池观察卡按进程清单口径只读统计；等待获取连接均值 / 泄漏疑似需引擎侧连接池指标，暂不估算。",
@@ -100,7 +99,7 @@ public static class DiagnosticsDialog
         procTabContent.Children.Add(new ScrollViewer { Content = procPanel, MaxHeight = 440, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         var procTab = new TabViewItem { Header = "会话", IsClosable = false, Content = procTabContent };
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 640 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = "只读体检：连通性 / 版本 / 规模 / 数据抽样体检；锁等待与慢查询诊断已拆独立页签，口径不变。",
@@ -121,7 +120,7 @@ public static class DiagnosticsDialog
         var varTab = new TabViewItem { Header = "变量", IsClosable = false, Content = new ScrollViewer { Content = varPanel, MaxHeight = 480, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
         var statTab = new TabViewItem { Header = "状态", IsClosable = false, Content = new ScrollViewer { Content = statPanel, MaxHeight = 480, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
 
-        var tabs = new TabView { MinWidth = 660 };   // WinUI TabView 无 IsAddButtonVisible（云测 run399），加号钮未挂 AddTabButtonClick 不产生行为
+        var tabs = new TabView {};   // WinUI TabView 无 IsAddButtonVisible（云测 run399），加号钮未挂 AddTabButtonClick 不产生行为
         tabs.TabItems.Add(slowTab);
         tabs.TabItems.Add(lockTab);
         tabs.TabItems.Add(poolTab);
@@ -162,7 +161,7 @@ public static class DiagnosticsDialog
             AppLog.Write($"[诊断] 会话页自动刷新 {(on ? "开" : "关")}");
         };
 
-        var dlgPanel = new StackPanel { Spacing = 10, MinWidth = 660 };
+        var dlgPanel = new StackPanel { Spacing = 10 };
         dlgPanel.Children.Add(tabs);
         dlgPanel.Children.Add(status);   // 共享状态行：各页签加载 / 诊断结果统一回显
 

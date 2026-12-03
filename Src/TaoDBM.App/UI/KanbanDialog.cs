@@ -21,7 +21,7 @@ public static class KanbanDialog
 
     public static FrameworkElement BuildPanel(MainWindow owner, IDbProvider? provider)
     {
-        var pinsHost = new StackPanel { Spacing = 10, MinWidth = 640 };
+        var pinsHost = new StackPanel { Spacing = 10 };
         var status = new TextBlock { FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap };
         var cardData = new Dictionary<string, StackPanel>();   // PinId → 卡片数据宿主，刷新后清空重建子树（格19）
         var lastValues = new Dictionary<string, string>();     // PinId → 上次数值（趋势箭头对比用）

@@ -29,13 +29,14 @@ public static class ServerMonitorDialog
             Visibility = Visibility.Collapsed,
             Child = alertText,
         };
-        var curve = new Canvas { Height = 120, MinWidth = 560 };
+        var curve = new Canvas { Height = 120 };   // 拍板12-03：摘固定宽随页签自适应，尺寸变化重绘
         var sessions = new ListView { MaxHeight = 220 };
         var status = new TextBlock { FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap };
 
-        var panel = new StackPanel { Spacing = 10, MinWidth = 620, Children = { metricsPanel, alertBar, curve, sessions, status } };
+        var panel = new StackPanel { Spacing = 10, Children = { metricsPanel, alertBar, curve, sessions, status } };
 
         var history = new Dictionary<string, List<double>>();   // 指标 → 采样序列（曲线用）
+        curve.SizeChanged += (_, _) => DrawCurve(curve, history);   // 宽度就绪/变化即按实际宽重绘（首次采样早于布局）
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         panel.Unloaded += (_, _) => timer.Stop();   // 弹窗改页签：页签关闭即停采样（原 dlg.Closed 口径）
 
@@ -182,7 +183,7 @@ public static class ServerMonitorDialog
         var series = history.Values.FirstOrDefault(l => l.Count >= 2);
         if (series is null) return;
         double max = Math.Max(series.Max(), 1);
-        double w = Math.Max(canvas.MinWidth, 1), h = canvas.Height > 0 ? canvas.Height : 120;
+        double w = Math.Max(canvas.ActualWidth, 1), h = canvas.Height > 0 ? canvas.Height : 120;   // 拍板12-03：按实际宽绘制（SizeChanged 兜底重绘）
         var pts = new PointCollection();
         for (int i = 0; i < series.Count; i++)
             pts.Add(new Windows.Foundation.Point(i * w / Math.Max(series.Count - 1, 1), h - series[i] / max * (h - 12) - 6));

@@ -123,7 +123,6 @@ public static class RoutinesDialog
         var grid = new Grid
         {
             ColumnSpacing = 14,
-            MinWidth = 760,
             RowDefinitions = { new RowDefinition { Height = GridLength.Auto }, new RowDefinition() },
         };
         var leftCol = new ColumnDefinition { Width = new GridLength(230) };

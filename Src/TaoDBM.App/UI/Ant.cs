@@ -28,6 +28,9 @@ public static class Ant
 
     public static SolidColorBrush Brush(string hex) => new(Color(hex));
 
+    /// <summary>全透明画刷单例：系统焦点框内线去显用（随 Primary 一样全程唯一实例）。</summary>
+    public static readonly SolidColorBrush Transparent = new(Windows.UI.Colors.Transparent);
+
     public static readonly SolidColorBrush Primary = Brush("#1677FF");
     public static readonly SolidColorBrush PrimaryDark = Brush("#0958D9");
     public static readonly SolidColorBrush Bg = Brush("#F5F6F8");
@@ -91,6 +94,10 @@ public static class Ant
         res["SystemControlForegroundAccentBrush"] = Primary;
         res["SystemControlBackgroundAccentBrush"] = Primary;
         res["ToggleSwitchFillOn"] = Primary;
+        // 评图12-03 黑焦点框家族根修：系统焦点框默认黑外框＋白内线，在页签条/树项上观感重
+        // （复拍评图批A组②页签条×6、批④树项）。改强调色外框＋去内线：键盘焦点仍可见，随象换肤同色。
+        res["SystemControlFocusVisualPrimaryBrush"] = Primary;
+        res["SystemControlFocusVisualSecondaryBrush"] = Transparent;
         _installed = true;
     }
 

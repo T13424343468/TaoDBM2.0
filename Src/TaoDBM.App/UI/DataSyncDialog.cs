@@ -495,7 +495,7 @@ public static class DataSyncDialog
             },
         };
 
-        var content = new StackPanel { Spacing = 10, MinWidth = 620, Margin = new Thickness(0, 0, 12, 0) };
+        var content = new StackPanel { Spacing = 10, Margin = new Thickness(0, 0, 12, 0) };
         // 305 原型：面板标题行
         content.Children.Add(new TextBlock { Text = "数据同步", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = AntTokens.FontBody });
         content.Children.Add(new TextBlock

@@ -27,7 +27,7 @@ public static class RebalancePlannerDialog
         var planBtn = new Button { Content = "生成再均衡计划", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
         planBtn.Click += async (_, _) => await RunPlanAsync(loadsBox.Text, report, status);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 620 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = "每行一个分片：名称,负载（行数或请求数，口径统一即可）。引擎生成搬迁清单，只展示计划，不执行搬迁。",

@@ -38,7 +38,7 @@ public static class ReconcileDialog
 
         var dstTableBox = new TextBox { PlaceholderText = "目标表名", MinWidth = 130 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(dstTableBox, "Reconcile_DstTable");   // 评分补步306：走查置文定位
-        var whereBox = new TextBox { PlaceholderText = "可选 WHERE 条件（不含 WHERE 关键字）", MinWidth = 560 };
+        var whereBox = new TextBox { PlaceholderText = "可选 WHERE 条件（不含 WHERE 关键字）" };
 
         var output = new TextBox
         {
@@ -90,7 +90,7 @@ public static class ReconcileDialog
         row1.Children.Add(dstDbBox);
         row1.Children.Add(dstTableBox);
 
-        var panel = new StackPanel { Spacing = 10, MinWidth = 640 };
+        var panel = new StackPanel { Spacing = 10 };
         panel.Children.Add(new TextBlock
         {
             Text = "对同一连接下的两个库做行数与内容校验和比对（迁移 / 同步后核对用）；只读查询，不修改任何数据。",

@@ -2343,6 +2343,8 @@ exit 0
             $results += "OK $name"
             Push-Evidence "tour-ok $name $shotName"
           } catch {
+            # fix 2026-12-03: drop stale shot from previous round (evidence pollution)
+            try { Remove-Item (Join-Path $PWD $shotName) -ErrorAction SilentlyContinue } catch { }
             try { Save-Shot ("{0}-{1:d2}-fail.png" -f $s.tourPrefix, $idx) } catch { }
             try { [System.Windows.Forms.SendKeys]::SendWait("{ESC}") } catch { }
             Start-Sleep -Milliseconds 500
@@ -2641,6 +2643,7 @@ exit 0
     $outcome = 'fail'
     if ($allowMiss) { $outcome = 'miss' }
     Log "step $id $feature => $outcome : $($_.Exception.Message)"
+    if ($outcome -eq 'miss') { try { Remove-Item (Join-Path $PWD "sweep-$id.png") -ErrorAction SilentlyContinue } catch { } }   # fix 2026-12-03: stale sweep shot out on miss
     if ($outcome -eq 'fail' -and $critical) {
       $hardFail = $true
       Write-Host "::error::step $id $feature failed: $($_.Exception.Message)"

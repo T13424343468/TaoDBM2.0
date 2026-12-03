@@ -17,7 +17,7 @@ public static class SmartToolsDialog
         var report = new StackPanel { Spacing = 10 };
 
         // ── 慢查询诊断 ──
-        var sqlBox = new TextBox { PlaceholderText = "粘贴一条 SELECT，做慢查询静态诊断与索引建议", MinWidth = 560 };
+        var sqlBox = new TextBox { PlaceholderText = "粘贴一条 SELECT，做慢查询静态诊断与索引建议" };
         var diagBtn = new Button { Content = "诊断 SQL", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
         diagBtn.Click += (_, _) => RunDiag(owner, info, sqlBox.Text, report, status);
 
@@ -33,7 +33,6 @@ public static class SmartToolsDialog
         var sampleBox = new TextBox
         {
             PlaceholderText = "容量采样（每行一条：日期 时间 已用字节），如 2026-11-01 08:00 1073741824",
-            MinWidth = 560,
             AcceptsReturn = true,
             Height = 72,
         };
@@ -44,7 +43,6 @@ public static class SmartToolsDialog
         var packBox = new TextBox
         {
             PlaceholderText = "复现包：填标题/引擎/SQL 后打包；或粘贴包 JSON 验证脱敏",
-            MinWidth = 560,
             AcceptsReturn = true,
             Height = 72,
         };
@@ -92,7 +90,7 @@ public static class SmartToolsDialog
         followRow.Children.Add(followRetestBtn);
         followRow.Children.Add(followCenterBtn);
 
-        var panel = new StackPanel { Spacing = 10, MinWidth = 680 };
+        var panel = new StackPanel { Spacing = 10 };
         panel.Children.Add(new TextBlock
         {
             Text = "智能工具（只读 / 纯计算）：SQL 静态诊断不改数据；重测只执行 SELECT；容量预估只对采样回归；复现包脱敏后才展示；回访复测沿用同一口径。",

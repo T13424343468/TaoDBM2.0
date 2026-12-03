@@ -57,7 +57,7 @@ public static class ShardKeyEvaluatorDialog
         rangeRow.Children.Add(rangeBoundBox);
         rangeRow.Children.Add(rangeBtn);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 640 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = "候选键每行一条：列名,基数,倾斜比,谓词命中,单调(1/0)。评估只依据所填画像，不做实时采样；路由预演不触库。",

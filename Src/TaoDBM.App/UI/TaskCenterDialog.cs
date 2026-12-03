@@ -292,7 +292,7 @@ public static class TaskCenterDialog
             Refresh(list, status);
         };
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 720 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = "长活统一队列：查询/导出进任务中心按序执行，可暂停/续跑/取消/重跑；快照可落盘留档。勾选任务行可组合执行或保存为命名组合。",
@@ -435,7 +435,7 @@ public static class TaskCenterDialog
         var row2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         row2.Children.Add(addBtn); row2.Children.Add(runDueBtn); row2.Children.Add(refreshBtn);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 720 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = "定时 SQL：到点自动执行（间隔分钟），结果回写最近状态；任务持久化到本机，重启不丢。",

@@ -70,7 +70,7 @@ public static class AuditTrailDialog
         }
 
         _ = Safe.RunAsync(Refresh, "留痕审计加载");
-        var panel = new StackPanel { Spacing = 10, MinWidth = 560 };
+        var panel = new StackPanel { Spacing = 10 };
         panel.Children.Add(new ScrollViewer { Content = listPanel, MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         panel.Children.Add(status);
         return panel;

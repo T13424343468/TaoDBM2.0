@@ -77,7 +77,7 @@ public static class TeamShareMergeDialog
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         row.Children.Add(mergeBtn); row.Children.Add(saveBtn);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 680 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = "团队合并预演：同一 ItemId 后写胜出，本地没有的远端条目（含墓碑）收入；凭据键（password/token 等）入包前自动剔除并留痕。只预演，不落库。",

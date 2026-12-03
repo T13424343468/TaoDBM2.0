@@ -17,7 +17,7 @@ public class BackupDrillTab : Grid
 {
     private readonly NodeInfo _info;
     private readonly string _db;
-    private readonly TextBox _fileBox = new() { PlaceholderText = "备份文件路径（.db/.sqlite 副本 / mysqldump / pg_dump / .bak）", MinWidth = 520 };
+    private readonly TextBox _fileBox = new() { PlaceholderText = "备份文件路径（.db/.sqlite 副本 / mysqldump / pg_dump / .bak）" };
     private readonly TextBox _countsBox = new()
     {
         PlaceholderText = "对账清单，每行 表名=行数，如 orders=5000（# 开头为注释）",

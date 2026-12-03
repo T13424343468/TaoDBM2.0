@@ -61,7 +61,7 @@ public static class BlobEditorDialog
         var img = new StackPanel { Spacing = 6, MinHeight = 260 };
         string mode = "text";
 
-        var tabs = new Pivot { MinWidth = 560 };
+        var tabs = new Pivot {};
         var pText = new PivotItem { Header = "文本", Content = text };
         var pHex = new PivotItem { Header = "十六进制", Content = hex };
         var pImg = new PivotItem { Header = "图像", Content = img };

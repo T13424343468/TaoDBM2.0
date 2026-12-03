@@ -170,7 +170,7 @@ public static class ErdDialog
         bar.Children.Add(menuBtn);
         bar.Children.Add(fitBtn);
 
-        var panel = new StackPanel { Spacing = 4, MinWidth = 800, MinHeight = 640 };
+        var panel = new StackPanel { Spacing = 4, MinHeight = 640 };
         panel.Children.Add(bar);
         panel.Children.Add(_hint);
         var border = new Border
@@ -447,7 +447,7 @@ public static class ErdDialog
             MaxHeight = 380,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         };
-        var panel = new StackPanel { Spacing = 8, MinWidth = 620 };
+        var panel = new StackPanel { Spacing = 8 };
         panel.Children.Add(new TextBlock
         {
             Text = $"共 {stmts.Count} 条语句。逐条勾选要执行的语句；执行后新增表 / 补列 / 改列类型会落到库内，不删除库中已有对象。",

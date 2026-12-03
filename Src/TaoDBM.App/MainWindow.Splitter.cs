@@ -28,8 +28,9 @@ public partial class MainWindow
         double dx = e.GetCurrentPoint(fe).Position.X - _splitterStartX;
         // 布局三问（12-01）：详情展开时为详情栏＋其拖动条预留宽度，主区仍保 480
         double reserved = 480 + fe.ActualWidth;
+        reserved += DetailCol.ActualWidth;   // 展开态＝详情栏宽；收起态＝右缘窄条 28
         if (DetailPanel.Visibility == Visibility.Visible)
-            reserved += DetailCol.ActualWidth + DetailSplitter.ActualWidth;
+            reserved += DetailSplitter.ActualWidth;
         double maxW = 480;
         if (WorkTabs.Parent is Grid inner && inner.ActualWidth > 0)
             maxW = inner.ActualWidth - reserved;
@@ -70,6 +71,7 @@ public partial class MainWindow
     private bool _detailSplitterDragging;
     private double _detailStartX;
     private double _detailStartWidth;
+    private double _detailSavedWidth = 260;   // 折叠前详情栏宽度，展开时恢复
 
     /// <summary>详情栏宽度夹取：最窄 200，主区保 480（同 ClampLeftPane 口径）。</summary>
     internal double ClampDetailWidth(double detailWidth, double totalWidth)
@@ -143,11 +145,25 @@ public partial class MainWindow
         SaveWindowState();
     }
 
-    /// <summary>按收起态切换详情面板 / 拖动条 / 右缘窄条可见性。</summary>
+    /// <summary>按收起态切换详情面板 / 拖动条 / 右缘窄条可见性，并回收列宽：
+    /// 收起时 DetailCol 收到 28（只留右缘窄条），主区（MainCol Width=*）拿回全部剩余宽度；
+    /// 展开时恢复折叠前宽度。只切 Visibility 不回收列宽会导致工具栏仍裁在原位（复拍评图根因）。</summary>
     private void ApplyDetailState()
     {
         DetailPanel.Visibility = _detailCollapsed ? Visibility.Collapsed : Visibility.Visible;
         DetailSplitter.Visibility = DetailPanel.Visibility;
         DetailRail.Visibility = _detailCollapsed ? Visibility.Visible : Visibility.Collapsed;
+        if (_detailCollapsed)
+        {
+            if (DetailCol.Width.IsAbsolute && DetailCol.Width.Value > 28)
+                _detailSavedWidth = DetailCol.Width.Value;
+            DetailCol.Width = new GridLength(28);
+        }
+        else
+        {
+            if (DetailCol.Width.IsAbsolute && DetailCol.Width.Value >= 200)
+                _detailSavedWidth = DetailCol.Width.Value;
+            DetailCol.Width = new GridLength(Math.Max(200, _detailSavedWidth));
+        }
     }
 }

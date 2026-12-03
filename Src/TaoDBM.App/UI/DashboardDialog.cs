@@ -37,13 +37,13 @@ public static class DashboardDialog
     public static FrameworkElement BuildPanel(MainWindow owner, NodeInfo info)
     {
         var provider = info.Provider;
-        var grid = new Grid { MinWidth = 680 };
+        var grid = new Grid {};
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(grid, "DashGrid");
         var status = new TextBlock { FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap };
 
-        var panel = new StackPanel { Spacing = 8, MinWidth = 700, MinHeight = 560 };
+        var panel = new StackPanel { Spacing = 8, MinHeight = 560 };
         panel.Children.Add(status);
         panel.Children.Add(new Border
         {

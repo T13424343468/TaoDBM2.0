@@ -75,7 +75,7 @@ public static class CommandMonitorDialog
         FillHistory();
         _ = FillRealtime();
         // 对齐批：历史与实时两个清单上釉面卡底（随主题换肤），与原型卡片质感一致
-        return new StackPanel { Spacing = 10, MinWidth = 620, Children = {
+        return new StackPanel { Spacing = 10, Children = {
             chips,
             kw,
             new TextBlock { Text = "本机历史（双击打开到查询窗口）", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub },

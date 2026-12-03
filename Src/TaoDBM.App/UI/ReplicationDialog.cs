@@ -320,7 +320,7 @@ public static class ReplicationDialog
         opRow.Children.Add(switchBtn);
         opRow.Children.Add(refreshBtn);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 520 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(roleText);
         panel.Children.Add(new ScrollViewer { Content = topoPanel, MaxHeight = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         panel.Children.Add(detailPanel);   // 发现304原型：从库明细表

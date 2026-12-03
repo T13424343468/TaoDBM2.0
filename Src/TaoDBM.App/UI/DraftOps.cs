@@ -32,7 +32,7 @@ public static class DraftOps
         var btnRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AntTokens.SpaceSm };
         btnRow.Children.Add(runBtn);
         btnRow.Children.Add(closeBtn);
-        var panel = new StackPanel { Spacing = 10, MinWidth = 560, Margin = new Thickness(AntTokens.SpaceMd) };
+        var panel = new StackPanel { Spacing = 10, Margin = new Thickness(AntTokens.SpaceMd) };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "panel-draft");
         panel.Children.Add(warn);
         panel.Children.Add(new ScrollViewer { Content = list, MaxHeight = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });

@@ -27,7 +27,7 @@ public static class StreamingSwitchDialog
         AddLine(report, "删除该变量或设为其他值则恢复流式。开关只影响查询执行方式，不动用户数据。");
         AddLine(report, $"当前引擎：{prov.EngineName}");
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 640 };
+        var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(new TextBlock
         {
             Text = "只读展示：流式开关由环境变量 DBM_STREAMING 决定，本页说明当前状态与切换方法。",

@@ -104,7 +104,7 @@ public partial class WorkTab : Grid
     private readonly string _child;
     private readonly WorkMode _mode;
 
-    private readonly ComboBox _dbBox = new() { MinWidth = 160, PlaceholderText = "选择库" };
+    private readonly ComboBox _dbBox = new() { MinWidth = 120, PlaceholderText = "选择库" };   // 拍板12-03：160→120，窄窗工具栏保「运行/停止/导出/更多」全入镜
     private readonly RichEditBox _editor = new()
     {
         TextWrapping = TextWrapping.NoWrap,
@@ -398,7 +398,9 @@ public partial class WorkTab : Grid
         bar.Children.Add(_stopBtn);
         if (mode == WorkMode.Query)
         {
-            // 原型202：工具栏高频四件套——运行/解释计划/格式化/仅选中（解释计划与格式化接右键菜单同源操作，不另造实现）
+            // 拍板（12-03 老板令「落码收窄，窄窗不裁」）：解释计划/格式化/仅选中收进「更多」——
+            // 原型四件套按设计幅面排布，标准窄窗（详情栏展开约 450px 可视区）放不下即右缘裁切（一票重扣）；
+            // 三钮与右键菜单同源操作不另造实现，AutomationId 不变，走查与用户入口仅层级变化
             var explainBtn = new Button { Content = "⏱ 解释计划", BorderThickness = new Thickness(1), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(10, 4, 10, 4) };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(explainBtn, "work-explain");
             explainBtn.Click += (_, _) => _ = ExplainCurrent();
@@ -414,9 +416,9 @@ public partial class WorkTab : Grid
                 if (sel.Length == 0) { _messageBox.Text = "仅选中已开：先在编辑器里选中要执行的语句，再点「▶ 执行」。"; selOnlyBtn.IsChecked = false; return; }
                 _ = RunOrRefresh(sel);
             };
-            bar.Children.Add(explainBtn);
-            bar.Children.Add(formatBtn);
-            bar.Children.Add(selOnlyBtn);
+            MoreLow(explainBtn);
+            MoreLow(formatBtn);
+            MoreLow(selOnlyBtn);
         }
         // D⑤：导出收成一个菜单——CSV / INSERT 并入「导出 ▾」（原三个并列按钮）
         // B⑥：低频项收进「更多 ▾」——Flyout 内保留原按钮（名称/AutomationId 不变，走查先点「更多」再点目标）

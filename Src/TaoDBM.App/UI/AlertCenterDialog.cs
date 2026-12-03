@@ -203,7 +203,7 @@ public static class AlertCenterDialog
 
         RefreshRules();
         RefreshHistory();
-        var panel = new StackPanel { Spacing = 10, MinWidth = 620 };
+        var panel = new StackPanel { Spacing = 10 };
         panel.Children.Add(new TextBlock { Text = "规则（模板化创建 · 触发后按冷却窗合并防轰炸）", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
         panel.Children.Add(rulesPanel);
         var tmplRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };

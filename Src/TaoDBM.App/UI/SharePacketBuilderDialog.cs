@@ -110,7 +110,7 @@ public static class SharePacketBuilderDialog
         var row1 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         row1.Children.Add(buildBtn); row1.Children.Add(verifyBtn); row1.Children.Add(chunkBox); row1.Children.Add(saveBtn); row1.Children.Add(genBtn);
 
-        var panel = new StackPanel { Spacing = 12, MinWidth = 680 };
+        var panel = new StackPanel { Spacing = 12 };
         // 407 原型：面板标题行
         panel.Children.Add(new TextBlock { Text = "分享包构建", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = AntTokens.FontBody });
         panel.Children.Add(new TextBlock
