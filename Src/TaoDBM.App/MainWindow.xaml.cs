@@ -82,8 +82,14 @@ public partial class MainWindow : Window
         // 绝不因资源缺失整段静默跳过导致托盘整个没有。
         try { StartTray(trayIcoPath); }
         catch (Exception ex) { Core.AppLog.Write($"托盘: 创建异常 {ex.Message}"); }
-        // 标题栏保持系统默认（Standard）；在此显式设置会触发 WindowsAppSDK 0x8007139F 崩溃，勿再加回。
+        // 顶栏并层（2026-12-03 老板令）：双层标题栏并为一层——系统标题栏隐去（含左上角小图标，只留顶栏大图标），
+        // 内容上移顶到窗沿；三颗门钮（最小化/最大化/关闭）由系统渲染但全量钉成顶栏同风格（透明底＋主题字色＋悬停同族），
+        // 视觉上并入顶栏右侧原位。WinUI3 门钮为系统非客户区、无法真正移除重画，钉色并层是官方唯一稳妥路径。
+        ExtendsContentIntoTitleBar = true;
         AppWindow.Closing += OnAppWinClosing;
+        // 拖拽区钉到顶栏卡片（卡面空白处可拖、卡内按钮照常点）。0x8007139F 教训＝构造期直设非客户区状态，
+        // 改到内容加载完成后再钉（Safe.Run 兜底：失败仅丢拖拽区，不崩启动，落账可查）。
+        Content.Loaded += (_, _) => Safe.Run(() => SetTitleBar(HeadBorder), "顶栏拖拽区");
 
         // P4：通知点击路由——NotificationInvoked 在后台线程派发，这里切回 UI 线程再跳入口
         UI.ToastCenter.RouteRequested += OnToastRoute;
@@ -487,18 +493,27 @@ public partial class MainWindow : Window
 
     private void OnThemeInk(object sender, RoutedEventArgs e) => SwitchTheme("ink");
 
-    /// <summary>非客户区随象而染：系统标题栏与三颗门钮钉成当前主题色（TaoZip v60 教训）。</summary>
+    /// <summary>非客户区随象而染：顶栏并层后系统标题栏只剩三颗门钮，全量钉成顶栏同风格——
+    /// 常态/失焦底全透明（让顶栏釉面透出）、字色随 AntText、悬停与按压随 AntBorder（TaoZip v60 教训）。</summary>
     private void PinTitleBar(IReadOnlyDictionary<string, string> pal)
     {
         Safe.Run(() =>
         {
             var bar = AppWindow.TitleBar;
-            bar.BackgroundColor = UI.Ant.Brush(pal["AntHeadBg"]).Color;
-            bar.ForegroundColor = UI.Ant.Brush(pal["AntText"]).Color;
-            bar.ButtonBackgroundColor = UI.Ant.Brush(pal["AntHeadBg"]).Color;
-            bar.ButtonForegroundColor = UI.Ant.Brush(pal["AntText"]).Color;
-            bar.ButtonHoverBackgroundColor = UI.Ant.Brush(pal["AntBorder"]).Color;
-            bar.ButtonHoverForegroundColor = UI.Ant.Brush(pal["AntText"]).Color;
+            var text = UI.Ant.Brush(pal["AntText"]).Color;
+            var hover = UI.Ant.Brush(pal["AntBorder"]).Color;
+            bar.BackgroundColor = Microsoft.UI.Colors.Transparent;
+            bar.ForegroundColor = text;
+            bar.InactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+            bar.InactiveForegroundColor = text;
+            bar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+            bar.ButtonForegroundColor = text;
+            bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+            bar.ButtonInactiveForegroundColor = text;
+            bar.ButtonHoverBackgroundColor = hover;
+            bar.ButtonHoverForegroundColor = text;
+            bar.ButtonPressedBackgroundColor = hover;
+            bar.ButtonPressedForegroundColor = text;
         }, "标题栏配色");
     }
 
