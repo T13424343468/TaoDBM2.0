@@ -3261,7 +3261,7 @@ Layer("系统");
     var mwXaml = File.ReadAllText(Path.Combine(root, "Src", "TaoDBM.App", "MainWindow.xaml"));
     Check("主题菜单独立成钮且在关于左侧（全系勾选样式）",
         mwXaml.Contains("BtnTheme") && mwXaml.IndexOf("BtnTheme") < mwXaml.IndexOf("BtnAbout")
-        && System.Text.RegularExpressions.Regex.Matches(mwXaml, "ToggleMenuFlyoutItem").Count == 3
+        && System.Text.RegularExpressions.Regex.Matches(mwXaml, "<ToggleMenuFlyoutItem x:Name=\"Theme").Count == 3
         && !mwXaml.Contains("主题："));
     var mwCs2 = File.ReadAllText(Path.Combine(root, "Src", "TaoDBM.App", "MainWindow.xaml.cs"));
     Check("主题对勾随象刷新（切象同步勾选+启动初始化）",
