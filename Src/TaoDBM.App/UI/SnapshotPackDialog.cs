@@ -70,9 +70,9 @@ public static class SnapshotPackDialog
             await Task.CompletedTask;
         };
 
-        var row1 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row1 = new FlowPanel { Spacing = 8 };
         row1.Children.Add(titleBox); row1.Children.Add(tableBox); row1.Children.Add(limitBox);
-        var row2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row2 = new FlowPanel { Spacing = 8 };
         row2.Children.Add(packBtn); row2.Children.Add(saveBtn);
 
         var panel = new StackPanel { Spacing = 12 };

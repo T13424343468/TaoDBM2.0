@@ -83,7 +83,7 @@ public static class ReconcileDialog
             }
         };
 
-        var row1 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row1 = new FlowPanel { Spacing = 8 };
         row1.Children.Add(srcDbBox);
         row1.Children.Add(srcTableBox);
         row1.Children.Add(new TextBlock { Text = "⇄", VerticalAlignment = VerticalAlignment.Center, Foreground = Ant.TextSub });

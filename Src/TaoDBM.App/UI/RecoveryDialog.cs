@@ -59,13 +59,13 @@ public static class RecoveryDialog
         captureBtn.Click += async (_, _) => await CaptureAsync(prov, CurrentDb(info), tableBox.Text, pkBox.Text, limitBox.Text, pathBox, output, status);
         restoreBtn.Click += async (_, _) => await RestoreAsync(owner, prov, pathBox.Text, output, status);
 
-        var row1 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row1 = new FlowPanel { Spacing = 8 };
         row1.Children.Add(tableBox);
         row1.Children.Add(pkBox);
         row1.Children.Add(limitBox);
         row1.Children.Add(captureBtn);
 
-        var row2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row2 = new FlowPanel { Spacing = 8 };
         row2.Children.Add(pathBox);
         row2.Children.Add(restoreBtn);
 

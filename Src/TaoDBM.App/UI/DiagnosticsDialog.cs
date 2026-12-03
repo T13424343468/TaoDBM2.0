@@ -35,10 +35,10 @@ public static class DiagnosticsDialog
         runBtn.Click += async (_, _) => await RunDiagAsync(owner, info, prov, report, status);
         planBtn.Click += async (_, _) => await RunPlanAsync(prov, CurrentDb(info), sqlBox.Text, planReport, status);
 
-        var topBar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var topBar = new FlowPanel { Spacing = 8 };
         topBar.Children.Add(runBtn);
 
-        var sqlRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var sqlRow = new FlowPanel { Spacing = 8 };
         sqlRow.Children.Add(sqlBox);
         sqlRow.Children.Add(planBtn);
 

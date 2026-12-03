@@ -50,7 +50,10 @@ public static class StreamingSwitchDialog
     /// 视觉对齐批（2026-11-29）：留白放宽至 16×12，标题前加齿轮图标（Segoe Fluent Icons 系统字体，零第三方包）。</summary>
     private static Border MasterCard(bool enabled)
     {
-        var body = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+        // 云541复拍回炉同族：横向 StackPanel 里 Wrap 文本量到无限宽不换行——改 Grid 星宽列让说明在剩余宽度内换行
+        var body = new Grid { ColumnSpacing = 12 };
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var txt = new StackPanel { Spacing = 2 };
         txt.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = {
             new FontIcon { Glyph = "\uE713", FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = AntTokens.FontBody, Foreground = Ant.Primary },
@@ -61,15 +64,18 @@ public static class StreamingSwitchDialog
             Text = "超过阈值的结果集不再一次性载入内存，改为逐批拉取、边读边渲染",
             FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap,
         });
-        body.Children.Add(txt);
-        body.Children.Add(new TextBlock
+        var badge = new TextBlock
         {
             Text = enabled ? "已开启" : "已关闭",
             FontSize = AntTokens.FontCaption,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             Foreground = enabled ? Ant.Success : Ant.TextSub,
             VerticalAlignment = VerticalAlignment.Center,
-        });
+        };
+        Grid.SetColumn(txt, 0);
+        Grid.SetColumn(badge, 1);
+        body.Children.Add(txt);
+        body.Children.Add(badge);
         return new Border
         {
             Padding = new Thickness(16, 12, 16, 12),
@@ -85,7 +91,8 @@ public static class StreamingSwitchDialog
     /// 视觉对齐批（2026-11-29）：补釉面卡底（AntCard 资源，换肤时为纵向釉面渐变）、列头加分栏图标、留白对齐原型（列头 8×12、列表 10×12）。</summary>
     private static StackPanel CompareRow()
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+        // 云541复拍回炉：横向 StackPanel 不换行，窄窗右列必溢出裁切——换 FlowPanel 放不下整列折行
+        var row = new FlowPanel { Spacing = 12 };
         row.Children.Add(CompareCol("关闭流式（一次性载入）", false, new[]
         {
             ("✕", "千万行结果集内存峰值 6.8 GB，易触发 OOM", false),
@@ -142,14 +149,24 @@ public static class StreamingSwitchDialog
     /// <summary>发现311原型：提示条——PrimaryBg 底色、主色描边。视觉对齐批（2026-11-29）：加信息图标、留白放宽至 12×10。</summary>
     private static Border NoteBar()
     {
-        var body = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        body.Children.Add(new FontIcon { Glyph = "\uE7BA", FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = AntTokens.FontMinor, Foreground = Ant.Primary });
-        body.Children.Add(new TextBlock { Text = "提示", FontSize = AntTokens.FontMinor, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ant.Primary, VerticalAlignment = VerticalAlignment.Center });
-        body.Children.Add(new TextBlock
+        // 云541复拍回炉：横向 StackPanel 里 Wrap 文本量到无限宽不换行，窄窗尾部必裁——改 Grid 星宽列让文本在剩余宽度内换行
+        var body = new Grid { ColumnSpacing = 8 };
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var icon = new FontIcon { Glyph = "\uE7BA", FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = AntTokens.FontMinor, Foreground = Ant.Primary };
+        var cap = new TextBlock { Text = "提示", FontSize = AntTokens.FontMinor, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ant.Primary, VerticalAlignment = VerticalAlignment.Center };
+        var note = new TextBlock
         {
             Text = "阈值改动即时生效，不影响正在执行的查询；导出任务始终走流式，不受此开关影响。",
             FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap,
-        });
+        };
+        Grid.SetColumn(icon, 0);
+        Grid.SetColumn(cap, 1);
+        Grid.SetColumn(note, 2);
+        body.Children.Add(icon);
+        body.Children.Add(cap);
+        body.Children.Add(note);
         return new Border
         {
             Padding = new Thickness(12, 10, 12, 10),

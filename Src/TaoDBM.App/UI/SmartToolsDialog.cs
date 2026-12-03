@@ -32,7 +32,8 @@ public static class SmartToolsDialog
         // ── 容量预估 ──
         var sampleBox = new TextBox
         {
-            PlaceholderText = "容量采样（每行一条：日期 时间 已用字节），如 2026-11-01 08:00 1073741824",
+            // 云541复拍回炉：占位文字超框宽被裁尾（一字段截断属一票重扣）——收短到窄窗内完整可见，示例格式并入说明
+            PlaceholderText = "容量采样（每行一条：日期 时间 已用字节）",
             AcceptsReturn = true,
             Height = 72,
         };

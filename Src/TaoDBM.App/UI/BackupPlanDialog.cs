@@ -14,9 +14,19 @@ public static class BackupPlanDialog
     public static FrameworkElement BuildPanel(MainWindow owner, NodeInfo info)
     {
         var status = new TextBlock { FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap };
-        var fullBox = new TextBox { PlaceholderText = "全量间隔（小时）", Text = "168", MinWidth = 110 };
-        var incrBox = new TextBox { PlaceholderText = "增量间隔（小时）", Text = "24", MinWidth = 110 };
-        var retainBox = new TextBox { PlaceholderText = "保留全量份数", Text = "3", MinWidth = 110 };
+        // U088a：数字框只有 PlaceholderText，填值后标签消失——每框上方补常驻小字字段标签
+        FrameworkElement Labeled(string text, FrameworkElement box) => new StackPanel
+        {
+            Spacing = 2,
+            Children =
+            {
+                new TextBlock { Text = text, FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub },
+                box,
+            }
+        };
+        var fullBox = new TextBox { PlaceholderText = "如 168", Text = "168", MinWidth = 110 };
+        var incrBox = new TextBox { PlaceholderText = "如 24", Text = "24", MinWidth = 110 };
+        var retainBox = new TextBox { PlaceholderText = "如 3", Text = "3", MinWidth = 110 };
         var anchorBox = new TextBox { PlaceholderText = "起点 yyyy-MM-dd HH:mm，留空为现在", MinWidth = 220 };
         var output = new TextBox
         {
@@ -124,11 +134,11 @@ public static class BackupPlanDialog
             }
         }
 
-        var row1 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        row1.Children.Add(fullBox);
-        row1.Children.Add(incrBox);
-        row1.Children.Add(retainBox);
-        var row2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row1 = new FlowPanel { Spacing = 8 };
+        row1.Children.Add(Labeled("全量间隔（小时）", fullBox));
+        row1.Children.Add(Labeled("增量间隔（小时）", incrBox));
+        row1.Children.Add(Labeled("保留全量份数", retainBox));
+        var row2 = new FlowPanel { Spacing = 8 };
         row2.Children.Add(anchorBox);
         row2.Children.Add(runBtn);
 

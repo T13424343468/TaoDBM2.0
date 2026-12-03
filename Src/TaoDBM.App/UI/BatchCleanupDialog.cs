@@ -103,9 +103,9 @@ public static class BatchCleanupDialog
             while (nextBatch < plan.BatchSqls.Count) await ExecOneAsync();
         };
 
-        var row1 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row1 = new FlowPanel { Spacing = 8 };
         row1.Children.Add(tableBox); row1.Children.Add(whereBox); row1.Children.Add(pkBox); row1.Children.Add(batchBox);
-        var row2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row2 = new FlowPanel { Spacing = 8 };
         row2.Children.Add(planBtn); row2.Children.Add(execBtn); row2.Children.Add(runAllBtn);
 
         var panel = new StackPanel { Spacing = 12 };

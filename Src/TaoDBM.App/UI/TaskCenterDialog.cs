@@ -237,15 +237,15 @@ public static class TaskCenterDialog
             await Task.CompletedTask;
         };
 
-        var row1 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row1 = new FlowPanel { Spacing = 8 };
         row1.Children.Add(titleBox); row1.Children.Add(sqlBox);
-        var row2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row2 = new FlowPanel { Spacing = 8 };
         row2.Children.Add(submitBtn); row2.Children.Add(refreshBtn);
         row2.Children.Add(pauseBtn); row2.Children.Add(resumeBtn); row2.Children.Add(exportBtn);
         row2.Children.Add(schedBtn);
         schedBtn.Click += async (_, _) => { await ShowScheduled(owner, prov, db, status); };
         // 发现142：组合行——勾选任务行后组合执行/保存/加载
-        var comboRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var comboRow = new FlowPanel { Spacing = 8 };
         comboRow.Children.Add(comboNameBox);
         comboRow.Children.Add(comboRunBtn); comboRow.Children.Add(comboSaveBtn); comboRow.Children.Add(comboLoadBtn);
         comboRunBtn.Click += (_, _) =>
@@ -430,9 +430,9 @@ public static class TaskCenterDialog
         };
         refreshBtn.Click += (_, _) => RefreshSched(list, prov, status);
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row = new FlowPanel { Spacing = 8 };
         row.Children.Add(nameBox); row.Children.Add(sqlBox); row.Children.Add(ivBox); row.Children.Add(kindBox);
-        var row2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row2 = new FlowPanel { Spacing = 8 };
         row2.Children.Add(addBtn); row2.Children.Add(runDueBtn); row2.Children.Add(refreshBtn);
 
         var panel = new StackPanel { Spacing = 12 };

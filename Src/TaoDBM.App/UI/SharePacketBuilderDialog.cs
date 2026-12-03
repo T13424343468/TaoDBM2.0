@@ -107,7 +107,7 @@ public static class SharePacketBuilderDialog
             await Task.CompletedTask;
         };
 
-        var row1 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var row1 = new FlowPanel { Spacing = 8 };
         row1.Children.Add(buildBtn); row1.Children.Add(verifyBtn); row1.Children.Add(chunkBox); row1.Children.Add(saveBtn); row1.Children.Add(genBtn);
 
         var panel = new StackPanel { Spacing = 12 };

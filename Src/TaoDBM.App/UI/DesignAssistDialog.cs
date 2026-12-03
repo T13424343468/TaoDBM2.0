@@ -54,17 +54,17 @@ public static class DesignAssistDialog
         lineageBuildBtn.Click += (_, _) => RunLineageBuild(lineageBox.Text, report, status);
         lineageImpactBtn.Click += (_, _) => RunLineageImpact(lineageBox.Text, lineageTargetBox.Text, report, status);
 
-        var chartRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var chartRow = new FlowPanel { Spacing = 8 };
         chartRow.Children.Add(chartColBox);
         chartRow.Children.Add(chartBtn);
 
-        var formRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var formRow = new FlowPanel { Spacing = 8 };
         formRow.Children.Add(formTableBox);
         formRow.Children.Add(formBtn);
         formRow.Children.Add(formValidateBtn);
         formRow.Children.Add(formSubmitBtn);
 
-        var lineageRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var lineageRow = new FlowPanel { Spacing = 8 };
         lineageRow.Children.Add(lineageTargetBox);
         lineageRow.Children.Add(lineageBuildBtn);
         lineageRow.Children.Add(lineageImpactBtn);

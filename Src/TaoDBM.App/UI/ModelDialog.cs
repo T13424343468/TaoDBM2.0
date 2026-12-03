@@ -105,7 +105,7 @@ public static class ModelDialog
         var menuBtn = new Button { Content = "操作 ▾", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
         menuBtn.Flyout = barFlyout;
 
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 0, 0, 8) };
+        var bar = new FlowPanel { Spacing = 8, Margin = new Thickness(0, 0, 0, 8) };
         bar.Children.Add(layerBox);
         bar.Children.Add(_dbBox);
         bar.Children.Add(genBtn);
