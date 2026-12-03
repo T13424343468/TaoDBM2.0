@@ -649,6 +649,7 @@ public partial class MainWindow : Window
         void Item(string text, RoutedEventHandler h, bool danger = false, string? group = null)
         {
             var mi = new MenuFlyoutItem { Text = text };
+            ButtonIcons.Apply(mi);   // 全站图标批：按文案挂左置图标
             if (danger) mi.Foreground = Ant.Error;   // 跟主题走的警示红，不写死颜色
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(mi, group is null ? $"Menu_{text}" : $"Menu_{group}_{text}");
             mi.Click += h;
@@ -663,6 +664,7 @@ public partial class MainWindow : Window
         {
             if (_curSub is null) return;
             var mi = new MenuFlyoutItem { Text = t };
+            ButtonIcons.Apply(mi);   // 全站图标批：按文案挂左置图标
             mi.Click += h;
             _curSub.Items.Add(mi);
         }
@@ -1526,6 +1528,7 @@ public partial class MainWindow : Window
         void Item(string text, RoutedEventHandler h, bool danger = false)
         {
             var mi = new MenuFlyoutItem { Text = text };
+            ButtonIcons.Apply(mi);   // 全站图标批：按文案挂左置图标
             if (danger) mi.Foreground = Ant.Error;   // 跟主题走的警示红，不写死颜色
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(mi, $"Menu_Tab_{text}");
             mi.Click += h;

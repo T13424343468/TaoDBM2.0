@@ -1227,6 +1227,7 @@ public partial class WorkTab : Grid
             if (browse && scopeChoices.Count > 0)
             {
                 var scopeSub = new MenuFlyoutSubItem { Text = label };
+                ButtonIcons.Apply(scopeSub);   // 全站图标批：按文案挂左置图标
                 Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(scopeSub, id);
                 foreach (var (sl, sc) in scopeChoices)
                 {
@@ -1240,6 +1241,7 @@ public partial class WorkTab : Grid
             else if (multi)
             {
                 var setSub = new MenuFlyoutSubItem { Text = label };
+                ButtonIcons.Apply(setSub);   // 全站图标批：按文案挂左置图标
                 Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(setSub, id);
                 for (int i = 0; i < _last.Count; i++)
                 {
@@ -1258,6 +1260,7 @@ public partial class WorkTab : Grid
             else
             {
                 var it = new MenuFlyoutItem { Text = label };
+                ButtonIcons.Apply(it);   // 全站图标批：按文案挂左置图标
                 Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(it, id);
                 it.Click += (_, _) => _ = ExportAsync(kind);
                 exportMenu.Items.Add(it);
@@ -1271,6 +1274,7 @@ public partial class WorkTab : Grid
         AddFormat("导出 JSON（.json）", "ExportJson", ExportKind.Json);   // 发现154：接线补齐，菜单可达
         // 发现151：导出配置管理入口——增删配置/设默认格式/自动记忆开关
         var exportCfgItem = new MenuFlyoutItem { Text = "导出配置…" };
+        ButtonIcons.Apply(exportCfgItem);   // 全站图标批：按文案挂左置图标
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(exportCfgItem, "ExportProfiles");
         exportCfgItem.Click += (_, _) => _ = ShowExportProfilesDialogAsync();
         exportMenu.Items.Add(new MenuFlyoutSeparator());

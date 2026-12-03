@@ -30,20 +30,21 @@ public static class ResultGridMenu
         if (rowIdx is int ri)
         {
             // 原型205：复制分组（含 JSON/CSV/SQL/Markdown 一级直达）——分组间加分隔线
-            menu.Items.Add(MenuItem("📋 复制", () => CopyCell(r, ri, colIdx)));
+            // 全站图标批（2026-12-03 老板令）：命中动词家族的符号前缀（📋/▦/🗄/✎/▤/🗑）摘除，统一换左置图标；「{ }」「∅」为格式/语义标记保留
+            menu.Items.Add(MenuItem("复制", () => CopyCell(r, ri, colIdx)));
             menu.Items.Add(MenuItem("{ } 复制为 JSON", () => CopyAsJson(r, ri, colIdx)));
-            menu.Items.Add(MenuItem("▦ 复制为 CSV", () => CopyRows(r, new[] { ri })));
-            menu.Items.Add(MenuItem("🗄 复制为 SQL INSERT", () => CopyAsInsert(r, new[] { ri })));
+            menu.Items.Add(MenuItem("复制为 CSV", () => CopyRows(r, new[] { ri })));
+            menu.Items.Add(MenuItem("复制为 SQL INSERT", () => CopyAsInsert(r, new[] { ri })));
             menu.Items.Add(new MenuFlyoutSeparator());
             // 原型205：单元格分组——置 NULL / 就地编辑 / 按此值筛选
             // 修红 2026-12-01：「✎ 就地编辑」改接 onCellEdit（与双击同口径，TextBox 原地改）；
-            // 整行弹窗保留为「▤ 编辑该行（弹窗）」（大字段/二进制列的编辑入口）
+            // 整行弹窗保留为「编辑该行（弹窗）」（大字段/二进制列的编辑入口）
             menu.Items.Add(MenuItem("∅ 置为 NULL", () => SetCellNull(r, ri, colIdx, onSetCellNull)));
-            if (onCellEdit != null) menu.Items.Add(MenuItem("✎ 就地编辑", () => onCellEdit(ri, colIdx, (Border)host)));
+            if (onCellEdit != null) menu.Items.Add(MenuItem("就地编辑", () => onCellEdit(ri, colIdx, (Border)host)));
             menu.Items.Add(new MenuFlyoutSeparator());
             // 原型205：行分组
-            if (onEditRow != null) menu.Items.Add(MenuItem("▤ 编辑该行（弹窗）", () => onEditRow(ri)));
-            menu.Items.Add(MenuItem("🗑 删除该行", () => onDeleteRow?.Invoke(ri)));
+            if (onEditRow != null) menu.Items.Add(MenuItem("编辑该行（弹窗）", () => onEditRow(ri)));
+            menu.Items.Add(MenuItem("删除该行", () => onDeleteRow?.Invoke(ri)));
             if (onEditRow != null || onDeleteRow != null)
                 menu.Items.Add(new MenuFlyoutSeparator());
         }
@@ -51,7 +52,9 @@ public static class ResultGridMenu
         if (!string.IsNullOrWhiteSpace(sourceSql))
         {
             // 页签化对账批：钉住到看板的定时刷新轻选择改右键菜单内联子菜单，不再弹窗打断
+            // 全站图标批：钉=图钉 E718、定时刷新间隔=时钟 E823
             var pinSub = new MenuFlyoutSubItem { Text = "钉住到看板" };
+            ButtonIcons.Apply(pinSub);
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(pinSub, "Menu_钉住到看板");
             foreach (var (label, interval) in new[]
             {
@@ -59,6 +62,8 @@ public static class ResultGridMenu
             })
             {
                 var it = new MenuFlyoutItem { Text = label };
+                ButtonIcons.Apply(it);
+                it.Icon ??= ButtonIcons.Make("\uE823");   // 「每 X」无动词命中，统一挂时钟
                 Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(it, $"Menu_钉住到看板_{label}");
                 it.Click += (_, _) => PinToKanban(r, colIdx, sourceSql, engine, interval);
                 pinSub.Items.Add(it);
@@ -134,6 +139,7 @@ public static class ResultGridMenu
     static MenuFlyoutItem MenuItem(string text, Action onClick)
     {
         var item = new MenuFlyoutItem { Text = text };
+        ButtonIcons.Apply(item);   // 全站图标批：按文案挂左置图标，未命中保持纯文字
         item.Click += (_, _) => { try { onClick(); } catch (Exception ex) { AppLog.Write($"[右键分析] error={ex.Message}"); } };
         return item;
     }

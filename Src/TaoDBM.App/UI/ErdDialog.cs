@@ -95,6 +95,7 @@ public static class ErdDialog
         MenuFlyoutItem SubItem(string text, string id, Action onClick)
         {
             var it = new MenuFlyoutItem { Text = text };
+            ButtonIcons.Apply(it);   // 全站图标批：按文案挂左置图标
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(it, id);
             it.Click += (_, _) => onClick();
             return it;

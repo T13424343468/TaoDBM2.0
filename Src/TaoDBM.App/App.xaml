@@ -2,7 +2,8 @@
 <Application
     x:Class="TaoDBM.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:TaoDBM.UI">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -13,6 +14,15 @@
             <!-- D①：弹窗宽度上限统一 900（原 548 大弹窗裁切） -->
             <x:Double x:Key="ContentDialogMaxWidth">900</x:Double>
             <FontFamily x:Key="AntMono">Consolas, Cascadia Mono, Courier New</FontFamily>
+            <!-- 全站图标批（2026-12-03 老板令）：按钮隐式样式——字符串内容经 IconTextView 渲染（命中动词家族则图标在左），
+                 一处覆盖全站 150+ 处字符串按钮；必须 BasedOn DefaultButtonStyle，否则顶掉 WinUI 默认样式致按钮无 Template 不渲染 -->
+            <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="ContentTemplate">
+                    <DataTemplate>
+                        <ui:IconTextView/>
+                    </DataTemplate>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

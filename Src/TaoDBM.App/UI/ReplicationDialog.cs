@@ -54,14 +54,17 @@ public static class ReplicationDialog
         {
             var menu = new MenuFlyout();
             var probe = new MenuFlyoutItem { Text = "探活（刷新）" };
+            ButtonIcons.Apply(probe);   // 全站图标批：按文案挂左置图标
             probe.Click += async (_, _) => await RefreshAsync();
             menu.Items.Add(probe);
             if (profile.Engine == DbEngine.MySQL)
             {
                 var deploy = new MenuFlyoutItem { Text = "建复制账号 / 配置从库（向导）" };
+                ButtonIcons.Apply(deploy);   // 全站图标批：按文案挂左置图标
                 deploy.Click += (_, _) => owner.OpenPanelTab($"复制向导 · {info.Name}", () => DeploymentWizardDialog.BuildPanel(owner, info));
                 menu.Items.Add(deploy);
                 var seed = new MenuFlyoutItem { Text = "备份播种" };
+                ButtonIcons.Apply(seed);   // 全站图标批：按文案挂左置图标
                 seed.Click += (_, _) => owner.OpenPanelTab($"备份 / 恢复 · {info.Name}", () => BackupDialog.BuildPanel(owner, info));   // 页签化改造：播种走备份面板页签
                 menu.Items.Add(seed);
             }

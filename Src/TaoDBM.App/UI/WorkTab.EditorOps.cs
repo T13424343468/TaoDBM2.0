@@ -80,6 +80,7 @@ public partial class WorkTab
     private static void AddMenuItem(MenuFlyout menu, string label, string automationId, Action action)
     {
         var item = new MenuFlyoutItem { Text = label };
+        ButtonIcons.Apply(item);   // 全站图标批：按文案挂左置图标
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(item, automationId);
         item.Click += (_, _) => action();
         menu.Items.Add(item);

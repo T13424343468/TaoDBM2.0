@@ -146,12 +146,13 @@ public class TableDesignerTab : Grid
             Foreground = Ant.TextSub,
         });
         // 评分打回201补落：原型工具栏项——添加字段/索引/外键、撤销/重做、生成 DDL、对比线上结构
-        bar.Children.Add(ToolBtn("＋ 添加字段", "designer-add-col", () => { PushUndo(); AddColRow(null); }));
-        bar.Children.Add(ToolBtn("🔑 添加索引", "designer-add-idx", () => { PushUndo(); AddIdxRow(null); }));
-        bar.Children.Add(ToolBtn("🔗 添加外键", "designer-add-fk", () => { PushUndo(); AddFkRow(null); }));
-        bar.Children.Add(ToolBtn("↶ 撤销", "designer-undo", Undo));
-        bar.Children.Add(ToolBtn("↷ 重做", "designer-redo", Redo));
-        bar.Children.Add(ToolBtn("📋 生成 DDL", "designer-gen-ddl", GenDdlToClipboard));
+        // 全站图标批（2026-12-03 老板令）：命中动词家族的符号前缀摘除换左置图标；「⇄ 对比线上结构」无命中保留原符号
+        bar.Children.Add(ToolBtn("添加字段", "designer-add-col", () => { PushUndo(); AddColRow(null); }));
+        bar.Children.Add(ToolBtn("添加索引", "designer-add-idx", () => { PushUndo(); AddIdxRow(null); }));
+        bar.Children.Add(ToolBtn("添加外键", "designer-add-fk", () => { PushUndo(); AddFkRow(null); }));
+        bar.Children.Add(ToolBtn("撤销", "designer-undo", Undo));
+        bar.Children.Add(ToolBtn("重做", "designer-redo", Redo));
+        bar.Children.Add(ToolBtn("生成 DDL", "designer-gen-ddl", GenDdlToClipboard));
         bar.Children.Add(ToolBtn("⇄ 对比线上结构", "designer-diff-live", DiffLive));
         bar.Children.Add(_runBtn);
         Children.Add(bar);

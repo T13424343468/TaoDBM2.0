@@ -7,34 +7,60 @@
 
     <Grid Background="{ThemeResource AntBg}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="48"/>
+            <!-- 顶栏并层对齐（2026-12-03 老板令）：行高 48→40，门钮（系统约 32px 高）中轴与按钮组中轴对齐 -->
+            <RowDefinition Height="40"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- 顶栏（还原度对齐批·顶栏站）：釉面渐变浮卡对齐原型 topbar——glaze 渐变底＋釉缘描边＋圆角，文字随 AntText -->
         <Border x:Name="HeadBorder" Grid.Row="0" Background="{ThemeResource AntHeadGlaze}"
-                CornerRadius="14" BorderThickness="1" BorderBrush="{ThemeResource AntGlazeEdge}" Margin="8,4,8,0">
+                CornerRadius="14" BorderThickness="1" BorderBrush="{ThemeResource AntGlazeEdge}" Margin="8,0,8,0">
             <Grid>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0" Spacing="10">
+                <!-- 内层两排钉 32px 高、顶对齐：中轴 16 与系统门钮中轴对齐 -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Height="32" Margin="6,0,0,0" Spacing="10">
                     <Button x:Name="BtnLogo" Background="Transparent" BorderThickness="0" Padding="4" AutomationProperties.AutomationId="BtnLogo">
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                                <MenuFlyoutItem Text="刷新" Click="OnRefreshSel"/>
-                                <MenuFlyoutItem Text="新建查询" Click="OnNewQuerySel"/>
-                                <MenuFlyoutItem Text="查看数据" Click="OnBrowseSel"/>
-                                <MenuFlyoutItem Text="设计表" Click="OnDesignSel"/>
+                                <MenuFlyoutItem Text="刷新" Click="OnRefreshSel">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE72C;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="新建查询" Click="OnNewQuerySel">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE710;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="查看数据" Click="OnBrowseSel">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE7B3;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="设计表" Click="OnDesignSel">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE7C3;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
                                 <MenuFlyoutSeparator/>
-                                <MenuFlyoutItem Text="备份 / 还原" Click="OnBackupSel"/>
-                                <MenuFlyoutItem Text="传输" Click="OnSyncSel"/>
-                                <MenuFlyoutItem Text="ER 图" Click="OnErdSel"/>
+                                <MenuFlyoutItem Text="备份 / 还原" Click="OnBackupSel">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE896;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="传输" Click="OnSyncSel">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE8CB;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="ER 图" Click="OnErdSel">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE8A9;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
                                 <MenuFlyoutSeparator/>
-                                <MenuFlyoutItem Text="编辑连接" Click="OnEditConn"/>
-                                <MenuFlyoutItem Text="删除连接" Click="OnDelConn"/>
+                                <MenuFlyoutItem Text="编辑连接" Click="OnEditConn">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE70F;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="删除连接" Click="OnDelConn">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE74D;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
                                 <MenuFlyoutSeparator/>
-                                <MenuFlyoutItem Text="专注模式（F11）" Click="OnToggleFocusMode" AutomationProperties.AutomationId="FocusMode"/>
-                                <MenuFlyoutItem Text="设置" Click="OnSettings"/>
-                                <MenuFlyoutItem Text="操作手册" Click="OnManual"/>
+                                <MenuFlyoutItem Text="专注模式（F11）" Click="OnToggleFocusMode" AutomationProperties.AutomationId="FocusMode">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE740;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="设置" Click="OnSettings">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE713;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="操作手册" Click="OnManual">
+                                    <MenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE8F1;"/></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
                                                             </MenuFlyout>
                         </Button.Flyout>
                         <Image x:Name="LogoImg" Width="26" Height="26"/>
@@ -45,17 +71,23 @@
                     <StackPanel x:Name="HeadNav" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0" Spacing="2"/>
                 </StackPanel>
                 <!-- 顶栏并层（2026-12-03 老板令）：系统标题栏隐去后，三颗门钮叠在窗角右上；右侧按钮组整体左移让位，门钮原位右上 -->
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,152,0" Spacing="8">
-                    <Button x:Name="BtnNewConn" Content="＋ 新建连接" Click="OnNewConn" AutomationProperties.AutomationId="BtnNewConn"
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Height="32" Margin="0,0,152,0" Spacing="8">
+                    <Button x:Name="BtnNewConn" Content="新建连接" Click="OnNewConn" AutomationProperties.AutomationId="BtnNewConn"
                             Background="{ThemeResource AntCard}" Foreground="{ThemeResource AntPrimary}" BorderThickness="0"
                             CornerRadius="4" Padding="12,5"/>
                     <Button x:Name="BtnTheme" Content="主题" ClickMode="Press" AutomationProperties.AutomationId="BtnTheme"
                             Background="Transparent" Foreground="{ThemeResource AntText}" BorderBrush="{ThemeResource AntGlazeEdge}" CornerRadius="4" Padding="10,5">
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                <ToggleMenuFlyoutItem x:Name="ThemeInk" Text="水墨" Click="OnThemeInk"/>
-                                <ToggleMenuFlyoutItem x:Name="ThemeSky" Text="天青" Click="OnThemeGray"/>
-                                <ToggleMenuFlyoutItem x:Name="ThemeNight" Text="墨夜" Click="OnThemeNight"/>
+                                <ToggleMenuFlyoutItem x:Name="ThemeInk" Text="水墨" Click="OnThemeInk">
+                                    <ToggleMenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE790;"/></ToggleMenuFlyoutItem.Icon>
+                                </ToggleMenuFlyoutItem>
+                                <ToggleMenuFlyoutItem x:Name="ThemeSky" Text="天青" Click="OnThemeGray">
+                                    <ToggleMenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE706;"/></ToggleMenuFlyoutItem.Icon>
+                                </ToggleMenuFlyoutItem>
+                                <ToggleMenuFlyoutItem x:Name="ThemeNight" Text="墨夜" Click="OnThemeNight">
+                                    <ToggleMenuFlyoutItem.Icon><FontIcon FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" Glyph="&#xE708;"/></ToggleMenuFlyoutItem.Icon>
+                                </ToggleMenuFlyoutItem>
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>

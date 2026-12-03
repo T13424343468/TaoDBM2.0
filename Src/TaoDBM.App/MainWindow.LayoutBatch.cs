@@ -25,6 +25,17 @@ public partial class MainWindow
         _navBars.Clear();
         foreach (var item in DomainNav.Items)
         {
+            // 全站图标批（2026-12-03 老板令）：域按钮图标在左——tables=表 E7C3、query=搜索 E721、backup=下载 E896、
+            // taskcenter=最近 E823、erd=ViewAll E8A9；未列出的 key 不加图标
+            var glyph = item.Key switch
+            {
+                "tables" => "\uE7C3",
+                "query" => "\uE721",
+                "backup" => "\uE896",
+                "taskcenter" => "\uE823",
+                "erd" => "\uE8A9",
+                _ => null,
+            };
             var bar = new Border
             {
                 Height = 14,
@@ -40,12 +51,20 @@ public partial class MainWindow
                 Foreground = Ant.Text,
                 VerticalAlignment = VerticalAlignment.Center,
             };
+            var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { bar, label } };
+            if (glyph is not null)
+            {
+                var icon = ButtonIcons.Make(glyph);
+                icon.FontSize = 12;
+                icon.Foreground = Ant.Text;
+                panel.Children.Insert(0, icon);
+            }
             var btn = new Button
             {
                 Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
                 BorderThickness = new Thickness(0),
                 Padding = new Thickness(8, 4, 8, 4),
-                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { bar, label } },
+                Content = panel,
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(btn, $"nav-{item.Key}");
             Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(btn, item.Tooltip);

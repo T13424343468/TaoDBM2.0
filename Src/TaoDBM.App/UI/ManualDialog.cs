@@ -64,7 +64,7 @@ public static class ManualDialog
         var posText = new TextBlock { FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, VerticalAlignment = VerticalAlignment.Center };
         var prevBtn = new Button { Padding = new Thickness(10, 4, 10, 4) };
         var nextBtn = new Button { Padding = new Thickness(10, 4, 10, 4) };
-        var printBtn = new Button { Content = "🖨 打印", Padding = new Thickness(10, 4, 10, 4) };
+        var printBtn = new Button { Content = "打印", Padding = new Thickness(10, 4, 10, 4) };   // 全站图标批：🖨 前缀摘除，图标走隐式模板
         var navHost = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
         navHost.Children.Add(prevBtn);
         navHost.Children.Add(nextBtn);
