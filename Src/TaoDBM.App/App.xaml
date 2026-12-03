@@ -18,9 +18,11 @@
                  一处覆盖全站 150+ 处字符串按钮；必须 BasedOn DefaultButtonStyle，否则顶掉 WinUI 默认样式致按钮无 Template 不渲染 -->
             <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="ContentTemplate">
-                    <DataTemplate>
-                        <ui:IconTextView/>
-                    </DataTemplate>
+                    <Setter.Value>
+                        <DataTemplate>
+                            <ui:IconTextView/>
+                        </DataTemplate>
+                    </Setter.Value>
                 </Setter>
             </Style>
         </ResourceDictionary>
