@@ -89,7 +89,7 @@ public static class StreamingSwitchDialog
 
     /// <summary>发现311原型：对比卡——两列并排，优劣项 ✓ 绿 / ✕ 红。
     /// 视觉对齐批（2026-11-29）：补釉面卡底（AntCard 资源，换肤时为纵向釉面渐变）、列头加分栏图标、留白对齐原型（列头 8×12、列表 10×12）。</summary>
-    private static StackPanel CompareRow()
+    private static FlowPanel CompareRow()
     {
         // 云541复拍回炉：横向 StackPanel 不换行，窄窗右列必溢出裁切——换 FlowPanel 放不下整列折行
         var row = new FlowPanel { Spacing = 12 };

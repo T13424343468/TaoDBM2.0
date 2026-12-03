@@ -56,7 +56,9 @@ public class FlowPanel : Panel
                 var w = child.DesiredSize.Width;
                 var h = child.DesiredSize.Height;
                 double cy = y, ch = h;
-                switch (child.VerticalAlignment)
+                // WinUI3 中 VerticalAlignment 定义在 FrameworkElement 而非 UIElement；缺省 Stretch 与 StackPanel 行为一致
+                var vAlign = (child as FrameworkElement)?.VerticalAlignment ?? VerticalAlignment.Stretch;
+                switch (vAlign)
                 {
                     case VerticalAlignment.Center: cy = y + (lineH - h) / 2; break;
                     case VerticalAlignment.Bottom: cy = y + lineH - h; break;
