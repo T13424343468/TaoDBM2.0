@@ -1419,7 +1419,7 @@ $trigPath = Join-Path $env:TEMP 'tao-stop-trigger.txt'
 $donePath = Join-Path $env:TEMP 'tao-stop-done.txt'
 function Save-StopRect($el, $path) {
   try {
-    $r = $el.Cached.BoundingRectangle
+    $r = $el.Current.BoundingRectangle
     if (-not $r.IsEmpty) { Set-Content -Path $path -Value ('{0} {1}' -f [int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) -Encoding Ascii }
   } catch { }
 }
@@ -1464,7 +1464,7 @@ while ($sw.Elapsed.TotalSeconds -lt 300) {
   if ($useName) { $cond = $condName }
   $t0 = Get-Date
   $all = $null
-  try { $all = $root.FindAllBuildable([System.Windows.Automation.TreeScope]::Descendants, $cond, $req) } catch { Dbg ("findall threw: " + $_.Exception.Message) }
+  try { $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond) } catch { Dbg ("findall threw: " + $_.Exception.Message) }
   $dur = [int]((Get-Date) - $t0).TotalMilliseconds
   $n = 0; if ($null -ne $all) { $n = $all.Count }
   if ($n -gt 0) {
@@ -1474,13 +1474,13 @@ while ($sw.Elapsed.TotalSeconds -lt 300) {
       $seenN = $n
       Dbg ("work-stop count={0} findDur={1}ms" -f $n, $dur)
       for ($i = 0; $i -lt $n; $i++) {
-        $ei = ''; try { $ei = $all[$i].Cached.IsEnabled } catch { $ei = 'err' }
-        $ni = ''; try { $ni = $all[$i].Cached.Name } catch { }
+        $ei = ''; try { $ei = $all[$i].Current.IsEnabled } catch { $ei = 'err' }
+        $ni = ''; try { $ni = $all[$i].Current.Name } catch { }
         Dbg ("  [{0}] enabled={1} name={2}" -f $i, $ei, $ni)
       }
     }
     $stopEl = $all[$n - 1]
-    $en = ''; try { $en = $stopEl.Cached.IsEnabled } catch { $en = 'err' }
+    $en = ''; try { $en = $stopEl.Current.IsEnabled } catch { $en = 'err' }
     if ($en -eq $true) { $everEnabled = $true; Save-StopRect $stopEl $rectPath; Dbg ("enabled hit t={0:F1}s rect-saved" -f $sw.Elapsed.TotalSeconds); break }
     if (($sw.Elapsed.TotalSeconds - $lastLog) -ge 2) { $lastLog = $sw.Elapsed.TotalSeconds; Dbg ("poll t={0:F1}s enabled={1} findDur={2}ms" -f $sw.Elapsed.TotalSeconds, $en, $dur) }
   } else {
@@ -1497,10 +1497,10 @@ while ($sw.Elapsed.TotalSeconds -lt 300) {
   if (Test-Path $donePath) { Dbg ("done file seen in invoke loop after n={0}, exit" -f $invN); break }
   $invN++
   $all2 = $null
-  try { $all2 = $root.FindAllBuildable([System.Windows.Automation.TreeScope]::Descendants, $condId, $req) } catch { }
+  try { $all2 = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condId) } catch { Dbg ("invoke findall threw: " + $_.Exception.Message) }
   if ($null -ne $all2 -and $all2.Count -gt 0) { $stopEl = $all2[$all2.Count - 1] }
   Save-StopRect $stopEl $rectPath
-  $en2 = ''; try { $en2 = $stopEl.Cached.IsEnabled } catch { $en2 = 'err' }
+  $en2 = ''; try { $en2 = $stopEl.Current.IsEnabled } catch { $en2 = 'err' }
   try {
     $stopEl.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Dbg ("invoke n={0} sent enabled={1} t={2:F1}s" -f $invN, $en2, $sw.Elapsed.TotalSeconds)
