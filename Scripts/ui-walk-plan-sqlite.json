@@ -255,7 +255,7 @@
       "id": "S25",
       "feature": "P0-03 复制实效断言",
       "action": "menu-item",
-      "itemName": "▦ 复制为 CSV",
+      "itemName": "复制为 CSV",
       "critical": true,
       "note": "云437修红(测试岗)：实装右键菜单无「复制该行」（仅注释提及，ResultGridMenu.cs:10）——现菜单为「📋 复制/{ } 复制为 JSON/▦ 复制为 CSV/🗄 复制为 SQL INSERT/∅ 置为 NULL/✎ 就地编辑/🗑 删除该行」(ResultGridMenu.cs:29-39)；改断言「▦ 复制为 CSV」走 CopyRows→[网格复制] rows=1 (ResultGridMenu.cs:88)，S26 锚点不变"
     },

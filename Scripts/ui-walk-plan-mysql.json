@@ -996,7 +996,7 @@
       "id": "R07",
       "feature": "结果集-复制为CSV实效",
       "action": "menu-item",
-      "itemName": "▦ 复制为 CSV",
+      "itemName": "复制为 CSV",
       "allowMiss": true,
       "note": "同 sqlite S25 口径，真库行复制落账"
     },
@@ -1014,7 +1014,7 @@
       "id": "R09",
       "feature": "结果集-就地编辑打开",
       "action": "menu-item",
-      "itemName": "✎ 就地编辑",
+      "itemName": "就地编辑",
       "allowMiss": true,
       "expectCellEditor": true
     },
