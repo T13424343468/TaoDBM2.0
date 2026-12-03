@@ -185,6 +185,17 @@
       "allowMiss": true
     },
     {
+      "id": "U014b2",
+      "feature": "巡检-行编辑器弹窗兜底（新增行）",
+      "action": "click",
+      "find": {
+        "controlType": "Button",
+        "name": "新增行"
+      },
+      "note": "对齐批遗留修定（评图206）：数据格 UIA 不可见（云437 实锤）致右键链 U014a/U014b 持续 miss、行编辑弹窗从未入镜——改工具栏「新增行」直开同一行编辑弹层（RowEditorFactory 同面：SQL 预览＋应用并下一条＋编辑大字段宿主，新增/编辑模式共用）；右键链成功时弹层模态挡点击，本步落空无害",
+      "allowMiss": true
+    },
+    {
       "id": "U014c",
       "feature": "巡检-行编辑器弹窗留证",
       "action": "soft-page",
@@ -331,6 +342,15 @@
       "critical": true
     },
     {
+      "id": "U030b",
+      "feature": "巡检-窗口加宽（工具栏取证前置）",
+      "action": "set-window-size",
+      "width": 1920,
+      "height": 1080,
+      "note": "对齐批遗留修定（评图202）：1024 宽下查询工具栏右侧被截断，格式化/仅选中两钮从未完整入镜——先加宽窗口再取证",
+      "critical": false
+    },
+    {
       "id": "U030c",
       "feature": "巡检-详情栏折叠（工具栏取证前置）",
       "action": "click",
@@ -357,6 +377,15 @@
       },
       "note": "补拍修定：工具栏取证后恢复详情栏",
       "allowMiss": true
+    },
+    {
+      "id": "U031d",
+      "feature": "巡检-窗口复原（工具栏取证收场）",
+      "action": "set-window-size",
+      "width": 1024,
+      "height": 768,
+      "note": "对齐批遗留修定：工具栏取证后复原窗口，后续步骤口径不变",
+      "critical": false
     },
     {
       "id": "U032open",
