@@ -52,6 +52,7 @@ feature-level coverage account:
 [U014] 巡检-表数据页签工具栏 => pass
 [U014a] 巡检-数据网格右键打开菜单 => miss
 [U014b] 巡检-就地编辑打开行编辑器 => miss
+[U014b2] 巡检-行编辑器弹窗兜底（新增行） => pass
 [U014c] 巡检-行编辑器弹窗留证 => pass
 [U014d] 巡检-编辑大字段按钮 => miss
 [U014e] 巡检-BLOB编辑器弹窗留证 => pass
@@ -70,9 +71,11 @@ feature-level coverage account:
 [U023] 巡检-表设计器（列） => pass
 [U024] 巡检-表设计器收场 => pass
 [U030] 巡检-新建查询页签 => pass
+[U030b] 巡检-窗口加宽（工具栏取证前置） => pass
 [U030c] 巡检-详情栏折叠（工具栏取证前置） => pass
 [U031] 巡检-查询页工具栏全貌 => pass
 [U031c] 巡检-详情栏恢复 => pass
+[U031d] 巡检-窗口复原（工具栏取证收场） => pass
 [U032open] 巡检-导出菜单展开（D⑤ 收一个菜单） => pass
 [U032] 巡检-导出CSV按钮 => pass
 [U033] 巡检-导出CSV收场 => pass
