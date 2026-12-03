@@ -73,8 +73,16 @@ internal static class ButtonIcons
         VerticalAlignment = VerticalAlignment.Center,
     };
 
-    /// <summary>给菜单项按文案挂图标；未命中不动。MenuFlyoutSubItem/ToggleMenuFlyoutItem 均为其子类，通用。</summary>
+    /// <summary>给菜单项按文案挂图标；未命中不动。ToggleMenuFlyoutItem 为其子类，通用。</summary>
     public static void Apply(MenuFlyoutItem item)
+    {
+        var glyph = GlyphFor(item.Text);
+        if (glyph is not null) item.Icon = Make(glyph);
+    }
+
+    /// <summary>子菜单项重载：MenuFlyoutSubItem 与 MenuFlyoutItem 同级（共同基类 MenuFlyoutItemBase 无 Icon/Text），
+    /// 不能按原注释当 MenuFlyoutItem 子类传（run47142630059 三处 CS1503 定谳），单独重载同口径挂图标。</summary>
+    public static void Apply(MenuFlyoutSubItem item)
     {
         var glyph = GlyphFor(item.Text);
         if (glyph is not null) item.Icon = Make(glyph);
