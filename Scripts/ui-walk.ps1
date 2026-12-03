@@ -20,6 +20,17 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $src = 'using System; using System.Runtime.InteropServices; public class WinNative { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassNameW(IntPtr hWnd, System.Text.StringBuilder buf, int max); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowExW(IntPtr parent, IntPtr after, string cls, string title); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern bool SetWindowTextW(IntPtr hWnd, string text); [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr hWnd, int id); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd); [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeoutW(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam, uint fuFlags, uint uTimeout, out IntPtr lpdwResult); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr hWnd, int X, int Y, int nWidth, int nHeight, bool bRepaint); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags); [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, IntPtr dwExtraInfo); [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId(); [DllImport("user32.dll")] public static extern IntPtr SendMessageW(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr hWnd, System.Text.StringBuilder buf, int max); }'
 Add-Type -TypeDefinition $src
+# 云535修红：OS 层落点探针——点停「点没送到」定谳用（光标回读＋坐标落点窗口归属）
+$probeSrc = @'
+using System;
+using System.Runtime.InteropServices;
+public class WinProbe {
+  public struct PT { public int X; public int Y; }
+  [DllImport("user32.dll")] public static extern bool GetCursorPos(out PT p);
+  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(PT p);
+}
+'@
+Add-Type -TypeDefinition $probeSrc
 # ---------- 3b. 真鼠标点击（恢复自 b7fefa823，合并解决方向误删） ----------
 # Tapped/DoubleTapped/ContextFlyout 只认真鼠标事件，UIA Invoke 打不进（双击表/排序/右键菜单均此路）
 $mouseSrc = @'
@@ -1391,6 +1402,126 @@ foreach ($s in $plan.steps) {
           if ($null -ne $fresh) { $ed = $fresh }
         }
         $wantSql = (Tpl $s.sql)
+        # 云535修红（run46988643216 第6轮定谳）：子进程预热后 82 秒读诊断账整份为空＝pwsh 冷启 2-3 分钟
+        # （run530 实锤），预热贴着 run 派生时整个点停窗都在启动中，子进程从未进搜索循环——「禁用态预定位
+        # 成功、启用态探不到」实为「启动完时查询早已结束」。修法：预热前移到置文前（置文约 35 秒＋执行窗
+        # 吸收启动），子进程改触发文件门控——触发前零 UIA 完全惰性不干扰他步，主流程执行派发即写触发，
+        # 子进程见触发秒级开搜；诊断账直落走查证据目录搭归档通配车，跑机销毁也留档。
+        $invChild = @'
+param([int]$AppPid, [long]$MainHwnd)
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+$evPath = 'ev-applog-stopinvoker.txt'
+function Dbg([string]$m) { try { ("{0} {1}" -f (Get-Date -Format 'HH:mm:ss.fff'), $m) | Add-Content -Path $evPath } catch { } }
+Dbg ("boot pid={0} scriptStart={1}" -f $PID, (Get-Date -Format 'HH:mm:ss.fff'))
+$rectPath = Join-Path $env:TEMP 'tao-stop-rect.txt'
+$trigPath = Join-Path $env:TEMP 'tao-stop-trigger.txt'
+$donePath = Join-Path $env:TEMP 'tao-stop-done.txt'
+function Save-StopRect($el, $path) {
+  try {
+    $r = $el.Cached.BoundingRectangle
+    if (-not $r.IsEmpty) { Set-Content -Path $path -Value ('{0} {1}' -f [int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) -Encoding Ascii }
+  } catch { }
+}
+# 暖等窗：触发前零 UIA（崩溃隔离＋不干扰他步），300 秒硬顶；done 先到＝启动太迟错过窗口
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+$triggered = $false
+$lastWaitLog = -30.0
+while ($sw.Elapsed.TotalSeconds -lt 300) {
+  if (Test-Path $trigPath) { $triggered = $true; break }
+  if (Test-Path $donePath) { Dbg 'exit: done before trigger (boot too late, window missed)'; exit 5 }
+  if (($sw.Elapsed.TotalSeconds - $lastWaitLog) -ge 30) { $lastWaitLog = $sw.Elapsed.TotalSeconds; Dbg ("warm-wait t={0:F0}s" -f $sw.Elapsed.TotalSeconds) }
+  Start-Sleep -Milliseconds 500
+}
+if (-not $triggered) { Dbg 'no trigger in 300s'; exit 6 }
+Dbg ("trigger seen t={0:F1}s" -f $sw.Elapsed.TotalSeconds)
+# 搜索根：主窗句柄直取（免桌面全树行走）；失败退桌面根
+$root = [System.Windows.Automation.AutomationElement]::RootElement
+if ($MainHwnd -ne 0) { try { $hw = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$MainHwnd); if ($null -ne $hw) { $root = $hw; Dbg 'root=main-window' } } catch { Dbg ("root fallback desktop: " + $_.Exception.Message) } }
+# CacheRequest：enabled/name/rect 一次跨进程取齐，忙窗免逐属性阻塞
+$req = New-Object System.Windows.Automation.CacheRequest
+$req.TreeScope = [System.Windows.Automation.TreeScope]::Descendants
+$null = $req.Add([System.Windows.Automation.AutomationElement]::IsEnabledProperty)
+$null = $req.Add([System.Windows.Automation.AutomationElement]::NameProperty)
+$null = $req.Add([System.Windows.Automation.AutomationElement]::BoundingRectangleProperty)
+$condId = New-Object System.Windows.Automation.AndCondition(
+  (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $AppPid)),
+  (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'work-stop')))
+# 换定位条件：AutomationId 零命中 20 秒后补 Name 条件（Content 直取名；[char] 拼接防 ASCII 落盘转码）
+$stopName = [string][char]0x25A0 + ' ' + [string][char]0x505C + [string][char]0x6B62
+$condName = New-Object System.Windows.Automation.AndCondition(
+  (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $AppPid)),
+  (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $stopName)))
+$stopEl = $null
+$everEnabled = $false
+$seenN = -1
+$lastLog = -2.0
+$lastHit = $sw.Elapsed.TotalSeconds
+$useName = $false
+while ($sw.Elapsed.TotalSeconds -lt 300) {
+  if (Test-Path $donePath) { Dbg 'done file seen in search loop, exit'; if (-not $everEnabled) { exit 5 }; break }
+  $cond = $condId
+  if ($useName) { $cond = $condName }
+  $t0 = Get-Date
+  $all = $null
+  try { $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond, $req) } catch { Dbg ("findall threw: " + $_.Exception.Message) }
+  $dur = [int]((Get-Date) - $t0).TotalMilliseconds
+  $n = 0; if ($null -ne $all) { $n = $all.Count }
+  if ($n -gt 0) {
+    $lastHit = $sw.Elapsed.TotalSeconds
+    if ($useName) { $useName = $false; $seenN = -1; Dbg 'name-condition hit, back to id condition' }
+    if ($seenN -ne $n) {
+      $seenN = $n
+      Dbg ("work-stop count={0} findDur={1}ms" -f $n, $dur)
+      for ($i = 0; $i -lt $n; $i++) {
+        $ei = ''; try { $ei = $all[$i].Cached.IsEnabled } catch { $ei = 'err' }
+        $ni = ''; try { $ni = $all[$i].Cached.Name } catch { }
+        Dbg ("  [{0}] enabled={1} name={2}" -f $i, $ei, $ni)
+      }
+    }
+    $stopEl = $all[$n - 1]
+    $en = ''; try { $en = $stopEl.Cached.IsEnabled } catch { $en = 'err' }
+    if ($en -eq $true) { $everEnabled = $true; Save-StopRect $stopEl $rectPath; Dbg ("enabled hit t={0:F1}s rect-saved" -f $sw.Elapsed.TotalSeconds); break }
+    if (($sw.Elapsed.TotalSeconds - $lastLog) -ge 2) { $lastLog = $sw.Elapsed.TotalSeconds; Dbg ("poll t={0:F1}s enabled={1} findDur={2}ms" -f $sw.Elapsed.TotalSeconds, $en, $dur) }
+  } else {
+    if (($sw.Elapsed.TotalSeconds - $lastLog) -ge 2) { $lastLog = $sw.Elapsed.TotalSeconds; Dbg ("no work-stop t={0:F1}s findDur={1}ms" -f $sw.Elapsed.TotalSeconds, $dur) }
+    if (-not $useName -and ($sw.Elapsed.TotalSeconds - $lastHit) -ge 20) { $useName = $true; $seenN = -1; Dbg ("id-condition empty {0:F0}s, switching to name condition" -f ($sw.Elapsed.TotalSeconds - $lastHit)) }
+  }
+  Start-Sleep -Milliseconds 500
+}
+if ($null -eq $stopEl) { Dbg 'work-stop not found in window'; exit 3 }
+if (-not $everEnabled) { Dbg 'stop-never-enabled in window (query not running or UI idle)'; exit 4 }
+# 可用后循环 Invoke：每 2 秒重发直到窗结束；每轮重找（页签重试口径）＋回写 rect
+$invN = 0
+while ($sw.Elapsed.TotalSeconds -lt 300) {
+  if (Test-Path $donePath) { Dbg ("done file seen in invoke loop after n={0}, exit" -f $invN); break }
+  $invN++
+  $all2 = $null
+  try { $all2 = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condId, $req) } catch { }
+  if ($null -ne $all2 -and $all2.Count -gt 0) { $stopEl = $all2[$all2.Count - 1] }
+  Save-StopRect $stopEl $rectPath
+  $en2 = ''; try { $en2 = $stopEl.Cached.IsEnabled } catch { $en2 = 'err' }
+  try {
+    $stopEl.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Dbg ("invoke n={0} sent enabled={1} t={2:F1}s" -f $invN, $en2, $sw.Elapsed.TotalSeconds)
+  } catch { Dbg ("invoke n={0} threw: {1}" -f $invN, $_.Exception.Message) }
+  Start-Sleep -Milliseconds 2000
+}
+Dbg ("invoke loop done n={0}" -f $invN)
+exit 0
+'@
+        $invScript = Join-Path $env:TEMP 'tao-stop-invoker.ps1'
+        Set-Content -Path $invScript -Value $invChild -Encoding Ascii
+        $pwshExe = (Get-Process -Id $PID).Path
+        # 诊断账/触发/完成/坐标文件每次尝试从零起，杜绝跨轮串账串坐标
+        $evInvPath = 'ev-applog-stopinvoker.txt'
+        $rectPath = Join-Path $env:TEMP 'tao-stop-rect.txt'
+        $trigPath = Join-Path $env:TEMP 'tao-stop-trigger.txt'
+        $donePath = Join-Path $env:TEMP 'tao-stop-done.txt'
+        foreach ($f in @($evInvPath, $rectPath, $trigPath, $donePath)) { try { Remove-Item $f -Force -ErrorAction SilentlyContinue } catch { } }
+        Log "$id stop-query pre-warming isolated child invoker (early, trigger-gated)"
+        $invProc = Start-Process -FilePath $pwshExe -ArgumentList @('-NoProfile', '-File', $invScript, [string]$proc.Id, [string]$handle) -PassThru -WindowStyle Hidden
+        Log ("$id stop-query child invoker pre-warmed pid={0}" -f $invProc.Id)
         $null = Set-EditorSqlRobust $ed $wantSql $mainRoot $id
         Start-Sleep -Milliseconds 600
         # 云483插桩（run46499599756 seg2 定谳）：S20 日志止于置文完成、无 step-fail 落账＝进程级死亡，
@@ -1418,101 +1549,11 @@ foreach ($s in $plan.steps) {
         # 无回执且出现新 [执行账] → 诚实报错 query completed before stop click；无回执无新账 → no stop receipt。
         # 流式默认开（DBM_STREAMING 未设=on），SQLite 走流式通道 _cancelable=true，点停必有回执。
         $beforeSql = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
-        # 云531根修（run530 seg2 留证定谳）：子进程 pwsh 冷启在重载云机动辄 2-3 分钟（dbg 首笔 06:36:18
-        # vs 派生 06:33:31），8 秒轮询窗还没开跑点停窗已结束——UIA Invoke 通道整轮空转，12 次坐标点击独木难支。
-        # 修法：子进程预热前移到执行派发前，派生即进 150 秒长窗——找到停止钮→等可用→每 2 秒重发 Invoke
-        # 逐发落账；主流程照旧坐标点击环，双通道并行先到先停。never-started 定谳挪到点停窗后读诊断账：
-        # 钮未出现/始终禁用＝查询没起跑走重试；发过 Invoke 仍无回执＝应用侧点停链路红，证据随红场带出。
-        $invChild = @'
-param([int]$AppPid)
-Add-Type -AssemblyName UIAutomationClient
-Add-Type -AssemblyName UIAutomationTypes
-$dbg = Join-Path $env:TEMP 'tao-stop-invoker-dbg.txt'
-# 云534修红：探得可用停止钮即把真实 BoundingRectangle 中心写坐标文件，主流程点停前重读——
-# run 起来后工具栏重排致主流程 run 前缓存 rect 失准（run46963264365 seg2 第6轮定谳：12 击零到达）
-$rectPath = Join-Path $env:TEMP 'tao-stop-rect.txt'
-function Save-StopRect($el, $path) {
-  try {
-    $r = $el.Current.BoundingRectangle
-    if (-not $r.IsEmpty) { Set-Content -Path $path -Value ('{0} {1}' -f [int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) -Encoding Ascii }
-  } catch { }
-}
-function Dbg([string]$m) { try { ("{0} {1}" -f (Get-Date -Format 'HH:mm:ss.fff'), $m) | Add-Content -Path $dbg } catch { } }
-$sw = [System.Diagnostics.Stopwatch]::StartNew()
-$stopEl = $null
-$seenN = -1
-$everEnabled = $false
-$lastPoll = -2.0
-# 150 秒长窗：pwsh 预热＋等钮出现＋等可用＋循环 Invoke 全在窗内；主流程点停窗后读账定谳
-while ($sw.Elapsed.TotalSeconds -lt 150) {
-  $cond = New-Object System.Windows.Automation.AndCondition(
-    (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $AppPid)),
-    (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'work-stop')))
-  # 云497修红：多页签并存 FindFirst 恒中最旧页签的停止钮（禁用＝Invoke 空转无回执）——FindAll 取最后一个（活动页签）
-  $all = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
-  if ($null -ne $all -and $all.Count -gt 0) {
-    if ($seenN -ne $all.Count) {
-      $seenN = $all.Count
-      Dbg ("work-stop count={0}" -f $all.Count)
-      for ($i = 0; $i -lt $all.Count; $i++) {
-        $ei = ''; try { $ei = $all[$i].Current.IsEnabled } catch { $ei = 'err' }
-        $ni = ''; try { $ni = $all[$i].Current.Name } catch { }
-        Dbg ("  [{0}] enabled={1} name={2}" -f $i, $ei, $ni)
-      }
-    }
-    $stopEl = $all[$all.Count - 1]
-    $en = ''; try { $en = $stopEl.Current.IsEnabled } catch { $en = 'err' }
-    if ($en -eq 'True') { $everEnabled = $true; Save-StopRect $stopEl $rectPath; break }
-    if (($sw.Elapsed.TotalSeconds - $lastPoll) -ge 2) {
-      $lastPoll = $sw.Elapsed.TotalSeconds
-      Dbg ("poll t={0:F1}s enabled={1}" -f $sw.Elapsed.TotalSeconds, $en)
-    }
-  } else {
-    if (($sw.Elapsed.TotalSeconds - $lastPoll) -ge 2) {
-      $lastPoll = $sw.Elapsed.TotalSeconds
-      Dbg ("no work-stop yet t={0:F1}s" -f $sw.Elapsed.TotalSeconds)
-    }
-  }
-  Start-Sleep -Milliseconds 500
-}
-if ($null -eq $stopEl) { Dbg 'work-stop not found in 150s'; exit 3 }
-if (-not $everEnabled) { Dbg 'stop-never-enabled in 150s (query not running, UI idle)'; exit 4 }
-# 可用后循环 Invoke：每 2 秒重发直到窗结束，逐发落账；主流程回执环照常，先到先停
-$invN = 0
-while ($sw.Elapsed.TotalSeconds -lt 150) {
-  $invN++
-  # 云531审核修：重试路径会开新页签，首轮缓存的停止钮元素可能指旧页签（禁用钮 Invoke 空转）——
-  # 每轮重新 FindAll 取最后一个（活动页签）再发，与轮询段同口径
-  $cond2 = New-Object System.Windows.Automation.AndCondition(
-    (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $AppPid)),
-    (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'work-stop')))
-  $all2 = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond2)
-  if ($null -ne $all2 -and $all2.Count -gt 0) { $stopEl = $all2[$all2.Count - 1] }
-  Save-StopRect $stopEl $rectPath
-  $en2 = ''; try { $en2 = $stopEl.Current.IsEnabled } catch { $en2 = 'err' }
-  try {
-    $stopEl.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-    Dbg ("invoke n={0} sent enabled={1} t={2:F1}s" -f $invN, $en2, $sw.Elapsed.TotalSeconds)
-  } catch { Dbg ("invoke n={0} threw: {1}" -f $invN, $_.Exception.Message) }
-  Start-Sleep -Milliseconds 2000
-}
-Dbg ("invoke loop done n={0}" -f $invN)
-exit 0
-'@
-        $invScript = Join-Path $env:TEMP 'tao-stop-invoker.ps1'
-        Set-Content -Path $invScript -Value $invChild -Encoding Ascii
-        $pwshExe = (Get-Process -Id $PID).Path
-        # 诊断账每次尝试从零起，杜绝跨轮/跨尝试串账（run530 实锤：二轮读到一轮旧账 06:36:18 误判）
-        $dbgPath = Join-Path $env:TEMP 'tao-stop-invoker-dbg.txt'
-        try { Remove-Item $dbgPath -Force -ErrorAction SilentlyContinue } catch { }
-        # 云534修红：坐标文件每次尝试从零起，杜绝跨轮串坐标
-        $rectPath = Join-Path $env:TEMP 'tao-stop-rect.txt'
-        try { Remove-Item $rectPath -Force -ErrorAction SilentlyContinue } catch { }
-        Log "$id stop-query pre-warming isolated child invoker"
-        $invProc = Start-Process -FilePath $pwshExe -ArgumentList @('-NoProfile', '-File', $invScript, [string]$proc.Id) -PassThru -WindowStyle Hidden
-        Log ("$id stop-query child invoker pre-warmed pid={0}" -f $invProc.Id)
 
         Invoke-El $run
+        # 云535修红：执行派发即写触发文件，预热子进程见触发秒级开搜（触发前零 UIA 完全惰性）
+        try { Set-Content -Path $trigPath -Value ('triggered {0}' -f (Get-Date -Format 'HH:mm:ss.fff')) -Encoding Ascii } catch { }
+        Log "$id stop-query trigger written, child invoker entering search"
         Push-Evidence "$id run-invoked-before-stop"
         Start-Sleep -Seconds 2
         # 云438修红（seg2 S20 实锤）：连接树右键菜单仍开着，停止键实体点击被菜单吃掉——点停前先发 {ESC} 关菜单再点
@@ -1568,6 +1609,22 @@ exit 0
               }
             } catch { }
             [MouseNative]::Click($sx, $sy, $false, $false)
+            # 云535修红：OS 层落点探针——点击后回读光标与落点窗口归属（WindowFromPoint），定谳
+            # 坐标失准/浮层吞点/落点对但未处理三分支：pid≠应用＝被别的窗吞，cls/坐标异常＝rect 失准
+            try {
+              $cp = New-Object WinProbe+PT
+              [void][WinProbe]::GetCursorPos([ref]$cp)
+              $wpH = [WinProbe]::WindowFromPoint($cp)
+              $wpPid = [uint32]0
+              $wpCls = ''
+              if ($wpH -ne [IntPtr]::Zero) {
+                [void][WinNative]::GetWindowThreadProcessId($wpH, [ref]$wpPid)
+                $wpSb = New-Object System.Text.StringBuilder 256
+                [void][WinNative]::GetClassNameW($wpH, $wpSb, 256)
+                $wpCls = $wpSb.ToString()
+              }
+              Log ("$id stop-click-probe n=$clickN cur=({0},{1}) target=({2},{3}) wnd={4} cls={5} pid={6} appPid={7}" -f $cp.X, $cp.Y, $sx, $sy, $wpH, $wpCls, $wpPid, $proc.Id)
+            } catch { Log "$id stop-click-probe threw: $($_.Exception.Message)" }
             # 云528修红：Push-Evidence（git add/commit/push）在点击环内每轮 ~10 秒——环内改轻量 Log
             Log "$id stop-click n=$clickN att=$stopAtt fgPid=$fgPid appPid=$($proc.Id)"
             $dlHit = (Get-Date).AddSeconds(3)
@@ -1582,7 +1639,7 @@ exit 0
           if ($hit) { break }
           # 云444修红：无回执时分流定谳——出现新 [执行账]＝查询先跑完（点停落在完成窗），否则读诊断账分流
           $afterSqlNow = ([regex]::Matches(((Get-AppLogTail 400) -join "`n"), [regex]::Escape('[执行账] sql='))).Count
-          if ($afterSqlNow -gt $beforeSql) { Save-AppLogSnapshot 's20'; Push-Evidence "$id query-completed-before-stop"; throw "query completed before stop click (new execution ledger, no stop receipt)" }
+          if ($afterSqlNow -gt $beforeSql) { Save-AppLogSnapshot 's20'; try { Set-Content -Path $donePath -Value 'stop-done' -Encoding Ascii } catch { }; Push-Evidence "$id query-completed-before-stop"; throw "query completed before stop click (new execution ledger, no stop receipt)" }
           # 云531：点停窗后读子进程诊断账定谳——钮未出现/始终禁用＝查询没起跑，重置文重执行后再试
           # 云531审核修：诊断账只在子进程派生前清一次，重试轮会同时含首轮 stop-never-enabled 与次轮
           # invoke sent 两类行——整文件匹配会把「发过 Invoke 仍无回执」误判成「查询没起跑」，
@@ -1591,14 +1648,20 @@ exit 0
           Start-Sleep -Seconds 3
           Save-AppLogSnapshot 's20'
           $dbgAll = @()
-          try { if (Test-Path $dbgPath) { $dbgAll = Get-Content $dbgPath } } catch { }
+          # 云535修红：诊断账直落走查证据目录（ev-applog-stopinvoker.txt，搭归档通配车），跑机销毁也留档
+          try { if (Test-Path $evInvPath) { $dbgAll = Get-Content $evInvPath } } catch { }
           Push-Evidence "$id no-stop-receipt (clicks=$clickN att=$stopAtt)"
           Push-Evidence ("$id stop-invoke-dbg-final " + (($dbgAll | Select-Object -Last 12) -join ' || '))
+          # 云535修红：坐标文件是否写出随红场带出——子进程探得可用钮与否一眼定谳
+          $rectPresent = $false
+          try { $rectPresent = (Test-Path $rectPath) } catch { }
+          Push-Evidence "$id stop-rect-file present=$rectPresent"
           $invEverSent = [bool]($dbgAll | Where-Object { $_ -match 'invoke n=\d+ sent' })
           if (-not $invEverSent -and (($dbgAll -join ' ') -match 'stop-never-enabled|work-stop not found')) {
             if ($stopAtt -ge 2) {
               $appTail2 = (Get-AppLogTail 400) -join "`n"
               if ($appTail2.Contains('[错误横幅]')) { Push-Evidence "$id error-banner-seen (editor content suspect, set channel unverifiable)" }
+              try { Set-Content -Path $donePath -Value 'stop-done' -Encoding Ascii } catch { }
               throw "stop-query: query never started (stop button never enabled in two attempts; editor set unverifiable on this host)"
             }
             Push-Evidence "$id query-never-started, re-set text then retry run"
@@ -1619,12 +1682,21 @@ exit 0
             } catch { Push-Evidence "$id retry-editor-set-threw" }
             $run2 = Find-IdLatest 'work-run' 4 $mainRoot
             if ($null -ne $run2) { Invoke-El $run2 }
+            # 云535修红：重试轮执行派发后重写触发文件——子进程若仍在暖等窗即开搜新页签；已进搜索环则无副作用
+            try { Set-Content -Path $trigPath -Value ('retry {0}' -f (Get-Date -Format 'HH:mm:ss.fff')) -Encoding Ascii } catch { }
             Start-Sleep -Seconds 2
             continue
           }
-          throw "stop not effective: no stop receipt after $clickN clicks (child invoker sent invokes, app-side stop chain silent)"
+          # 云535修红（run46988643216 第6轮定谳）：静态「sent invokes」文案在子进程诊断账为空时误导
+          # （第6轮 stop-invoke-dbg-final 内容为空实为 pwsh 冷启吃光点停窗）——改证据分流三支如实定谳
+          try { Set-Content -Path $donePath -Value 'stop-done' -Encoding Ascii } catch { }
+          if ($invEverSent) { throw "stop not effective: no stop receipt after $clickN clicks (child invoker sent invokes, app-side stop chain silent)" }
+          elseif ($dbgAll.Count -eq 0) { throw "stop not effective: no stop receipt after $clickN clicks (child invoker account empty, boot latency suspect)" }
+          else { throw ("stop not effective: no stop receipt after $clickN clicks (child invoker tail: " + (($dbgAll | Select-Object -Last 3) -join ' || ') + ")") }
         }
         Push-Evidence "$id stop-receipt-hit"
+        # 云535修红：回执命中即通知子进程收工退出（done 文件），不再空转到 300 秒硬顶
+        try { Set-Content -Path $donePath -Value 'stop-done' -Encoding Ascii } catch { }
         # 云459修红：红场实测 500M 递归查询 89,041ms——90s 完成等账窗太贴边，放宽 180s
         $deadline = (Get-Date).AddSeconds(180)
         $hit = $false
@@ -1635,7 +1707,7 @@ exit 0
           if ($tail.Contains('[执行账] cancelled=1') -or $afterSql -gt $beforeSql) { $hit = $true; break }
           Start-Sleep -Seconds 1
         } while ((Get-Date) -lt $deadline)
-        if (-not $hit) { throw "stop not effective: no completion ledger in applog" }
+        if (-not $hit) { try { Set-Content -Path $donePath -Value 'stop-done' -Encoding Ascii } catch { }; throw "stop not effective: no completion ledger in applog" }
         Push-Evidence "$id completion-hit"
         if ($s.shot) { Save-Shot (Tpl $s.shot) }
       }
