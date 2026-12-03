@@ -42,7 +42,11 @@ public static class QueryRouter
                     ct.ThrowIfCancellationRequested();
                     var page = await sq.NextPageAsync(2000, ct);
                     // 同 ExecuteLazyAsync：快产快消通道不能独占调用线程，取消与 UI 交互要进得来
-                    await Task.Yield();
+                    // 云538修红（run47015581435 seg2 第9轮定谳·根因收口）：Task.Yield 续接回 UI 线程 Dispatcher
+                    //（Normal 优先级），让出节奏 ≤40ms 使队列常驻不空＝消息泵饿死——真实鼠标点击、键盘、UIA
+                    // 全部进不来（旁证：子进程 FindAll 阻塞 182s 超时 0x80131505、12 击零回执、心跳照流）。
+                    // 改线程池让出：UI 线程彻底空闲，消息泵恢复，点停真正可点；循环体与连接均顺序使用，无线程亲和
+                    await Task.Delay(1).ConfigureAwait(false);
                     foreach (var row in page.Rows)
                     {
                         if (MaxRowsPerStatement > 0 && rows >= MaxRowsPerStatement) { capped = true; break; }
@@ -121,8 +125,8 @@ public static class QueryRouter
                     while (await reader.ReadAsync(ct))
                     {
                         ct.ThrowIfCancellationRequested();
-                        // 点停插桩批：UI 线程存活心跳——本循环续接都回 UI 线程，有账＝线程活着能收点击；
-                        // 若测试连点期间心跳不断而 click received 零账，即「点没送到」实锤
+                        // 点停插桩批：循环存活心跳——云538修红后续接在线程池（不再回 UI 线程），有账＝读取环活着；
+                        // 点击可达性由「UI 线程空闲、消息泵常通」保证，心跳不断而 click received 零账＝读取环未让出实锤（已修）
                         if (sw.ElapsedMilliseconds - lastBeatMs >= 5000)
                         {
                             lastBeatMs = sw.ElapsedMilliseconds;
@@ -136,8 +140,9 @@ public static class QueryRouter
                         for (int b = 0; b < nVis; b++) bufs[b].Add(reader.GetValue(vis[b]));
                         rows++;
                         // 本地库快产快消时 ReadAsync 几乎全同步完成，await 连续同步续接会独占调用线程
-                        //（UI 线程被饿死＝停止按钮点不动，#273 S20 崩溃共因）：定期让出消息泵，取消与交互才进得来
-                        if ((rows & 511) == 0 || sinceYield.ElapsedMilliseconds >= 40) { await Task.Yield(); sinceYield.Restart(); }
+                        //（UI 线程被饿死＝停止按钮点不动，#273 S20 崩溃共因）：定期让出。云538修红同页环口径——
+                        // 让出改线程池（ConfigureAwait(false)），UI 线程彻底空闲，消息泵不饿死，点击与 UIA 真正进得来
+                        if ((rows & 511) == 0 || sinceYield.ElapsedMilliseconds >= 40) { await Task.Delay(1).ConfigureAwait(false); sinceYield.Restart(); }
                     }
                     Safe.Run(() => qr.Affected = reader.RecordsAffected, "读取受影响行数");
                     if (qr.Affected < 0) qr.Affected = 0;
