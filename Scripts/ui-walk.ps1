@@ -1464,7 +1464,7 @@ while ($sw.Elapsed.TotalSeconds -lt 300) {
   if ($useName) { $cond = $condName }
   $t0 = Get-Date
   $all = $null
-  try { $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond, $req) } catch { Dbg ("findall threw: " + $_.Exception.Message) }
+  try { $all = $root.FindAllBuildable([System.Windows.Automation.TreeScope]::Descendants, $cond, $req) } catch { Dbg ("findall threw: " + $_.Exception.Message) }
   $dur = [int]((Get-Date) - $t0).TotalMilliseconds
   $n = 0; if ($null -ne $all) { $n = $all.Count }
   if ($n -gt 0) {
@@ -1497,7 +1497,7 @@ while ($sw.Elapsed.TotalSeconds -lt 300) {
   if (Test-Path $donePath) { Dbg ("done file seen in invoke loop after n={0}, exit" -f $invN); break }
   $invN++
   $all2 = $null
-  try { $all2 = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condId, $req) } catch { }
+  try { $all2 = $root.FindAllBuildable([System.Windows.Automation.TreeScope]::Descendants, $condId, $req) } catch { }
   if ($null -ne $all2 -and $all2.Count -gt 0) { $stopEl = $all2[$all2.Count - 1] }
   Save-StopRect $stopEl $rectPath
   $en2 = ''; try { $en2 = $stopEl.Cached.IsEnabled } catch { $en2 = 'err' }
