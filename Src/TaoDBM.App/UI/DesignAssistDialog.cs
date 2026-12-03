@@ -20,7 +20,7 @@ public static class DesignAssistDialog
         // ── 图表规范：粘贴查询结果 JSON，推荐图型并聚合 ──
         var chartBox = new TextBox
         {
-            PlaceholderText = "查询结果（列名逗号分隔 + 数据行，分号分隔），如：name,amount; 张三,100; 李四,250",
+            PlaceholderText = "查询结果（列名逗号分隔 + 数据行，分号分隔），如：name,amount",
             AcceptsReturn = true,
             Height = 64,
         };
