@@ -89,7 +89,9 @@ public partial class MainWindow : Window
         AppWindow.Closing += OnAppWinClosing;
         // 拖拽区钉到顶栏卡片（卡面空白处可拖、卡内按钮照常点）。0x8007139F 教训＝构造期直设非客户区状态，
         // 改到内容加载完成后再钉（Safe.Run 兜底：失败仅丢拖拽区，不崩启动，落账可查）。
-        Content.Loaded += (_, _) => Safe.Run(() => SetTitleBar(HeadBorder), "顶栏拖拽区");
+        // Loaded 定义在 FrameworkElement 上（Window.Content 声明类型是 UIElement，直取 CS1061），强转后挂接；
+        // 主窗 Content 恒为 XAML 根 Grid，转换必成。
+        ((Microsoft.UI.Xaml.FrameworkElement)Content).Loaded += (_, _) => Safe.Run(() => SetTitleBar(HeadBorder), "顶栏拖拽区");
 
         // P4：通知点击路由——NotificationInvoked 在后台线程派发，这里切回 UI 线程再跳入口
         UI.ToastCenter.RouteRequested += OnToastRoute;
