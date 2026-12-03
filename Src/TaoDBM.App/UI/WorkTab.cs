@@ -396,6 +396,19 @@ public partial class WorkTab : Grid
         bar.Children.Add(_dbBox);
         bar.Children.Add(_runBtn);
         bar.Children.Add(_stopBtn);
+        // D⑤：导出收成一个菜单——CSV / INSERT 并入「导出 ▾」（原三个并列按钮）
+        // B⑥：低频项收进「更多 ▾」——Flyout 内保留原按钮（名称/AutomationId 不变，走查先点「更多」再点目标）
+        // 云540 编译红收口：morePanel/moreFlyout 与 MoreLow 局部函数上移到查询分支之前（局部函数在捕获变量赋值前调用即 CS0168/使用未赋值），形参 Button 放宽为 ButtonBase（ToggleButton 同收，CS1503）
+        var morePanel = new StackPanel { Orientation = Orientation.Vertical, Spacing = 6, Margin = new Thickness(10) };
+        var moreFlyout = new Flyout { Content = morePanel };
+        var moreBtn = new Button { Content = "更多 ▾", BorderThickness = new Thickness(1), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(10, 4, 10, 4) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(moreBtn, "work-more");
+        moreBtn.Flyout = moreFlyout;
+        void MoreLow(Microsoft.UI.Xaml.Controls.Primitives.ButtonBase b)
+        {
+            morePanel.Children.Add(b);
+            b.Click += (_, _) => moreFlyout.Hide();
+        }
         if (mode == WorkMode.Query)
         {
             // 拍板（12-03 老板令「落码收窄，窄窗不裁」）：解释计划/格式化/仅选中收进「更多」——
@@ -419,18 +432,6 @@ public partial class WorkTab : Grid
             MoreLow(explainBtn);
             MoreLow(formatBtn);
             MoreLow(selOnlyBtn);
-        }
-        // D⑤：导出收成一个菜单——CSV / INSERT 并入「导出 ▾」（原三个并列按钮）
-        // B⑥：低频项收进「更多 ▾」——Flyout 内保留原按钮（名称/AutomationId 不变，走查先点「更多」再点目标）
-        var morePanel = new StackPanel { Orientation = Orientation.Vertical, Spacing = 6, Margin = new Thickness(10) };
-        var moreFlyout = new Flyout { Content = morePanel };
-        var moreBtn = new Button { Content = "更多 ▾", BorderThickness = new Thickness(1), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(10, 4, 10, 4) };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(moreBtn, "work-more");
-        moreBtn.Flyout = moreFlyout;
-        void MoreLow(Button b)
-        {
-            morePanel.Children.Add(b);
-            b.Click += (_, _) => moreFlyout.Hide();
         }
         if (provider is not (MongoProvider or RedisProvider)) MoreLow(_insBtn);
         bar.Children.Add(_exportMoreBtn);   // D⑤：CSV/INSERT/Excel/XML/HTML 收成一个「导出 ▾」菜单

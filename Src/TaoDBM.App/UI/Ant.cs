@@ -28,8 +28,8 @@ public static class Ant
 
     public static SolidColorBrush Brush(string hex) => new(Color(hex));
 
-    /// <summary>全透明画刷单例：系统焦点框内线去显用（随 Primary 一样全程唯一实例）。</summary>
-    public static readonly SolidColorBrush Transparent = new(Windows.UI.Colors.Transparent);
+    /// <summary>全透明画刷单例：系统焦点框内线去显用（随 Primary 一样全程唯一实例）。WinUI3 无 Windows.UI.Colors（CS0234），全透明改 FromArgb。</summary>
+    public static readonly SolidColorBrush Transparent = new(Windows.UI.Color.FromArgb(0, 0, 0, 0));
 
     public static readonly SolidColorBrush Primary = Brush("#1677FF");
     public static readonly SolidColorBrush PrimaryDark = Brush("#0958D9");
