@@ -29,6 +29,7 @@ public partial class MainWindow
             }
 
             var db = info.Kind == NodeKind.Database ? info.Name : info.Db;
+            info.Provider ??= ProviderFactory.Create(info.Profile);   // 回落连接保证 Provider 就绪（与任务中心回落同口径），可空性过闸
             var tab = new TabViewItem { Header = $"📄 {Path.GetFileName(path)}" };
             var wt = new UI.WorkTab(this, info.Provider, db, "", UI.WorkMode.Query, sql);
             wt.SourceFile = Path.GetFullPath(path);

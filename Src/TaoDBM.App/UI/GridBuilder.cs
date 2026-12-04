@@ -431,8 +431,8 @@ public sealed class GridKeyNav   // public：BuildRow 公开签名收 GridKeyNav
     {
         if (_onCellEdit is null) return;
         var cell = CellAt(_row, _col);
-        if (cell is null || !_cellRows.TryGetValue(cell, out int dataRow)) return;
+        if (cell is null || !_cellRows.TryGetValue(cell, out var cellRow)) return;
         e.Handled = true;
-        _onCellEdit(dataRow, _col, cell);
+        _onCellEdit(cellRow.Data, _col, cell);
     }
 }
