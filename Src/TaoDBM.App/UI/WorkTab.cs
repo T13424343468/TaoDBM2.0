@@ -532,10 +532,20 @@ public partial class WorkTab : Grid
         _errorBanner.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0x1A, 0xB4, 0x55, 0x2E));
         _errorBanner.BorderBrush = Ant.Error;
         _errorBanner.BorderThickness = new Thickness(3, 1, 1, 1);
-        _errorBanner.Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-        (_errorBanner.Child as StackPanel)!.Children.Add(new TextBlock { Text = "⚠", VerticalAlignment = VerticalAlignment.Center, Foreground = Ant.Error });
-        (_errorBanner.Child as StackPanel)!.Children.Add(_errorText);
-        (_errorBanner.Child as StackPanel)!.Children.Add(_errorCopyBtn);
+        // 全量评图（2026-12-04）：横向 StackPanel 给子元素无界宽度，_errorText 的 Wrap 永不生效致长文案右缘硬裁；
+        // 改 Grid（图标 Auto/文本 */按钮 Auto），文本列受约束宽度换行，与 FlowPanel 换行批同族口径
+        var bannerGrid = new Grid { ColumnSpacing = 4 };
+        bannerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) });
+        bannerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        bannerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) });
+        _errorBanner.Child = bannerGrid;
+        var bannerIcon = new TextBlock { Text = "⚠", VerticalAlignment = VerticalAlignment.Center, Foreground = Ant.Error };
+        Grid.SetColumn(bannerIcon, 0);
+        bannerGrid.Children.Add(bannerIcon);
+        Grid.SetColumn(_errorText, 1);
+        bannerGrid.Children.Add(_errorText);
+        Grid.SetColumn(_errorCopyBtn, 2);
+        bannerGrid.Children.Add(_errorCopyBtn);
         _errorCopyBtn.Click += (_, _) =>
         {
             try
