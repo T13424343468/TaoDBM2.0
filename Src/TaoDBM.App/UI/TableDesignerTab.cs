@@ -148,10 +148,12 @@ public class TableDesignerTab : Grid
         {
             // 修红（2026-12-04 老板令④）：无选中进页面，连接/库在设计器页内选——不弹提示挡路；
             // 选定前 SQL 预览与执行置灰
-            _connBox = new ComboBox { MinWidth = 170, PlaceholderText = "选择连接", AutomationProperties.AutomationId = "designer-conn" };
+            _connBox = new ComboBox { MinWidth = 170, PlaceholderText = "选择连接" };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_connBox, "designer-conn");
             foreach (var cp in _profiles ?? new List<ConnectionProfile>()) _connBox.Items.Add(cp.DisplayName);
             _connBox.SelectionChanged += (_, _) => _ = OnConnPickedAsync(_connBox.SelectedIndex);
-            _dbBox = new ComboBox { MinWidth = 150, PlaceholderText = "选择库", IsEnabled = false, AutomationProperties.AutomationId = "designer-db" };
+            _dbBox = new ComboBox { MinWidth = 150, PlaceholderText = "选择库", IsEnabled = false };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_dbBox, "designer-db");
             _dbBox.SelectionChanged += (_, _) => OnDbPicked();
             bar.Children.Add(new TextBlock { Text = "连接", VerticalAlignment = VerticalAlignment.Center });
             bar.Children.Add(_connBox);
