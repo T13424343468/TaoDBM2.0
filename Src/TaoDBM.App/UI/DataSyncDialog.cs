@@ -359,8 +359,10 @@ public static class DataSyncDialog
         };
         cfgManageBtn.Click += async (_, _) =>
         {
-            // 12-04 老板令「页面尺寸一律不跳变」：定宽 420，删除配置行不再牵动弹层宽度
-            var panel = new StackPanel { Spacing = 8, Width = 420 };
+            // 12-04 老板令「页面尺寸一律不跳变」＋「元素按设备分辨率缩放不写死＋网页端响应式」：
+            // 宽度实时绑定宿主窗口比例（42%，夹 320–420），删除配置行不牵动弹层宽度
+            var panel = new StackPanel { Spacing = 8 };
+            var fit = UiFit.Bind(owner, panel, 0.42, 320, 420);
             var names = SyncProfiles.List();
             if (names.Count == 0) panel.Children.Add(new TextBlock { Text = "还没有保存过同步配置。", TextWrapping = TextWrapping.Wrap });
             foreach (var n in names)
@@ -380,10 +382,11 @@ public static class DataSyncDialog
             var mg = new ContentDialog
             {
                 Title = "管理同步配置",
-                Content = new ScrollViewer { Content = panel, Height = 300, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
+                Content = new ScrollViewer { Content = panel, Height = UiFit.H(owner, 0.40, 200, 300), VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
                 CloseButtonText = "关闭",
                 XamlRoot = owner.Content.XamlRoot,
             };
+            mg.Closed += (_, _) => fit.Dispose();   // 弹层关闭退订窗口尺寸跟随
             await mg.ShowThemedAsync();
         };
         hookBtn.Click += async (_, _) =>

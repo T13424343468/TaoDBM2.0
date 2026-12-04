@@ -77,9 +77,11 @@ public static class ManualDialog
         foot.Children.Add(posText);
         foot.Children.Add(navHost);
 
-        // 12-04 老板令「页面尺寸一律不跳变」：宽高钉死（宽 900＝窄窗 1024 下弹层放得下的最大内容宽，
-        // 高 560＝原最小高），换章/底部按钮文字变化不再牵动弹层尺寸，超出部分走滚动
-        var grid = new Grid { Width = 900, Height = 560 };
+        // 12-04 老板令「页面尺寸一律不跳变」＋「元素按设备分辨率缩放不写死＋网页端响应式」：
+        // 宽高实时绑定宿主窗口比例（宽 62%、高 72%，夹合理区间）——拖动窗口即时跟随重排，
+        // 换章/底部按钮文字变化不牵动尺寸，超出部分走滚动
+        var grid = new Grid();
+        var fit = UiFit.Bind(owner, grid, 0.62, 720, 1080, 0.72, 480, 720);
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var left = new StackPanel { Spacing = 2 };
@@ -197,6 +199,7 @@ public static class ManualDialog
         // 阅读位置记忆：重开落在上次读到处（无记录或越界回落第一节）
         _ = int.TryParse(UiPrefs.Get(PosKey), out int saved) ? saved : 0;
         GoTo(Math.Clamp(saved, 0, flat.Count - 1));
+        dlg.Closed += (_, _) => fit.Dispose();   // 弹层关闭退订窗口尺寸跟随
         _ = dlg.ShowThemedAsync();
     }
 

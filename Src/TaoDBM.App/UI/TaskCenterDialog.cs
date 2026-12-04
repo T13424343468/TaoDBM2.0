@@ -435,9 +435,10 @@ public static class TaskCenterDialog
         var row2 = new FlowPanel { Spacing = 8 };
         row2.Children.Add(addBtn); row2.Children.Add(runDueBtn); row2.Children.Add(refreshBtn);
 
-        // 12-04 老板令「页面尺寸一律不跳变」：定宽 640（新增表单行最大内容宽），
-        // 列表刷新/增删任务不再牵动弹层宽度
-        var panel = new StackPanel { Spacing = 12, Width = 640 };
+        // 12-04 老板令「页面尺寸一律不跳变」＋「元素按设备分辨率缩放不写死＋网页端响应式」：
+        // 宽度实时绑定宿主窗口比例（60%，夹 480–640），拖动窗口即时跟随，列表刷新/增删不牵动宽度
+        var panel = new StackPanel { Spacing = 12 };
+        var fit = UiFit.Bind(owner, panel, 0.60, 480, 640);
         panel.Children.Add(new TextBlock
         {
             Text = "定时 SQL：到点自动执行（间隔分钟），结果回写最近状态；任务持久化到本机，重启不丢。",
@@ -456,6 +457,7 @@ public static class TaskCenterDialog
             CloseButtonText = "关闭",
             XamlRoot = owner.Content.XamlRoot,
         };
+        dlg.Closed += (_, _) => fit.Dispose();   // 弹层关闭退订窗口尺寸跟随
         RefreshSched(list, prov, status);
         await dlg.ShowThemedAsync();
         parentStatus.Text = "定时 SQL 管理已关闭。";
