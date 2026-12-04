@@ -304,7 +304,7 @@ public static class GridBuilder
 /// 焦点格高亮 PrimaryBg，移开还原。自绘网格（Border 非控件）无原生焦点语义，导航状态全手记：
 /// 焦点落在宿主 ScrollViewer 上，键事件统一 HandleKey 分发；修饰键状态在宿主 KeyDown/KeyUp 本地自记
 ///（云测 run399 定谳：本项目 WinAppSDK 2.6.5 无 InputKeyboardSource API）。</summary>
-internal sealed class GridKeyNav
+public sealed class GridKeyNav   // public：BuildRow 公开签名收 GridKeyNav 参数（run47336171303 CS0051 定谳），类可见性须不低于方法
 {
     private readonly Panel _rowsHost;
     private readonly ScrollViewer _scroll;
