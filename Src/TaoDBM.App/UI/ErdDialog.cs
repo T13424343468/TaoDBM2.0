@@ -33,12 +33,18 @@ public static class ErdDialog
         var relational = profiles.Where(p => p.Engine is not (DbEngine.MongoDB or DbEngine.Redis)).ToList();
         if (relational.Count == 0)
         {
-            // 页签化改造：无关系型连接不再弹窗，面板内直接给指引
-            return new TextBlock
+            // 空状态直达批：无关系型连接不再只给文字指引——附「新建连接」按钮一步直达
+            var col = new StackPanel { Spacing = 10, Margin = new Thickness(0, 12, 0, 0) };
+            col.Children.Add(new TextBlock
             {
                 Text = "ER 图基于关系型连接生成，请先新建 MySQL / PostgreSQL / SQL Server / SQLite / Oracle 连接。",
-                FontSize = AntTokens.FontBody, Foreground = Ant.Warn, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0),
-            };
+                FontSize = AntTokens.FontBody, Foreground = Ant.Warn, TextWrapping = TextWrapping.Wrap,
+            });
+            var newConnBtn = new Button { Content = "新建连接", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), HorizontalAlignment = HorizontalAlignment.Left };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(newConnBtn, "erd-newconn");
+            newConnBtn.Click += (_, _) => owner.OnNewConn(owner, new RoutedEventArgs());
+            col.Children.Add(newConnBtn);
+            return col;
         }
 
         _canvas = new Canvas { Background = Ant.Card, MinHeight = 560, MinWidth = 760 };

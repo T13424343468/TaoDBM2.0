@@ -65,6 +65,10 @@ public partial class MainWindow
                 BorderThickness = new Thickness(0),
                 Padding = new Thickness(8, 4, 8, 4),
                 Content = panel,
+                // 修红（2026-12-04 老板真机令）：复合内容（StackPanel）按钮豁免隐式图标模板——
+                // IconTextView 靠 DataContextChanged 拿内容，UIElement 内容不进 DataContext，渲染为空＝五域入口整排消失；
+                // 局部置 null 压过隐式样式，ContentPresenter 直接呈现 StackPanel（与图标批前一致）
+                ContentTemplate = null,
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(btn, $"nav-{item.Key}");
             Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(btn, item.Tooltip);
@@ -107,8 +111,19 @@ public partial class MainWindow
 
     private void OpenTaskCenterFromNav()
     {
+        // 入口直进批：无选中不再弹窗挡路——回落第一个已存连接（与新建表同口径）；零连接页内给指引
         var info = SelectedInfo();
-        if (info is null) { _ = InfoAsync("请先在左侧树选中一个连接，再打开任务中心。"); return; }
+        if (info is not null) info.Provider ??= ProviderFactory.Create(info.Profile);
+        info ??= FirstConnInfo();
+        if (info is null)
+        {
+            OpenPanelTab("任务中心", () => new TextBlock
+            {
+                Text = "任务中心基于已有连接提交长任务。请先在左侧新建连接。",
+                FontSize = AntTokens.FontBody, Foreground = Ant.Warn, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0),
+            });
+            return;
+        }
         OpenPanelTab("任务中心", () => UI.TaskCenterDialog.BuildPanel(this, info));
     }
 
@@ -185,8 +200,10 @@ public partial class MainWindow
                 OpenTableTab(info);
                 break;
             case "design":
-            case "newtable":
                 OnDesignSel(this, new RoutedEventArgs());
+                break;
+            case "newtable":   // 修红（2026-12-04 老板令③）：新建表独立入口，永远开空白设计器（取所属库），不再与设计表共用
+                OnNewTableSel(this, new RoutedEventArgs());
                 break;
             case "query":
                 OnNewQuerySel(this, new RoutedEventArgs());
@@ -437,7 +454,7 @@ public partial class MainWindow
         WorkTabs.SelectedItem = tab;
     }
 
-    /// <summary>收藏点击：在对象树里选中对应连接根节点（找不到则提示先刷新）。</summary>
+    /// <summary>收藏点击：在对象树里选中对应连接根节点（不在树中则自动重建树再定位，不再弹窗挡路）。</summary>
     private void SelectConnectionInTree(string profileId)
     {
         foreach (var root in ConnTree.RootNodes)
@@ -448,7 +465,17 @@ public partial class MainWindow
                 return;
             }
         }
-        _ = InfoAsync("该连接不在当前树中，请先刷新。");
+        // 入口直进批：树里找不到（多为树未刷新）——重建根节点后重试定位；仍找不到（连接已删）状态栏一句话
+        RebuildRoots();
+        foreach (var root in ConnTree.RootNodes)
+        {
+            if (_nodeMap.TryGetValue(root, out var i) && i.Profile.Id == profileId)
+            {
+                ConnTree.SelectedItem = root;
+                return;
+            }
+        }
+        SetStatus("该连接已不在连接列表中（可能已删除）。");
     }
 
     /// <summary>最近打开点击：按会话口径重开查询 / 数据浏览页签。</summary>

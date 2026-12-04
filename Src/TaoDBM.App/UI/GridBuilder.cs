@@ -1,5 +1,6 @@
 ﻿using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using TaoDBM.Core;
 using TaoDBM.Core.Streaming;
@@ -57,6 +58,13 @@ public static class GridBuilder
         int sortCol = -1, sortMode = ResultGridOps.SortOriginal;
         var order = Enumerable.Range(0, r.Rows.Count).ToArray();
         var rowsHost = new StackPanel { Orientation = Orientation.Vertical };
+        // 批3 键盘操作批：宿主滚动器先建，键盘导航器随行物化逐格挂接
+        var scroll = new ScrollViewer
+        {
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        };
+        var keyNav = new GridKeyNav(rowsHost, scroll, r.Rows.Count, null, nCols, onCellEdit);
 
         // 表头（含排序指示与点击循环）
         var header = new Grid { Background = Ant.HeadBg };
@@ -118,7 +126,7 @@ public static class GridBuilder
             int shown = Math.Min(r.Rows.Count, 1000);
             for (int d = 0; d < shown; d++)
                 rowsHost.Children.Add(BuildRow(r, order[d], nCols, onRowTap, sourceSql: sourceSql, engine: engine, widths: widths, owner: owner, info: info,
-                    onCellEdit: onCellEdit, onEditRow: onEditRow, onDeleteRow: onDeleteRow, onSetCellNull: onSetCellNull));
+                    onCellEdit: onCellEdit, onEditRow: onEditRow, onDeleteRow: onDeleteRow, onSetCellNull: onSetCellNull, keyNav: keyNav));
         }
         PopulateRows();
 
@@ -135,12 +143,7 @@ public static class GridBuilder
         }
 
         var outer = new Grid();
-        var scroll = new ScrollViewer
-        {
-            Content = grid,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-        };
+        scroll.Content = grid;
         // 表头冻结：滚动时表头平移钉在视口左上角（内容随滚动上移 V，表头补回 +V 抵消），数据行从其下滚过
         scroll.ViewChanged += (s, e) =>
         {
@@ -178,7 +181,7 @@ public static class GridBuilder
     public static Grid BuildRow(QueryResult r, int rowIdx, int nCols, Action<int>? onRowTap, double? fixedHeight = null,
         string? sourceSql = null, string? engine = null, int? displayIdx = null, double[]? widths = null, MainWindow? owner = null, NodeInfo? info = null,
         Action<int, int, Border>? onCellEdit = null, Action<int>? onEditRow = null, Action<int>? onDeleteRow = null,
-        Action<int, int>? onSetCellNull = null)
+        Action<int, int>? onSetCellNull = null, GridKeyNav? keyNav = null)
     {
         var row = r.Rows[rowIdx];
         var rowGrid = new Grid { Background = (displayIdx ?? rowIdx) % 2 == 1 ? Ant.AltRow : null };
@@ -203,6 +206,7 @@ public static class GridBuilder
                 int ri = rowIdx, ci = i;
                 cell.DoubleTapped += (_, e) => { e.Handled = true; onCellEdit(ri, ci, cell); };   // P0：双击原地改
             }
+            keyNav?.AttachCell(cell, rowIdx, displayIdx ?? rowIdx, i);   // 批3：键盘导航逐格挂接（点选即选中）
             ResultGridMenu.Attach(cell, r, i, sourceSql, engine, rowIdx, owner, info, onEditRow, onDeleteRow, onCellEdit, onSetCellNull);   // #03：复制该行/单元格/全部 ＋ 分析/钉住；三-10 设计助手入口；P0 就地编辑/编辑该行（弹窗）/删除该行/置 NULL
             Grid.SetColumn(cell, i);
             rowGrid.Children.Add(cell);
@@ -292,5 +296,143 @@ public static class GridBuilder
             AppLog.Write($"[列宽] col={r.Columns[i]} 自动");
             e.Handled = true;
         };
+    }
+}
+
+/// <summary>批3 键盘操作批（2026-12-04 老板令「全部落码上云测」）：结果网格键盘导航——
+/// 方向键移动、Tab/Shift+Tab 横移折行、Enter 下移、F2/打字进就地编辑、Ctrl+C 复制格文本、Ctrl+V 进编辑（编辑框内原生粘贴）；
+/// 焦点格高亮 PrimaryBg，移开还原。自绘网格（Border 非控件）无原生焦点语义，导航状态全手记：
+/// 焦点落在宿主 ScrollViewer 上，键事件统一 HandleKey 分发；修饰键状态在宿主 KeyDown/KeyUp 本地自记
+///（云测 run399 定谳：本项目 WinAppSDK 2.6.5 无 InputKeyboardSource API）。</summary>
+internal sealed class GridKeyNav
+{
+    private readonly Panel _rowsHost;
+    private readonly ScrollViewer _scroll;
+    private readonly int _totalRows;
+    private readonly double? _rowH;   // 虚拟渲染行高：越窗导航用位移滚动兜底；普通渲染 null
+    private readonly int _nCols;
+    private readonly Action<int, int, Border>? _onCellEdit;
+    private readonly Dictionary<Border, (int Data, int Disp)> _cellRows = new();
+    private int _row = -1, _col = -1;
+    private Border? _cur;
+    private Brush? _origBg;
+    private bool _ctrlDown, _shiftDown;
+
+    public GridKeyNav(Panel rowsHost, ScrollViewer scroll, int totalRows, double? rowH, int nCols, Action<int, int, Border>? onCellEdit)
+    {
+        _rowsHost = rowsHost;
+        _scroll = scroll;
+        _totalRows = totalRows;
+        _rowH = rowH;
+        _nCols = nCols;
+        _onCellEdit = onCellEdit;
+        _scroll.IsTabStop = true;   // Tab 可从 SQL 编辑器进网格；进格后由 HandleKey 接管
+        _scroll.KeyDown += (_, e) =>
+        {
+            if (e.Key == Windows.System.VirtualKey.Control) { _ctrlDown = true; return; }
+            if (e.Key == Windows.System.VirtualKey.Shift) { _shiftDown = true; return; }
+            HandleKey(e);
+        };
+        _scroll.KeyUp += (_, e) =>
+        {
+            if (e.Key == Windows.System.VirtualKey.Control) _ctrlDown = false;
+            if (e.Key == Windows.System.VirtualKey.Shift) _shiftDown = false;
+        };
+    }
+
+    /// <summary>BuildRow 逐格挂接：点选即选中（高亮＋焦点落宿主），并记数据行号/显示位次供编辑与定位。</summary>
+    public void AttachCell(Border cell, int dataRowIdx, int displayIdx, int colIdx)
+    {
+        _cellRows[cell] = (dataRowIdx, displayIdx);
+        cell.Tapped += (_, _) => MoveTo(displayIdx, colIdx, cell);
+    }
+
+    private Border? CellAt(int dispRow, int col)
+    {
+        foreach (var child in _rowsHost.Children)
+        {
+            if (child is not Grid rowGrid) continue;
+            foreach (var c in rowGrid.Children)
+                if (c is Border b && _cellRows.TryGetValue(b, out var rr) && rr.Disp == dispRow && Grid.GetColumn(b) == col) return b;
+        }
+        return null;
+    }
+
+    private void MoveTo(int row, int col, Border? cell = null)
+    {
+        if (_cur is not null) _cur.Background = _origBg;   // 还原旧格
+        _row = Math.Clamp(row, 0, Math.Max(0, _totalRows - 1));
+        _col = Math.Clamp(col, 0, Math.Max(0, _nCols - 1));
+        _cur = cell ?? CellAt(_row, _col);
+        if (_cur is null)
+        {
+            // 虚拟渲染越窗：格未物化，按行高滚动窗口兜底（普通渲染行全物化，不会走到）
+            if (_rowH is double rh) _scroll.ChangeView(null, Math.Max(0, _row * rh - rh * 2), null, false);
+            return;
+        }
+        _origBg = _cur.Background;
+        _cur.Background = Ant.PrimaryBg;
+        _scroll.Focus(FocusState.Pointer);   // 焦点落宿主，后续键才进 HandleKey
+        _cur.StartBringIntoView();           // 普通/虚拟两口径都滚到可见
+    }
+
+    private void HandleKey(KeyRoutedEventArgs e)
+    {
+        if (_totalRows == 0 || _nCols == 0) return;
+        if (_row < 0 || _row >= _totalRows || _col < 0 || _col >= _nCols) { _row = 0; _col = 0; }
+
+        switch (e.Key)
+        {
+            case Windows.System.VirtualKey.Tab:
+                if (_shiftDown) { if (--_col < 0) { _col = _nCols - 1; if (--_row < 0) _row = 0; } }   // Shift+Tab：左移，首列折上一行末列
+                else { if (++_col >= _nCols) { _col = 0; if (++_row >= _totalRows) _row = _totalRows - 1; } }   // Tab：右移，末列折下一行首列
+                break;
+            case Windows.System.VirtualKey.Enter:
+                _row = Math.Min(_row + 1, _totalRows - 1);   // Enter：下移一格（编辑中由编辑框自行提交，不进这里）
+                break;
+            case Windows.System.VirtualKey.Up: _row = Math.Max(_row - 1, 0); break;
+            case Windows.System.VirtualKey.Down: _row = Math.Min(_row + 1, _totalRows - 1); break;
+            case Windows.System.VirtualKey.Left: _col = Math.Max(_col - 1, 0); break;
+            case Windows.System.VirtualKey.Right: _col = Math.Min(_col + 1, _nCols - 1); break;
+            case Windows.System.VirtualKey.F2:
+                BeginEdit(e);
+                return;
+            case Windows.System.VirtualKey.C when _ctrlDown:
+            {
+                var cell = CellAt(_row, _col);
+                string text = cell?.Child switch
+                {
+                    TextBox tbx => tbx.Text ?? "",
+                    TextBlock tbl => tbl.Text ?? "",
+                    _ => "",
+                };
+                var dp = new Windows.ApplicationModel.DataTransfer.DataPackage();
+                dp.SetText(text);
+                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dp);
+                AppLog.Write("[网格复制] rows=1 keys");   // 与右键复制同锚点族，走查可断言
+                e.Handled = true;
+                return;
+            }
+            case Windows.System.VirtualKey.V when _ctrlDown:
+                BeginEdit(e);   // 进就地编辑后编辑框内 Ctrl+V 原生粘贴
+                return;
+            default:
+                // 打字编辑：字母/数字直接进就地编辑（Ctrl 组合除外，避免拦快捷键）
+                bool letter = e.Key is >= Windows.System.VirtualKey.A and <= Windows.System.VirtualKey.Z;
+                bool digit = e.Key is >= Windows.System.VirtualKey.Number0 and <= Windows.System.VirtualKey.Number9;
+                if (!_ctrlDown && (letter || digit)) BeginEdit(e);
+                return;   // 其余键不处理也不落 Handled（空格/功能键保持原行为）
+        }
+        e.Handled = true;
+        MoveTo(_row, _col);
+    }
+
+    private void BeginEdit(KeyRoutedEventArgs e)
+    {
+        if (_onCellEdit is null) return;
+        var cell = CellAt(_row, _col);
+        if (cell is null || !_cellRows.TryGetValue(cell, out int dataRow)) return;
+        e.Handled = true;
+        _onCellEdit(dataRow, _col, cell);
     }
 }

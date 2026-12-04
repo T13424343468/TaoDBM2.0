@@ -41,6 +41,8 @@ public static class VirtualizedResultGrid
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         };
+        // 批3 键盘操作批：虚拟渲染同样接键盘导航（行高传入供越窗滚动兜底）
+        var keyNav = new GridKeyNav(rowsHost, scroll, total, rowH, nCols, onCellEdit);
 
         // 表头：与数据行同列宽规则、同行高（虚拟位移以一个行高为偏移基准）；含排序指示与点击循环
         // 修红 2026-11-22：表头 Grid 此前未定义列，所有列头叠在第 0 列——真机截图实锤，与 GridBuilder 同批修
@@ -93,7 +95,7 @@ public static class VirtualizedResultGrid
             for (int rowIdx = first; rowIdx <= last; rowIdx++)
             {
                 var el = GridBuilder.BuildRow(r, order[rowIdx], nCols, onRowTap, rowH, sourceSql, engine, rowIdx, owner: owner, info: info,
-                    onCellEdit: onCellEdit, onEditRow: onEditRow, onDeleteRow: onDeleteRow, onSetCellNull: onSetCellNull);
+                    onCellEdit: onCellEdit, onEditRow: onEditRow, onDeleteRow: onDeleteRow, onSetCellNull: onSetCellNull, keyNav: keyNav);
                 el.VerticalAlignment = VerticalAlignment.Top;
                 el.Margin = new Thickness(0, rowIdx * rowH, 0, 0);
                 rowsHost.Children.Add(el);

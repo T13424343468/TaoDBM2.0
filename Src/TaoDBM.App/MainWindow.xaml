@@ -8,18 +8,18 @@
     <Grid Background="{ThemeResource AntBg}">
         <Grid.RowDefinitions>
             <!-- 顶栏并层对齐（2026-12-03 老板令）：行高 48→40，门钮（系统约 32px 高）中轴与按钮组中轴对齐 -->
-            <RowDefinition Height="40"/>
+            <RowDefinition Height="48"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- 顶栏（还原度对齐批·顶栏站）：釉面渐变浮卡对齐原型 topbar——glaze 渐变底＋釉缘描边＋圆角，文字随 AntText -->
         <Border x:Name="HeadBorder" Grid.Row="0" Background="{ThemeResource AntHeadGlaze}"
-                CornerRadius="14" BorderThickness="1" BorderBrush="{ThemeResource AntGlazeEdge}" Margin="8,0,8,0">
+                CornerRadius="14" BorderThickness="1" BorderBrush="{ThemeResource AntGlazeEdge}" Margin="8,4,8,0">
             <Grid>
                 <!-- 内层两排钉 32px 高、顶对齐：中轴 16 与系统门钮中轴对齐 -->
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Height="32" Margin="6,0,0,0" Spacing="10">
-                    <Button x:Name="BtnLogo" Background="Transparent" BorderThickness="0" Padding="4" AutomationProperties.AutomationId="BtnLogo">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0" Spacing="10">
+                    <Button x:Name="BtnLogo" Background="Transparent" BorderThickness="0" Padding="4" AutomationProperties.AutomationId="BtnLogo" ContentTemplate="{x:Null}">
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedLeft">
                                 <MenuFlyoutItem Text="刷新" Click="OnRefreshSel">
@@ -71,7 +71,7 @@
                     <StackPanel x:Name="HeadNav" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0" Spacing="2"/>
                 </StackPanel>
                 <!-- 顶栏并层（2026-12-03 老板令）：系统标题栏隐去后，三颗门钮叠在窗角右上；右侧按钮组整体左移让位，门钮原位右上 -->
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Height="32" Margin="0,0,152,0" Spacing="8">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,152,0" Spacing="8">
                     <Button x:Name="BtnNewConn" Content="新建连接" Click="OnNewConn" AutomationProperties.AutomationId="BtnNewConn"
                             Background="{ThemeResource AntCard}" Foreground="{ThemeResource AntPrimary}" BorderThickness="0"
                             CornerRadius="4" Padding="12,5"/>

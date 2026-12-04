@@ -1726,11 +1726,17 @@ public partial class WorkTab : Grid
     private async Task InPlaceEdit(int rowIndex, int colIdx, Border cell)
     {
         if (!_isRelational) { _messageBox.Text = "该引擎不支持行内编辑。"; return; }
-        if (_cols.Count == 0) { _messageBox.Text = "请先点“结构”或刷新数据读取列信息。"; return; }
-        if (_browseResult == null || rowIndex >= _browseResult.Rows.Count || colIdx >= _cols.Count) return;
-        if (KeyCol is null) { _messageBox.Text = "该表没有主键列，无法安全编辑（避免误改整表）。"; return; }
+        if (_browseResult == null || rowIndex >= _browseResult.Rows.Count) return;
+        // 修红（2026-12-04 老板令「不拦用户」）：列信息没加载就自动加载，不再让用户先点结构
+        if (_cols.Count == 0 || colIdx >= _cols.Count)
+        {
+            try { _cols = await _provider.GetColumns(_db, _child); }
+            catch (Exception ex) { _messageBox.Text = HumanError.Say(ex, "读取列信息失败"); return; }
+            if (colIdx >= _cols.Count) return;
+        }
         var col = _cols[colIdx];
-        if (col.IsKey) { _messageBox.Text = "主键列不可就地修改。"; return; }
+        // 修红（2026-12-04 老板令⑥）：主键列放开就地编辑（竞品全可改），保存时查重复值原地提示；
+        // 无主键表也放开（整行原值定位），不再整表禁编
         if (Exporter.IsBinaryColumn(col.DataType)) { await EditRow(rowIndex); return; }   // 二进制列回退弹窗
 
         var original = _browseResult.Rows[rowIndex][colIdx];
@@ -1754,19 +1760,55 @@ public partial class WorkTab : Grid
         async Task CommitAsync()
         {
             if (done) return;
-            done = true;
             string text = tb.Text;
+            if (text == origText) { done = true; Restore(); return; }   // 未改动不落库
+            // 保存时校验（2026-12-04 老板令「能不拦就不拦」）：入口全放开，撞了原地提示不落库，编辑框保持原样
+            string where;
+            if (KeyCol is not null && !col.IsKey)
+            {
+                int keyIdx = _cols.IndexOf(KeyCol);
+                if (keyIdx < 0 || keyIdx >= _browseResult.Rows[rowIndex].Length) { done = true; Restore(); return; }
+                var keyVal = _browseResult.Rows[rowIndex][keyIdx];
+                where = $"{_provider.Quote(KeyCol.Name)} = {Exporter.Literal(KeyCol, Exporter.Format(keyVal))}";
+            }
+            else if (KeyCol is not null && col.IsKey)
+            {
+                // 主键列改动：落库前查新值是否已被其他行占用
+                int keyIdx = _cols.IndexOf(KeyCol);
+                var keyVal = _browseResult.Rows[rowIndex][keyIdx];
+                try
+                {
+                    long dups = await CountRowsAsync($"SELECT COUNT(*) FROM {_provider.Quote(_child)} WHERE {_provider.Quote(col.Name)} = {Exporter.Literal(col, text)} AND {_provider.Quote(KeyCol.Name)} <> {Exporter.Literal(KeyCol, Exporter.Format(keyVal))}");
+                    if (dups > 0) { _messageBox.Text = $"保存未执行：{col.Name} = {text} 已被其他行占用，请换个值。"; return; }   // 编辑框保持原样
+                }
+                catch (Exception ex) { _messageBox.Text = HumanError.Say(ex, "查重失败"); return; }
+                where = $"{_provider.Quote(KeyCol.Name)} = {Exporter.Literal(KeyCol, Exporter.Format(keyVal))}";
+            }
+            else
+            {
+                // 无主键表：整行原值定位，保存时校验唯一性（防误改同值多行）
+                try
+                {
+                    long hits = await CountRowsAsync($"SELECT COUNT(*) FROM {_provider.Quote(_child)} WHERE {FullRowWhere(_browseResult.Rows[rowIndex])}");
+                    if (hits != 1)
+                    {
+                        _messageBox.Text = hits == 0
+                            ? "这一行刚被其他会话改过，请刷新后再编辑。"
+                            : $"存在 {hits} 行完全相同，无法定位唯一行；建议定义主键后再编辑。";
+                        return;
+                    }
+                }
+                catch (Exception ex) { _messageBox.Text = HumanError.Say(ex, "定位行失败"); return; }
+                where = FullRowWhere(_browseResult.Rows[rowIndex]);
+            }
+            done = true;
             Restore();
-            if (text == origText) return;   // 未改动不落库
             string val = text.Length == 0
                 ? (CsvImporter.IsNumeric(col.DataType) ? "NULL" : "''")
                 : Exporter.Literal(col, text);
-            int keyIdx = _cols.IndexOf(KeyCol);
-            if (keyIdx < 0 || keyIdx >= _browseResult.Rows[rowIndex].Length) return;
-            var keyVal = _browseResult.Rows[rowIndex][keyIdx];
-            var sql = $"UPDATE {_provider.Quote(_child)} SET {_provider.Quote(col.Name)} = {val} WHERE {_provider.Quote(KeyCol!.Name)} = {Exporter.Literal(KeyCol, Exporter.Format(keyVal))}";
+            var sql = $"UPDATE {_provider.Quote(_child)} SET {_provider.Quote(col.Name)} = {val} WHERE {where}";
             // 发现88：就地编辑成功后落留痕账（旧值→新值），审计列表可查差异、可单条回滚
-            var audit = ChangeAudit.CaptureRow(_child, KeyCol!.Name, Exporter.Format(keyVal),
+            var audit = ChangeAudit.CaptureRow(_child, KeyCol?.Name ?? "", KeyCol is null ? "" : Exporter.Format(_browseResult.Rows[rowIndex][_cols.IndexOf(KeyCol)]),
                 new Dictionary<string, string?> { [col.Name] = origNull ? null : origText },
                 new Dictionary<string, string?> { [col.Name] = text.Length == 0 ? (CsvImporter.IsNumeric(col.DataType) ? null : "") : text },
                 sql);
@@ -1788,19 +1830,42 @@ public partial class WorkTab : Grid
     private async Task SetCellNullAsync(int rowIndex, int colIdx)
     {
         if (!_isRelational) { _messageBox.Text = "该引擎不支持行内编辑。"; return; }
-        if (_cols.Count == 0) { _messageBox.Text = "请先点“结构”或刷新数据读取列信息。"; return; }
-        if (_browseResult == null || rowIndex >= _browseResult.Rows.Count || colIdx >= _cols.Count) return;
-        if (KeyCol is null) { _messageBox.Text = "该表没有主键列，无法安全编辑（避免误改整表）。"; return; }
+        if (_browseResult == null || rowIndex >= _browseResult.Rows.Count) return;
+        // 修红（2026-12-04 老板令「不拦用户」）：列信息没加载就自动加载
+        if (_cols.Count == 0 || colIdx >= _cols.Count)
+        {
+            try { _cols = await _provider.GetColumns(_db, _child); }
+            catch (Exception ex) { _messageBox.Text = HumanError.Say(ex, "读取列信息失败"); return; }
+            if (colIdx >= _cols.Count) return;
+        }
         var col = _cols[colIdx];
-        if (col.IsKey) { _messageBox.Text = "主键列不可修改。"; return; }
-        if (Exporter.IsBinaryColumn(col.DataType)) { _messageBox.Text = "二进制列不支持置 NULL。"; return; }
+        // 修红（2026-12-04 老板令⑥）：主键列放开置 NULL（保存时同口径定位），无主键表整行定位
+        if (Exporter.IsBinaryColumn(col.DataType)) { await EditRow(rowIndex); return; }   // 二进制列回退弹窗（hex 校验口径在弹窗内）
         var original = _browseResult.Rows[rowIndex][colIdx];
         if (original == null || original is DBNull) { _messageBox.Text = "该单元格已经是 NULL。"; return; }
-        int keyIdx = _cols.IndexOf(KeyCol);
-        if (keyIdx < 0 || keyIdx >= _browseResult.Rows[rowIndex].Length) return;
-        var keyVal = _browseResult.Rows[rowIndex][keyIdx];
-        var sql = $"UPDATE {_provider.Quote(_child)} SET {_provider.Quote(col.Name)} = NULL WHERE {_provider.Quote(KeyCol!.Name)} = {Exporter.Literal(KeyCol, Exporter.Format(keyVal))}";
-        var audit = ChangeAudit.CaptureRow(_child, KeyCol!.Name, Exporter.Format(keyVal),
+        string whereN;
+        if (KeyCol is not null)
+        {
+            int keyIdx = _cols.IndexOf(KeyCol);
+            if (keyIdx < 0 || keyIdx >= _browseResult.Rows[rowIndex].Length) return;
+            whereN = $"{_provider.Quote(KeyCol.Name)} = {Exporter.Literal(KeyCol, Exporter.Format(_browseResult.Rows[rowIndex][keyIdx]))}";
+        }
+        else
+        {
+            try
+            {
+                long hits = await CountRowsAsync($"SELECT COUNT(*) FROM {_provider.Quote(_child)} WHERE {FullRowWhere(_browseResult.Rows[rowIndex])}");
+                if (hits != 1)
+                {
+                    _messageBox.Text = hits == 0 ? "这一行刚被其他会话改过，请刷新后再操作。" : $"存在 {hits} 行完全相同，无法定位唯一行；建议定义主键后再操作。";
+                    return;
+                }
+            }
+            catch (Exception ex) { _messageBox.Text = HumanError.Say(ex, "定位行失败"); return; }
+            whereN = FullRowWhere(_browseResult.Rows[rowIndex]);
+        }
+        var sql = $"UPDATE {_provider.Quote(_child)} SET {_provider.Quote(col.Name)} = NULL WHERE {whereN}";
+        var audit = ChangeAudit.CaptureRow(_child, KeyCol?.Name ?? "", KeyCol is null ? "" : Exporter.Format(_browseResult.Rows[rowIndex][_cols.IndexOf(KeyCol)]),
             new Dictionary<string, string?> { [col.Name] = Exporter.Format(original) },
             new Dictionary<string, string?> { [col.Name] = null },
             sql);
@@ -1811,17 +1876,44 @@ public partial class WorkTab : Grid
     private async Task DeleteRow(int rowIndex)
     {
         if (!_isRelational) return;
-        if (KeyCol is null) { _messageBox.Text = "该表没有主键列，无法安全删除（避免误删整表）。"; return; }
         if (_browseResult == null || rowIndex >= _browseResult.Rows.Count) return;
-        int keyIdx = _cols.IndexOf(KeyCol);
-        if (keyIdx < 0 || keyIdx >= _browseResult.Rows[rowIndex].Length) return;
-        var keyVal = _browseResult.Rows[rowIndex][keyIdx];
+        // 修红（2026-12-04 老板令「不拦用户」）：无主键表也放开删行——整行原值定位，保存时校验唯一性
+        string whereD;
+        string desc;
+        if (KeyCol is not null)
+        {
+            if (_cols.Count == 0)
+            {
+                try { _cols = await _provider.GetColumns(_db, _child); }
+                catch (Exception ex) { _messageBox.Text = HumanError.Say(ex, "读取列信息失败"); return; }
+            }
+            int keyIdx = _cols.IndexOf(KeyCol);
+            if (keyIdx < 0 || keyIdx >= _browseResult.Rows[rowIndex].Length) return;
+            var keyVal = _browseResult.Rows[rowIndex][keyIdx];
+            whereD = $"{_provider.Quote(KeyCol.Name)} = {Exporter.Literal(KeyCol, Exporter.Format(keyVal))}";
+            desc = $"{KeyCol.Name} = {Exporter.Format(keyVal)}";
+        }
+        else
+        {
+            try
+            {
+                long hits = await CountRowsAsync($"SELECT COUNT(*) FROM {_provider.Quote(_child)} WHERE {FullRowWhere(_browseResult.Rows[rowIndex])}");
+                if (hits != 1)
+                {
+                    _messageBox.Text = hits == 0 ? "这一行刚被其他会话改过，请刷新后再操作。" : $"存在 {hits} 行完全相同，无法定位唯一行；建议定义主键后再操作。";
+                    return;
+                }
+            }
+            catch (Exception ex) { _messageBox.Text = HumanError.Say(ex, "定位行失败"); return; }
+            whereD = FullRowWhere(_browseResult.Rows[rowIndex]);
+            desc = "整行匹配的这一行";
+        }
         var confirm = new ContentDialog
         {
             Title = "确认删除这一行",
             Content = new TextBlock
             {
-                Text = $"将删除 {_child} 中 {KeyCol!.Name} = {Exporter.Format(keyVal)} 的这一行，删除后需自行恢复数据，请确认。",
+                Text = $"将删除 {_child} 中 {desc}，删除后需自行恢复数据，请确认。",
                 TextWrapping = TextWrapping.Wrap,
                 Foreground = Ant.Error,
             },
@@ -1831,22 +1923,22 @@ public partial class WorkTab : Grid
             XamlRoot = _owner.Content.XamlRoot,
         };
         if (await confirm.ShowThemedAsync() != ContentDialogResult.Primary) return;
-        var del = $"DELETE FROM {_provider.Quote(_child)} WHERE {_provider.Quote(KeyCol!.Name)} = {Exporter.Literal(KeyCol, Exporter.Format(keyVal))}";
+        var del = $"DELETE FROM {_provider.Quote(_child)} WHERE {whereD}";
         await ExecWrite(del, "已删除 1 行");
     }
 
     private async Task EditRow(int? rowIndex)
     {
         if (!_isRelational) { _messageBox.Text = "该引擎不支持行内编辑。"; return; }
-        if (_cols.Count == 0) { _messageBox.Text = "请先点“结构”或刷新数据读取列信息。"; return; }
+        // 修红（2026-12-04 老板令「不拦用户」）：列信息没加载就自动加载；无主键表放开编辑（整行原值定位）
+        if (_cols.Count == 0 && _browseResult != null)
+        {
+            try { _cols = await _provider.GetColumns(_db, _child); }
+            catch (Exception ex) { _messageBox.Text = HumanError.Say(ex, "读取列信息失败"); return; }
+        }
 
         object?[]? existing = rowIndex.HasValue && _browseResult != null && rowIndex.Value < _browseResult.Rows.Count
             ? _browseResult.Rows[rowIndex.Value] : null;
-        if (existing != null && KeyCol is null)
-        {
-            _messageBox.Text = "该表没有主键列，无法安全编辑（避免误改整表）。";
-            return;
-        }
 
         var fields = new List<RowEditorFactory.Field>();
         var nullChecks = new List<CheckBox>();
@@ -1872,7 +1964,7 @@ public partial class WorkTab : Grid
                 bool isNull = nullChecks[i].IsChecked == true;
                 bool empty = fields[i].GetText().Length == 0;
                 bool isBin = Exporter.IsBinaryColumn(_cols[i].DataType);
-                if (isBin && existing != null && !_cols[i].IsKey && !fields[i].Dirty) continue;
+                if (isBin && existing != null && !fields[i].Dirty) continue;   // 修红：主键列改动也纳入回写，未改动的二进制列跳过
                 string val = isNull ? "NULL"
                     : empty ? (CsvImporter.IsNumeric(_cols[i].DataType) ? "NULL" : "''")
                     : Exporter.Literal(_cols[i], fields[i].GetText());
@@ -1994,7 +2086,7 @@ public partial class WorkTab : Grid
                 bool empty = fields[i].GetText().Length == 0;
                 // 发现65：二进制列——未改动不回写（防 hex 展示值整列覆盖改坏 BLOB）；改动值须为偶数位十六进制
                 bool isBin = Exporter.IsBinaryColumn(_cols[i].DataType);
-                if (isBin && existing != null && !_cols[i].IsKey && !fields[i].Dirty) continue;
+                if (isBin && existing != null && !fields[i].Dirty) continue;   // 修红：主键列改动也纳入回写，未改动的二进制列跳过
                 if (isBin && !isNull && !empty)
                 {
                     var hex = fields[i].GetText().Trim();
@@ -2023,7 +2115,7 @@ public partial class WorkTab : Grid
                     // 新增：勾选 NULL 或填了值才纳入列；未勾选且留空省略，保留列默认值语义。
                     if (isNull || !empty) { insCols.Add(_provider.Quote(_cols[i].Name)); insVals.Add(val); }
                 }
-                else if (!_cols[i].IsKey)
+                else if (!_cols[i].IsKey || fields[i].Dirty)   // 修红（2026-12-04 老板令⑥）：主键列改动也落 SET（竞品全可改）
                 {
                     sets.Add($"{_provider.Quote(_cols[i].Name)} = {val}");
                 }
@@ -2037,8 +2129,41 @@ public partial class WorkTab : Grid
             }
             else
             {
-                if (sets.Count == 0) { _messageBox.Text = "没有可更新的列（主键列不可修改）。"; return false; }
-                sql = $"UPDATE {_provider.Quote(_child)} SET {string.Join(", ", sets)} WHERE {_provider.Quote(KeyCol!.Name)} = {Exporter.Literal(KeyCol, fields[_cols.IndexOf(KeyCol)].GetText())}";
+                if (sets.Count == 0) { _messageBox.Text = "没有改动，无需保存。"; return false; }
+                // 修红：WHERE 用原值定位（旧实现取编辑框现值，主键列一改就定位不到行）；无主键表整行原值定位
+                string whereR;
+                if (KeyCol is not null)
+                {
+                    int ki = _cols.IndexOf(KeyCol);
+                    whereR = $"{_provider.Quote(KeyCol.Name)} = {Exporter.Literal(KeyCol, Exporter.Format(existing![ki]))}";
+                    // 保存时查重：主键列改动落库前查新值是否已被其他行占用
+                    for (int i = 0; i < _cols.Count; i++)
+                    {
+                        if (!_cols[i].IsKey || !fields[i].Dirty) continue;
+                        if (fields[i].GetText() == Exporter.Format(existing[i])) continue;   // 未变不查
+                        try
+                        {
+                            long dups = await CountRowsAsync($"SELECT COUNT(*) FROM {_provider.Quote(_child)} WHERE {_provider.Quote(_cols[i].Name)} = {Exporter.Literal(_cols[i], fields[i].GetText())} AND {_provider.Quote(_cols[i].Name)} <> {Exporter.Literal(_cols[i], Exporter.Format(existing[i]))}");
+                            if (dups > 0) { _messageBox.Text = $"保存未执行：{_cols[i].Name} = {fields[i].GetText()} 已被其他行占用，请换个值。"; return false; }
+                        }
+                        catch (Exception ex) { _messageBox.Text = HumanError.Say(ex, "查重失败"); return false; }
+                    }
+                }
+                else
+                {
+                    try
+                    {
+                        long hits = await CountRowsAsync($"SELECT COUNT(*) FROM {_provider.Quote(_child)} WHERE {FullRowWhere(existing!)}");
+                        if (hits != 1)
+                        {
+                            _messageBox.Text = hits == 0 ? "这一行刚被其他会话改过，请刷新后再编辑。" : $"存在 {hits} 行完全相同，无法定位唯一行；建议定义主键后再编辑。";
+                            return false;
+                        }
+                    }
+                    catch (Exception ex) { _messageBox.Text = HumanError.Say(ex, "定位行失败"); return false; }
+                    whereR = FullRowWhere(existing!);
+                }
+                sql = $"UPDATE {_provider.Quote(_child)} SET {string.Join(", ", sets)} WHERE {whereR}";
             }
             if (existing == null)
             {
@@ -2132,6 +2257,26 @@ public partial class WorkTab : Grid
             ShowError(humanRow.StartsWith("执行没成功：", StringComparison.Ordinal) ? "执行失败：" + humanRow["执行".Length..] : humanRow);
             return false;
         }
+    }
+
+    /// <summary>执行 COUNT(*) 取行数（主键查重/整行唯一性校验共用）。结果为空按 0 处理；SQL 错误由调用方统一提示。</summary>
+    private async Task<long> CountRowsAsync(string sql)
+    {
+        var rs = await _provider.Execute(_db, sql);
+        var r = rs.FirstOrDefault();
+        return r is null || r.Rows.Count == 0 ? 0 : Convert.ToInt64(r.Rows[0][0]);
+    }
+
+    /// <summary>无主键表整行定位 WHERE（原值定位）：NULL 列用 IS NULL，其余列用字面量等值；全空返回恒假 1=0 防误伤整表。</summary>
+    private string FullRowWhere(object?[] row)
+    {
+        var parts = new List<string>();
+        for (int i = 0; i < _cols.Count && i < row.Length; i++)
+        {
+            if (row[i] is null || row[i] == DBNull.Value) parts.Add($"{_provider.Quote(_cols[i].Name)} IS NULL");
+            else parts.Add($"{_provider.Quote(_cols[i].Name)} = {Exporter.Literal(_cols[i], Exporter.Format(row[i]!))}");
+        }
+        return parts.Count == 0 ? "1=0" : string.Join(" AND ", parts);
     }
 
     // ---------- CSV / JSON 导入 ----------

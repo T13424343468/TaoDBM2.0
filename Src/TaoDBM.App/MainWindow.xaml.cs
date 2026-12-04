@@ -144,18 +144,21 @@ public partial class MainWindow : Window
             {
                 case "taskcenter":
                     if (SelectedInfo() is { } ti) OpenPanelTab("任务中心", () => UI.TaskCenterDialog.BuildPanel(this, ti));
-                    else _ = InfoAsync("点通知跳转：请先在左侧树中选中一个连接。");
+                    else if (FirstConnInfo() is { } tci) OpenPanelTab("任务中心", () => UI.TaskCenterDialog.BuildPanel(this, tci));
+                    else SetStatus("点通知跳转：还没有可用连接，请先在左侧新建连接。");
                     break;
                 case "backup":
                     OnBackupSel(this, new RoutedEventArgs());
                     break;
                 case "risky":
                     if (SelectedInfo() is { } ri) OpenPanelTab("高危 SQL 拦截", () => UI.RiskySqlGuardDialog.BuildPanel(this, ri));
-                    else _ = InfoAsync("点通知跳转：请先在左侧树中选中一个连接。");
+                    else if (FirstConnInfo() is { } rci) OpenPanelTab("高危 SQL 拦截", () => UI.RiskySqlGuardDialog.BuildPanel(this, rci));
+                    else SetStatus("点通知跳转：还没有可用连接，请先在左侧新建连接。");
                     break;
                 case "migration":
                     if (SelectedInfo() is { } mi) OpenPanelTab("迁移续传", () => UI.MigrationResumeDialog.BuildPanel(this, mi));
-                    else _ = InfoAsync("点通知跳转：请先在左侧树中选中一个连接。");
+                    else if (FirstConnInfo() is { } mci) OpenPanelTab("迁移续传", () => UI.MigrationResumeDialog.BuildPanel(this, mci));
+                    else SetStatus("点通知跳转：还没有可用连接，请先在左侧新建连接。");
                     break;
                 case "health":
                     SetStatus("健康检查异常：详情见最近一次数据体检报告。");
@@ -165,6 +168,14 @@ public partial class MainWindow : Window
                     break;
             }
         });
+    }
+
+    /// <summary>入口直进批：无选中时回落第一个已存连接（与新建表同口径），不再弹窗挡路；零连接返回 null 由调用方页内给指引。</summary>
+    private NodeInfo? FirstConnInfo()
+    {
+        if (_profiles.Count == 0) return null;
+        var p = _profiles[0];
+        return new NodeInfo { Kind = NodeKind.Connection, Profile = p, Provider = ProviderFactory.Create(p), Name = p.DisplayName ?? p.Host };
     }
 
     // ---------- 托盘与关闭行为 ----------
@@ -435,7 +446,7 @@ public partial class MainWindow : Window
     /// <summary>格18：展开成败后就地刷新该根节点状态点（不重建整树）。</summary>
     private void SetNodeStateDot(TreeViewNode node, NodeInfo info) => SetNodeContent(node, info);
 
-    private async void OnNewConn(object sender, RoutedEventArgs e)
+    public async void OnNewConn(object sender, RoutedEventArgs e)   // 空状态直达批：改 public 供 ErdDialog/DataSyncDialog 空状态按钮回调
     {
         // 保存链路（_profiles.Add→ConnectionStore.Save→RebuildRoots）任何一环抛错都曾是 async void 停存异常崩溃点
         //（云端 #73/#75 实锤 0xC000027B）：业务主体走 Safe.RunAsync 兜底，保存失败改为界面报错不崩（#76 定谳修复）。
@@ -720,7 +731,7 @@ public partial class MainWindow : Window
                 Item("刷新", (_, _) => RefreshNode(node));
                 Item("新建查询", (_, _) => OpenQueryTab(info));   // 高频项保留一级
                 Item("查看数据", (_, _) => OpenTableTab(info));
-                Item("设计表", (_, _) => OnDesignSel(this, new RoutedEventArgs()));
+                Item("新建表", (_, _) => OnNewTableSel(this, new RoutedEventArgs()));   // 修红（2026-12-04 老板令）：库节点开的是空白新建表，名实对齐
                 Item("在库中搜索", (_, _) => DispatcherQueue.TryEnqueue(() => _ = OpenDbSearchSafe(info)));   // 批次二格5；U078 红场：菜单点击内直开 ContentDialog 与 Flyout 收场竞态成 stowed exception（0xC000027B），改调度队列延迟开＋守门不外溢
                 Item("备份 / 还原", (_, _) => OnBackupSel(this, new RoutedEventArgs()));
                 Item("ER 图", (_, _) => OnErdSel(this, new RoutedEventArgs()));
@@ -1190,31 +1201,60 @@ public partial class MainWindow : Window
 
     private void OnBrowseSel(object sender, RoutedEventArgs e) => OpenTableTab(SelectedInfo());
 
-    /// <summary>选中表 → 改表结构；选中库 → 新建表；其他提示。U2 D-13：设计器内嵌主窗口页签（Navicat 口径），不再弹框。</summary>
+    /// <summary>选中表 → 改表结构（设计器只认表上下文）。U2 D-13：设计器内嵌主窗口页签（Navicat 口径），不再弹框。</summary>
     private async void OnDesignSel(object sender, RoutedEventArgs e)
     {
         var info = SelectedInfo();
-        if (info?.Provider is null) { await InfoAsync("请先选中库或表。"); return; }
-        if (info.Provider.IsNoSql) { await InfoAsync("MongoDB / Redis 无表结构，不支持可视化设计。"); return; }
-        if (info.Kind == NodeKind.Table)
+        if (info?.Provider is null || info.Kind != NodeKind.Table)
         {
-            List<ColumnSpec> cols;
-            try { cols = await info.Provider.GetColumns(info.Db, info.Name); }
-            catch (Exception ex) { await InfoAsync(HumanError.Say(ex, "读取表结构失败")); return; }
-            OpenDesignerTab(info.Provider, info.Db, info.Name, cols);
+            OnNewTableSel(sender, e);   // 修红（2026-12-04 老板令）：非表上下文一律走空白新建，不再提示挡路
+            return;
         }
-        else if (info.Kind == NodeKind.Database)
+        List<ColumnSpec> cols;
+        try { cols = await info.Provider.GetColumns(info.Db, info.Name); }
+        catch (Exception ex) { await InfoAsync(HumanError.Say(ex, "读取表结构失败")); return; }
+        OpenDesignerTab(info.Provider, info.Db, info.Name, cols);
+    }
+
+    /// <summary>修红（2026-12-04 老板令③④）：新建表永远开空白设计器——选中的是库或表，都取它所属的库；
+    /// 无选中绑第一个已存连接（与 OnNewQuerySel 同口径）；零连接也直接进页面，连接/库在设计器页内选，不弹提示挡路。</summary>
+    private void OnNewTableSel(object sender, RoutedEventArgs e)
+    {
+        var info = SelectedInfo();
+        IDbProvider? prov = null;
+        string db = "";
+        if (info?.Provider is { } p && !p.IsNoSql)
         {
-            OpenDesignerTab(info.Provider, info.Name, null, null);
+            prov = p;
+            db = info.Kind switch
+            {
+                NodeKind.Table => info.Db,
+                NodeKind.Database => info.Name,
+                _ => p.IsNoSql ? "" : (p.Profile.Engine == DbEngine.SQLite
+                    ? (p.Profile.Database.Length > 0 ? "main" : "")
+                    : p.Profile.Database),
+            };
         }
-        else await InfoAsync("请选中库或表后再设计表结构。");
+        else
+        {
+            var first = _profiles.FirstOrDefault();
+            if (first is not null)
+            {
+                prov = ProviderFactory.Create(first);
+                db = first.Engine == DbEngine.SQLite
+                    ? (first.Database.Length > 0 ? "main" : "")
+                    : first.Database;
+                Core.AppLog.Write($"[新建表] 无选中，绑定已存连接 engine={EngineInfo.Name(first.Engine)} name={first.DisplayName}");
+            }
+        }
+        OpenDesignerTab(prov, db, null, null);
     }
 
     /// <summary>U2 D-13：打开内嵌表设计器页签（列 / 索引 / 外键分区 + SQL 预览实时刷新）。</summary>
-    public void OpenDesignerTab(IDbProvider prov, string db, string? table, List<ColumnSpec>? existing)
+    public void OpenDesignerTab(IDbProvider? prov, string db, string? table, List<ColumnSpec>? existing)
     {
-        var tab = new TabViewItem { Header = table == null ? $"新建表 · {db}" : $"设计 · {table}" };
-        tab.Content = new UI.TableDesignerTab(this, prov, db, table, existing);
+        var tab = new TabViewItem { Header = table == null ? $"新建表 · {(db.Length > 0 ? db : "未选库")}" : $"设计 · {table}" };
+        tab.Content = new UI.TableDesignerTab(this, prov, db, table, existing, _profiles);   // 修红：空上下文时带连接候选供页内选择
         AttachTabContextMenu(tab);   // 页签化对账批：页签右键菜单
         WorkTabs.TabItems.Add(tab);
         SaveSession();
@@ -1267,8 +1307,19 @@ public partial class MainWindow : Window
     {
         _navBackupOpen = true; _navTaskOpen = _navErdOpen = false;   // 发现132：域指示随入口刷新
         UpdateDomainNav();
+        // 入口直进批：无选中不再弹窗挡路——回落第一个已存连接（与新建表同口径）；连接节点 Provider 懒建；零连接页内给指引
         var info = SelectedInfo();
-        if (info is null || info.Provider is null) { _ = InfoAsync("请先选中一个连接（或库、表）再备份 / 还原。"); return; }
+        if (info is not null) info.Provider ??= ProviderFactory.Create(info.Profile);
+        info ??= FirstConnInfo();
+        if (info is null)
+        {
+            OpenPanelTab("备份 / 恢复", () => new TextBlock
+            {
+                Text = "备份 / 恢复基于已有连接。请先在左侧新建连接。",
+                FontSize = AntTokens.FontBody, Foreground = Ant.Warn, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0),
+            });   // 页签化改造：零连接不再弹窗，页签内直接给指引
+            return;
+        }
         OpenPanelTab($"备份 / 恢复 · {info.Name}", () => UI.BackupDialog.BuildPanel(this, info));   // 页签化改造：备份向导入页签
     }
 

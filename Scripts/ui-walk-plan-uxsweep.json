@@ -180,8 +180,8 @@
       "id": "U014b",
       "feature": "巡检-就地编辑打开行编辑器",
       "action": "menu-item",
-      "itemName": "▤ 编辑该行（弹窗）",
-      "note": "评分补步211＋206：行编辑器弹窗（名实对齐后就地编辑已改原地通道，弹窗入口为「▤ 编辑该行（弹窗）」；SQL 预览/n▸ 应用并下一条/编辑大字段按钮宿主）",
+      "itemName": "编辑该行（弹窗）",
+      "note": "评分补步211＋206：行编辑器弹窗（名实对齐后就地编辑已改原地通道，弹窗入口为「编辑该行（弹窗）」；SQL 预览/n▸ 应用并下一条/编辑大字段按钮宿主）。锚点跟齐图标批形态（2026-12-04）：697129d5 把 ResultGridMenu 项「▤ 编辑该行（弹窗）」符号前缀换左置图标，现文案无「▤ 」前缀（ResultGridMenu.cs:46），与 3f1c3f6bf/12165e341 同族漏网",
       "allowMiss": true
     },
     {
@@ -981,6 +981,113 @@
       "page": "theme",
       "shot": "ux-u108-theme.png",
       "note": "㉗巡检留证：主题切换动作按 2026-11-22 老板令摘除（云机扛不住全屏重绘），保留入口可达真验＋截图，外观由逐屏对稿线兜底",
+      "allowMiss": true
+    },
+    {
+      "id": "U100a",
+      "feature": "巡检-入口可达：五域导航·备份直进（无选中不挡路）",
+      "action": "click",
+      "find": {
+        "automationId": "nav-backup"
+      },
+      "allowMiss": false,
+      "shot": "ux-u100a-nav-backup.png"
+    },
+    {
+      "id": "U100b",
+      "feature": "巡检-入口可达：五域导航·任务中心直进（无选中不挡路）",
+      "action": "click",
+      "find": {
+        "automationId": "nav-taskcenter"
+      },
+      "allowMiss": false,
+      "shot": "ux-u100b-nav-taskcenter.png"
+    },
+    {
+      "id": "U100c",
+      "feature": "巡检-入口可达：五域导航·模型设计直进",
+      "action": "click",
+      "find": {
+        "automationId": "nav-erd"
+      },
+      "allowMiss": false,
+      "shot": "ux-u100c-nav-erd.png"
+    },
+    {
+      "id": "U100d",
+      "feature": "巡检-入口可达：五域导航·查询直进",
+      "action": "click",
+      "find": {
+        "automationId": "nav-query"
+      },
+      "allowMiss": false
+    },
+    {
+      "id": "U100e",
+      "feature": "巡检-入口可达：五域导航·表域回位",
+      "action": "click",
+      "find": {
+        "automationId": "nav-tables"
+      },
+      "allowMiss": false
+    },
+    {
+      "id": "U100f",
+      "feature": "巡检-入口可达：logo 菜单打开（图标渲染实证）",
+      "action": "click",
+      "find": {
+        "automationId": "BtnLogo"
+      },
+      "allowMiss": false,
+      "shot": "ux-u100f-logo-menu.png"
+    },
+    {
+      "id": "U100g",
+      "feature": "巡检-入口可达：logo 菜单·新建查询项命中",
+      "action": "menu",
+      "buttonAutomationId": "BtnLogo",
+      "itemName": "新建查询",
+      "allowMiss": false
+    },
+    {
+      "id": "U100h",
+      "feature": "巡检-入口可达：logo 菜单·备份 / 还原项命中（无选中不挡路）",
+      "action": "menu",
+      "buttonAutomationId": "BtnLogo",
+      "itemName": "备份 / 还原",
+      "allowMiss": false,
+      "shot": "ux-u100h-logo-backup.png"
+    },
+    {
+      "id": "U100i",
+      "feature": "巡检-入口可达：logo 菜单·传输项命中",
+      "action": "menu",
+      "buttonAutomationId": "BtnLogo",
+      "itemName": "传输",
+      "allowMiss": false,
+      "shot": "ux-u100i-logo-sync.png"
+    },
+    {
+      "id": "U100j",
+      "feature": "巡检-入口可达：logo 菜单·ER 图项命中",
+      "action": "menu",
+      "buttonAutomationId": "BtnLogo",
+      "itemName": "ER 图",
+      "allowMiss": false,
+      "shot": "ux-u100j-logo-erd.png"
+    },
+    {
+      "id": "U100k",
+      "feature": "巡检-入口可达：logo 菜单·操作手册项命中",
+      "action": "menu",
+      "buttonAutomationId": "BtnLogo",
+      "itemName": "操作手册",
+      "allowMiss": false
+    },
+    {
+      "id": "U100l",
+      "feature": "巡检-入口可达：操作手册收场",
+      "action": "press-esc",
       "allowMiss": true
     },
     {

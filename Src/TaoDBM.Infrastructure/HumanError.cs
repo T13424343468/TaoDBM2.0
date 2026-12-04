@@ -51,6 +51,12 @@ public static class HumanError
         // 语法（发现129：删「SQL」关键词——SQLSTATE 断连错误含 SQL 字样被误报语法错，syntax/语法已覆盖）
         if (m.Contains("syntax", StringComparison.OrdinalIgnoreCase) || m.Contains("语法"))
             return ("SQL 语法没通过", "建议检查语句拼写；可单独执行定位出错位置");
+        // 唯一键冲突（保存校验统一口径：就地查重之外，落库仍撞唯一键时给人话）
+        if (m.Contains("duplicate entry", StringComparison.OrdinalIgnoreCase) || m.Contains("unique", StringComparison.OrdinalIgnoreCase) || m.Contains("重复键") || m.Contains("重复值"))
+            return ("有重复值撞了唯一约束（该列不允许与已有行相同）", "建议改一个不同的值再保存");
+        // 外键冲突
+        if (m.Contains("foreign key", StringComparison.OrdinalIgnoreCase) || m.Contains("外键") || m.Contains("child row", StringComparison.OrdinalIgnoreCase) || m.Contains("reference", StringComparison.OrdinalIgnoreCase))
+            return ("改动被外键拦下了（别的表正引用这行数据）", "建议先处理引用它的子表行，再修改或删除本行");
         // 磁盘/IO
         if (m.Contains("disk", StringComparison.OrdinalIgnoreCase) || m.Contains("磁盘") || m.Contains("space", StringComparison.OrdinalIgnoreCase) || m.Contains("IO", StringComparison.Ordinal) && m.Contains("file", StringComparison.OrdinalIgnoreCase))
             return ("磁盘读写出了问题", "建议检查磁盘空间与文件是否被占用");

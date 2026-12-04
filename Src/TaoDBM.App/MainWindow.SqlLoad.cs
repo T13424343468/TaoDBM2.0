@@ -16,12 +16,16 @@ public partial class MainWindow
         {
             if (!File.Exists(path)) { _ = InfoAsync($"文件不存在：{path}"); return; }
             var sql = await Task.Run(() => Core.SqlFileIo.Load(path));
+            // 入口直进批：无选中不再弹窗挡路——回落第一个已存连接（与新建表同口径），开新查询页签装载；零连接状态栏一句话
             var info = SelectedInfo();
             if (info?.Provider is null)
             {
-                SetStatus("已读入文件，但请先在左侧树选中连接 / 库 / 表再装载 .sql。");
-                _ = InfoAsync("装载 .sql 需要一个查询上下文：请先在左侧树选中一个连接、库或表。\n（脚本只装载进编辑器，不会执行。）");
-                return;
+                info = FirstConnInfo();
+                if (info is null)
+                {
+                    SetStatus($"已读入 {Path.GetFileName(path)}，但没有可用连接：请先在左侧新建连接再装载 .sql（脚本只装载不执行）。");
+                    return;
+                }
             }
 
             var db = info.Kind == NodeKind.Database ? info.Name : info.Db;

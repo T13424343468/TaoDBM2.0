@@ -13,12 +13,18 @@ public static class DataSyncDialog
         var relational = profiles.Where(p => p.Engine is not (DbEngine.MongoDB or DbEngine.Redis)).ToList();
         if (relational.Count < 2)
         {
-            // 页签化改造：连接不足不再弹窗，面板内直接给指引
-            return new TextBlock
+            // 空状态直达批：连接不足不再只给文字指引——附「新建连接」按钮一步直达
+            var col = new StackPanel { Spacing = 10, Margin = new Thickness(0, 12, 0, 0) };
+            col.Children.Add(new TextBlock
             {
                 Text = "需要至少两个关系型连接（MySQL / PostgreSQL / SQL Server / SQLite / Oracle）。请先在左侧新建连接。",
-                FontSize = AntTokens.FontBody, Foreground = Ant.Warn, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0),
-            };
+                FontSize = AntTokens.FontBody, Foreground = Ant.Warn, TextWrapping = TextWrapping.Wrap,
+            });
+            var newConnBtn = new Button { Content = "新建连接", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), HorizontalAlignment = HorizontalAlignment.Left };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(newConnBtn, "datasync-newconn");
+            newConnBtn.Click += (_, _) => owner.OnNewConn(owner, new RoutedEventArgs());
+            col.Children.Add(newConnBtn);
+            return col;
         }
 
         var srcBox = new ComboBox { MinWidth = 260, PlaceholderText = "源连接" };

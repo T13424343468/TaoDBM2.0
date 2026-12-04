@@ -12,8 +12,9 @@ namespace TaoDBM.UI;
 public class TableDesignerTab : Grid
 {
     private readonly MainWindow _owner;
-    private readonly IDbProvider _prov;
-    private readonly string _db;
+    private IDbProvider? _prov;   // 修红（2026-12-04 老板令④）：允许空上下文打开，连接/库页内选，选定前执行置灰
+    private string _db;
+    private readonly List<ConnectionProfile>? _profiles;   // 页内选连接候选（空上下文新建表时用）
     private readonly string? _table;              // null = 新建表
     private readonly List<string> _existingNames; // 改表模式旧列名（打开时取一次，预览纯本地零 DB 往返）
     private readonly List<ColumnSpec> _existingSpecs; // 格5：改表模式旧列完整规格（diff 着色用）
@@ -84,6 +85,8 @@ public class TableDesignerTab : Grid
     private TextBlock _diffHint = new();   // 格5：删除列红字提示
     private Microsoft.UI.Xaml.Shapes.Ellipse? _unsavedDot;   // 原型201：未保存点
     private TextBlock? _structSummary;   // 原型201：状态栏结构统计
+    private ComboBox? _connBox, _dbBox;   // 页内选连接/库（空上下文新建表）
+    private TextBlock? _engineLabel;
     private readonly Button _runBtn = new()
     {
         Content = "执行",
@@ -94,13 +97,14 @@ public class TableDesignerTab : Grid
     };
     private bool _busy;
 
-    public TableDesignerTab(MainWindow owner, IDbProvider prov, string db, string? table, List<ColumnSpec>? existing)
+    public TableDesignerTab(MainWindow owner, IDbProvider? prov, string db, string? table, List<ColumnSpec>? existing, List<ConnectionProfile>? profiles = null)
     {
         _owner = owner;
         _prov = prov;
         _db = db;
         _table = table;
-        _isRelational = prov is RelationalProvider;
+        _profiles = profiles;
+        _isRelational = prov is null || prov is RelationalProvider;   // 空上下文按关系型渲染分区（本地编辑零 DB 往返），执行前再校验
         _existingNames = existing?.Select(c => c.Name).ToList() ?? new List<string>();
         _existingSpecs = existing ?? new List<ColumnSpec>();
 
@@ -116,7 +120,7 @@ public class TableDesignerTab : Grid
         var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Padding = new Thickness(16, 10, 16, 2) };
         head.Children.Add(new TextBlock
         {
-            Text = $"表设计器 · {_db}{(table != null ? " / " + table : "")}",
+            Text = $"表设计器 · {(db.Length > 0 ? db : "未选库")}{(table != null ? " / " + table : "")}",
             VerticalAlignment = VerticalAlignment.Center,
             FontSize = AntTokens.FontBody,
             FontWeight = Microsoft.UI.Text.FontWeights.Bold,
@@ -139,15 +143,31 @@ public class TableDesignerTab : Grid
         var bar = new FlowPanel { Spacing = 8, Margin = new Thickness(16, 6, 16, 8) };
         _nameBox.Text = table ?? "";
         if (table != null) _nameBox.IsReadOnly = true;   // 改表不改名，对齐 Navicat
+        if (prov is null)
+        {
+            // 修红（2026-12-04 老板令④）：无选中进页面，连接/库在设计器页内选——不弹提示挡路；
+            // 选定前 SQL 预览与执行置灰
+            _connBox = new ComboBox { MinWidth = 170, PlaceholderText = "选择连接", AutomationProperties.AutomationId = "designer-conn" };
+            foreach (var cp in _profiles ?? new List<ConnectionProfile>()) _connBox.Items.Add(cp.DisplayName);
+            _connBox.SelectionChanged += (_, _) => _ = OnConnPickedAsync(_connBox.SelectedIndex);
+            _dbBox = new ComboBox { MinWidth = 150, PlaceholderText = "选择库", IsEnabled = false, AutomationProperties.AutomationId = "designer-db" };
+            _dbBox.SelectionChanged += (_, _) => OnDbPicked();
+            bar.Children.Add(new TextBlock { Text = "连接", VerticalAlignment = VerticalAlignment.Center });
+            bar.Children.Add(_connBox);
+            bar.Children.Add(new TextBlock { Text = "库", VerticalAlignment = VerticalAlignment.Center });
+            bar.Children.Add(_dbBox);
+        }
         bar.Children.Add(new TextBlock { Text = "表名", VerticalAlignment = VerticalAlignment.Center });
         bar.Children.Add(_nameBox);
-        bar.Children.Add(new TextBlock
+        _engineLabel = new TextBlock
         {
-            Text = $"引擎：{prov.EngineName}{(table != null ? " · 改表模式" : " · 新建表")}",
+            Text = $"引擎：{prov?.EngineName ?? "未选择连接"}{(table != null ? " · 改表模式" : " · 新建表")}",
             VerticalAlignment = VerticalAlignment.Center,
             FontSize = AntTokens.FontMinor,
             Foreground = Ant.TextSub,
-        });
+        };
+        bar.Children.Add(_engineLabel);
+        if (prov is null) _runBtn.IsEnabled = false;   // 选定连接与库后再放开
         // 评分打回201补落：原型工具栏项——添加字段/索引/外键、撤销/重做、生成 DDL、对比线上结构
         // 全站图标批（2026-12-03 老板令）：命中动词家族的符号前缀摘除换左置图标；「⇄ 对比线上结构」无命中保留原符号
         bar.Children.Add(ToolBtn("添加字段", "designer-add-col", () => { PushUndo(); AddColRow(null); }));
@@ -250,12 +270,12 @@ public class TableDesignerTab : Grid
         // 原型201：状态栏（连接·结构统计·右侧引擎字符集口径）
         var statusbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Padding = new Thickness(16, 7, 16, 7) };
         statusbar.Background = Ant.HeadBg;
-        statusbar.Children.Add(new TextBlock { Text = $"{_prov.EngineName} · {_db}", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, VerticalAlignment = VerticalAlignment.Center });
+        statusbar.Children.Add(new TextBlock { Text = $"{_prov?.EngineName ?? "未选择连接"} · {(_db.Length > 0 ? _db : "未选库")}", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, VerticalAlignment = VerticalAlignment.Center });
         _structSummary = new TextBlock { FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, VerticalAlignment = VerticalAlignment.Center };
         statusbar.Children.Add(_structSummary);
         var right = new TextBlock
         {
-            Text = $"{_prov.EngineName}",
+            Text = $"{_prov?.EngineName ?? "未选择连接"}",
             FontSize = AntTokens.FontMinor,
             Foreground = Ant.TextSub,
             VerticalAlignment = VerticalAlignment.Center,
@@ -276,6 +296,47 @@ public class TableDesignerTab : Grid
         RefreshPreview();
         _undo.Add(Read());   // 撤销基线：打开时初始结构
         _undoPos = 0;
+    }
+
+    /// <summary>当前引擎（空上下文回退 MySQL 常用类型集，选定连接后重刷列行类型清单）。</summary>
+    private DbEngine CurEngine => _prov?.Profile.Engine ?? DbEngine.MySQL;
+
+    private string Q(string s) => _prov?.Quote(s) ?? s;
+
+    /// <summary>页内选连接：建提供者、拉库清单；选定连接后库下拉放开，库选定前执行保持置灰。</summary>
+    private async Task OnConnPickedAsync(int idx)
+    {
+        var list = _profiles ?? new List<ConnectionProfile>();
+        if (idx < 0 || idx >= list.Count) return;
+        try
+        {
+            var prov = ProviderFactory.Create(list[idx]);
+            _prov = prov;
+            _db = "";
+            if (_engineLabel != null) _engineLabel.Text = $"引擎：{prov.EngineName} · 新建表";
+            if (_dbBox != null)
+            {
+                _dbBox.Items.Clear();
+                var dbs = await prov.GetDatabases();
+                foreach (var d in dbs) _dbBox.Items.Add(d);
+                _dbBox.IsEnabled = true;
+                if (_dbBox.Items.Count == 1) _dbBox.SelectedIndex = 0;   // 单库（SQLite main）直选
+            }
+            foreach (var w in _colRows) w.Type.ItemsSource = TableDdl.TypeChoices(CurEngine);
+            RefreshPreview();
+            _status.Text = "已选连接，再选库即可执行。"; _status.Foreground = Ant.TextSub;
+        }
+        catch (Exception ex) { _status.Text = HumanError.Say(ex, "连接不可用"); _status.Foreground = Ant.Error; }
+    }
+
+    private void OnDbPicked()
+    {
+        var db = _dbBox?.SelectedItem as string;
+        if (string.IsNullOrEmpty(db)) return;
+        _db = db;
+        _runBtn.IsEnabled = true;
+        RefreshPreview();
+        _status.Text = $"已选 {_db}，SQL 预览与执行已放开。"; _status.Foreground = Ant.TextSub;
     }
 
     private static PivotItem MakeSection(string header, StackPanel host, string addText, Action add, TextBlock? badge = null)
@@ -395,7 +456,7 @@ public class TableDesignerTab : Grid
     private void AddColRow(TableColumnDesign? c)
     {
         var w = new ColWidgets();
-        w.Type.ItemsSource = TableDdl.TypeChoices(_prov.Profile.Engine);   // 台账④：按引擎填类型清单
+        w.Type.ItemsSource = TableDdl.TypeChoices(CurEngine);   // 台账④：按引擎填类型清单（空上下文先给常用集，选定后重刷）
         if (c != null)
         {
             w.Name.Text = c.Name;
@@ -583,12 +644,14 @@ public class TableDesignerTab : Grid
 
     private async Task LoadExistingConstraintsAsync()
     {
+        if (_prov is null) return;   // 空上下文（页内选库的新建表）无线上约束可拉
         if (_prov.Profile.Engine == DbEngine.SQLite)
             _fkHost.Children.Add(new TextBlock { Text = "SQLite 不支持单独删除外键约束（需重建表）。", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
         try
         {
-            var idxSql = ObjectTreeCatalog.ListIndexes(_prov.Profile.Engine, _db);
-            var rs = await _prov.Execute(_db, idxSql);
+            var prov = _prov;
+            var idxSql = ObjectTreeCatalog.ListIndexes(prov.Profile.Engine, _db);
+            var rs = await prov.Execute(_db, idxSql);
             int ti = 0;
             foreach (var res in rs)
                 foreach (var r in res.Rows)
@@ -596,7 +659,7 @@ public class TableDesignerTab : Grid
                     var iname = r.Length > 0 ? r[0]?.ToString() ?? "" : "";
                     if (iname.Length == 0) continue;
                     // MySQL 主键索引不能按普通索引删，跳过展示。
-                    if (iname.Equals("PRIMARY", StringComparison.OrdinalIgnoreCase) && _prov.Profile.Engine == DbEngine.MySQL) continue;
+                    if (iname.Equals("PRIMARY", StringComparison.OrdinalIgnoreCase) && prov.Profile.Engine == DbEngine.MySQL) continue;
                     var box = new CheckBox { Content = "删除", MinWidth = 56, VerticalAlignment = VerticalAlignment.Center };
                     Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(box, $"IdxDrop_{ti}");
                     var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
@@ -613,11 +676,13 @@ public class TableDesignerTab : Grid
         {
             _idxHost.Children.Add(new TextBlock { Text = "索引清单读取失败（权限或引擎限制）。", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
         }
+        if (_prov is null) return;
         if (_prov.Profile.Engine == DbEngine.SQLite) return;
         try
         {
-            var fkSql = ObjectTreeCatalog.ListForeignKeys(_prov.Profile.Engine, _db);
-            var rs = await _prov.Execute(_db, fkSql);
+            var prov = _prov;
+            var fkSql = ObjectTreeCatalog.ListForeignKeys(prov.Profile.Engine, _db);
+            var rs = await prov.Execute(_db, fkSql);
             int fi = 0;
             foreach (var res in rs)
             {
@@ -777,13 +842,13 @@ public class TableDesignerTab : Grid
         var errs = ValidateDefaults();
         if (errs.Count > 0)
             return (new(), new(), "校验未通过：\n  " + string.Join("\n  ", errs));
-        var engine = _prov.Profile.Engine;
+        var engine = CurEngine;
         var stmts = new List<string>();
         var skipped = new List<string>();
         if (_table == null)
         {
-            stmts.Add(TableDdl.BuildCreate(t, engine, s => _prov.Quote(s)));
-            stmts.AddRange(TableDdl.BuildIndexes(t, s => _prov.Quote(s)));
+            stmts.Add(TableDdl.BuildCreate(t, engine, s => Q(s)));
+            stmts.AddRange(TableDdl.BuildIndexes(t, s => Q(s)));
         }
         else
         {
@@ -792,26 +857,26 @@ public class TableDesignerTab : Grid
                 .Where(s => s.DefaultConstraintName.Trim().Length > 0)
                 .GroupBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g => g.Key, g => g.First().DefaultConstraintName, StringComparer.OrdinalIgnoreCase);
-            var (alt, sk1) = TableDdl.BuildAlter(t, _existingNames, engine, s => _prov.Quote(s),
+            var (alt, sk1) = TableDdl.BuildAlter(t, _existingNames, engine, s => Q(s),
                 existingDefaultConstraints: oldDefaults.Count > 0 ? oldDefaults : null);
             stmts.AddRange(alt);
             skipped.AddRange(sk1);
-            stmts.AddRange(TableDdl.BuildIndexes(t, s => _prov.Quote(s)));
-            var (fks, sk2) = TableDdl.BuildForeignKeys(t, engine, s => _prov.Quote(s));
+            stmts.AddRange(TableDdl.BuildIndexes(t, s => Q(s)));
+            var (fks, sk2) = TableDdl.BuildForeignKeys(t, engine, s => Q(s));
             stmts.AddRange(fks);
             skipped.AddRange(sk2);
             // 格5：勾选删除的现有索引 / 外键生成 DROP 并入语句；引擎不支持则记提示。
             foreach (var (box, name) in _idxChecks.Where(x => x.Box.IsChecked == true))
             {
-                var s = TableDdl.BuildDropIndex(engine, t.TableName, name, n => _prov.Quote(n));
+                var s = TableDdl.BuildDropIndex(engine, t.TableName, name, n => Q(n));
                 if (s.Length > 0) stmts.Add(s);
-                else skipped.Add($"{_prov.EngineName}: 不支持删除索引 {name}。");
+                else skipped.Add($"{CurEngine}: 不支持删除索引 {name}。");
             }
             foreach (var (box, name) in _fkChecks.Where(x => x.Box.IsChecked == true))
             {
-                var s = TableDdl.BuildDropForeignKey(engine, t.TableName, name, n => _prov.Quote(n));
+                var s = TableDdl.BuildDropForeignKey(engine, t.TableName, name, n => Q(n));
                 if (s.Length > 0) stmts.Add(s);
-                else skipped.Add($"{_prov.EngineName}: 不支持删除外键 {name}。");
+                else skipped.Add($"{CurEngine}: 不支持删除外键 {name}。");
             }
         }
         if (stmts.Count == 0)
@@ -849,6 +914,7 @@ public class TableDesignerTab : Grid
     private async Task RunAsync()
     {
         if (_busy) return;
+        if (_prov is null) { _status.Text = "请先在上方选择连接与库。"; _status.Foreground = Ant.Warn; return; }
         var (stmts, _, text) = Build();
         _preview.Text = text;
         if (stmts.Count == 0) return;
@@ -872,7 +938,7 @@ public class TableDesignerTab : Grid
         // 手册承诺兑现（2026-11-28）：设计器执行前过高危检查——逐条过闸，danger 级弹拦截窗，与查询链同口径
         for (int gi = 0; gi < stmts.Count; gi++)
         {
-            var gate = await RiskySqlInterceptDialog.GateAsync(_owner, _prov, _db, stmts[gi]);
+            var gate = await RiskySqlInterceptDialog.GateAsync(_owner, _prov!, _db, stmts[gi]);
             if (!gate.Proceed) { _status.Text = $"[表设计] 第 {gi + 1} 条被高危检查拦截，已中止。"; _status.Foreground = Ant.Warn; return; }
             stmts[gi] = gate.SqlToRun;
         }
@@ -888,7 +954,7 @@ public class TableDesignerTab : Grid
                 _status.Foreground = Ant.TextSub;
                 try
                 {
-                    var list = await _prov.Execute(_db, stmts[i] + ";");
+                    var list = await _prov!.Execute(_db, stmts[i] + ";");
                     var errs = list.Where(r => r.IsError).ToList();   // 发现76：结构化错误标记，不再靠文案子串
                     if (errs.Count > 0)
                     {
@@ -934,7 +1000,7 @@ public class TableDesignerTab : Grid
             {
                 _status.Text = $"[表设计] {stmts.Count} 条语句全部成功。请在左侧树点「刷新」查看结果。";
                 _status.Foreground = Ant.Success;
-                QueryHistory.Add(_prov.EngineName, _db, "-- 表结构设计：" + Read().TableName + "\n" + string.Join(";\n", stmts));
+                QueryHistory.Add(_prov!.EngineName, _db, "-- 表结构设计：" + Read().TableName + "\n" + string.Join(";\n", stmts));
                 // s15 改表保存后自动弹血缘影响地图：按本库查询历史语料建图，追溯该表下游引用。
                 if (_table != null) ShowLineageImpact(_owner, _db, _table);
             }
