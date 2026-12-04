@@ -89,10 +89,11 @@ public static class CsvImporter
             int rowInBatch = 0;
             foreach (var r in chunk)
             {
-                var vals = new string[r.Length];
-                for (int i = 0; i < r.Length; i++)
+                // 批8：vals 数组按 headers.Count 分配与遍历，防止数据行多出的列访问 headers[i] 越界
+                var vals = new string[headers.Count];
+                for (int i = 0; i < headers.Count; i++)
                 {
-                    string? v = i < headers.Count && i < r.Length ? r[i] : null;
+                    string? v = i < r.Length ? r[i] : null;
                     if (v is null) { vals[i] = "NULL"; continue; }
                     if (binary.Contains(headers[i]))
                     {

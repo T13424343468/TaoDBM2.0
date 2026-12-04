@@ -163,7 +163,7 @@ public class ConnectionDialog
             _host.Visibility = fileBased ? Visibility.Collapsed : Visibility.Visible;
             _port.Visibility = fileBased ? Visibility.Collapsed : Visibility.Visible;
         }
-        _params.Visibility = e == DbEngine.Oracle ? Visibility.Visible : Visibility.Visible; // Oracle service name 也走这一行
+        _params.Visibility = Visibility.Visible;   // 批8：原恒真三元（Oracle 与其他引擎同可见），直接落定值
         _params.Header = e == DbEngine.Oracle ? "服务名（如 orcl）" : "附加参数（k=v;k2=v2）";
         // E①：Redis 哨兵——模式选择可见；哨兵时隐藏主机/端口，改走 Master 名称＋节点列表
         bool isRedis = e == DbEngine.Redis;
@@ -383,8 +383,11 @@ public class ConnectionDialog
 
     private void Apply()
     {
-        Profile.Engine = _engine.SelectedIndex >= 0 && _engine.SelectedIndex < _engineMap!.Count
-            ? _engineMap[_engine.SelectedIndex] : DbEngine.MySQL;
+        // 批8：未知引擎（含分组头占位项）保持原引擎值并提示，不再静默回退 MySQL
+        if (_engine.SelectedIndex >= 0 && _engine.SelectedIndex < _engineMap!.Count)
+            Profile.Engine = _engineMap[_engine.SelectedIndex];
+        else
+            _hint.Text = "未识别所选数据库类型，已保留原引擎设置。";
         Profile.DisplayName = string.IsNullOrWhiteSpace(_name.Text) ? EngineInfo.Name(Profile.Engine) : _name.Text.Trim();
         Profile.Host = _host.Text.Trim();
         Profile.Port = int.TryParse(_port.Text, out var p) ? p : 0;
@@ -393,7 +396,6 @@ public class ConnectionDialog
         Profile.SavePassword = _savePwd.IsChecked == true;
         Profile.Parameters = _params.Text.Trim();
         Profile.Database = EngineInfo.IsFileBased(Profile.Engine) ? _file.Text.Trim() : _database.Text.Trim();
-        if (Profile.Engine == DbEngine.Oracle && _params.Text.Trim().Length > 0 && !_params.Text.Contains('=')) { /* 服务名 */ }
         Profile.SshHost = _ssh.IsChecked == true ? _sshHost.Text.Trim() : "";
         Profile.SshPort = int.TryParse(_sshPort.Text, out var sp) ? sp : 22;
         Profile.SshUser = _sshUser.Text.Trim();

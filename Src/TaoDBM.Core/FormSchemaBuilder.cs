@@ -63,13 +63,15 @@ public static class FormSchemaBuilder
 
     /// <summary>校验通过后生成参数化 INSERT（@列名 占位，值由执行层绑定）；隐藏列跳过。</summary>
     public static (string Sql, Dictionary<string, string> Params) BuildInsert(string table,
-        IReadOnlyList<FormField> fields, Dictionary<string, string?> values)
+        IReadOnlyList<FormField> fields, Dictionary<string, string?> values, Func<string, string>? quote = null)
     {
         var taken = fields.Where(f => !f.Hidden && values.TryGetValue(f.Column, out var v) && !string.IsNullOrWhiteSpace(v)).ToList();
         if (taken.Count == 0) throw new ArgumentException("没有可写入的字段值");
-        var cols = string.Join(", ", taken.Select(f => f.Column));
+        // 批8：表名/列名过引注（调用方传引擎 Quote；未传时保持原样，仅展示草稿用）
+        var q = quote ?? (s => s);
+        var cols = string.Join(", ", taken.Select(f => q(f.Column)));
         var paras = string.Join(", ", taken.Select(f => "@" + f.Column));
-        return ($"INSERT INTO {table} ({cols}) VALUES ({paras});",
+        return ($"INSERT INTO {q(table)} ({cols}) VALUES ({paras});",
             taken.ToDictionary(f => f.Column, f => values[f.Column]!.Trim()));
     }
 

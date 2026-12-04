@@ -87,13 +87,13 @@ public static class SyncProfiles
                 .Select(p => System.IO.Path.GetFileNameWithoutExtension(p) ?? "")
                 .OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
         }
-        catch { return new List<string>(); }
+        catch { return new List<string>(); }   // 批8：目录不可读按空清单处理
     }
 
     public static bool Delete(string name)
     {
         try { System.IO.File.Delete(PathOf(name)); AppLog.Write($"[同步配置] 已删除 {name}"); return true; }
-        catch { return false; }
+        catch { return false; }   // 批8：删除失败如实返回 false，由调用方提示
     }
 
     /// <summary>发现148：挂任务中心校验——配置名非空、表清单非空、源目标不同名同库（自传自无意义）；

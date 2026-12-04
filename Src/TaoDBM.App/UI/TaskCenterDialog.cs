@@ -243,7 +243,12 @@ public static class TaskCenterDialog
         row2.Children.Add(submitBtn); row2.Children.Add(refreshBtn);
         row2.Children.Add(pauseBtn); row2.Children.Add(resumeBtn); row2.Children.Add(exportBtn);
         row2.Children.Add(schedBtn);
-        schedBtn.Click += async (_, _) => { await ShowScheduled(owner, prov, db, status); };
+        // 批8：定时管理入口补兜底，弹层异常落状态行不逃出回调
+        schedBtn.Click += async (_, _) =>
+        {
+            try { await ShowScheduled(owner, prov, db, status); }
+            catch (Exception ex) { status.Text = HumanError.Say(ex, "打开定时任务管理失败"); }
+        };
         // 发现142：组合行——勾选任务行后组合执行/保存/加载
         var comboRow = new FlowPanel { Spacing = 8 };
         comboRow.Children.Add(comboNameBox);
@@ -384,7 +389,10 @@ public static class TaskCenterDialog
         };
         runDueBtn.Click += async (_, _) =>
         {
-            var due = SqlScheduler.TakeDue();
+            // 批8：TakeDue 取任务纳入 try/catch——调度层异常不再逃出 async void 点击回调
+            List<ScheduledSqlEntry> due;
+            try { due = SqlScheduler.TakeDue(); }
+            catch (Exception ex) { status.Text = HumanError.Say(ex, "读取到期任务失败"); return; }
             if (due.Count == 0) { status.Text = "暂无到期任务。"; return; }
             int ok = 0;
             foreach (var e in due)

@@ -36,6 +36,12 @@ public static class ErdForward
             var from = byName[e.FromTable];
             if (!from.Columns.Any(c => c.Name.Equals(e.FromCol, StringComparison.OrdinalIgnoreCase)))
                 errors.Add($"{e.FromTable}.{e.FromCol} 列不存在，无法建外键");
+            else if (!string.IsNullOrWhiteSpace(e.ToCol))
+            {
+                // 批8：指定了目标列则校验其存在
+                if (!target.Columns.Any(c => c.Name.Equals(e.ToCol, StringComparison.OrdinalIgnoreCase)))
+                    errors.Add($"{e.ToTable}.{e.ToCol} 列不存在，无法作为外键引用目标");
+            }
             else if (!target.Columns.Any(c => c.IsKey))
                 errors.Add($"{e.ToTable} 无主键列，无法作为外键引用目标");
         }
@@ -49,7 +55,16 @@ public static class ErdForward
         // 拓扑排序：被 FK 引用的表排前面（同表自引用与环不报错，MySQL 建表时用可延迟约束语义兜底）
         var ordered = TopoOrderByReference(tables, model.Edges);
 
-        var ddl = ordered.Select(t => TableDdl(t, model.Edges)).ToList();
+        // 批8：预解析每条边的引用列——ToCol 优先，空则回落目标表主键列
+        var refCols = new Dictionary<ErdEdge, string>();
+        foreach (var e in model.Edges)
+        {
+            if (!byName.TryGetValue(e.ToTable, out var target)) continue;
+            refCols[e] = !string.IsNullOrWhiteSpace(e.ToCol)
+                ? target.Columns.First(c => c.Name.Equals(e.ToCol, StringComparison.OrdinalIgnoreCase)).Name
+                : target.Columns.FirstOrDefault(c => c.IsKey)?.Name ?? "id";
+        }
+        var ddl = ordered.Select(t => TableDdl(t, model.Edges, refCols)).ToList();
         return new ErdForwardResult(true, ddl, errors);
     }
 
@@ -80,7 +95,7 @@ public static class ErdForward
         return result;
     }
 
-    private static string TableDdl(ErdTable table, List<ErdEdge> edges)
+    private static string TableDdl(ErdTable table, List<ErdEdge> edges, Dictionary<ErdEdge, string> refCols)
     {
         var sb = new StringBuilder();
         sb.Append("CREATE TABLE ").Append(Quote(table.Name)).Append(" (\n");
@@ -99,7 +114,8 @@ public static class ErdForward
             .GroupBy(e => e.FromCol, StringComparer.OrdinalIgnoreCase))
         {
             var fkName = $"fk_{table.Name}_{g.Key}".Replace('`', '_');
-            lines.Add($"  CONSTRAINT {Quote(fkName)} FOREIGN KEY ({Quote(g.Key)}) REFERENCES {Quote(g.First().ToTable)} ({Quote("id")})");
+            var refCol = refCols.TryGetValue(g.First(), out var rc) ? rc : "id";
+            lines.Add($"  CONSTRAINT {Quote(fkName)} FOREIGN KEY ({Quote(g.Key)}) REFERENCES {Quote(g.First().ToTable)} ({Quote(refCol)})");
         }
         sb.Append(string.Join(",\n", lines)).Append("\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
         return sb.ToString();

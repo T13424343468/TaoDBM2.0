@@ -158,7 +158,8 @@ public static class FakerDialog
         // 读取库内全部表结构（读库在后台，含列读失败的容错），完成后填充行输入
         _ = Safe.RunAsync(async () =>
         {
-            var (loaded, readErrors) = await CollectTablesAsync(provider, db);
+            var edges = new List<SeedEdge>();   // 批8：静态 _edges 改面板局部，避免多面板串状态
+            var (loaded, readErrors) = await CollectTablesAsync(provider, db, edges);
             tables = loaded;
             if (tables.Count == 0)
             {
@@ -201,7 +202,7 @@ public static class FakerDialog
         // 预览：逐表解析行数并生成首行样例（池走库 Top100，与写入口径一致）
         previewBtn.Click += async (_, _) =>
         {
-            var plan = ParsePlan(rowBoxes, tables);
+            var plan = ParsePlan(rowBoxes, tables, edges);
             if (plan.Count == 0)
             {
                 statusText.Text = "请先至少给一个表填行数（1 – 100000）。";
@@ -216,9 +217,9 @@ public static class FakerDialog
                 {
                     var colsOut = skipPkBox.IsChecked == true ? st.Columns.Where(c => !c.IsKey).ToList() : st.Columns;
                     if (colsOut.Count == 0) { sb.AppendLine($"{st.Name} · {count} 行（取消主键后无列可写，跳过）"); continue; }
-                    var pools = await LoadPoolsAsync(provider, db, tables, st, null);
+                    var pools = await LoadPoolsAsync(provider, db, tables, st, null, edges);
                     var genTable = new SeedTable { Name = st.Name, Columns = colsOut, Rows = 1 };
-                    var rows = SeedPlan.GenerateRows(provider.Profile.Engine, genTable, _edges, pools, StableSeed(db, st.Name));
+                    var rows = SeedPlan.GenerateRows(provider.Profile.Engine, genTable, edges, pools, StableSeed(db, st.Name));
                     sb.AppendLine($"{st.Name} · {count} 行　样例：{Sample(colsOut, rows.Count > 0 ? rows[0] : new List<object?>())}");
                 }
                 previewBox.Text = sb.ToString().TrimEnd();
@@ -249,7 +250,7 @@ public static class FakerDialog
                 statusText.Foreground = Ant.Warn;
                 return;
             }
-            var plan = ParsePlan(rowBoxes, tables);
+            var plan = ParsePlan(rowBoxes, tables, edges);
             int total = plan.Sum(p => p.Count);
             if (total == 0)
             {
@@ -313,9 +314,9 @@ public static class FakerDialog
                         if (colsOut.Count == 0) { report.Report(100.0 * doneRows / total); continue; }
                         // 池：引用目标表此刻已写入（拓扑序保证）或本来就有数据 → 直接读库 Top100
                         ct.ThrowIfCancellationRequested();
-                        var pools = await LoadPoolsAsync(provider, db, tables, st, null);
+                        var pools = await LoadPoolsAsync(provider, db, tables, st, null, edges);
                         var genTable = new SeedTable { Name = st.Name, Columns = colsOut, Rows = count };
-                        var rows = SeedPlan.GenerateRows(engine, genTable, _edges, pools, StableSeed(db, st.Name));
+                        var rows = SeedPlan.GenerateRows(engine, genTable, edges, pools, StableSeed(db, st.Name));
                         if (clear && provider is not MongoProvider)
                         {
                             var truncate = engine == DbEngine.MySQL
@@ -367,18 +368,18 @@ public static class FakerDialog
             finally
             {
                 cancelBtn.Visibility = Visibility.Collapsed;
-                fakerCts.Dispose();
+                // 批8：先摘引用再 Dispose，避免取消按钮在 Dispose 与置 null 之间点下触发对已释放对象 Cancel
+                var doneCts = fakerCts;
                 fakerCts = null;
+                doneCts?.Dispose();
             }
         };
 
         return scroll;
     }
 
-    private static List<SeedEdge> _edges = new();   // 本次会话内库结构关联（预览与写入共用）
-
     /// <summary>解析各表行数（1 – 100000 或空 = 不生成），交给核心层按拓扑顺序排出计划。</summary>
-    private static List<(SeedTable Table, int Count)> ParsePlan(Dictionary<string, TextBox> rowBoxes, List<SeedTable> tables)
+    private static List<(SeedTable Table, int Count)> ParsePlan(Dictionary<string, TextBox> rowBoxes, List<SeedTable> tables, List<SeedEdge> edges)
     {
         var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name, box) in rowBoxes)
@@ -396,11 +397,11 @@ public static class FakerDialog
             box.Foreground = Ant.Text;
             counts[name] = n;
         }
-        return SeedPlan.PlanFromCounts(counts, tables, _edges);
+        return SeedPlan.PlanFromCounts(counts, tables, edges);
     }
 
     /// <summary>收集库内全部表结构（读库在后台；读列失败的记录进错误清单）。</summary>
-    private static async Task<(List<SeedTable> tables, List<string> errors)> CollectTablesAsync(IDbProvider provider, string db)
+    private static async Task<(List<SeedTable> tables, List<string> errors)> CollectTablesAsync(IDbProvider provider, string db, List<SeedEdge> edges)
     {
         var tables = new List<SeedTable>();
         var errors = new List<string>();
@@ -419,17 +420,19 @@ public static class FakerDialog
         }
         if (tables.Count > 0)
         {
-            _edges = SeedPlan.BuildRelations(tables, null);
+            // 批8：关联边写回调用方面板局部列表，不再挂静态字段
+            edges.Clear();
+            edges.AddRange(SeedPlan.BuildRelations(tables, null));
         }
         return (tables, errors);
     }
 
     /// <summary>为表 st 构建引用值池：引用目标表读库 Top100（写入后即可读到新值；拓扑序由调用方保证）。</summary>
     private static async Task<Dictionary<string, Dictionary<string, List<object?>>>> LoadPoolsAsync(
-        IDbProvider provider, string db, List<SeedTable> tables, SeedTable st, Dictionary<string, List<List<object?>>>? generated)
+        IDbProvider provider, string db, List<SeedTable> tables, SeedTable st, Dictionary<string, List<List<object?>>>? generated, List<SeedEdge> edges)
     {
         var pools = new Dictionary<string, Dictionary<string, List<object?>>>(StringComparer.OrdinalIgnoreCase);
-        var targets = _edges.Where(x => string.Equals(x.FromTable, st.Name, StringComparison.OrdinalIgnoreCase))
+        var targets = edges.Where(x => string.Equals(x.FromTable, st.Name, StringComparison.OrdinalIgnoreCase))
                             .Select(x => x.ToTable).Distinct(StringComparer.OrdinalIgnoreCase);
         foreach (var e in targets)
         {

@@ -101,7 +101,7 @@ public sealed class HttpTunnelSession : IDisposable
         {
             while (!_cts.IsCancellationRequested)
             {
-                var client = await _listener!.AcceptTcpClientAsync(_cts.Token);
+                var client = await _listener!.AcceptTcpClientAsync(_cts.Token).ConfigureAwait(false);
                 _ = PumpAsync(client);
             }
         }
@@ -123,16 +123,16 @@ public sealed class HttpTunnelSession : IDisposable
         {
             while (!_cts.IsCancellationRequested)
             {
-                int n = await stream.ReadAsync(buf.AsMemory(0, ChunkSize), _cts.Token);
+                int n = await stream.ReadAsync(buf.AsMemory(0, ChunkSize), _cts.Token).ConfigureAwait(false);
                 if (n == 0) { Post("close", Array.Empty<byte>()); return; }
                 var resp = Post("write", buf[..n]);
                 if (resp.Length > 0)
-                    await stream.WriteAsync(resp.AsMemory(0, resp.Length), _cts.Token);
+                    await stream.WriteAsync(resp.AsMemory(0, resp.Length), _cts.Token).ConfigureAwait(false);
                 else
                 {   // 端点无即时回包：短轮询读远端（竞品同款思路，延迟换兼容）
-                    await Task.Delay(30, _cts.Token);
+                    await Task.Delay(30, _cts.Token).ConfigureAwait(false);
                     resp = Post("read", Array.Empty<byte>());
-                    if (resp.Length > 0) await stream.WriteAsync(resp.AsMemory(0, resp.Length), _cts.Token);
+                    if (resp.Length > 0) await stream.WriteAsync(resp.AsMemory(0, resp.Length), _cts.Token).ConfigureAwait(false);
                 }
             }
         }

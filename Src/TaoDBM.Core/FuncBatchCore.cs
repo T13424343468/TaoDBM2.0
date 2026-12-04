@@ -61,6 +61,8 @@ public sealed class GridBatchEditBuffer
         foreach (var g in _edits.GroupBy(e => e.RowIndex))
         {
             var keyDisplay = g.First().KeyDisplay;
+            // 批8：空主键值无法定位行，跳过该行改动，防生成 WHERE key='' 误伤全表
+            if (string.IsNullOrWhiteSpace(keyDisplay)) continue;
             var sets = new List<string>();
             var before = new Dictionary<string, string?>();
             var after = new Dictionary<string, string?>();
@@ -74,7 +76,12 @@ public sealed class GridBatchEditBuffer
                 before[e.Column] = e.OldValue;
                 after[e.Column] = e.NewValue.Length == 0 && spec is not null && CsvImporter.IsNumeric(spec.DataType) ? null : e.NewValue;
             }
-            var sql = $"UPDATE {quote(table)} SET {string.Join(", ", sets)} WHERE {quote(keyColumn)} = '{keyDisplay.Replace("'", "''", StringComparison.Ordinal)}'";
+            // 批8：主键值按列类型生成字面量——数值键去引号，避免隐式转换与索引失效
+            var keySpec = cols.FirstOrDefault(c => c.Name == keyColumn);
+            string keyLit = keySpec is not null
+                ? literal(keySpec, keyDisplay)
+                : "'" + keyDisplay.Replace("'", "''", StringComparison.Ordinal) + "'";
+            var sql = $"UPDATE {quote(table)} SET {string.Join(", ", sets)} WHERE {quote(keyColumn)} = {keyLit}";
             plan.Add((sql, before, after, keyDisplay));
         }
         return plan;
@@ -167,7 +174,8 @@ public static class QueryBuilderCore
         if (tables.Count == 0) return "";
         var aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         string letters = "abcdefghijklmnop";
-        for (int i = 0; i < tables.Count && i < letters.Length; i++) aliases[tables[i]] = letters[i].ToString();
+        // 批8：超 16 表补默认别名 t17/t18…，避免字典缺键抛异常
+        for (int i = 0; i < tables.Count; i++) aliases[tables[i]] = i < letters.Length ? letters[i].ToString() : $"t{i + 1}";
         var sb = new StringBuilder("SELECT ");
         sb.Append(string.Join(", ", tables.Select(t => $"{aliases[t]}.*")));
         sb.Append($"\nFROM {quote(tables[0])} {aliases[tables[0]]}");

@@ -32,12 +32,23 @@ public static class ServerMonitor
     /// <summary>终止会话草稿（确认后执行；SQLite 无会话概念返回空）。</summary>
     public static string KillSql(DbEngine e, string sessionId) => e switch
     {
-        DbEngine.MySQL => $"KILL {sessionId.Replace("'", "")}",
-        DbEngine.PostgreSQL => $"SELECT pg_terminate_backend({sessionId.Replace("'", "")})",
-        DbEngine.SqlServer => $"KILL {sessionId.Replace("'", "")}",
-        DbEngine.Oracle => $"ALTER SYSTEM KILL SESSION '{sessionId.Replace("'", "")}'",
+        // 批8：会话号数字白名单——非数字输入返回空串不生成语句，防注入
+        DbEngine.MySQL => IsSessionId(sessionId) ? $"KILL {sessionId.Trim()}" : "",
+        DbEngine.PostgreSQL => IsSessionId(sessionId) ? $"SELECT pg_terminate_backend({sessionId.Trim()})" : "",
+        DbEngine.SqlServer => IsSessionId(sessionId) ? $"KILL {sessionId.Trim()}" : "",
+        DbEngine.Oracle => IsOracleSessionId(sessionId) ? $"ALTER SYSTEM KILL SESSION '{sessionId.Trim()}'" : "",
         _ => "",
     };
+
+    /// <summary>会话号仅允许数字（KILL/pg_terminate_backend 均要求数字型 ID）。</summary>
+    private static bool IsSessionId(string s) => long.TryParse(s.Trim(), out _);
+
+    /// <summary>Oracle 会话号允许「sid,serial#」数字加逗号形态。</summary>
+    private static bool IsOracleSessionId(string s)
+    {
+        var parts = s.Trim().Split(',');
+        return parts.Length is 1 or 2 && parts.All(p => p.Length > 0 && p.All(char.IsDigit));
+    }
 
     /// <summary>从指标结果集提取键值对（列名小写归一；多结果集逐个扫）。</summary>
     public static Dictionary<string, string> ExtractMetrics(IReadOnlyList<QueryResult> results)

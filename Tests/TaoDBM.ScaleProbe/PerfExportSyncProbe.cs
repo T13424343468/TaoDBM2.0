@@ -107,17 +107,4 @@ public static class PerfExportSyncProbe
         w.WriteLine($"{r[0]},{r[1]},{Convert.ToDecimal(r[2]).ToString(System.Globalization.CultureInfo.InvariantCulture)},{r[3]}");
     }
 
-    /// <summary>测试用假 provider：与 LogicTest 的 TestProv 同口径（不真开连接）。</summary>
-    class TestProv : TaoDBM.Core.RelationalProvider
-    {
-        public TestProv() : base(new TaoDBM.Core.ConnectionProfile()) { }
-        protected override System.Data.Common.DbConnection Open(string? db) => throw new NotSupportedException();
-        protected override char OpenQuote => '`';
-        protected override char CloseQuote => '`';
-        public override bool SupportsBrowse => true;
-        protected override string ListDatabasesSql() => "";
-        protected override string ListChildrenSql(string db) => "";
-        protected override string ListColumnsSql(string db, string table) => "";
-        protected override string PagingClause(int offset, int limit) => "";
-    }
 }

@@ -11,7 +11,7 @@ public static class UiFit
     public static double W(Window? owner, double ratio, double min, double max)
     {
         double w = 0;
-        try { if (owner?.Content is FrameworkElement fe) w = fe.ActualWidth; } catch { }
+        try { if (owner?.Content is FrameworkElement fe) w = fe.ActualWidth; } catch { /* 批8：宿主树异常时走下方 1280 兜底 */ }
         if (w <= 0) w = 1280;   // 取不到宿主时按主流分辨率兜底
         return Math.Clamp(w * ratio, min, max);
     }
@@ -20,7 +20,7 @@ public static class UiFit
     public static double H(Window? owner, double ratio, double min, double max)
     {
         double h = 0;
-        try { if (owner?.Content is FrameworkElement fe) h = fe.ActualHeight; } catch { }
+        try { if (owner?.Content is FrameworkElement fe) h = fe.ActualHeight; } catch { /* 批8：宿主树异常时走下方 800 兜底 */ }
         if (h <= 0) h = 800;
         return Math.Clamp(h * ratio, min, max);
     }

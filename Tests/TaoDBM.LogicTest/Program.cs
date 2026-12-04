@@ -1,4 +1,4 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.Diagnostics;
 using System.Text;
 using TaoDBM.Core;
@@ -3760,10 +3760,18 @@ Console.WriteLine("== AtomicWrite 原子落盘（三.6 断电模拟）==");
         string[] six = ["AppPrefs.cs", "ConnectionStore.cs", "Favorites.cs", "QueryHistory.cs", "TabSession.cs", "ThemeStore.cs"];
         var root = AppContext.BaseDirectory;
         while (root != null && !System.IO.File.Exists(Path.Combine(root, "TaoDBM.slnx"))) root = Path.GetDirectoryName(root);
-        var bad = six.Where(n => !System.IO.File.Exists(Path.Combine(root!, "Src", "TaoDBM.Infrastructure", n)) ||
-            System.IO.File.ReadAllText(Path.Combine(root!, "Src", "TaoDBM.Infrastructure", n)).Contains("File.WriteAllText(File,"))
-            .ToList();
-        Check("六处落盘点统一走 AtomicWrite 零遗漏", bad.Count == 0, string.Join(",", bad));
+        // 批8：根目录未定位到时显式报失败，不再 root! 硬断言 NRE
+        if (root is null)
+        {
+            Check("六处落盘点统一走 AtomicWrite 零遗漏", false, "未定位到 TaoDBM.slnx 根目录");
+        }
+        else
+        {
+            var bad = six.Where(n => !System.IO.File.Exists(Path.Combine(root, "Src", "TaoDBM.Infrastructure", n)) ||
+                System.IO.File.ReadAllText(Path.Combine(root, "Src", "TaoDBM.Infrastructure", n)).Contains("File.WriteAllText(File,"))
+                .ToList();
+            Check("六处落盘点统一走 AtomicWrite 零遗漏", bad.Count == 0, string.Join(",", bad));
+        }
     }
 }
 

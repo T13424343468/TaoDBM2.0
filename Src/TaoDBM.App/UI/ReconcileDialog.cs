@@ -28,7 +28,7 @@ public static class ReconcileDialog
         async Task FillDbsAsync()
         {
             try { dbs = await prov.GetDatabases(); }
-            catch { dbs = new List<string>(); }
+            catch { dbs = new List<string>(); }   // 批8：列库失败置空清单，下拉留占位不阻断建页
             foreach (var d in dbs) srcDbBox.Items.Add(d);
             if (profile.Engine != DbEngine.SQLite && dbs.Contains(defDb)) srcDbBox.SelectedItem = defDb;
             else if (dbs.Count > 0) srcDbBox.SelectedIndex = 0;

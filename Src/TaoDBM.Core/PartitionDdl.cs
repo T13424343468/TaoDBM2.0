@@ -7,6 +7,9 @@
 /// </summary>
 public static class PartitionDdl
 {
+    /// <summary>PG 标识符引注：双引号包裹并转义内嵌引号。</summary>
+    private static string PgIdent(string name) => "\"" + name.Replace("\"", "\"\"") + "\"";
+
     /// <summary>生成新增分区 DDL：MySQL 用 RANGE TO_DAYS 上界；PG 用 FROM/TO 半开区间；不支持分区返回 null。</summary>
     public static string? AddSql(DbEngine engine, string table, TimePartition partition)
     {
@@ -14,8 +17,8 @@ public static class PartitionDdl
         var end = partition.EndExclusive;
         return engine switch
         {
-            DbEngine.MySQL => $"ALTER TABLE `{table}` ADD PARTITION (PARTITION {partition.Name} VALUES LESS THAN (TO_DAYS('{end:yyyy-MM-dd}')))",
-            DbEngine.PostgreSQL => $"CREATE TABLE {table}_{partition.Name} PARTITION OF {table} FOR VALUES FROM ('{start:yyyy-MM-dd HH:mm:ss}') TO ('{end:yyyy-MM-dd HH:mm:ss}')",
+            DbEngine.MySQL => $"ALTER TABLE `{table.Replace("`", "``")}` ADD PARTITION (PARTITION `{partition.Name.Replace("`", "``")}` VALUES LESS THAN (TO_DAYS('{end:yyyy-MM-dd}')))",
+            DbEngine.PostgreSQL => PgIdent($"{table}_{partition.Name}") + $" PARTITION OF {PgIdent(table)} FOR VALUES FROM ('{start:yyyy-MM-dd HH:mm:ss}') TO ('{end:yyyy-MM-dd HH:mm:ss}')",
             _ => null,
         };
     }
@@ -25,8 +28,8 @@ public static class PartitionDdl
     {
         return engine switch
         {
-            DbEngine.MySQL => $"ALTER TABLE `{table}` DROP PARTITION {partitionName}",
-            DbEngine.PostgreSQL => $"DROP TABLE IF EXISTS {table}_{partitionName}",
+            DbEngine.MySQL => $"ALTER TABLE `{table.Replace("`", "``")}` DROP PARTITION `{partitionName.Replace("`", "``")}`",
+            DbEngine.PostgreSQL => $"DROP TABLE IF EXISTS {PgIdent($"{table}_{partitionName}")}",
             _ => null,
         };
     }

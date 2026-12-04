@@ -39,7 +39,7 @@ public static class SqlScheduler
             if (!File.Exists(StorePath)) return new List<ScheduledSqlEntry>();
             return JsonSerializer.Deserialize<List<ScheduledSqlEntry>>(File.ReadAllText(StorePath)) ?? new List<ScheduledSqlEntry>();
         }
-        catch { return new List<ScheduledSqlEntry>(); }
+        catch { return new List<ScheduledSqlEntry>(); }   // 批8：存储损坏/缺失按空表处理，下次保存自愈
     }
 
     private static void Save(List<ScheduledSqlEntry> list)

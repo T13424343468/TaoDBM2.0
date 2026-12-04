@@ -129,7 +129,7 @@ public static class QueryRetest
         for (int i = 0; i < iterations; i++)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            await run(sql, ct);
+            await run(sql, ct).ConfigureAwait(false);
             sw.Stop();
             times.Add(sw.Elapsed.TotalMilliseconds);
         }
@@ -181,8 +181,8 @@ public static class QueryRetest
     /// <summary>改造前后对比：Speedup = Before/After，&gt;1 表示改造后更快。</summary>
     public static async Task<RetestReport> CompareAsync(Func<string, CancellationToken, Task> run, string beforeSql, string afterSql, int iterations = 5, CancellationToken ct = default)
     {
-        var before = await MedianMsAsync(run, beforeSql, iterations, ct);
-        var after = await MedianMsAsync(run, afterSql, iterations, ct);
+        var before = await MedianMsAsync(run, beforeSql, iterations, ct).ConfigureAwait(false);
+        var after = await MedianMsAsync(run, afterSql, iterations, ct).ConfigureAwait(false);
         var speedup = after > 0 ? before / after : 0;
         return new RetestReport(before, after, speedup, iterations);
     }

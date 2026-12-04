@@ -33,6 +33,8 @@ public class ErdEdge
     public string FromTable { get; set; } = "";
     public string FromCol { get; set; } = "";
     public string ToTable { get; set; } = "";
+    // 批8：补目标列——真库外键/SQL 导入可得 ref_column；为空时回落目标表主键列
+    public string ToCol { get; set; } = "";
     public ErdEdgeSymbol FromSymbol { get; set; } = ErdEdgeSymbol.None;
     public ErdEdgeSymbol ToSymbol { get; set; } = ErdEdgeSymbol.None;
 }
@@ -114,7 +116,7 @@ public class ErdModel
                 if (refTbl.Equals(tbl, StringComparison.OrdinalIgnoreCase)) continue; // 自引用跳过
                 if (edges.Any(e => e.FromTable.Equals(tbl, StringComparison.OrdinalIgnoreCase)
                     && e.FromCol.Equals(col, StringComparison.OrdinalIgnoreCase))) continue;
-                edges.Add(new ErdEdge { FromTable = byName[tbl].Name, FromCol = col, ToTable = byName[refTbl].Name, FromSymbol = ErdEdgeSymbol.CrowFoot, ToSymbol = ErdEdgeSymbol.DoubleLine });
+                edges.Add(new ErdEdge { FromTable = byName[tbl].Name, FromCol = col, ToTable = byName[refTbl].Name, ToCol = refCol, FromSymbol = ErdEdgeSymbol.CrowFoot, ToSymbol = ErdEdgeSymbol.DoubleLine });
             }
         }
         // 命名约定补边：只补真值未覆盖的（按 FromTable+FromCol 去重）

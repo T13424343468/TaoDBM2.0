@@ -46,6 +46,7 @@ public partial class MainWindow
         if (w < 1000 && !_autoSidebarCollapsed && TreeCol.Width.Value > 0.5)
         {
             _autoSidebarCollapsed = true;
+            _autoSidebarSavedWidth = TreeCol.Width;   // 批8：收起前存当前宽，回宽按存档恢复
             TreeCol.MinWidth = 0;
             TreeCol.Width = new GridLength(0);
             TreeSplitter.Visibility = Visibility.Collapsed;
@@ -54,7 +55,8 @@ public partial class MainWindow
         {
             _autoSidebarCollapsed = false;
             TreeCol.MinWidth = 200;
-            TreeCol.Width = new GridLength(300);
+            // 批8：恢复用收起前存档宽（原硬编码 300 丢用户拖过的宽度）
+            TreeCol.Width = _autoSidebarSavedWidth ?? new GridLength(300);
             TreeSplitter.Visibility = Visibility.Visible;
         }
 

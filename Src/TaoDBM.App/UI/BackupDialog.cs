@@ -106,7 +106,7 @@ public static class BackupDialog
         async Task FillDbsAsync()
         {
             try { dbs = await prov.GetDatabases(); }
-            catch { dbs = new List<string> { profile.Database }; }
+            catch { dbs = new List<string> { profile.Database }; }   // 批8：列库失败回落当前库，不阻断建页
             foreach (var d in dbs) dbBox.Items.Add(d);
             if (profile.Database.Length > 0 && dbs.Contains(profile.Database)) dbBox.SelectedItem = profile.Database;
             else if (dbs.Count > 0) dbBox.SelectedIndex = 0;
@@ -254,7 +254,7 @@ public static class BackupDialog
                     ? $"备份点：时间 {fi.LastWriteTime:yyyy-MM-dd HH:mm} · 大小 {Core.HumanSize.Of(fi.Length)}"
                     : "文件尚不存在：备份将新建该文件；还原请选择已有备份文件。";
             }
-            catch { fileInfo.Text = ""; }
+            catch { fileInfo.Text = ""; }   // 批8：备份点信息读不到就清空展示，不阻断输入
         }
         fileBox.TextChanged += (_, _) => ShowFileInfo();
 
@@ -475,7 +475,7 @@ public static class BackupDialog
                 diskTip.Background = tight ? (Brush?)Ant.WarnBg : (Brush?)Application.Current.Resources["AntCard"];
                 diskTip.Visibility = Visibility.Visible;
             }
-            catch { diskTip.Visibility = Visibility.Collapsed; }
+            catch { diskTip.Visibility = Visibility.Collapsed; }   // 批8：磁盘空间查询失败隐藏提示条，不阻断建页
         }
         fileBox.TextChanged += (_, _) => ShowDiskTip();
 
@@ -849,8 +849,9 @@ public static class BackupDialog
             var errTask = Pump(p.StandardError, errSink);
             if (spec.InputFile != null)
             {
-                var content = await File.ReadAllTextAsync(spec.InputFile);
-                await p.StandardInput.WriteAsync(content);
+                // 批8：改流式泵入，大文件不再整读进内存
+                await using var fs = File.OpenRead(spec.InputFile);
+                await fs.CopyToAsync(p.StandardInput.BaseStream);
                 p.StandardInput.Close();
             }
             await p.WaitForExitAsync();

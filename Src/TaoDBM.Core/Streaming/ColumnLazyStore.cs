@@ -43,14 +43,14 @@ public sealed class RelationalColumnSource : IColumnSource
     public async Task<IReadOnlyList<object?[]>> ReadColumnsAsync(int[] columnIndexes, CancellationToken ct)
     {
         await using DbConnection conn = _provider.OpenStream(_db);
-        await conn.OpenAsync(ct);
+        await conn.OpenAsync(ct).ConfigureAwait(false);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = _sql;
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         var buffers = new List<object?>[columnIndexes.Length];
         for (int b = 0; b < buffers.Length; b++) buffers[b] = new List<object?>();
         int rows = 0;
-        while (await reader.ReadAsync(ct))
+        while (await reader.ReadAsync(ct).ConfigureAwait(false))
         {
             // 首读封顶后补列读取同口径截断：行数必须与首读一致，否则 Store 行数口径错乱
             if (_rowCount >= 0 && rows >= _rowCount) break;
@@ -182,14 +182,14 @@ public sealed class ColumnLazyStore
                 if (ci >= 0 && ci < _loaded.Length && !_loaded[ci] && _inflight.TryGetValue(ci, out var t) && !waits.Contains(t))
                     waits.Add(t);
         }
-        if (waits.Count > 0) await Task.WhenAll(waits);
+        if (waits.Count > 0) await Task.WhenAll(waits).ConfigureAwait(false);
     }
 
     private async Task FetchAndStoreAsync(int[] cols, CancellationToken ct)
     {
         try
         {
-            var chunks = await _source.ReadColumnsAsync(cols, ct);
+            var chunks = await _source.ReadColumnsAsync(cols, ct).ConfigureAwait(false);
             lock (_gate)
             {
                 for (int b = 0; b < cols.Length; b++)

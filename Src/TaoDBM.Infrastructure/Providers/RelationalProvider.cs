@@ -147,7 +147,7 @@ public abstract class RelationalProvider : IDbProvider
     public Task TestConnection() => Task.Run(async () =>
     {
         await using var c = Open(null);
-        await c.OpenAsync();
+        await c.OpenAsync().ConfigureAwait(false);
     });
 
 
@@ -155,8 +155,8 @@ public abstract class RelationalProvider : IDbProvider
     {
         var list = new List<string>();
         await using var c = Open(null);
-        await c.OpenAsync();
-        foreach (var r in await ReadAsync(c, ListDatabasesSql()))
+        await c.OpenAsync().ConfigureAwait(false);
+        foreach (var r in await ReadAsync(c, ListDatabasesSql()).ConfigureAwait(false))
             list.Add(Convert.ToString(r[0]) ?? "");
         return list.Where(s => s.Length > 0).ToList();
     });
@@ -168,8 +168,8 @@ public abstract class RelationalProvider : IDbProvider
     {
         var list = new List<string>();
         await using var c = Open(db);
-        await c.OpenAsync();
-        foreach (var r in await ReadAsync(c, ListChildrenSql(db)))
+        await c.OpenAsync().ConfigureAwait(false);
+        foreach (var r in await ReadAsync(c, ListChildrenSql(db)).ConfigureAwait(false))
             list.Add(Convert.ToString(r[0]) ?? "");
         return list.OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
     });
@@ -184,8 +184,8 @@ public abstract class RelationalProvider : IDbProvider
     {
         var list = new List<ColumnSpec>();
         await using var c = Open(db);
-        await c.OpenAsync();
-        foreach (var r in await ReadAsync(c, sql))
+        await c.OpenAsync().ConfigureAwait(false);
+        foreach (var r in await ReadAsync(c, sql).ConfigureAwait(false))
         {
             list.Add(new ColumnSpec
             {
@@ -215,7 +215,7 @@ public abstract class RelationalProvider : IDbProvider
         var statements = SqlSplitter.Split(script);
         if (statements.Count == 0) return results;
         await using var c = Open(db);
-        await c.OpenAsync();
+        await c.OpenAsync().ConfigureAwait(false);
         foreach (var sql in statements)
         {
             var qr = new QueryResult { Title = sql.Length > 60 ? sql[..60] + "…" : sql };
@@ -224,13 +224,13 @@ public abstract class RelationalProvider : IDbProvider
             {
                 await using var cmd = c.CreateCommand();
                 cmd.CommandText = sql;
-                var reader = await cmd.ExecuteReaderAsync();
+                var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false);
                 try
                 {
                     if (reader.HasRows || reader.FieldCount > 0)
                     {
                         for (int i = 0; i < reader.FieldCount; i++) qr.Columns.Add(reader.GetName(i));
-                        while (await reader.ReadAsync())
+                        while (await reader.ReadAsync().ConfigureAwait(false))
                         {
                             if (qr.Rows.Count >= 5000) { qr.Message += "（结果超过 5000 行，已截断显示）"; break; }
                             var row = new object[reader.FieldCount];
@@ -241,7 +241,7 @@ public abstract class RelationalProvider : IDbProvider
                     // 读完后取受影响行数
                     Safe.Run(() => qr.Affected = reader.RecordsAffected, "读取受影响行数");
                 }
-                finally { await reader.DisposeAsync(); }
+                finally { await reader.DisposeAsync().ConfigureAwait(false); }
                 // 无结果集的语句（DDL/DML）补充受影响行数
                 if (!reader_HadRows(qr) && qr.Affected < 0) qr.Affected = 0;
             }
@@ -266,18 +266,18 @@ public abstract class RelationalProvider : IDbProvider
         var qr = new QueryResult { Title = sql.Length > 60 ? sql[..60] + "…" : sql };
         var sw = System.Diagnostics.Stopwatch.StartNew();
         await using var c = Open(db);
-        await c.OpenAsync();
+        await c.OpenAsync().ConfigureAwait(false);
         await using var cmd = c.CreateCommand();
         cmd.CommandText = sql;
         try
         {
-            var reader = await cmd.ExecuteReaderAsync();
+            var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false);
             try
             {
                 if (reader.FieldCount > 0)
                 {
                     for (int i = 0; i < reader.FieldCount; i++) qr.Columns.Add(reader.GetName(i));
-                    while (await reader.ReadAsync())
+                    while (await reader.ReadAsync().ConfigureAwait(false))
                     {
                         if (qr.Rows.Count >= 5000) { qr.Message += "（结果超过 5000 行，已截断显示）"; break; }
                         var row = new object[reader.FieldCount];
@@ -287,7 +287,7 @@ public abstract class RelationalProvider : IDbProvider
                 }
                 Safe.Run(() => qr.Affected = reader.RecordsAffected, "读取受影响行数");
             }
-            finally { await reader.DisposeAsync(); }
+            finally { await reader.DisposeAsync().ConfigureAwait(false); }
         }
         catch (Exception ex)
         {
@@ -304,28 +304,28 @@ public abstract class RelationalProvider : IDbProvider
         var qr = new QueryResult { Title = table };
         var sw = System.Diagnostics.Stopwatch.StartNew();
         await using var c = Open(db);
-        await c.OpenAsync();
+        await c.OpenAsync().ConfigureAwait(false);
 
         await using (var cnt = c.CreateCommand())
         {
             cnt.CommandText = $"SELECT COUNT(*) FROM {Quote(table)}";
-            qr.TotalRows = Convert.ToInt64(await cnt.ExecuteScalarAsync());
+            qr.TotalRows = Convert.ToInt64(await cnt.ExecuteScalarAsync().ConfigureAwait(false));
         }
 
         await using var cmd = c.CreateCommand();
         cmd.CommandText = $"SELECT * FROM {Quote(table)} {PagingClause(offset, limit)}";
-        var reader = await cmd.ExecuteReaderAsync();
+        var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false);
         try
         {
             for (int i = 0; i < reader.FieldCount; i++) qr.Columns.Add(reader.GetName(i));
-            while (await reader.ReadAsync())
+            while (await reader.ReadAsync().ConfigureAwait(false))
             {
                 var row = new object[reader.FieldCount];
                 reader.GetValues(row);
                 qr.Rows.Add(row);
             }
         }
-        finally { await reader.DisposeAsync(); }
+        finally { await reader.DisposeAsync().ConfigureAwait(false); }
         sw.Stop();
         qr.Elapsed = sw.Elapsed;
         return qr;
@@ -339,14 +339,14 @@ public abstract class RelationalProvider : IDbProvider
         var all = new List<DbDataReader>();
         await using var cmd = c.CreateCommand();
         cmd.CommandText = sql;
-        var reader = await cmd.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
+        var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false);
+        while (await reader.ReadAsync().ConfigureAwait(false))
         {
             var row = new object[reader.FieldCount];
             reader.GetValues(row);
             all.Add(new ArrayReader(row));
         }
-        await reader.DisposeAsync();
+        await reader.DisposeAsync().ConfigureAwait(false);
         return all;
     }
 

@@ -24,7 +24,7 @@ public static class Safe
     /// <summary>异步业务动作包装：失败落 AppLog，不让异常外溢（UI 事件处理器等 async void 场景）。</summary>
     public static async Task RunAsync(Func<Task> action, string tag)
     {
-        try { await action(); }
+        try { await action().ConfigureAwait(false); }
         catch (Exception ex) { AppLog.Write($"[{tag}] {ex.Message}"); }
     }
 
@@ -41,7 +41,7 @@ public static class Safe
     /// <summary>异步清理动作包装：失败只落 DEBUG 级痕迹，不外溢。</summary>
     public static async Task CleanupAsync(Func<Task> action, string tag)
     {
-        try { await action(); }
+        try { await action().ConfigureAwait(false); }
         catch (Exception ex) { AppLog.Debug($"[{tag}] 清理失败: {ex.Message}"); }
     }
 }

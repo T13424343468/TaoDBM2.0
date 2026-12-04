@@ -46,7 +46,7 @@ public static class DbSearch
             token.ThrowIfCancellationRequested();
             if (!IsTextColumn(col.DataType)) { onColumnDone?.Invoke(1); continue; }
             var sql = CountSql(qt, provider.Quote(col.Name), keyword);
-            var rs = await provider.Execute(db, sql);
+            var rs = await provider.Execute(db, sql).ConfigureAwait(false);
             long n = 0;
             var first = rs.FirstOrDefault();
             if (first is not null && first.Rows.Count > 0)

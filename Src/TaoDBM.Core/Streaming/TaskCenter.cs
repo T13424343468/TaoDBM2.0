@@ -156,16 +156,16 @@ public sealed class TaskCenter
     {
         while (true)
         {
-            var h = await _queue.Reader.ReadAsync();
+            var h = await _queue.Reader.ReadAsync().ConfigureAwait(false);
             // A2 暂停闸：先出队再验闸，避免「循环已阻塞在 ReadAsync、暂停后入队任务被立即执行」的竞态；
             // 暂停期间出队的任务挂起在闸前，续跑后按序开跑
-            if (_paused) await _gate.Task;
+            if (_paused) await _gate.Task.ConfigureAwait(false);
             var snapshot = List().FirstOrDefault(s => s.TaskId == h.TaskId);
             // Cancel 已把任务标记 canceled 的：直接跳过执行
             if (snapshot is null || snapshot.State != "running") { h.Cts.Dispose(); continue; }
             try
             {
-                var msg = await RunAsync(h);
+                var msg = await RunAsync(h).ConfigureAwait(false);
                 Complete(h.TaskId, "done", msg ?? "");
             }
             catch (OperationCanceledException)

@@ -179,8 +179,12 @@ public static class ShardingWizardDialog
         }
         tableBox.SelectionChanged += async (_, _) =>
         {
-            if (Selected(tableBox) is not { Length: > 0 } table) return;
-            await LoadKeyMetadataAsync(table);
+            try
+            {
+                if (Selected(tableBox) is not { Length: > 0 } table) return;
+                await LoadKeyMetadataAsync(table);
+            }
+            catch (Exception ex) { status.Text = HumanError.Say(ex, "分片键元数据加载"); }   // 批8：async 事件兜底，异常不再直抛
         };
 
         async Task LoadKeyMetadataAsync(string table)
@@ -400,7 +404,7 @@ public static class ShardingWizardDialog
                 : "方案已生成，确认后执行（草稿执行器会再次预览 + 勾选确认）。";
         }
 
-        execBtn.Click += async (_, _) =>
+        execBtn.Click += (_, _) =>
         {
             var snapshot = drafts.ToList();
             if (snapshot.Count == 0) return;

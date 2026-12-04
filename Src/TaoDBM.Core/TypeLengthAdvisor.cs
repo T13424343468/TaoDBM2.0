@@ -35,11 +35,14 @@ public static class TypeLengthAdvisor
         IReadOnlyDictionary<string, IReadOnlyList<string>>? samples = null)
     {
         var findings = new List<TypeLengthFinding>();
-        var byKey = lens.ToDictionary(l => (l.Table, l.Column));
+        // 批8：同表同列重复元数据去重（取首条），避免 ToDictionary 重复键抛异常
+        var byKey = lens
+            .GroupBy(l => (Table: l.Table.ToUpperInvariant(), Column: l.Column.ToUpperInvariant()))
+            .ToDictionary(g => g.Key, g => g.First());
         foreach (var m in columns)
         {
             if (m.IsKey) continue;
-            if (!byKey.TryGetValue((m.Table, m.Column), out var len)) continue;
+            if (!byKey.TryGetValue((m.Table.ToUpperInvariant(), m.Column.ToUpperInvariant()), out var len)) continue;
             if (len.NonNullCount <= 0) continue;
 
             string type = m.DataType.ToUpperInvariant();
@@ -134,7 +137,8 @@ public static class TypeLengthAdvisor
         DbEngine.PostgreSQL =>
             "SELECT column_name, data_type, character_maximum_length, NULL, numeric_precision FROM information_schema.columns " +
             $"WHERE table_schema = 'public' AND table_name = '{table.Replace("'", "''")}' ORDER BY ordinal_position",
-        DbEngine.SQLite => $"PRAGMA table_info({table.Replace(";", "")})",
+        // 批8：表名走双引号引注并转义内嵌引号，防含特殊字符的表名破坏 PRAGMA
+        DbEngine.SQLite => $"PRAGMA table_info(\"{table.Replace(";", "").Replace("\"", "\"\"")}\")",
         _ => throw new NotSupportedException(UnsupportedReason(e)),
     };
 

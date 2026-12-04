@@ -189,8 +189,8 @@ public class SqliteProvider : RelationalProvider
     {
         var list = new List<ColumnSpec>();
         await using var c = Open(null);
-        await c.OpenAsync();
-        foreach (var r in await ReadAsync(c, ListColumnsSql(null!, table)))
+        await c.OpenAsync().ConfigureAwait(false);
+        foreach (var r in await ReadAsync(c, ListColumnsSql(null!, table)).ConfigureAwait(false))
         {
             // PRAGMA table_info：cid/name/type/notnull/dflt_value/pk；发现74：INTEGER 主键即 rowid 别名按自增口径回填
             var type = (Convert.ToString(r.GetValue(2)) ?? "").Trim().ToUpperInvariant();
@@ -263,11 +263,11 @@ public class OracleProvider : RelationalProvider
     {
         try
         {
-            return await GetColumnsViaSql(db, ListColumnsSql(db, table));
+            return await GetColumnsViaSql(db, ListColumnsSql(db, table)).ConfigureAwait(false);
         }
         catch (Exception ex) when (SaysMissingIdentityColumn(ex))
         {
-            return await GetColumnsViaSql(db, ListColumnsSqlLegacy(table));
+            return await GetColumnsViaSql(db, ListColumnsSqlLegacy(table)).ConfigureAwait(false);
         }
     }
 

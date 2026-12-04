@@ -21,6 +21,10 @@ public static class HumanError
         catch { return $"{action}失败，详情见日志。"; }
     }
 
+    /// <summary>批8：横幅前缀单点——「执行没成功：…」人话整句转横幅口径「执行失败：…」；非该前缀原样返回。改文案只动这里。</summary>
+    public static string Bannerize(string human)
+        => human.StartsWith("执行没成功：", StringComparison.Ordinal) ? "执行失败：" + human["执行没成功：".Length..] : human;
+
     /// <summary>动作名归一：去掉「失败/出错/错误」尾巴，避免「回滚失败没成功」。</summary>
     private static string NormalizeAction(string action)
     {

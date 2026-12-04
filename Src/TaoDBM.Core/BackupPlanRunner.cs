@@ -85,7 +85,7 @@ public static class BackupPlanRunner
         switch (profile.Engine)
         {
             case DbEngine.SQLite:
-                await Task.Run(() => BackupTools.SqliteBackup(profile.Database, file));
+                await Task.Run(() => BackupTools.SqliteBackup(profile.Database, file)).ConfigureAwait(false);
                 result = $"备份完成：{profile.Database} → {file}";
                 ok = true;
                 break;
@@ -94,7 +94,7 @@ public static class BackupPlanRunner
                 var sql = incr
                     ? BackupTools.SqlServerBackupSql(db, file).Replace("WITH FORMAT, INIT", "WITH DIFFERENTIAL")
                     : BackupTools.SqlServerBackupSql(db, file);
-                var rs = await prov.Execute("", sql);
+                var rs = await prov.Execute("", sql).ConfigureAwait(false);
                 var err = rs.FirstOrDefault(r => r.Failed());   // 审查黄9：失败判定收敛 Failed()
                 ok = err is null;
                 result = ok ? $"备份完成：服务器已写入 {file}" : err!.Message;
@@ -107,7 +107,7 @@ public static class BackupPlanRunner
                 var spec = profile.Engine == DbEngine.MySQL
                     ? BackupTools.MysqlDump(h, p, profile.User, profile.Password, db, file)
                     : BackupTools.PgDump(h, p, profile.User, profile.Password, db, file);
-                var (code, text) = await RunTool(spec, CancellationToken.None);
+                var (code, text) = await RunTool(spec, CancellationToken.None).ConfigureAwait(false);
                 ok = code == 0;
                 result = ok ? $"备份完成：{db} → {file}" : $"退出码 {code}\n{text}";
                 break;
@@ -116,14 +116,14 @@ public static class BackupPlanRunner
             {
                 var (h, p) = TunnelResolver.Resolve(profile, profile.Host, profile.Port > 0 ? profile.Port : 27017);
                 var spec = BackupTools.MongoDump(h, p, profile.User, profile.Password, db, file);
-                var (code, text) = await RunTool(spec, CancellationToken.None);
+                var (code, text) = await RunTool(spec, CancellationToken.None).ConfigureAwait(false);
                 ok = code == 0;
                 result = ok ? $"备份完成：{db} → {file}（mongodump 目录）" : $"退出码 {code}\n{text}";
                 break;
             }
             case DbEngine.Redis:
             {
-                await prov.Execute(db, BackupTools.RedisBackupCommand());
+                await prov.Execute(db, BackupTools.RedisBackupCommand()).ConfigureAwait(false);
                 result = "已触发 BGSAVE，RDB 由 Redis 服务端落盘；自动取回需配置服务器端目录，详见备份 / 还原向导。";
                 file = "(server-side rdb)";
                 ok = true;   // 修红：BGSAVE 已触发即成功，原按「备份完成」前缀判定被误记失败
@@ -154,11 +154,11 @@ public static class BackupPlanRunner
         switch (profile.Engine)
         {
             case DbEngine.SQLite:
-                await Task.Run(() => BackupTools.SqliteRestore(profile.Database, file));
+                await Task.Run(() => BackupTools.SqliteRestore(profile.Database, file)).ConfigureAwait(false);
                 return $"还原完成：{file} → {profile.Database}";
             case DbEngine.SqlServer:
             {
-                var rs = await prov.Execute("", BackupTools.SqlServerRestoreSql(db, file));
+                var rs = await prov.Execute("", BackupTools.SqlServerRestoreSql(db, file)).ConfigureAwait(false);
                 var err = rs.FirstOrDefault(r => r.Failed());   // 审查黄9：失败判定收敛 Failed()
                 return err is null ? $"还原完成：{db} 已从 {file} 恢复" : err.Message;
             }
@@ -169,14 +169,14 @@ public static class BackupPlanRunner
                 var spec = profile.Engine == DbEngine.MySQL
                     ? BackupTools.MysqlRestore(h, p, profile.User, profile.Password, db, file)
                     : BackupTools.PgRestore(h, p, profile.User, profile.Password, db, file);
-                var (code, text) = await RunTool(spec, CancellationToken.None);
+                var (code, text) = await RunTool(spec, CancellationToken.None).ConfigureAwait(false);
                 return code == 0 ? $"还原完成：{file} → {db}" : $"退出码 {code}\n{text}";
             }
             case DbEngine.MongoDB:
             {
                 var (h, p) = TunnelResolver.Resolve(profile, profile.Host, profile.Port > 0 ? profile.Port : 27017);
                 var spec = BackupTools.MongoRestore(h, p, profile.User, profile.Password, db, file);
-                var (code, text) = await RunTool(spec, CancellationToken.None);
+                var (code, text) = await RunTool(spec, CancellationToken.None).ConfigureAwait(false);
                 return code == 0 ? $"还原完成：{file} → {db}" : $"退出码 {code}\n{text}";
             }
             default:
@@ -190,8 +190,9 @@ public static class BackupPlanRunner
         var tempFiles = new List<string>();
         foreach (var kv in spec.Files)
         {
-            var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), kv.Key);
-            await System.IO.File.WriteAllTextAsync(path, kv.Value, ct);
+            // 批8：随机临时名——固定名可预测可冲突（并发/多用户同机）
+            var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), System.IO.Path.GetRandomFileName());
+            await System.IO.File.WriteAllTextAsync(path, kv.Value, ct).ConfigureAwait(false);
             tempFiles.Add(path);
             spec.Arguments = spec.Arguments.Replace(BackupTools.QuoteArg(kv.Key), BackupTools.QuoteArg(path));
         }
@@ -211,12 +212,12 @@ public static class BackupPlanRunner
             p.Start();
             if (spec.InputFile != null)
             {
-                var content = await System.IO.File.ReadAllTextAsync(spec.InputFile, ct);
-                await p.StandardInput.WriteAsync(content.AsMemory(), ct);
+                var content = await System.IO.File.ReadAllTextAsync(spec.InputFile, ct).ConfigureAwait(false);
+                await p.StandardInput.WriteAsync(content.AsMemory(), ct).ConfigureAwait(false);
                 p.StandardInput.Close();
             }
-            await p.WaitForExitAsync(ct);
-            string output = await p.StandardOutput.ReadToEndAsync(ct) + await p.StandardError.ReadToEndAsync(ct);
+            await p.WaitForExitAsync(ct).ConfigureAwait(false);
+            string output = await p.StandardOutput.ReadToEndAsync(ct).ConfigureAwait(false) + await p.StandardError.ReadToEndAsync(ct).ConfigureAwait(false);
             return (p.ExitCode, output.Trim());
         }
         finally

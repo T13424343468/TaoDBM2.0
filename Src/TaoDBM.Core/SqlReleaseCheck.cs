@@ -27,8 +27,7 @@ public static class SqlReleaseCheck
     public static (int Score, IReadOnlyList<LintFinding> Findings) Review(string script, DbEngine engine)
     {
         var findings = new List<LintFinding>();
-        var statements = Regex.Split(script, ";")
-            .Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
+        var statements = SplitStatements(script);
 
         foreach (var raw in statements)
         {
@@ -105,4 +104,58 @@ public static class SqlReleaseCheck
 
     private static string Snip(string skeleton) =>
         skeleton.Length <= 120 ? skeleton : skeleton[..120] + "…";
+
+    /// <summary>批8：按语句边界切分——引号外、括号深度为 0 的分号才切；跳过 -- 与块注释，
+    /// 防止函数体/触发器体内分号被裸切导致误报。</summary>
+    internal static List<string> SplitStatements(string script)
+    {
+        var list = new List<string>();
+        var sb = new StringBuilder();
+        bool inS = false, inD = false, inB = false, lineComment = false, blockComment = false;
+        int depth = 0;
+        for (int i = 0; i < script.Length; i++)
+        {
+            char c = script[i];
+            if (lineComment)
+            {
+                if (c == '\n') { lineComment = false; sb.Append(c); }
+                continue;
+            }
+            if (blockComment)
+            {
+                if (c == '*' && i + 1 < script.Length && script[i + 1] == '/') { blockComment = false; i++; }
+                continue;
+            }
+            if (inS)
+            {
+                sb.Append(c);
+                if (c == '\'')
+                {
+                    if (i + 1 < script.Length && script[i + 1] == '\'') { sb.Append('\''); i++; }
+                    else inS = false;
+                }
+                continue;
+            }
+            if (inD) { sb.Append(c); if (c == '"') inD = false; continue; }
+            if (inB) { sb.Append(c); if (c == '`') inB = false; continue; }
+            if (c == '\'') { inS = true; sb.Append(c); continue; }
+            if (c == '"') { inD = true; sb.Append(c); continue; }
+            if (c == '`') { inB = true; sb.Append(c); continue; }
+            if (c == '-' && i + 1 < script.Length && script[i + 1] == '-') { lineComment = true; continue; }
+            if (c == '/' && i + 1 < script.Length && script[i + 1] == '*') { blockComment = true; i++; continue; }
+            if (c == '(') depth++;
+            else if (c == ')') depth = Math.Max(0, depth - 1);
+            if (c == ';' && depth == 0)
+            {
+                var stmt = sb.ToString().Trim();
+                if (stmt.Length > 0) list.Add(stmt);
+                sb.Clear();
+                continue;
+            }
+            sb.Append(c);
+        }
+        var tail = sb.ToString().Trim();
+        if (tail.Length > 0) list.Add(tail);
+        return list;
+    }
 }

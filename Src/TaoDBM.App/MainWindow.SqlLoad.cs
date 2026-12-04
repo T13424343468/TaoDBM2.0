@@ -14,7 +14,7 @@ public partial class MainWindow
     {
         try
         {
-            if (!File.Exists(path)) { _ = InfoAsync($"文件不存在：{path}"); return; }
+            if (!File.Exists(path)) { _ = Info($"文件不存在：{path}"); return; }
             var sql = await Task.Run(() => Core.SqlFileIo.Load(path));
             // 入口直进批：无选中不再弹窗挡路——回落第一个已存连接（与新建表同口径），开新查询页签装载；零连接状态栏一句话
             var info = SelectedInfo();
@@ -30,7 +30,7 @@ public partial class MainWindow
 
             var db = info.Kind == NodeKind.Database ? info.Name : info.Db;
             info.Provider ??= ProviderFactory.Create(info.Profile);   // 回落连接保证 Provider 就绪（与任务中心回落同口径），可空性过闸
-            var tab = new TabViewItem { Header = $"📄 {Path.GetFileName(path)}" };
+            var tab = new TabViewItem { Header = Path.GetFileName(path) };   // 批8：去 emoji，对齐全站 Fluent 字形策略
             var wt = new UI.WorkTab(this, info.Provider, db, "", UI.WorkMode.Query, sql);
             wt.SourceFile = Path.GetFullPath(path);
             tab.Content = wt;
@@ -45,7 +45,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             Core.AppLog.Write($".sql 装载: {ex.GetType().Name}: {ex.Message}");
-            _ = InfoAsync(HumanError.Say(ex, "装载失败"));
+            _ = Info(HumanError.Say(ex, "装载失败"));
         }
     }
 
@@ -107,7 +107,7 @@ public partial class MainWindow
             {
                 var f = Core.TaoPaths.FilePath("sqlopen.handoff");
                 if (!File.Exists(f)) return;
-                var lines = File.ReadAllLines(f).Where(l => l.Trim().Length > 0).ToList();
+                var lines = File.ReadAllLines(f).Where(l => l.Trim().Length > 0).ToList();   // 批8：交接文件极小（几行路径），同步读可接受；量大再改异步
                 File.Delete(f);
                 foreach (var l in lines) _ = LoadSqlFileAsync(l.Trim());
                 if (lines.Count > 0) { ShowFromTray(); }

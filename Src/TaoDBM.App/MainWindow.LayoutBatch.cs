@@ -13,6 +13,7 @@ public partial class MainWindow
 {
     // ---------- 发现132：顶部功能域直达 ----------
 
+    private const int ColumnListCap = 30;   // 批8：详情列清单最多展示 30 条，完整结构走表设计器
     private readonly Dictionary<string, Border> _navBars = new();
     private string _navLastMode = "";      // 最近打开的工作页签模式（Query / TableData）
     private bool _navBackupOpen, _navTaskOpen, _navErdOpen;
@@ -223,12 +224,12 @@ public partial class MainWindow
                 if (ObjectActionBarModel.AiTableAvailable)
                 {
                     AppLog.Write("[AI建表] 入口点击：模型已并入，AI 建表流程随 AI 版批开放");
-                    await InfoAsync("AI 建表已就绪：模型已并入，建表流程入口随 AI 版批开放。");
+                    await Info("AI 建表已就绪：模型已并入，建表流程入口随 AI 版批开放。");
                 }
                 else
                 {
                     AppLog.Write("[AI建表] 入口点击：模型未并入，人话引导");
-                    await InfoAsync(ObjectActionBarModel.AiTableGuide);
+                    await Info(ObjectActionBarModel.AiTableGuide);
                 }
                 break;
             case "delete" when info.Kind == NodeKind.Connection:
@@ -236,7 +237,7 @@ public partial class MainWindow
                 break;
             case "delete":
                 // 现版本无删表入口（全库检索无 DROP TABLE UI）；给人话指引，不做假删除
-                await InfoAsync("当前版本未提供删表入口；如需清理请使用库工具中的「批量清理」。");
+                await Info("当前版本未提供删表入口；如需清理请使用库工具中的「批量清理」。");
                 break;
         }
     }, "操作栏动作");
@@ -294,7 +295,7 @@ public partial class MainWindow
                 Foreground = Ant.TextSub,
                 Margin = new Thickness(0, 8, 0, 0),
             });
-            foreach (var c in cols.Take(30))
+            foreach (var c in cols.Take(ColumnListCap))   // 批8：列清单展示上限提常量
             {
                 var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
                 if (c.Pk)
@@ -389,7 +390,7 @@ public partial class MainWindow
 
         // 收藏连接：星标优先（WelcomeBoard.StarredFirst 口径），只取星标项
         root.Children.Add(new TextBlock { Text = "收藏连接", FontSize = AntTokens.FontEmphasis, Foreground = Ant.Text, Margin = new Thickness(0, AntTokens.SpaceSm, 0, 0) });
-        var starred = WelcomeBoard.StarredFirst(_profiles.Where(p => !p.Hidden)).Where(p => p.Starred).Take(5).ToList();
+        var starred = _profiles.Where(p => !p.Hidden && p.Starred).Take(5).ToList();   // 批8：只取星标项，去掉冗余的排序过滤二选一
         if (starred.Count == 0)
             root.Children.Add(new TextBlock { Text = "暂无收藏：在连接右键菜单里「星标」即可收藏到这里。", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
         foreach (var p in starred)
@@ -447,10 +448,10 @@ public partial class MainWindow
 
         var tab = new TabViewItem
         {
-            Header = "开始",
             IsClosable = false,
             Content = new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
+        SetTabHeader(tab, "开始");   // 批8：走统一出口，专注态补开欢迎页不再顶穿「开始」字样
         WorkTabs.TabItems.Add(tab);
         WorkTabs.SelectedItem = tab;
     }
@@ -483,7 +484,7 @@ public partial class MainWindow
     private void ReopenSessionItem(TabSessionItem item)
     {
         var p = _profiles.FirstOrDefault(x => x.Id == item.ConnectionId);
-        if (p is null) { _ = InfoAsync("该页签的连接已删除，无法重开。"); return; }
+        if (p is null) { _ = Info("该页签的连接已删除，无法重开。"); return; }
         if (item.Mode == "TableData" && item.Child.Length > 0)
         {
             var tInfo = new NodeInfo { Kind = NodeKind.Table, Profile = p, Provider = ProviderFactory.Create(p), Db = item.Db, Name = item.Child };

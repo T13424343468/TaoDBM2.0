@@ -99,6 +99,8 @@ public static class DeploymentWizardDialog
                 if (u.Length == 0 || replPwd.Password.Length == 0) { status.Text = "请填写账号名与密码。"; return; }
                 string detail = $"在主库 {primary.Profile.Host}:{primary.Profile.Port} 执行：\nCREATE USER IF NOT EXISTS '{u}'@'%';\nGRANT REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO '{u}'@'%';\nFLUSH PRIVILEGES;";
                 if (!await ConfirmDraft(owner, "复制账号", detail)) { status.Text = "已取消，未做任何改动。"; return; }
+                // 批8：设计局限说明——prov.Execute 只收脚本字符串、无参数绑定通道，口令只能引号双写转义后内联；
+                // 口令不落盘不落账；待执行层开放参数化接口后应改为真参数绑定。
                 string pwd = replPwd.Password.Replace("'", "''");
                 await primary.Execute(info.Db.Length > 0 ? info.Db : primary.Profile.Database,
                     $"CREATE USER IF NOT EXISTS '{u}'@'%' IDENTIFIED BY '{pwd}'; GRANT REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO '{u}'@'%'; FLUSH PRIVILEGES;");
@@ -170,6 +172,7 @@ public static class DeploymentWizardDialog
             {
                 var rep = ReplicaProfile();
                 if (rep is null) { status.Text = "请填写从库连接信息。"; return; }
+                // 批8：同步骤①口径——凭据转义内联是执行层无参数绑定的设计局限，已注明
                 string u = replUser.Text.Trim().Replace("'", "''");
                 string pwd = replPwd.Password.Replace("'", "''");
                 string detail = $"在从库 {rep.Host}:{rep.Port} 执行：\nCHANGE REPLICATION SOURCE TO SOURCE_HOST='{primary.Profile.Host}', SOURCE_PORT={primary.Profile.Port}, SOURCE_USER='{u}', SOURCE_PASSWORD='***';\nSTART REPLICA;\n随后读取 SHOW REPLICA STATUS。";

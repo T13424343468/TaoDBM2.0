@@ -73,7 +73,10 @@ public static class LockAnalyzer
     {
         DbEngine.MySQL => $"KILL {sessionId}",
         DbEngine.SqlServer => $"KILL {sessionId}",
-        DbEngine.PostgreSQL => $"SELECT pg_terminate_backend({sessionId});",
+        // 批8：PG 会话号为整数 PID，非数字输入拒绝生成语句（参数化口径：数字白名单防注入）
+        DbEngine.PostgreSQL => long.TryParse(sessionId.Trim(), out var pid)
+            ? $"SELECT pg_terminate_backend({pid});"
+            : null,
         _ => null,
     };
 

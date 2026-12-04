@@ -203,45 +203,54 @@ public static class ModelDialog
             XamlRoot = _owner.Content.XamlRoot,
         };
         if (await dlg.ShowThemedAsync() != ContentDialogResult.Primary) return;
-        var entities = DdlParser.Parse(box.Text);
-        if (entities.Count == 0) { _hint.Text = "没有解析到 CREATE TABLE，请检查 SQL。"; return; }
-        var m = _doc.CurrentModel;
-        var byName = m.Tables.ToDictionary(t => t.Name, t => t, StringComparer.OrdinalIgnoreCase);
-        foreach (var ent in entities)
+        // 批8：解析与合并段纳入 try/catch——坏 SQL/重复表名等异常不再逃出 async void 点击回调
+        try
         {
-            if (byName.ContainsKey(ent.Name)) continue;
-            var t = new ErdTable
+            var entities = DdlParser.Parse(box.Text);
+            if (entities.Count == 0) { _hint.Text = "没有解析到 CREATE TABLE，请检查 SQL。"; return; }
+            var m = _doc.CurrentModel;
+            var byName = m.Tables.ToDictionary(t => t.Name, t => t, StringComparer.OrdinalIgnoreCase);
+            foreach (var ent in entities)
             {
-                Name = ent.Name,
-                Columns = ent.Columns.Select(c => new ErdColumn { Name = c.Name, Type = c.Type, IsKey = c.IsKey }).ToList(),
-            };
-            m.Tables.Add(t);
-            byName[ent.Name] = t;
-        }
-        // 外键关系线：DdlForeignKey → ErdEdge（from=外键侧鸦爪，to=主键侧双线）
-        foreach (var ent in entities)
-        {
-            if (!byName.TryGetValue(ent.Name, out var from)) continue;
-            foreach (var fk in ent.ForeignKeys)
-            {
-                if (!byName.TryGetValue(fk.RefTable, out var to)) continue;
-                if (m.Edges.Any(e => string.Equals(e.FromTable, from.Name, StringComparison.OrdinalIgnoreCase)
-                    && string.Equals(e.FromCol, fk.Column, StringComparison.OrdinalIgnoreCase)
-                    && string.Equals(e.ToTable, to.Name, StringComparison.OrdinalIgnoreCase))) continue;
-                m.Edges.Add(new ErdEdge
+                if (byName.ContainsKey(ent.Name)) continue;
+                var t = new ErdTable
                 {
-                    FromTable = from.Name,
-                    FromCol = fk.Column,
-                    ToTable = to.Name,
-                    FromSymbol = ErdEdgeSymbol.CrowFoot,
-                    ToSymbol = ErdEdgeSymbol.DoubleLine,
-                });
+                    Name = ent.Name,
+                    Columns = ent.Columns.Select(c => new ErdColumn { Name = c.Name, Type = c.Type, IsKey = c.IsKey }).ToList(),
+                };
+                m.Tables.Add(t);
+                byName[ent.Name] = t;
             }
+            // 外键关系线：DdlForeignKey → ErdEdge（from=外键侧鸦爪，to=主键侧双线）
+            foreach (var ent in entities)
+            {
+                if (!byName.TryGetValue(ent.Name, out var from)) continue;
+                foreach (var fk in ent.ForeignKeys)
+                {
+                    if (!byName.TryGetValue(fk.RefTable, out var to)) continue;
+                    if (m.Edges.Any(e => string.Equals(e.FromTable, from.Name, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(e.FromCol, fk.Column, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(e.ToTable, to.Name, StringComparison.OrdinalIgnoreCase))) continue;
+                    m.Edges.Add(new ErdEdge
+                    {
+                        FromTable = from.Name,
+                        FromCol = fk.Column,
+                        ToTable = to.Name,
+                        ToCol = fk.RefColumn,   // 批8：外键目标列随导入落边，正向生成不再硬编码 id
+                        FromSymbol = ErdEdgeSymbol.CrowFoot,
+                        ToSymbol = ErdEdgeSymbol.DoubleLine,
+                    });
+                }
+            }
+            ErdModel.AutoLayout(m);
+            Place(m);
+            AppLog.Write($"[模型] 导入实体={entities.Count}");   // 批次五格4 验收锚点
+            _hint.Text = $"已从 SQL 导入 {entities.Count} 个实体、{m.Edges.Count} 条关系线（{ModelLayerInfo.Name(_doc.Current)}层）。";
         }
-        ErdModel.AutoLayout(m);
-        Place(m);
-        AppLog.Write($"[模型] 导入实体={entities.Count}");   // 批次五格4 验收锚点
-        _hint.Text = $"已从 SQL 导入 {entities.Count} 个实体、{m.Edges.Count} 条关系线（{ModelLayerInfo.Name(_doc.Current)}层）。";
+        catch (Exception ex)
+        {
+            _hint.Text = HumanError.Say(ex, "SQL 导入失败");
+        }
     }
 
     /// <summary>批次五格2：模型比较——当前层模型 vs 真库 GetColumns，出差异清单（新增/缺失/类型变更）。</summary>

@@ -34,7 +34,7 @@ public static class ResultGridMenu
             menu.Items.Add(MenuItem("复制", () => CopyCell(r, ri, colIdx)));
             menu.Items.Add(MenuItem("{ } 复制为 JSON", () => CopyAsJson(r, ri, colIdx)));
             menu.Items.Add(MenuItem("复制为 CSV", () => CopyRows(r, new[] { ri })));
-            menu.Items.Add(MenuItem("复制为 SQL INSERT", () => CopyAsInsert(r, new[] { ri })));
+            menu.Items.Add(MenuItem("复制为 SQL INSERT", () => CopyAsInsert(r, new[] { ri }, engine)));
             menu.Items.Add(new MenuFlyoutSeparator());
             // 原型205：单元格分组——置 NULL / 就地编辑 / 按此值筛选
             // 修红 2026-12-01：「✎ 就地编辑」改接 onCellEdit（与双击同口径，TextBox 原地改）；
@@ -119,14 +119,24 @@ public static class ResultGridMenu
         AppLog.Write($"[网格复制] rows={Math.Min(n, ResultGridOps.CopyRowLimit)}");
     }
 
-    /// <summary>批次二格4：复制为 INSERT——表名取结果集标题（浏览页即表名），标识符引用按引擎方言出口。</summary>
-    static void CopyAsInsert(QueryResult r, IEnumerable<int> rowIndices)
+    /// <summary>批次二格4：复制为 INSERT——表名取结果集标题（浏览页即表名），标识符引用按引擎方言出口；
+    /// 修红批4方言族：值字面量按当前连接引擎生成（TRUE/FALSE、X'' 对 SQL Server/Oracle/PG 非通用）。</summary>
+    static void CopyAsInsert(QueryResult r, IEnumerable<int> rowIndices, string? engineName)
     {
         int n = rowIndices.Count();
         if (n > ResultGridOps.CopyRowLimit) rowIndices = rowIndices.Take(ResultGridOps.CopyRowLimit);
-        string table = r.Title.Length > 0 ? r.Title : "target_table";
-        SetClipboard(ResultGridOps.ToInsertSql(table, r.Columns, r.Rows, rowIndices));
+        string table = TableOfTitle(r.Title);   // 批8：复合标题（如「表 · 结构」）取「 · 」前段，不再整句当表名
+        var engine = EngineInfo.TryParse(engineName, out var e) ? e : DbEngine.MySQL;
+        SetClipboard(ResultGridOps.ToInsertSql(table, r.Columns, r.Rows, rowIndices, engine: engine));
         AppLog.Write($"[网格复制] as=insert rows={Math.Min(n, ResultGridOps.CopyRowLimit)}");
+    }
+
+    /// <summary>批8：结果标题转表名——浏览页标题即表名；复合标题取「 · 」前段；空标题回退占位。</summary>
+    static string TableOfTitle(string title)
+    {
+        if (title.Length == 0) return "target_table";
+        int sep = title.IndexOf(" · ", StringComparison.Ordinal);
+        return sep > 0 ? title[..sep] : title;
     }
 
     static void SetClipboard(string text)
@@ -215,7 +225,7 @@ public static class ResultGridMenu
         var column = r.Columns[colIdx];
         var pinId = PinIdOf(sourceSql, column);
         KanbanPinStore.Upsert(new KanbanPinStore.Pin(
-            pinId, $"{column} · {Summarize(sourceSql)}", sourceSql, engine ?? "SQLite",
+            pinId, $"{column} · {Summarize(sourceSql)}", sourceSql, engine ?? "未知",
             CellAnalysis.ToChart(r, column).ChartId, interval, DateTimeOffset.UtcNow));
         AppLog.Write($"[看板] 钉住 pin={pinId} col={column}");   // 走查 S26 实效断言锚点
     }

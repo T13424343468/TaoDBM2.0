@@ -89,7 +89,7 @@ internal static class DialogAutoClose
         public void Dispose()
         {
             _done.Set();
-            try { _thread.Join(500); } catch { }
+            try { _thread.Join(500); } catch { /* 批8：500ms 内未退也不阻塞 UI 线程，线程为后台态随进程回收 */ }
             _done.Dispose();
         }
     }
@@ -112,8 +112,11 @@ public partial class WorkTab : Grid
         MinHeight = 160,
         PlaceholderText = "在此输入 SQL / 过滤器 / 命令，F5 或 Ctrl+Enter 执行",
     };
+    private const string DbDefaultLabel = "(默认)";   // 批8：库下拉占位字面量收敛（原散布 6 处）
+    private const string DbLoadingLabel = "(加载中…)";
     private readonly DispatcherQueueTimer _hlTimer;
     private bool _applying;
+    private string? _hlLastText;   // 批7：上次已刷高亮的全文快照——文本未变时跳过重刷（防抖重复触发/换肤外场景）
     private readonly Button _runBtn = new() { Content = "▶ 执行", Background = Ant.Primary, Foreground = Ant.OnPrimary, BorderThickness = new Thickness(0), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(14, 5, 14, 5) };
     private readonly Button _stopBtn = new() { Content = "■ 停止", BorderThickness = new Thickness(1), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(10, 4, 10, 4), IsEnabled = false };
     private CancellationTokenSource? _runCts;
@@ -367,7 +370,7 @@ public partial class WorkTab : Grid
 
         _hlTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
         _hlTimer.Interval = TimeSpan.FromMilliseconds(250);
-        _hlTimer.Tick += (_, _) => { _hlTimer.Stop(); ApplyHighlight(); };
+        _hlTimer.Tick += (_, _) => { _hlTimer.Stop(); ApplyHighlight(skipIfUnchanged: true); };
         if (mode == WorkMode.Query)
         {
             _editor.TextChanged += (_, _) => { if (!_applying) { _hlTimer.Stop(); _hlTimer.Start(); SetDirty(true); } };
@@ -529,7 +532,7 @@ public partial class WorkTab : Grid
             Background = (Brush?)Application.Current.Resources["AntCard"],
         };
         // P1-01 错误横幅：浅红底＋Ant.Error 左边条，消息全文可选中，附「复制详情」
-        _errorBanner.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0x1A, 0xB4, 0x55, 0x2E));
+        _errorBanner.Background = Ant.ErrorBg;   // 批8：底色收进 Ant 令牌，换肤跟随（原硬编码 ARGB 不随主题）
         _errorBanner.BorderBrush = Ant.Error;
         _errorBanner.BorderThickness = new Thickness(3, 1, 1, 1);
         // 全量评图（2026-12-04）：横向 StackPanel 给子元素无界宽度，_errorText 的 Wrap 永不生效致长文案右缘硬裁；
@@ -722,11 +725,11 @@ public partial class WorkTab : Grid
         AddAccelerator(Windows.System.VirtualKey.Space, Windows.System.VirtualKeyModifiers.Control, ShowComplete);
         if (mode == WorkMode.Query) AddAccelerator(Windows.System.VirtualKey.S, Windows.System.VirtualKeyModifiers.Control, () => _ = SaveSourceFileAsync());
 
-        _dbBox.ItemsSource = new List<string> { string.IsNullOrEmpty(db) ? "(默认)" : db };
+        _dbBox.ItemsSource = new List<string> { string.IsNullOrEmpty(db) ? DbDefaultLabel : db };
         _dbBox.SelectedIndex = 0;
         _dbBox.SelectionChanged += (_, _) =>
         {
-            if (_dbBox.SelectedItem is string s && s != "(默认)" && s != "(加载中…)") _db = s;
+            if (_dbBox.SelectedItem is string s && s != DbDefaultLabel && s != DbLoadingLabel) _db = s;
         };
         _ = LoadDatabaseListAsync(db);   // 整改二批格2：异步加载全部库
 
@@ -742,20 +745,20 @@ public partial class WorkTab : Grid
     {
         try
         {
-            _dbBox.ItemsSource = new List<string> { "(加载中…)" };
+            _dbBox.ItemsSource = new List<string> { DbLoadingLabel };
             _dbBox.SelectedIndex = 0;
             var dbs = await _provider.GetDatabases();
             if (dbs.Count == 0) throw new InvalidOperationException("库列表为空");
             var items = new List<string>(dbs);
-            if (string.IsNullOrEmpty(currentDb)) items.Insert(0, "(默认)");
+            if (string.IsNullOrEmpty(currentDb)) items.Insert(0, DbDefaultLabel);
             else if (!items.Contains(currentDb)) items.Insert(0, currentDb);
             _dbBox.ItemsSource = items;
-            _dbBox.SelectedItem = string.IsNullOrEmpty(currentDb) ? "(默认)" : currentDb;
+            _dbBox.SelectedItem = string.IsNullOrEmpty(currentDb) ? DbDefaultLabel : currentDb;
             AppLog.Write($"[库下拉] 已加载 {dbs.Count} 个库");
         }
         catch (Exception ex)
         {
-            _dbBox.ItemsSource = new List<string> { string.IsNullOrEmpty(currentDb) ? "(默认)" : currentDb };
+            _dbBox.ItemsSource = new List<string> { string.IsNullOrEmpty(currentDb) ? DbDefaultLabel : currentDb };
             _dbBox.SelectedIndex = 0;
             ShowError(HumanError.Say(ex, "库列表加载失败"));
             AppLog.Write("[库下拉] error=" + ex.Message.Replace('\r', ' ').Replace('\n', ' '));
@@ -801,6 +804,12 @@ public partial class WorkTab : Grid
     public Task SaveSourceFileAsync()
     {
         if (_mode != WorkMode.Query) { _messageBox.Text = "表数据页没有可保存的 SQL。"; return Task.CompletedTask; }
+        // 批8：折叠未展开时保存会把 [fold:] 标记写进文件、原文丢失，先拦下提示展开
+        if (_folder.PendingCount > 0)
+        {
+            _messageBox.Text = $"还有 {_folder.PendingCount} 处折叠未展开，请先全部展开再保存，避免折叠标记写进文件。";
+            return Task.CompletedTask;
+        }
         try
         {
             var sql = EditorText;
@@ -1018,7 +1027,7 @@ public partial class WorkTab : Grid
             // 发现79：连接/登录类异常走 catch 直接 ShowError(HumanError.Say)，横幅成「执行没成功：…」缺「执行失败」前缀，
             // 与流式路径（RenderResults→「执行失败：没成功：…」）口径不一，S63c/S63d 断言落空——异常路径补齐同前缀
             var human = HumanError.Say(ex, "执行失败");
-            ShowError(human.StartsWith("执行没成功：", StringComparison.Ordinal) ? "执行失败：" + human["执行".Length..] : human);
+            ShowError(HumanError.Bannerize(human));   // 批8：前缀判断收敛 HumanError 单点
             _owner.SetStatus("执行出错");
             AppLog.Write("[执行账] error=" + ex.Message.Replace('\r', ' ').Replace('\n', ' '));
         }
@@ -1494,7 +1503,7 @@ public partial class WorkTab : Grid
                 System.IO.File.WriteAllText(savePath, Exporter.Csv(src0), new System.Text.UTF8Encoding(false));
                 break;
             case ExportKind.InsertSql:
-                System.IO.File.WriteAllText(savePath, Exporter.InsertSql(src0, _child.Length > 0 ? _child : "table"), new System.Text.UTF8Encoding(false));
+                System.IO.File.WriteAllText(savePath, Exporter.InsertSql(src0, _child.Length > 0 ? _child : "table", _provider.Quote), new System.Text.UTF8Encoding(false));
                 break;
             case ExportKind.Excel:
             {
@@ -1613,7 +1622,7 @@ public partial class WorkTab : Grid
                         rows = Exporter.CsvStream(pages, columns, w, _exportCts.Token);
                         break;
                     case ExportKind.InsertSql:
-                        rows = Exporter.InsertSqlStream(pages, columns, _child.Length > 0 ? _child : "table", w, _exportCts.Token);
+                        rows = Exporter.InsertSqlStream(pages, columns, _child.Length > 0 ? _child : "table", w, _exportCts.Token, _provider.Quote);
                         break;
                     case ExportKind.Xml:
                         rows = XmlExporter.WriteStream(pages, columns, w, _exportCts.Token);
@@ -1987,7 +1996,10 @@ public partial class WorkTab : Grid
             }
             if (existing == null)
                 return insCols.Count == 0 ? "" : $"INSERT INTO {_provider.Quote(_child)} ({string.Join(", ", insCols)}) VALUES ({string.Join(", ", insVals)})";
-            return sets.Count == 0 ? "" : $"UPDATE {_provider.Quote(_child)} SET {string.Join(", ", sets)} WHERE {_provider.Quote(KeyCol!.Name)} = {Exporter.Literal(KeyCol, fields[_cols.IndexOf(KeyCol)].GetText())}";
+            if (sets.Count == 0) return "";
+            // 批8：无主键表走整行定位预览（原 KeyCol! NRE 被上层吞掉，预览恒空）
+            if (KeyCol is null) return $"UPDATE {_provider.Quote(_child)} SET {string.Join(", ", sets)} WHERE {FullRowWhere(existing!)}";
+            return $"UPDATE {_provider.Quote(_child)} SET {string.Join(", ", sets)} WHERE {_provider.Quote(KeyCol.Name)} = {Exporter.Literal(KeyCol, fields[_cols.IndexOf(KeyCol)].GetText())}";
         }
         void RefreshPreview()
         {
@@ -2023,6 +2035,7 @@ public partial class WorkTab : Grid
         {
             var fkTask = FetchFkCandidatesAsync();
             if (await Task.WhenAny(fkTask, Task.Delay(TimeSpan.FromSeconds(2))) == fkTask) fkMap = await fkTask;
+            else _ = fkTask.ContinueWith(t => AppLog.Write($"[行编辑] 外键候选预取超时后异常 {t.Exception?.GetBaseException().Message}"), TaskContinuationOptions.OnlyOnFaulted);   // 批8：弃任务挂 faulted 落账，异常不再 unobserved
         }
         catch { /* 外键候选取不到：全部回退普通文本框 */ }
         for (int i = 0; i < _cols.Count; i++)
@@ -2143,7 +2156,10 @@ public partial class WorkTab : Grid
                 if (KeyCol is not null)
                 {
                     int ki = _cols.IndexOf(KeyCol);
-                    whereR = $"{_provider.Quote(KeyCol.Name)} = {Exporter.Literal(KeyCol, Exporter.Format(existing![ki]))}";
+                    // 批8：表结构变更后 existing 可能短于列清单，越界改走整行定位，不再索引越界
+                    whereR = ki < existing!.Length
+                        ? $"{_provider.Quote(KeyCol.Name)} = {Exporter.Literal(KeyCol, Exporter.Format(existing[ki]))}"
+                        : FullRowWhere(existing);
                     // 保存时查重：主键列改动落库前查新值是否已被其他行占用
                     for (int i = 0; i < _cols.Count; i++)
                     {
@@ -2263,7 +2279,7 @@ public partial class WorkTab : Grid
         {
             // 发现79：行编辑执行错误横幅与查询路径同口径补「执行失败」前缀
             var humanRow = HumanError.Say(ex, "执行失败");
-            ShowError(humanRow.StartsWith("执行没成功：", StringComparison.Ordinal) ? "执行失败：" + humanRow["执行".Length..] : humanRow);
+            ShowError(HumanError.Bannerize(humanRow));   // 批8：前缀判断收敛 HumanError 单点
             return false;
         }
     }
@@ -2464,7 +2480,7 @@ public partial class WorkTab : Grid
                                 else ok++;
                             }
                         }
-                        total = (int)b.CumulativeRows;
+                        total = b.CumulativeRows;   // 批8：保持 long，防大文件行数 int 溢出
                         truncated |= b.Truncated;
                         progressText.Text = $"导入中…（累计 {total} 行）";
                     }
@@ -2520,10 +2536,12 @@ public partial class WorkTab : Grid
         => await Safe.RunAsync(async () =>   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
     {
         var lv = new ListView { SelectionMode = ListViewSelectionMode.Single, Height = 260 };
+        List<FavoriteItem> favShown = new();   // 批8：与 lv 同步的条目快照，对话框关闭后按 Id 定位
         Action refill = () =>
         {
             lv.Items.Clear();
-            foreach (var f in Favorites.Load())
+            favShown = Favorites.Load();
+            foreach (var f in favShown)
             {
                 string oneLine = f.Sql.Replace("\r", " ").Replace("\n", " ");
                 if (oneLine.Length > 70) oneLine = oneLine[..70] + "…";
@@ -2574,12 +2592,16 @@ public partial class WorkTab : Grid
             refill();
         };
         var result = await dlg.ShowThemedAsync();
+        // 批8：按选中项 Id 定位——存过新条目后重载列表索引会漂移，旧索引取值会填错 SQL
         var listNow = Favorites.Load();
-        if (result == ContentDialogResult.Primary && lv.SelectedIndex >= 0)
-            EditorText = listNow[lv.SelectedIndex].Sql;
-        else if (result == ContentDialogResult.Secondary && lv.SelectedIndex >= 0)
+        if (result == ContentDialogResult.Primary && lv.SelectedIndex >= 0 && lv.SelectedIndex < favShown.Count)
         {
-            Favorites.Remove(listNow, listNow[lv.SelectedIndex].Id);
+            var picked = listNow.FirstOrDefault(x => x.Id == favShown[lv.SelectedIndex].Id);
+            if (picked is not null) EditorText = picked.Sql;
+        }
+        else if (result == ContentDialogResult.Secondary && lv.SelectedIndex >= 0 && lv.SelectedIndex < favShown.Count)
+        {
+            Favorites.Remove(listNow, favShown[lv.SelectedIndex].Id);
             Favorites.Save(listNow);
         }
     }, "查询收藏");
@@ -2798,7 +2820,8 @@ public partial class WorkTab : Grid
         if (_mode == WorkMode.Query) ApplyHighlight();
     }
 
-    private void ApplyHighlight()
+    /// <summary>按 SqlHighlighter 词法结果着色，保留光标位置；批7：skipIfUnchanged=true 时全文与上次快照一致即跳过（防抖重复触发不再整篇重刷），换肤等强制刷新路径传 false。</summary>
+    private void ApplyHighlight(bool skipIfUnchanged = false)
     {
         if (_mode != WorkMode.Query) return;
         var doc = _editor.Document;
@@ -2808,6 +2831,7 @@ public partial class WorkTab : Grid
         {
             string text = EditorText;
             if (text.Length == 0) return;
+            if (skipIfUnchanged && text == _hlLastText) return;
             int caret = doc.Selection?.StartPosition ?? 0;
 
             // 先整体还原默认色，避免已删关键字的残色
@@ -2846,7 +2870,8 @@ public partial class WorkTab : Grid
             }
             catch { /* 配对高亮失败不影响编辑 */ }
 
-            doc.Selection?.SetRange(caret, caret);
+            _hlLastText = text;   // 批7：整篇刷完才记快照，中途异常则下轮防抖照常重刷
+            if (skipIfUnchanged) doc.Selection?.SetRange(caret, caret);   // 批8：换肤路径不折叠用户选区（原 SetRange 把选区收成光标）
         }
         catch { /* 高亮失败不影响编辑 */ }
         finally { _applying = false; }
