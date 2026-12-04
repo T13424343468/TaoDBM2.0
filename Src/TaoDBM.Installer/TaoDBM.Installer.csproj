@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    TaoDBM 自研安装器（2026-12-05 老板拍板落码）
+    - 单文件安装程序，界面按全保真原型三屏（主页/进度/完成），与软件本体同一套视觉（石板蓝 #47688C）
+    - 授权模型：勾选「为所有人安装」＝点「立即安装」时提权一次（runas 重启自身）；不勾＝仅当前用户全程零弹窗
+    - 进度：payload.zip 逐文件解压实时上报（百分比/已装大小/当前文件名），准备阶段也有状态
+    - 黑框根除：结束运行中进程走 Process API 静默收尾，不再经 cmd.exe
+    - payload 内嵌：云管线先 publish 主程序再压 payload.zip 放入 Payload/，本工程编译时嵌为资源；本地无 payload 也能编译（运行时才需要）
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TaoDBM.Installer</RootNamespace>
+    <AssemblyName>TaoDBMSetup</AssemblyName>
+    <ApplicationIcon>Assets\TaoDBM.ico</ApplicationIcon>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <DebugType>none</DebugType>
+    <SelfContained Condition="'$(SelfContained)' == ''">false</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Payload\payload.zip" Condition="Exists('$(MSBuildProjectDirectory)\Payload\payload.zip')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="app.manifest" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
