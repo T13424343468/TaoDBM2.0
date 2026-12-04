@@ -129,7 +129,7 @@ public partial class MainWindow : Window
             rootGrid.KeyboardAccelerators.Add(f5);
             // 键盘全覆盖批：Ctrl+S 保存（当前 .sql 编辑器页签归属保存；无编辑器页签时落账不动作）
             var ctrlS = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Modifiers = Windows.System.VirtualKeyModifiers.Control, Key = Windows.System.VirtualKey.S };
-            ctrlS.Invoked += (_, args) => { args.Handled = true; _ = SaveCurrentSourceTabAsync(); Core.AppLog.Write("[快捷键] s 保存"); };
+            ctrlS.Invoked += (s, args) => { args.Handled = true; _ = SaveCurrentSourceTabAsync(); Core.AppLog.Write("[快捷键] s 保存"); };
             rootGrid.KeyboardAccelerators.Add(ctrlS);
             var ctrlW = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Modifiers = Windows.System.VirtualKeyModifiers.Control, Key = Windows.System.VirtualKey.W };
             ctrlW.Invoked += (_, args) => { args.Handled = true; CloseCurrentTab(); };
