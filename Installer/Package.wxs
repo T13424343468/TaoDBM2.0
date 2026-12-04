@@ -1,12 +1,15 @@
 ﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
-  <!-- TaoDBM 安装包：微信式单页安装界面（协议勾选 + 目录 + 选项） -->
+  <!-- TaoDBM 安装包：微信式单页安装界面（协议勾选 + 目录 + 选项）
+       免授权用户级安装（2026-12-05 老板令「不要弹管理员授权」）：Scope=perUser——文件装用户可选目录、
+       注册表写 HKCU、PATH 写用户级，全程不碰系统区域，Windows 不再弹授权框（VS Code 同款模式）。
+       勾选项（桌面/开始菜单/PATH/.sql 关联）全部保留在安装界面上。 -->
   <Package Codepage="936" Name="TaoDBM"
            Manufacturer="TaoDBM"
            Version="2.0.0"
            UpgradeCode="7A2E9C48-5F13-4B86-9D2A-6C4E8B1F5D70"
-           Scope="perMachine"
+           Scope="perUser"
            Compressed="yes">
 
     <MajorUpgrade DowngradeErrorMessage="已安装了更新版本的 TaoDBM，如需重装请先在“应用”中卸载。" AllowSameVersionUpgrades="yes" />
@@ -77,7 +80,7 @@
           <Publish Event="AddLocal" Value="MenuShortcutF" Condition="STARTMENU_SHORTCUT" />
         </Control>
         <Control Id="PathCheck" Type="CheckBox" X="20" Y="258" Width="320" Height="16"
-                 Property="ADD_TO_PATH" CheckBoxValue="1" Text="添加安装目录到系统 PATH（可在命令行直接运行 taodbm）">
+                 Property="ADD_TO_PATH" CheckBoxValue="1" Text="添加到用户 PATH（可在命令行直接运行 taodbm）">
           <Publish Event="Remove" Value="PathEnvF" Condition="NOT ADD_TO_PATH" />
           <Publish Event="AddLocal" Value="PathEnvF" Condition="ADD_TO_PATH" />
         </Control>
@@ -135,12 +138,24 @@
         </Control>
       </Dialog>
 
-      <Dialog Id="ProgressDlg" Width="440" Height="110" Title="[ProductName] 安装程序" Modeless="yes">
+      <Dialog Id="ProgressDlg" Width="440" Height="130" Title="[ProductName] 安装程序" Modeless="yes">
         <Control Id="ProgressText" Type="Text" X="20" Y="24" Width="400" Height="14"
                  Text="正在安装，请稍候……" />
+        <!-- 进度条接真实安装进度（2026-12-05 老板令「进度条空转无意义」）：订阅 SetProgress/ActionText/ActionData，
+             逐文件更新进度与当前动作；用户级安装无提权重启，进度从点「安装」起连续走到 100% -->
         <Control Id="ProgressBar" Type="ProgressBar" X="20" Y="48" Width="400" Height="14"
-                 Text="正在安装" />
-        <Control Id="CancelBtn" Type="PushButton" X="350" Y="78" Width="70" Height="20"
+                 Text="正在安装">
+          <Subscribe Event="SetProgress" Attribute="Progress" />
+        </Control>
+        <Control Id="ActionText" Type="Text" X="20" Y="70" Width="400" Height="14"
+                 Text=" ">
+          <Subscribe Event="ActionText" Attribute="Text" />
+        </Control>
+        <Control Id="ActionDataText" Type="Text" X="20" Y="88" Width="400" Height="14"
+                 Text=" ">
+          <Subscribe Event="ActionData" Attribute="Text" />
+        </Control>
+        <Control Id="CancelBtn" Type="PushButton" X="350" Y="104" Width="70" Height="20"
                  Cancel="yes" Text="取消">
           <Publish Event="SpawnDialog" Value="CancelDlg" />
         </Control>
@@ -202,10 +217,12 @@
       </InstallUISequence>
     </UI>
 
+    <!-- 默认装 D:\TaoDBM：盘符由下方 CustomAction 在 CostFinalize 前赋绝对值（WiX 目录 Name 不允许绝对路径；
+         安装界面仍可改；用户级安装标准用户即可在 D 盘根目录建目录，无需授权；MSI 按已装路径升级不迁移） -->
     <CustomAction Id="SetInstallFolderUI" Property="INSTALLFOLDER"
-                  Value="D:\Program Files\TaoDBM\" Execute="immediate" />
+                  Value="D:\TaoDBM\" Execute="immediate" />
     <CustomAction Id="SetInstallFolderExec" Property="INSTALLFOLDER"
-                  Value="D:\Program Files\TaoDBM\" Execute="immediate" />
+                  Value="D:\TaoDBM\" Execute="immediate" />
 
     <InstallExecuteSequence>
       <Custom Action="KillRunningApp" After="InstallValidate" />
@@ -218,18 +235,17 @@
     </StandardDirectory>
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <!-- 默认安装到 D:\Program Files\TaoDBM：盘符由下方 Type-51 CustomAction 在
-           CostFinalize 前赋绝对值实现（WiX 目录 Name 不允许绝对路径；安装界面仍可改；
-           MSI 按已装路径升级不迁移） -->
+      <!-- 兜底目录定义：默认值由上方 CustomAction 赋 D:\TaoDBM（用户级安装全程免授权） -->
       <Directory Id="INSTALLFOLDER" Name="TaoDBM">
         <Component Id="PathEnv" Guid="9C3D7E52-1A64-4F02-B8E9-3D5A7C6E4B12">
+          <!-- 用户级 PATH（HKCU\Environment）：命令行同样直接可用，免授权 -->
           <Environment Id="APP_PATH_ENV" Name="PATH" Value="[INSTALLFOLDER]"
-                       Permanent="no" Part="last" Action="set" System="yes" />
-          <RegistryValue Root="HKLM" Key="Software\TaoDBM" Name="PathEnv"
+                       Permanent="no" Part="last" Action="set" System="no" />
+          <RegistryValue Root="HKCU" Key="Software\TaoDBM" Name="PathEnv"
                          Type="integer" Value="1" KeyPath="yes" />
         </Component>
         <Component Id="AppReg" Guid="4E7B2C90-6D15-43A8-8F3B-9A1C5E7D2B48">
-          <RegistryValue Root="HKLM" Key="Software\TaoDBM" Name="InstallDir"
+          <RegistryValue Root="HKCU" Key="Software\TaoDBM" Name="InstallDir"
                          Value="[INSTALLFOLDER]" Type="string" KeyPath="yes" />
         </Component>
       </Directory>
@@ -253,15 +269,16 @@
       <ComponentRef Id="SqlAssoc" />
     </Feature>
 
-    <!-- .sql 文件关联：双击 .sql 用 TaoDBM 打开（注册表方式，不用 ProgId 表避免与 Files 通配组件的 File Id 冲突） -->
+    <!-- .sql 文件关联：双击 .sql 用 TaoDBM 打开（用户级 HKCU\Software\Classes，免授权；
+         注册表方式，不用 ProgId 表避免与 Files 通配组件的 File Id 冲突） -->
     <Component Id="SqlAssoc" Directory="INSTALLFOLDER" Guid="8F1A4C63-2E7B-4D59-A0B3-6C9E5D2F8A41">
-      <RegistryValue Root="HKLM" Key="Software\Classes\TaoDBM.SqlFile"
+      <RegistryValue Root="HKCU" Key="Software\Classes\TaoDBM.SqlFile"
                      Value="TaoDBM SQL 脚本" Type="string" />
-      <RegistryValue Root="HKLM" Key="Software\Classes\TaoDBM.SqlFile\DefaultIcon"
+      <RegistryValue Root="HKCU" Key="Software\Classes\TaoDBM.SqlFile\DefaultIcon"
                      Value="[INSTALLFOLDER]TaoDBM.exe,0" Type="string" />
-      <RegistryValue Root="HKLM" Key="Software\Classes\TaoDBM.SqlFile\shell\open\command"
+      <RegistryValue Root="HKCU" Key="Software\Classes\TaoDBM.SqlFile\shell\open\command"
                      Value="&quot;[INSTALLFOLDER]TaoDBM.exe&quot; &quot;%1&quot;" Type="string" />
-      <RegistryValue Root="HKLM" Key="Software\Classes\.sql"
+      <RegistryValue Root="HKCU" Key="Software\Classes\.sql"
                      Value="TaoDBM.SqlFile" Type="string" KeyPath="yes" />
     </Component>
 
