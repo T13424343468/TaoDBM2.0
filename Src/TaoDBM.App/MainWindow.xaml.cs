@@ -115,6 +115,22 @@ public partial class MainWindow : Window
             var ctrlN = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Modifiers = Windows.System.VirtualKeyModifiers.Control, Key = Windows.System.VirtualKey.N };
             ctrlN.Invoked += (_, args) => { args.Handled = true; OnNewQuerySel(this, new RoutedEventArgs()); Core.AppLog.Write("[快捷键] n 新建查询"); };
             rootGrid.KeyboardAccelerators.Add(ctrlN);
+            // 键盘全覆盖批（2026-12-04 老板令）：Ctrl+Shift+N 新建连接（与 Ctrl+N 新建查询区分，Navicat 同款）
+            var ctrlShiftN = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Modifiers = Windows.System.VirtualKeyModifiers.Control | Windows.System.VirtualKeyModifiers.Shift, Key = Windows.System.VirtualKey.N };
+            ctrlShiftN.Invoked += (_, args) => { args.Handled = true; OnNewConn(this, new RoutedEventArgs()); Core.AppLog.Write("[快捷键] shift-n 新建连接"); };
+            rootGrid.KeyboardAccelerators.Add(ctrlShiftN);
+            // 键盘全覆盖批：Ctrl+Q 新建查询（Navicat 同款别名，与 Ctrl+N 同落账）
+            var ctrlQ = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Modifiers = Windows.System.VirtualKeyModifiers.Control, Key = Windows.System.VirtualKey.Q };
+            ctrlQ.Invoked += (_, args) => { args.Handled = true; OnNewQuerySel(this, new RoutedEventArgs()); Core.AppLog.Write("[快捷键] q 新建查询"); };
+            rootGrid.KeyboardAccelerators.Add(ctrlQ);
+            // 键盘全覆盖批：F5 刷新树（当前选中节点；无选中整树刷新走 OnRefreshSel 同口径）
+            var f5 = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.F5 };
+            f5.Invoked += (_, args) => { args.Handled = true; OnRefreshSel(this, new RoutedEventArgs()); Core.AppLog.Write("[快捷键] f5 刷新"); };
+            rootGrid.KeyboardAccelerators.Add(f5);
+            // 键盘全覆盖批：Ctrl+S 保存（当前 .sql 编辑器页签归属保存；无编辑器页签时落账不动作）
+            var ctrlS = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Modifiers = Windows.System.VirtualKeyModifiers.Control, Key = Windows.System.VirtualKey.S };
+            ctrlS.Invoked += (_, args) => { args.Handled = true; _ = SaveCurrentSourceTabAsync(); Core.AppLog.Write("[快捷键] s 保存"); };
+            rootGrid.KeyboardAccelerators.Add(ctrlS);
             var ctrlW = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Modifiers = Windows.System.VirtualKeyModifiers.Control, Key = Windows.System.VirtualKey.W };
             ctrlW.Invoked += (_, args) => { args.Handled = true; CloseCurrentTab(); };
             rootGrid.KeyboardAccelerators.Add(ctrlW);
@@ -1541,6 +1557,21 @@ public partial class MainWindow : Window
         int next = forward ? (cur + 1) % n : (cur - 1 + n) % n;
         WorkTabs.SelectedIndex = next;
         Core.AppLog.Write($"[快捷键] tab 切页签 idx={next}");
+    }
+
+    /// <summary>键盘全覆盖批（2026-12-04 老板令）：Ctrl+S 保存当前 .sql 编辑器页签；
+    /// 当前页签非编辑器（SourceFile 空）时仅落账不动作，避免误开另存弹窗。</summary>
+    private async System.Threading.Tasks.Task SaveCurrentSourceTabAsync()
+    {
+        if (WorkTabs.SelectedItem is not TabViewItem tab
+            || tab.Content is not UI.WorkTab wt
+            || string.IsNullOrEmpty(wt.SourceFile))
+        {
+            Core.AppLog.Write("[快捷键] s 保存 无编辑器页签跳过");
+            return;
+        }
+        await wt.SaveSourceFileAsync();
+        Core.AppLog.Write($"[快捷键] s 保存完成 dirty={wt.IsDirty}");
     }
 
     /// <summary>P1-02：关脏页签三选确认。保存被取消（另存未选文件）则留在页签。</summary>
