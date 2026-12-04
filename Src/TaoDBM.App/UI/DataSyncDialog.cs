@@ -359,7 +359,8 @@ public static class DataSyncDialog
         };
         cfgManageBtn.Click += async (_, _) =>
         {
-            var panel = new StackPanel { Spacing = 8, MinWidth = 380 };
+            // 12-04 老板令「页面尺寸一律不跳变」：定宽 420，删除配置行不再牵动弹层宽度
+            var panel = new StackPanel { Spacing = 8, Width = 420 };
             var names = SyncProfiles.List();
             if (names.Count == 0) panel.Children.Add(new TextBlock { Text = "还没有保存过同步配置。", TextWrapping = TextWrapping.Wrap });
             foreach (var n in names)
@@ -379,7 +380,7 @@ public static class DataSyncDialog
             var mg = new ContentDialog
             {
                 Title = "管理同步配置",
-                Content = new ScrollViewer { Content = panel, MaxHeight = 300, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
+                Content = new ScrollViewer { Content = panel, Height = 300, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
                 CloseButtonText = "关闭",
                 XamlRoot = owner.Content.XamlRoot,
             };

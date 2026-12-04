@@ -435,7 +435,9 @@ public static class TaskCenterDialog
         var row2 = new FlowPanel { Spacing = 8 };
         row2.Children.Add(addBtn); row2.Children.Add(runDueBtn); row2.Children.Add(refreshBtn);
 
-        var panel = new StackPanel { Spacing = 12 };
+        // 12-04 老板令「页面尺寸一律不跳变」：定宽 640（新增表单行最大内容宽），
+        // 列表刷新/增删任务不再牵动弹层宽度
+        var panel = new StackPanel { Spacing = 12, Width = 640 };
         panel.Children.Add(new TextBlock
         {
             Text = "定时 SQL：到点自动执行（间隔分钟），结果回写最近状态；任务持久化到本机，重启不丢。",

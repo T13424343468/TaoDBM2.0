@@ -77,7 +77,9 @@ public static class ManualDialog
         foot.Children.Add(posText);
         foot.Children.Add(navHost);
 
-        var grid = new Grid { MinHeight = 560 };
+        // 12-04 老板令「页面尺寸一律不跳变」：宽高钉死（宽 900＝窄窗 1024 下弹层放得下的最大内容宽，
+        // 高 560＝原最小高），换章/底部按钮文字变化不再牵动弹层尺寸，超出部分走滚动
+        var grid = new Grid { Width = 900, Height = 560 };
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var left = new StackPanel { Spacing = 2 };
