@@ -132,8 +132,11 @@ public class TableDesignerTab : Grid
         Children.Add(head);
         SetRow(head, 0);
 
-        // 工具栏：表名 + 引擎口径 + 执行
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Padding = new Thickness(16, 6, 16, 8) };
+        // 工具栏：表名 + 引擎口径 + 执行。
+        // 换行兜底（2026-12-04）：横向 StackPanel 不换行不滚动，窄窗下「添加字段」等尾部按钮被详情面板裁切
+        // （定版复拍 U023 定谳，与云538 同形态＝旧账漏网，评图两轮漏看）；换 FlowPanel 后放不下自动折行。
+        // Padding 由 Margin 等效承担（面板无背景，视觉一致）。
+        var bar = new FlowPanel { Spacing = 8, Margin = new Thickness(16, 6, 16, 8) };
         _nameBox.Text = table ?? "";
         if (table != null) _nameBox.IsReadOnly = true;   // 改表不改名，对齐 Navicat
         bar.Children.Add(new TextBlock { Text = "表名", VerticalAlignment = VerticalAlignment.Center });
