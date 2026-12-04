@@ -862,7 +862,7 @@ public partial class WorkTab : Grid
     }
 
     private async void RunNow()
-        => await Safe.RunAsync(RunOrRefresh, "立即执行");   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
+        => await Safe.RunAsync(() => RunOrRefresh(), "立即执行");   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
 
     private void UpdateButtons()
     {
