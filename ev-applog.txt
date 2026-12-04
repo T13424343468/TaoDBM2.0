@@ -1,95 +1,97 @@
-2026-12-04 16:26:49.108 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
-2026-12-04 16:26:49.235 TaoDBM 启动 TaoDBM v2.0.0
-2026-12-04 16:26:49.294 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
-2026-12-04 16:26:49.295 托盘: 消息托管到主窗 hwnd=0x301EC
-2026-12-04 16:26:49.305 托盘: 向系统注册成功
-2026-12-04 16:26:49.327 [连接树] filter= shown=0 groups=0 hidden=0
-2026-12-04 16:26:53.008 布局分档切换: Compact @ 1008 DIP
-2026-12-04 16:31:22.468 [连接树] filter= shown=1 groups=0 hidden=0
-2026-12-04 16:31:34.466 [对象树] 连接展开 engine=SQLite dbs=1 [main]
-2026-12-04 16:32:28.648 [对象树] 库展开 db=main children=2 [orders,products]
-2026-12-04 16:33:44.463 [Flyout] opening
-2026-12-04 16:33:45.496 [点停账] run start: mode=TableData engine=SQLite streamingSwitch=True
-2026-12-04 16:33:45.515 [库下拉] 已加载 1 个库
-2026-12-04 16:39:37.675 [表单视图] 行=1
-2026-12-04 16:40:29.983 [Flyout] opening
-2026-12-04 16:43:20.025 [Flyout] opening
-2026-12-04 16:44:33.302 [Flyout] opening
-2026-12-04 16:44:53.268 [新建查询] enter kind=Table name=orders provider=ok
-2026-12-04 16:44:53.284 [新建查询] worktab built db=main
-2026-12-04 16:44:53.306 [新建查询] tab selected
-2026-12-04 16:44:53.311 [库下拉] 已加载 1 个库
-2026-12-04 16:45:19.986 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-2026-12-04 16:46:05.175 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-2026-12-04 16:49:23.095 [气泡] open id=bubble-fav-empty
-2026-12-04 16:50:23.329 [气泡] open id=bubble-hist-empty
-2026-12-04 16:52:08.492 [Flyout] opening
-2026-12-04 16:52:09.530 [设计辅助] 上下文 表=orders
-2026-12-04 16:58:20.543 [Flyout] opening
-2026-12-04 16:58:45.522 [Flyout] opening
-2026-12-04 16:59:09.025 [Flyout] opening
-2026-12-04 16:59:33.082 [Flyout] opening
-2026-12-04 16:59:57.441 [Flyout] opening
-2026-12-04 17:00:25.280 [Flyout] opening
-2026-12-04 17:00:49.254 [Flyout] opening
-2026-12-04 17:01:13.202 [Flyout] opening
-2026-12-04 17:01:35.205 [Flyout] opening
-2026-12-04 17:01:55.842 [Flyout] opening
-2026-12-04 17:02:31.710 [Flyout] opening
-2026-12-04 17:02:55.021 [Flyout] opening
-2026-12-04 17:03:18.671 [Flyout] opening
-2026-12-04 17:03:45.561 [Flyout] opening
-2026-12-04 17:04:10.965 [Flyout] opening
-2026-12-04 17:04:34.664 [Flyout] opening
-2026-12-04 17:04:58.509 [Flyout] opening
-2026-12-04 17:05:22.113 [Flyout] opening
-2026-12-04 17:05:46.300 [Flyout] opening
-2026-12-04 17:05:48.295 [监控] 采样=1
-2026-12-04 17:05:53.274 [监控] 采样=1
-2026-12-04 17:05:58.275 [监控] 采样=1
-2026-12-04 17:06:03.279 [监控] 采样=1
-2026-12-04 17:06:08.299 [监控] 采样=1
-2026-12-04 17:06:09.791 [Flyout] opening
-2026-12-04 17:06:34.198 [Flyout] opening
-2026-12-04 17:06:36.168 [仪表板] 卡=0
-2026-12-04 17:07:45.776 [Flyout] opening
-2026-12-04 17:09:30.709 [Flyout] opening
-2026-12-04 17:11:18.844 [Flyout] opening
-2026-12-04 17:12:54.713 [Flyout] opening
-2026-12-04 17:12:55.733 [库搜索] 打开失败: Unable to cast object of type 'Microsoft.UI.Xaml.Controls.TextBox' to type 'Microsoft.UI.Xaml.Controls.Button'.
-2026-12-04 17:14:21.115 [Flyout] opening
-2026-12-04 17:15:55.662 [Flyout] opening
-2026-12-04 17:16:21.108 [Flyout] opening
-2026-12-04 17:16:46.461 [Flyout] opening
-2026-12-04 17:17:10.179 [Flyout] opening
-2026-12-04 17:17:34.246 [Flyout] opening
-2026-12-04 17:18:11.324 [Flyout] opening
-2026-12-04 17:18:35.809 [Flyout] opening
-2026-12-04 17:19:00.014 [Flyout] opening
-2026-12-04 17:19:24.741 [Flyout] opening
-2026-12-04 17:19:48.213 [Flyout] opening
-2026-12-04 17:20:13.413 [Flyout] opening
-2026-12-04 17:20:38.171 [Flyout] opening
-2026-12-04 17:21:02.911 [Flyout] opening
-2026-12-04 17:21:26.892 [Flyout] opening
-2026-12-04 17:22:14.458 [Flyout] opening
-2026-12-04 17:24:57.612 [Flyout] opening
-2026-12-04 17:27:48.169 [Flyout] opening
-2026-12-04 17:29:50.473 [Flyout] opening
-2026-12-04 17:31:58.045 [气泡] open id=bubble-about
-2026-12-04 17:33:17.335 [域导航] click key=backup
-2026-12-04 17:33:33.814 [域导航] click key=taskcenter
-2026-12-04 17:33:47.805 [域导航] click key=erd
-2026-12-04 17:34:02.651 [域导航] click key=query
-2026-12-04 17:34:02.652 [新建查询] enter kind=Database name=main provider=ok
-2026-12-04 17:34:02.877 [新建查询] worktab built db=main
-2026-12-04 17:34:02.883 [新建查询] tab selected
-2026-12-04 17:34:02.884 [库下拉] 已加载 1 个库
-2026-12-04 17:34:16.438 [域导航] click key=tables
-2026-12-04 17:34:29.038 [Flyout] opening
-2026-12-04 17:35:26.787 [新建查询] enter kind=Database name=main provider=ok
-2026-12-04 17:35:26.795 [新建查询] worktab built db=main
-2026-12-04 17:35:26.800 [新建查询] tab selected
-2026-12-04 17:35:26.805 [库下拉] 已加载 1 个库
-2026-12-04 17:36:38.674 [Flyout] opening
-2026-12-04 17:38:07.844 [Flyout] opening
+2026-12-04 17:14:37.670 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
+2026-12-04 17:14:37.774 TaoDBM 启动 TaoDBM v2.0.0
+2026-12-04 17:14:37.827 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
+2026-12-04 17:14:37.828 托盘: 消息托管到主窗 hwnd=0x30186
+2026-12-04 17:14:37.839 托盘: 向系统注册成功
+2026-12-04 17:14:37.857 [连接树] filter= shown=0 groups=0 hidden=0
+2026-12-04 17:14:44.307 布局分档切换: Compact @ 1008 DIP
+2026-12-04 17:22:45.391 [连接树] filter= shown=1 groups=0 hidden=0
+2026-12-04 17:22:59.230 [对象树] 连接展开 engine=SQLite dbs=1 [main]
+2026-12-04 17:23:47.635 [对象树] 库展开 db=main children=2 [orders,products]
+2026-12-04 17:25:17.405 [Flyout] opening
+2026-12-04 17:25:18.432 [点停账] run start: mode=TableData engine=SQLite streamingSwitch=True
+2026-12-04 17:25:18.450 [库下拉] 已加载 1 个库
+2026-12-04 17:31:23.954 [表单视图] 行=1
+2026-12-04 17:32:07.495 [Flyout] opening
+2026-12-04 17:34:54.027 [Flyout] opening
+2026-12-04 17:36:11.713 [Flyout] opening
+2026-12-04 17:36:38.648 [新建查询] enter kind=Table name=orders provider=ok
+2026-12-04 17:36:38.661 [新建查询] worktab built db=main
+2026-12-04 17:36:38.682 [新建查询] tab selected
+2026-12-04 17:36:38.687 [库下拉] 已加载 1 个库
+2026-12-04 17:37:19.849 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+2026-12-04 17:38:03.847 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+2026-12-04 17:41:05.978 [气泡] open id=bubble-fav-empty
+2026-12-04 17:41:59.446 [气泡] open id=bubble-hist-empty
+2026-12-04 17:43:38.454 [Flyout] opening
+2026-12-04 17:43:39.487 [设计辅助] 上下文 表=orders
+2026-12-04 17:49:21.335 [Flyout] opening
+2026-12-04 17:49:42.765 [Flyout] opening
+2026-12-04 17:50:04.350 [Flyout] opening
+2026-12-04 17:50:26.473 [Flyout] opening
+2026-12-04 17:50:48.370 [Flyout] opening
+2026-12-04 17:51:10.209 [Flyout] opening
+2026-12-04 17:51:31.885 [Flyout] opening
+2026-12-04 17:51:53.436 [Flyout] opening
+2026-12-04 17:52:13.389 [Flyout] opening
+2026-12-04 17:52:30.509 [Flyout] opening
+2026-12-04 17:52:52.535 [Flyout] opening
+2026-12-04 17:53:14.588 [Flyout] opening
+2026-12-04 17:53:37.202 [Flyout] opening
+2026-12-04 17:53:59.544 [Flyout] opening
+2026-12-04 17:54:21.225 [Flyout] opening
+2026-12-04 17:54:42.913 [Flyout] opening
+2026-12-04 17:55:05.203 [Flyout] opening
+2026-12-04 17:55:27.501 [Flyout] opening
+2026-12-04 17:55:50.172 [Flyout] opening
+2026-12-04 17:55:52.151 [监控] 采样=1
+2026-12-04 17:55:57.138 [监控] 采样=1
+2026-12-04 17:56:02.140 [监控] 采样=1
+2026-12-04 17:56:07.142 [监控] 采样=1
+2026-12-04 17:56:12.154 [监控] 采样=1
+2026-12-04 17:56:12.617 [Flyout] opening
+2026-12-04 17:56:35.746 [Flyout] opening
+2026-12-04 17:56:37.707 [仪表板] 卡=0
+2026-12-04 17:57:35.196 [Flyout] opening
+2026-12-04 17:59:09.075 [Flyout] opening
+2026-12-04 18:00:42.958 [Flyout] opening
+2026-12-04 18:01:59.127 [Flyout] opening
+2026-12-04 18:02:00.148 [库搜索] 打开失败: Unable to cast object of type 'Microsoft.UI.Xaml.Controls.TextBox' to type 'Microsoft.UI.Xaml.Controls.Button'.
+2026-12-04 18:03:25.733 [Flyout] opening
+2026-12-04 18:04:46.237 [Flyout] opening
+2026-12-04 18:05:09.248 [Flyout] opening
+2026-12-04 18:05:31.545 [Flyout] opening
+2026-12-04 18:05:55.179 [Flyout] opening
+2026-12-04 18:06:17.080 [Flyout] opening
+2026-12-04 18:06:39.535 [Flyout] opening
+2026-12-04 18:07:01.431 [Flyout] opening
+2026-12-04 18:07:23.395 [Flyout] opening
+2026-12-04 18:07:45.357 [Flyout] opening
+2026-12-04 18:08:07.653 [Flyout] opening
+2026-12-04 18:08:30.136 [Flyout] opening
+2026-12-04 18:08:52.716 [Flyout] opening
+2026-12-04 18:09:15.204 [Flyout] opening
+2026-12-04 18:09:37.326 [Flyout] opening
+2026-12-04 18:10:17.770 [Flyout] opening
+2026-12-04 18:12:00.747 [Flyout] opening
+2026-12-04 18:14:15.084 [Flyout] opening
+2026-12-04 18:15:57.386 [Flyout] opening
+2026-12-04 18:17:48.854 [气泡] open id=bubble-about
+2026-12-04 18:18:53.337 [域导航] click key=backup
+2026-12-04 18:19:06.215 [域导航] click key=taskcenter
+2026-12-04 18:19:19.097 [域导航] click key=erd
+2026-12-04 18:19:32.194 [域导航] click key=query
+2026-12-04 18:19:32.195 [新建查询] enter kind=Database name=main provider=ok
+2026-12-04 18:19:32.200 [新建查询] worktab built db=main
+2026-12-04 18:19:32.204 [新建查询] tab selected
+2026-12-04 18:19:32.204 [库下拉] 已加载 1 个库
+2026-12-04 18:19:42.796 [域导航] click key=tables
+2026-12-04 18:19:53.427 [Flyout] opening
+2026-12-04 18:20:45.100 [新建查询] enter kind=Database name=main provider=ok
+2026-12-04 18:20:45.105 [新建查询] worktab built db=main
+2026-12-04 18:20:45.109 [新建查询] tab selected
+2026-12-04 18:20:45.114 [库下拉] 已加载 1 个库
+2026-12-04 18:21:30.226 [Flyout] opening
+2026-12-04 18:22:32.869 [Flyout] opening
+2026-12-04 18:23:35.510 [Flyout] opening
+2026-12-04 18:24:36.652 [Flyout] opening
