@@ -1043,12 +1043,12 @@
   ✓ 空输入视为均衡
   ✓ 溢出量受承接缺口封顶
   ✓ 并列热点按超出量与名字定序
-  ✗ MySQL 新增分区走 TO_DAYS 上界  
-  ✗ PG 新增分区声明式半开区间  
+  ✓ MySQL 新增分区走 TO_DAYS 上界
+  ✓ PG 新增分区声明式半开区间
   ✓ 不支持分区方言返回空
-  ✗ MySQL 归档分区 DROP PARTITION  
-  ✗ PG 归档分区 DROP 子表  
-  ✗ 整计划先归档后新增有序  
+  ✓ MySQL 归档分区 DROP PARTITION
+  ✓ PG 归档分区 DROP 子表
+  ✓ 整计划先归档后新增有序
   ✓ 不支持分区整计划返回空表
   ✓ 默认命名子键确定序
   ✓ 方案记录键与槽数
@@ -1263,7 +1263,7 @@
   ✓ 例程-MySQL调用函数
   ✓ 例程-PG调用函数
   ✓ 例程-SQLServer执行过程
-  ✗ 例程-SQLServer执行函数带schema  
+  ✓ 例程-SQLServer执行函数带schema
   ✓ 例程-SQLServer无参过程
   ✓ 例程-触发器不可手执
   ✓ 例程-调试仅MySQL
@@ -1755,43 +1755,43 @@
   ✓ CX-000118
   ✓ CX-000119
   ✓ CX-000121
-  ✗ CX-000122  C05 problems: kill sql empty
+  ✓ CX-000122
   ✓ CX-000123
   ✓ CX-000124
   ✓ CX-000125
-  ✗ CX-000126  C05 problems: kill sql empty
+  ✓ CX-000126
   ✓ CX-000127
   ✓ CX-000128
   ✓ CX-000129
-  ✗ CX-000130  C05 problems: kill sql empty
+  ✓ CX-000130
   ✓ CX-000131
   ✓ CX-000132
   ✓ CX-000133
-  ✗ CX-000134  C05 problems: kill sql empty
+  ✓ CX-000134
   ✓ CX-000135
   ✓ CX-000136
   ✓ CX-000137
-  ✗ CX-000138  C05 problems: kill sql empty
+  ✓ CX-000138
   ✓ CX-000139
   ✓ CX-000140
   ✓ CX-000141
-  ✗ CX-000142  C05 problems: kill sql empty
+  ✓ CX-000142
   ✓ CX-000143
   ✓ CX-000144
   ✓ CX-000145
-  ✗ CX-000146  C05 problems: kill sql empty
+  ✓ CX-000146
   ✓ CX-000147
   ✓ CX-000148
   ✓ CX-000149
-  ✗ CX-000150  C05 problems: kill sql empty
+  ✓ CX-000150
   ✓ CX-000151
   ✓ CX-000152
   ✓ CX-000153
-  ✗ CX-000154  C05 problems: kill sql empty
+  ✓ CX-000154
   ✓ CX-000155
   ✓ CX-000156
   ✓ CX-000157
-  ✗ CX-000158  C05 problems: kill sql empty
+  ✓ CX-000158
   ✓ CX-000159
   ✓ CX-000160
   ✓ CX-000161
@@ -3315,43 +3315,43 @@
   ✓ CX-001718
   ✓ CX-001719
   ✓ CX-001721
-  ✗ CX-001722  C05 problems: kill sql empty
+  ✓ CX-001722
   ✓ CX-001723
   ✓ CX-001724
   ✓ CX-001725
-  ✗ CX-001726  C05 problems: kill sql empty
+  ✓ CX-001726
   ✓ CX-001727
   ✓ CX-001728
   ✓ CX-001729
-  ✗ CX-001730  C05 problems: kill sql empty
+  ✓ CX-001730
   ✓ CX-001731
   ✓ CX-001732
   ✓ CX-001733
-  ✗ CX-001734  C05 problems: kill sql empty
+  ✓ CX-001734
   ✓ CX-001735
   ✓ CX-001736
   ✓ CX-001737
-  ✗ CX-001738  C05 problems: kill sql empty
+  ✓ CX-001738
   ✓ CX-001739
   ✓ CX-001740
   ✓ CX-001741
-  ✗ CX-001742  C05 problems: kill sql empty
+  ✓ CX-001742
   ✓ CX-001743
   ✓ CX-001744
   ✓ CX-001745
-  ✗ CX-001746  C05 problems: kill sql empty
+  ✓ CX-001746
   ✓ CX-001747
   ✓ CX-001748
   ✓ CX-001749
-  ✗ CX-001750  C05 problems: kill sql empty
+  ✓ CX-001750
   ✓ CX-001751
   ✓ CX-001752
   ✓ CX-001753
-  ✗ CX-001754  C05 problems: kill sql empty
+  ✓ CX-001754
   ✓ CX-001755
   ✓ CX-001756
   ✓ CX-001757
-  ✗ CX-001758  C05 problems: kill sql empty
+  ✓ CX-001758
   ✓ CX-001759
   ✓ CX-001760
   ✓ CX-001761
@@ -4845,34 +4845,34 @@
   ✓ CX-003278
   ✓ CX-003279
   ✓ CX-003281
-  ✗ CX-003282  C05 problems: kill sql empty
+  ✓ CX-003282
   ✓ CX-003283
   ✓ CX-003285
-  ✗ CX-003286  C05 problems: kill sql empty
+  ✓ CX-003286
   ✓ CX-003287
   ✓ CX-003289
-  ✗ CX-003290  C05 problems: kill sql empty
+  ✓ CX-003290
   ✓ CX-003291
   ✓ CX-003293
-  ✗ CX-003294  C05 problems: kill sql empty
+  ✓ CX-003294
   ✓ CX-003295
   ✓ CX-003297
-  ✗ CX-003298  C05 problems: kill sql empty
+  ✓ CX-003298
   ✓ CX-003299
   ✓ CX-003301
-  ✗ CX-003302  C05 problems: kill sql empty
+  ✓ CX-003302
   ✓ CX-003303
   ✓ CX-003305
-  ✗ CX-003306  C05 problems: kill sql empty
+  ✓ CX-003306
   ✓ CX-003307
   ✓ CX-003309
-  ✗ CX-003310  C05 problems: kill sql empty
+  ✓ CX-003310
   ✓ CX-003311
   ✓ CX-003313
-  ✗ CX-003314  C05 problems: kill sql empty
+  ✓ CX-003314
   ✓ CX-003315
   ✓ CX-003317
-  ✗ CX-003318  C05 problems: kill sql empty
+  ✓ CX-003318
   ✓ CX-003319
   ✓ CX-003321
   ✓ CX-003322
@@ -5975,34 +5975,34 @@
   ✓ CX-004798
   ✓ CX-004799
   ✓ CX-004801
-  ✗ CX-004802  C05 problems: kill sql empty
+  ✓ CX-004802
   ✓ CX-004803
   ✓ CX-004805
-  ✗ CX-004806  C05 problems: kill sql empty
+  ✓ CX-004806
   ✓ CX-004807
   ✓ CX-004809
-  ✗ CX-004810  C05 problems: kill sql empty
+  ✓ CX-004810
   ✓ CX-004811
   ✓ CX-004813
-  ✗ CX-004814  C05 problems: kill sql empty
+  ✓ CX-004814
   ✓ CX-004815
   ✓ CX-004817
-  ✗ CX-004818  C05 problems: kill sql empty
+  ✓ CX-004818
   ✓ CX-004819
   ✓ CX-004821
-  ✗ CX-004822  C05 problems: kill sql empty
+  ✓ CX-004822
   ✓ CX-004823
   ✓ CX-004825
-  ✗ CX-004826  C05 problems: kill sql empty
+  ✓ CX-004826
   ✓ CX-004827
   ✓ CX-004829
-  ✗ CX-004830  C05 problems: kill sql empty
+  ✓ CX-004830
   ✓ CX-004831
   ✓ CX-004833
-  ✗ CX-004834  C05 problems: kill sql empty
+  ✓ CX-004834
   ✓ CX-004835
   ✓ CX-004837
-  ✗ CX-004838  C05 problems: kill sql empty
+  ✓ CX-004838
   ✓ CX-004839
   ✓ CX-004841
   ✓ CX-004842
@@ -7105,1463 +7105,1463 @@
   ✓ CX-006318
   ✓ CX-006319
   ✓ CX-006321
-  ✗ CX-006322  C05 problems: kill sql empty
+  ✓ CX-006322
   ✓ CX-006323
   ✓ CX-006324
   ✓ CX-006325
-  ✗ CX-006326  C05 problems: kill sql empty
+  ✓ CX-006326
   ✓ CX-006327
   ✓ CX-006328
   ✓ CX-006329
-  ✗ CX-006330  C05 problems: kill sql empty
+  ✓ CX-006330
   ✓ CX-006331
   ✓ CX-006332
   ✓ CX-006333
-  ✗ CX-006334  C05 problems: kill sql empty
+  ✓ CX-006334
   ✓ CX-006335
   ✓ CX-006336
   ✓ CX-006337
-  ✗ CX-006338  C05 problems: kill sql empty
+  ✓ CX-006338
   ✓ CX-006339
   ✓ CX-006340
   ✓ CX-006341
-  ✗ CX-006342  C05 problems: kill sql empty
+  ✓ CX-006342
   ✓ CX-006343
   ✓ CX-006344
   ✓ CX-006345
-  ✗ CX-006346  C05 problems: kill sql empty
+  ✓ CX-006346
   ✓ CX-006347
   ✓ CX-006348
   ✓ CX-006349
-  ✗ CX-006350  C05 problems: kill sql empty
+  ✓ CX-006350
   ✓ CX-006351
   ✓ CX-006352
   ✓ CX-006353
-  ✗ CX-006354  C05 problems: kill sql empty
+  ✓ CX-006354
   ✓ CX-006355
   ✓ CX-006356
   ✓ CX-006357
-  ✗ CX-006358  C05 problems: kill sql empty
+  ✓ CX-006358
   ✓ CX-006359
   ✓ CX-006360
   ✓ CX-006361
-  ✗ CX-006362  C05 problems: kill sql empty
+  ✓ CX-006362
   ✓ CX-006363
   ✓ CX-006364
   ✓ CX-006365
-  ✗ CX-006366  C05 problems: kill sql empty
+  ✓ CX-006366
   ✓ CX-006367
   ✓ CX-006368
   ✓ CX-006369
-  ✗ CX-006370  C05 problems: kill sql empty
+  ✓ CX-006370
   ✓ CX-006371
   ✓ CX-006372
   ✓ CX-006373
-  ✗ CX-006374  C05 problems: kill sql empty
+  ✓ CX-006374
   ✓ CX-006375
   ✓ CX-006376
   ✓ CX-006377
-  ✗ CX-006378  C05 problems: kill sql empty
+  ✓ CX-006378
   ✓ CX-006379
   ✓ CX-006380
   ✓ CX-006381
-  ✗ CX-006382  C05 problems: kill sql empty
+  ✓ CX-006382
   ✓ CX-006383
   ✓ CX-006384
   ✓ CX-006385
-  ✗ CX-006386  C05 problems: kill sql empty
+  ✓ CX-006386
   ✓ CX-006387
   ✓ CX-006388
   ✓ CX-006389
-  ✗ CX-006390  C05 problems: kill sql empty
+  ✓ CX-006390
   ✓ CX-006391
   ✓ CX-006392
   ✓ CX-006393
-  ✗ CX-006394  C05 problems: kill sql empty
+  ✓ CX-006394
   ✓ CX-006395
   ✓ CX-006396
   ✓ CX-006397
-  ✗ CX-006398  C05 problems: kill sql empty
+  ✓ CX-006398
   ✓ CX-006399
   ✓ CX-006400
   ✓ CX-006401
-  ✗ CX-006402  C05 problems: kill sql empty
+  ✓ CX-006402
   ✓ CX-006403
   ✓ CX-006404
   ✓ CX-006405
-  ✗ CX-006406  C05 problems: kill sql empty
+  ✓ CX-006406
   ✓ CX-006407
   ✓ CX-006408
   ✓ CX-006409
-  ✗ CX-006410  C05 problems: kill sql empty
+  ✓ CX-006410
   ✓ CX-006411
   ✓ CX-006412
   ✓ CX-006413
-  ✗ CX-006414  C05 problems: kill sql empty
+  ✓ CX-006414
   ✓ CX-006415
   ✓ CX-006416
   ✓ CX-006417
-  ✗ CX-006418  C05 problems: kill sql empty
+  ✓ CX-006418
   ✓ CX-006419
   ✓ CX-006420
   ✓ CX-006421
-  ✗ CX-006422  C05 problems: kill sql empty
+  ✓ CX-006422
   ✓ CX-006423
   ✓ CX-006424
   ✓ CX-006425
-  ✗ CX-006426  C05 problems: kill sql empty
+  ✓ CX-006426
   ✓ CX-006427
   ✓ CX-006428
   ✓ CX-006429
-  ✗ CX-006430  C05 problems: kill sql empty
+  ✓ CX-006430
   ✓ CX-006431
   ✓ CX-006432
   ✓ CX-006433
-  ✗ CX-006434  C05 problems: kill sql empty
+  ✓ CX-006434
   ✓ CX-006435
   ✓ CX-006436
   ✓ CX-006437
-  ✗ CX-006438  C05 problems: kill sql empty
+  ✓ CX-006438
   ✓ CX-006439
   ✓ CX-006440
   ✓ CX-006441
-  ✗ CX-006442  C05 problems: kill sql empty
+  ✓ CX-006442
   ✓ CX-006443
   ✓ CX-006444
   ✓ CX-006445
-  ✗ CX-006446  C05 problems: kill sql empty
+  ✓ CX-006446
   ✓ CX-006447
   ✓ CX-006448
   ✓ CX-006449
-  ✗ CX-006450  C05 problems: kill sql empty
+  ✓ CX-006450
   ✓ CX-006451
   ✓ CX-006452
   ✓ CX-006453
-  ✗ CX-006454  C05 problems: kill sql empty
+  ✓ CX-006454
   ✓ CX-006455
   ✓ CX-006456
   ✓ CX-006457
-  ✗ CX-006458  C05 problems: kill sql empty
+  ✓ CX-006458
   ✓ CX-006459
   ✓ CX-006460
   ✓ CX-006461
-  ✗ CX-006462  C05 problems: kill sql empty
+  ✓ CX-006462
   ✓ CX-006463
   ✓ CX-006464
   ✓ CX-006465
-  ✗ CX-006466  C05 problems: kill sql empty
+  ✓ CX-006466
   ✓ CX-006467
   ✓ CX-006468
   ✓ CX-006469
-  ✗ CX-006470  C05 problems: kill sql empty
+  ✓ CX-006470
   ✓ CX-006471
   ✓ CX-006472
   ✓ CX-006473
-  ✗ CX-006474  C05 problems: kill sql empty
+  ✓ CX-006474
   ✓ CX-006475
   ✓ CX-006476
   ✓ CX-006477
-  ✗ CX-006478  C05 problems: kill sql empty
+  ✓ CX-006478
   ✓ CX-006479
   ✓ CX-006480
   ✓ CX-006481
-  ✗ CX-006482  C05 problems: kill sql empty
+  ✓ CX-006482
   ✓ CX-006483
   ✓ CX-006484
   ✓ CX-006485
-  ✗ CX-006486  C05 problems: kill sql empty
+  ✓ CX-006486
   ✓ CX-006487
   ✓ CX-006488
   ✓ CX-006489
-  ✗ CX-006490  C05 problems: kill sql empty
+  ✓ CX-006490
   ✓ CX-006491
   ✓ CX-006492
   ✓ CX-006493
-  ✗ CX-006494  C05 problems: kill sql empty
+  ✓ CX-006494
   ✓ CX-006495
   ✓ CX-006496
   ✓ CX-006497
-  ✗ CX-006498  C05 problems: kill sql empty
+  ✓ CX-006498
   ✓ CX-006499
   ✓ CX-006500
   ✓ CX-006501
-  ✗ CX-006502  C05 problems: kill sql empty
+  ✓ CX-006502
   ✓ CX-006503
   ✓ CX-006504
   ✓ CX-006505
-  ✗ CX-006506  C05 problems: kill sql empty
+  ✓ CX-006506
   ✓ CX-006507
   ✓ CX-006508
   ✓ CX-006509
-  ✗ CX-006510  C05 problems: kill sql empty
+  ✓ CX-006510
   ✓ CX-006511
   ✓ CX-006512
   ✓ CX-006513
-  ✗ CX-006514  C05 problems: kill sql empty
+  ✓ CX-006514
   ✓ CX-006515
   ✓ CX-006516
   ✓ CX-006517
-  ✗ CX-006518  C05 problems: kill sql empty
+  ✓ CX-006518
   ✓ CX-006519
   ✓ CX-006520
   ✓ CX-006521
-  ✗ CX-006522  C05 problems: kill sql empty
+  ✓ CX-006522
   ✓ CX-006523
   ✓ CX-006524
   ✓ CX-006525
-  ✗ CX-006526  C05 problems: kill sql empty
+  ✓ CX-006526
   ✓ CX-006527
   ✓ CX-006528
   ✓ CX-006529
-  ✗ CX-006530  C05 problems: kill sql empty
+  ✓ CX-006530
   ✓ CX-006531
   ✓ CX-006532
   ✓ CX-006533
-  ✗ CX-006534  C05 problems: kill sql empty
+  ✓ CX-006534
   ✓ CX-006535
   ✓ CX-006536
   ✓ CX-006537
-  ✗ CX-006538  C05 problems: kill sql empty
+  ✓ CX-006538
   ✓ CX-006539
   ✓ CX-006540
   ✓ CX-006541
-  ✗ CX-006542  C05 problems: kill sql empty
+  ✓ CX-006542
   ✓ CX-006543
   ✓ CX-006544
   ✓ CX-006545
-  ✗ CX-006546  C05 problems: kill sql empty
+  ✓ CX-006546
   ✓ CX-006547
   ✓ CX-006548
   ✓ CX-006549
-  ✗ CX-006550  C05 problems: kill sql empty
+  ✓ CX-006550
   ✓ CX-006551
   ✓ CX-006552
   ✓ CX-006553
-  ✗ CX-006554  C05 problems: kill sql empty
+  ✓ CX-006554
   ✓ CX-006555
   ✓ CX-006556
   ✓ CX-006557
-  ✗ CX-006558  C05 problems: kill sql empty
+  ✓ CX-006558
   ✓ CX-006559
   ✓ CX-006560
   ✓ CX-006561
-  ✗ CX-006562  C05 problems: kill sql empty
+  ✓ CX-006562
   ✓ CX-006563
   ✓ CX-006564
   ✓ CX-006565
-  ✗ CX-006566  C05 problems: kill sql empty
+  ✓ CX-006566
   ✓ CX-006567
   ✓ CX-006568
   ✓ CX-006569
-  ✗ CX-006570  C05 problems: kill sql empty
+  ✓ CX-006570
   ✓ CX-006571
   ✓ CX-006572
   ✓ CX-006573
-  ✗ CX-006574  C05 problems: kill sql empty
+  ✓ CX-006574
   ✓ CX-006575
   ✓ CX-006576
   ✓ CX-006577
-  ✗ CX-006578  C05 problems: kill sql empty
+  ✓ CX-006578
   ✓ CX-006579
   ✓ CX-006580
   ✓ CX-006581
-  ✗ CX-006582  C05 problems: kill sql empty
+  ✓ CX-006582
   ✓ CX-006583
   ✓ CX-006584
   ✓ CX-006585
-  ✗ CX-006586  C05 problems: kill sql empty
+  ✓ CX-006586
   ✓ CX-006587
   ✓ CX-006588
   ✓ CX-006589
-  ✗ CX-006590  C05 problems: kill sql empty
+  ✓ CX-006590
   ✓ CX-006591
   ✓ CX-006592
   ✓ CX-006593
-  ✗ CX-006594  C05 problems: kill sql empty
+  ✓ CX-006594
   ✓ CX-006595
   ✓ CX-006596
   ✓ CX-006597
-  ✗ CX-006598  C05 problems: kill sql empty
+  ✓ CX-006598
   ✓ CX-006599
   ✓ CX-006600
   ✓ CX-006601
-  ✗ CX-006602  C05 problems: kill sql empty
+  ✓ CX-006602
   ✓ CX-006603
   ✓ CX-006604
   ✓ CX-006605
-  ✗ CX-006606  C05 problems: kill sql empty
+  ✓ CX-006606
   ✓ CX-006607
   ✓ CX-006608
   ✓ CX-006609
-  ✗ CX-006610  C05 problems: kill sql empty
+  ✓ CX-006610
   ✓ CX-006611
   ✓ CX-006612
   ✓ CX-006613
-  ✗ CX-006614  C05 problems: kill sql empty
+  ✓ CX-006614
   ✓ CX-006615
   ✓ CX-006616
   ✓ CX-006617
-  ✗ CX-006618  C05 problems: kill sql empty
+  ✓ CX-006618
   ✓ CX-006619
   ✓ CX-006620
   ✓ CX-006621
-  ✗ CX-006622  C05 problems: kill sql empty
+  ✓ CX-006622
   ✓ CX-006623
   ✓ CX-006624
   ✓ CX-006625
-  ✗ CX-006626  C05 problems: kill sql empty
+  ✓ CX-006626
   ✓ CX-006627
   ✓ CX-006628
   ✓ CX-006629
-  ✗ CX-006630  C05 problems: kill sql empty
+  ✓ CX-006630
   ✓ CX-006631
   ✓ CX-006632
   ✓ CX-006633
-  ✗ CX-006634  C05 problems: kill sql empty
+  ✓ CX-006634
   ✓ CX-006635
   ✓ CX-006636
   ✓ CX-006637
-  ✗ CX-006638  C05 problems: kill sql empty
+  ✓ CX-006638
   ✓ CX-006639
   ✓ CX-006640
   ✓ CX-006641
-  ✗ CX-006642  C05 problems: kill sql empty
+  ✓ CX-006642
   ✓ CX-006643
   ✓ CX-006644
   ✓ CX-006645
-  ✗ CX-006646  C05 problems: kill sql empty
+  ✓ CX-006646
   ✓ CX-006647
   ✓ CX-006648
   ✓ CX-006649
-  ✗ CX-006650  C05 problems: kill sql empty
+  ✓ CX-006650
   ✓ CX-006651
   ✓ CX-006652
   ✓ CX-006653
-  ✗ CX-006654  C05 problems: kill sql empty
+  ✓ CX-006654
   ✓ CX-006655
   ✓ CX-006656
   ✓ CX-006657
-  ✗ CX-006658  C05 problems: kill sql empty
+  ✓ CX-006658
   ✓ CX-006659
   ✓ CX-006660
   ✓ CX-006661
-  ✗ CX-006662  C05 problems: kill sql empty
+  ✓ CX-006662
   ✓ CX-006663
   ✓ CX-006664
   ✓ CX-006665
-  ✗ CX-006666  C05 problems: kill sql empty
+  ✓ CX-006666
   ✓ CX-006667
   ✓ CX-006668
   ✓ CX-006669
-  ✗ CX-006670  C05 problems: kill sql empty
+  ✓ CX-006670
   ✓ CX-006671
   ✓ CX-006672
   ✓ CX-006673
-  ✗ CX-006674  C05 problems: kill sql empty
+  ✓ CX-006674
   ✓ CX-006675
   ✓ CX-006676
   ✓ CX-006677
-  ✗ CX-006678  C05 problems: kill sql empty
+  ✓ CX-006678
   ✓ CX-006679
   ✓ CX-006680
   ✓ CX-006681
-  ✗ CX-006682  C05 problems: kill sql empty
+  ✓ CX-006682
   ✓ CX-006683
   ✓ CX-006684
   ✓ CX-006685
-  ✗ CX-006686  C05 problems: kill sql empty
+  ✓ CX-006686
   ✓ CX-006687
   ✓ CX-006688
   ✓ CX-006689
-  ✗ CX-006690  C05 problems: kill sql empty
+  ✓ CX-006690
   ✓ CX-006691
   ✓ CX-006692
   ✓ CX-006693
-  ✗ CX-006694  C05 problems: kill sql empty
+  ✓ CX-006694
   ✓ CX-006695
   ✓ CX-006696
   ✓ CX-006697
-  ✗ CX-006698  C05 problems: kill sql empty
+  ✓ CX-006698
   ✓ CX-006699
   ✓ CX-006700
   ✓ CX-006701
-  ✗ CX-006702  C05 problems: kill sql empty
+  ✓ CX-006702
   ✓ CX-006703
   ✓ CX-006704
   ✓ CX-006705
-  ✗ CX-006706  C05 problems: kill sql empty
+  ✓ CX-006706
   ✓ CX-006707
   ✓ CX-006708
   ✓ CX-006709
-  ✗ CX-006710  C05 problems: kill sql empty
+  ✓ CX-006710
   ✓ CX-006711
   ✓ CX-006712
   ✓ CX-006713
-  ✗ CX-006714  C05 problems: kill sql empty
+  ✓ CX-006714
   ✓ CX-006715
   ✓ CX-006716
   ✓ CX-006717
-  ✗ CX-006718  C05 problems: kill sql empty
+  ✓ CX-006718
   ✓ CX-006719
   ✓ CX-006720
   ✓ CX-006721
-  ✗ CX-006722  C05 problems: kill sql empty
+  ✓ CX-006722
   ✓ CX-006723
   ✓ CX-006724
   ✓ CX-006725
-  ✗ CX-006726  C05 problems: kill sql empty
+  ✓ CX-006726
   ✓ CX-006727
   ✓ CX-006728
   ✓ CX-006729
-  ✗ CX-006730  C05 problems: kill sql empty
+  ✓ CX-006730
   ✓ CX-006731
   ✓ CX-006732
   ✓ CX-006733
-  ✗ CX-006734  C05 problems: kill sql empty
+  ✓ CX-006734
   ✓ CX-006735
   ✓ CX-006736
   ✓ CX-006737
-  ✗ CX-006738  C05 problems: kill sql empty
+  ✓ CX-006738
   ✓ CX-006739
   ✓ CX-006740
   ✓ CX-006741
-  ✗ CX-006742  C05 problems: kill sql empty
+  ✓ CX-006742
   ✓ CX-006743
   ✓ CX-006744
   ✓ CX-006745
-  ✗ CX-006746  C05 problems: kill sql empty
+  ✓ CX-006746
   ✓ CX-006747
   ✓ CX-006748
   ✓ CX-006749
-  ✗ CX-006750  C05 problems: kill sql empty
+  ✓ CX-006750
   ✓ CX-006751
   ✓ CX-006752
   ✓ CX-006753
-  ✗ CX-006754  C05 problems: kill sql empty
+  ✓ CX-006754
   ✓ CX-006755
   ✓ CX-006756
   ✓ CX-006757
-  ✗ CX-006758  C05 problems: kill sql empty
+  ✓ CX-006758
   ✓ CX-006759
   ✓ CX-006760
   ✓ CX-006761
-  ✗ CX-006762  C05 problems: kill sql empty
+  ✓ CX-006762
   ✓ CX-006763
   ✓ CX-006764
   ✓ CX-006765
-  ✗ CX-006766  C05 problems: kill sql empty
+  ✓ CX-006766
   ✓ CX-006767
   ✓ CX-006768
   ✓ CX-006769
-  ✗ CX-006770  C05 problems: kill sql empty
+  ✓ CX-006770
   ✓ CX-006771
   ✓ CX-006772
   ✓ CX-006773
-  ✗ CX-006774  C05 problems: kill sql empty
+  ✓ CX-006774
   ✓ CX-006775
   ✓ CX-006776
   ✓ CX-006777
-  ✗ CX-006778  C05 problems: kill sql empty
+  ✓ CX-006778
   ✓ CX-006779
   ✓ CX-006780
   ✓ CX-006781
-  ✗ CX-006782  C05 problems: kill sql empty
+  ✓ CX-006782
   ✓ CX-006783
   ✓ CX-006784
   ✓ CX-006785
-  ✗ CX-006786  C05 problems: kill sql empty
+  ✓ CX-006786
   ✓ CX-006787
   ✓ CX-006788
   ✓ CX-006789
-  ✗ CX-006790  C05 problems: kill sql empty
+  ✓ CX-006790
   ✓ CX-006791
   ✓ CX-006792
   ✓ CX-006793
-  ✗ CX-006794  C05 problems: kill sql empty
+  ✓ CX-006794
   ✓ CX-006795
   ✓ CX-006796
   ✓ CX-006797
-  ✗ CX-006798  C05 problems: kill sql empty
+  ✓ CX-006798
   ✓ CX-006799
   ✓ CX-006800
   ✓ CX-006801
-  ✗ CX-006802  C05 problems: kill sql empty
+  ✓ CX-006802
   ✓ CX-006803
   ✓ CX-006805
-  ✗ CX-006806  C05 problems: kill sql empty
+  ✓ CX-006806
   ✓ CX-006807
   ✓ CX-006809
-  ✗ CX-006810  C05 problems: kill sql empty
+  ✓ CX-006810
   ✓ CX-006811
   ✓ CX-006813
-  ✗ CX-006814  C05 problems: kill sql empty
+  ✓ CX-006814
   ✓ CX-006815
   ✓ CX-006817
-  ✗ CX-006818  C05 problems: kill sql empty
+  ✓ CX-006818
   ✓ CX-006819
   ✓ CX-006821
-  ✗ CX-006822  C05 problems: kill sql empty
+  ✓ CX-006822
   ✓ CX-006823
   ✓ CX-006825
-  ✗ CX-006826  C05 problems: kill sql empty
+  ✓ CX-006826
   ✓ CX-006827
   ✓ CX-006829
-  ✗ CX-006830  C05 problems: kill sql empty
+  ✓ CX-006830
   ✓ CX-006831
   ✓ CX-006833
-  ✗ CX-006834  C05 problems: kill sql empty
+  ✓ CX-006834
   ✓ CX-006835
   ✓ CX-006837
-  ✗ CX-006838  C05 problems: kill sql empty
+  ✓ CX-006838
   ✓ CX-006839
   ✓ CX-006841
-  ✗ CX-006842  C05 problems: kill sql empty
+  ✓ CX-006842
   ✓ CX-006843
   ✓ CX-006844
   ✓ CX-006845
-  ✗ CX-006846  C05 problems: kill sql empty
+  ✓ CX-006846
   ✓ CX-006847
   ✓ CX-006848
   ✓ CX-006849
-  ✗ CX-006850  C05 problems: kill sql empty
+  ✓ CX-006850
   ✓ CX-006851
   ✓ CX-006852
   ✓ CX-006853
-  ✗ CX-006854  C05 problems: kill sql empty
+  ✓ CX-006854
   ✓ CX-006855
   ✓ CX-006856
   ✓ CX-006857
-  ✗ CX-006858  C05 problems: kill sql empty
+  ✓ CX-006858
   ✓ CX-006859
   ✓ CX-006860
   ✓ CX-006861
-  ✗ CX-006862  C05 problems: kill sql empty
+  ✓ CX-006862
   ✓ CX-006863
   ✓ CX-006864
   ✓ CX-006865
-  ✗ CX-006866  C05 problems: kill sql empty
+  ✓ CX-006866
   ✓ CX-006867
   ✓ CX-006868
   ✓ CX-006869
-  ✗ CX-006870  C05 problems: kill sql empty
+  ✓ CX-006870
   ✓ CX-006871
   ✓ CX-006872
   ✓ CX-006873
-  ✗ CX-006874  C05 problems: kill sql empty
+  ✓ CX-006874
   ✓ CX-006875
   ✓ CX-006876
   ✓ CX-006877
-  ✗ CX-006878  C05 problems: kill sql empty
+  ✓ CX-006878
   ✓ CX-006879
   ✓ CX-006880
   ✓ CX-006881
-  ✗ CX-006882  C05 problems: kill sql empty
+  ✓ CX-006882
   ✓ CX-006883
   ✓ CX-006884
   ✓ CX-006885
-  ✗ CX-006886  C05 problems: kill sql empty
+  ✓ CX-006886
   ✓ CX-006887
   ✓ CX-006888
   ✓ CX-006889
-  ✗ CX-006890  C05 problems: kill sql empty
+  ✓ CX-006890
   ✓ CX-006891
   ✓ CX-006892
   ✓ CX-006893
-  ✗ CX-006894  C05 problems: kill sql empty
+  ✓ CX-006894
   ✓ CX-006895
   ✓ CX-006896
   ✓ CX-006897
-  ✗ CX-006898  C05 problems: kill sql empty
+  ✓ CX-006898
   ✓ CX-006899
   ✓ CX-006900
   ✓ CX-006901
-  ✗ CX-006902  C05 problems: kill sql empty
+  ✓ CX-006902
   ✓ CX-006903
   ✓ CX-006904
   ✓ CX-006905
-  ✗ CX-006906  C05 problems: kill sql empty
+  ✓ CX-006906
   ✓ CX-006907
   ✓ CX-006908
   ✓ CX-006909
-  ✗ CX-006910  C05 problems: kill sql empty
+  ✓ CX-006910
   ✓ CX-006911
   ✓ CX-006912
   ✓ CX-006913
-  ✗ CX-006914  C05 problems: kill sql empty
+  ✓ CX-006914
   ✓ CX-006915
   ✓ CX-006916
   ✓ CX-006917
-  ✗ CX-006918  C05 problems: kill sql empty
+  ✓ CX-006918
   ✓ CX-006919
   ✓ CX-006920
   ✓ CX-006921
-  ✗ CX-006922  C05 problems: kill sql empty
+  ✓ CX-006922
   ✓ CX-006923
   ✓ CX-006924
   ✓ CX-006925
-  ✗ CX-006926  C05 problems: kill sql empty
+  ✓ CX-006926
   ✓ CX-006927
   ✓ CX-006928
   ✓ CX-006929
-  ✗ CX-006930  C05 problems: kill sql empty
+  ✓ CX-006930
   ✓ CX-006931
   ✓ CX-006932
   ✓ CX-006933
-  ✗ CX-006934  C05 problems: kill sql empty
+  ✓ CX-006934
   ✓ CX-006935
   ✓ CX-006936
   ✓ CX-006937
-  ✗ CX-006938  C05 problems: kill sql empty
+  ✓ CX-006938
   ✓ CX-006939
   ✓ CX-006940
   ✓ CX-006941
-  ✗ CX-006942  C05 problems: kill sql empty
+  ✓ CX-006942
   ✓ CX-006943
   ✓ CX-006944
   ✓ CX-006945
-  ✗ CX-006946  C05 problems: kill sql empty
+  ✓ CX-006946
   ✓ CX-006947
   ✓ CX-006948
   ✓ CX-006949
-  ✗ CX-006950  C05 problems: kill sql empty
+  ✓ CX-006950
   ✓ CX-006951
   ✓ CX-006952
   ✓ CX-006953
-  ✗ CX-006954  C05 problems: kill sql empty
+  ✓ CX-006954
   ✓ CX-006955
   ✓ CX-006956
   ✓ CX-006957
-  ✗ CX-006958  C05 problems: kill sql empty
+  ✓ CX-006958
   ✓ CX-006959
   ✓ CX-006960
   ✓ CX-006961
-  ✗ CX-006962  C05 problems: kill sql empty
+  ✓ CX-006962
   ✓ CX-006963
   ✓ CX-006964
   ✓ CX-006965
-  ✗ CX-006966  C05 problems: kill sql empty
+  ✓ CX-006966
   ✓ CX-006967
   ✓ CX-006968
   ✓ CX-006969
-  ✗ CX-006970  C05 problems: kill sql empty
+  ✓ CX-006970
   ✓ CX-006971
   ✓ CX-006972
   ✓ CX-006973
-  ✗ CX-006974  C05 problems: kill sql empty
+  ✓ CX-006974
   ✓ CX-006975
   ✓ CX-006976
   ✓ CX-006977
-  ✗ CX-006978  C05 problems: kill sql empty
+  ✓ CX-006978
   ✓ CX-006979
   ✓ CX-006980
   ✓ CX-006981
-  ✗ CX-006982  C05 problems: kill sql empty
+  ✓ CX-006982
   ✓ CX-006983
   ✓ CX-006984
   ✓ CX-006985
-  ✗ CX-006986  C05 problems: kill sql empty
+  ✓ CX-006986
   ✓ CX-006987
   ✓ CX-006988
   ✓ CX-006989
-  ✗ CX-006990  C05 problems: kill sql empty
+  ✓ CX-006990
   ✓ CX-006991
   ✓ CX-006992
   ✓ CX-006993
-  ✗ CX-006994  C05 problems: kill sql empty
+  ✓ CX-006994
   ✓ CX-006995
   ✓ CX-006996
   ✓ CX-006997
-  ✗ CX-006998  C05 problems: kill sql empty
+  ✓ CX-006998
   ✓ CX-006999
   ✓ CX-007000
   ✓ CX-007001
-  ✗ CX-007002  C05 problems: kill sql empty
+  ✓ CX-007002
   ✓ CX-007003
   ✓ CX-007004
   ✓ CX-007005
-  ✗ CX-007006  C05 problems: kill sql empty
+  ✓ CX-007006
   ✓ CX-007007
   ✓ CX-007008
   ✓ CX-007009
-  ✗ CX-007010  C05 problems: kill sql empty
+  ✓ CX-007010
   ✓ CX-007011
   ✓ CX-007012
   ✓ CX-007013
-  ✗ CX-007014  C05 problems: kill sql empty
+  ✓ CX-007014
   ✓ CX-007015
   ✓ CX-007016
   ✓ CX-007017
-  ✗ CX-007018  C05 problems: kill sql empty
+  ✓ CX-007018
   ✓ CX-007019
   ✓ CX-007020
   ✓ CX-007021
-  ✗ CX-007022  C05 problems: kill sql empty
+  ✓ CX-007022
   ✓ CX-007023
   ✓ CX-007024
   ✓ CX-007025
-  ✗ CX-007026  C05 problems: kill sql empty
+  ✓ CX-007026
   ✓ CX-007027
   ✓ CX-007028
   ✓ CX-007029
-  ✗ CX-007030  C05 problems: kill sql empty
+  ✓ CX-007030
   ✓ CX-007031
   ✓ CX-007032
   ✓ CX-007033
-  ✗ CX-007034  C05 problems: kill sql empty
+  ✓ CX-007034
   ✓ CX-007035
   ✓ CX-007036
   ✓ CX-007037
-  ✗ CX-007038  C05 problems: kill sql empty
+  ✓ CX-007038
   ✓ CX-007039
   ✓ CX-007040
   ✓ CX-007041
-  ✗ CX-007042  C05 problems: kill sql empty
+  ✓ CX-007042
   ✓ CX-007043
   ✓ CX-007044
   ✓ CX-007045
-  ✗ CX-007046  C05 problems: kill sql empty
+  ✓ CX-007046
   ✓ CX-007047
   ✓ CX-007048
   ✓ CX-007049
-  ✗ CX-007050  C05 problems: kill sql empty
+  ✓ CX-007050
   ✓ CX-007051
   ✓ CX-007052
   ✓ CX-007053
-  ✗ CX-007054  C05 problems: kill sql empty
+  ✓ CX-007054
   ✓ CX-007055
   ✓ CX-007056
   ✓ CX-007057
-  ✗ CX-007058  C05 problems: kill sql empty
+  ✓ CX-007058
   ✓ CX-007059
   ✓ CX-007060
   ✓ CX-007061
-  ✗ CX-007062  C05 problems: kill sql empty
+  ✓ CX-007062
   ✓ CX-007063
   ✓ CX-007064
   ✓ CX-007065
-  ✗ CX-007066  C05 problems: kill sql empty
+  ✓ CX-007066
   ✓ CX-007067
   ✓ CX-007068
   ✓ CX-007069
-  ✗ CX-007070  C05 problems: kill sql empty
+  ✓ CX-007070
   ✓ CX-007071
   ✓ CX-007072
   ✓ CX-007073
-  ✗ CX-007074  C05 problems: kill sql empty
+  ✓ CX-007074
   ✓ CX-007075
   ✓ CX-007076
   ✓ CX-007077
-  ✗ CX-007078  C05 problems: kill sql empty
+  ✓ CX-007078
   ✓ CX-007079
   ✓ CX-007080
   ✓ CX-007081
-  ✗ CX-007082  C05 problems: kill sql empty
+  ✓ CX-007082
   ✓ CX-007083
   ✓ CX-007084
   ✓ CX-007085
-  ✗ CX-007086  C05 problems: kill sql empty
+  ✓ CX-007086
   ✓ CX-007087
   ✓ CX-007088
   ✓ CX-007089
-  ✗ CX-007090  C05 problems: kill sql empty
+  ✓ CX-007090
   ✓ CX-007091
   ✓ CX-007092
   ✓ CX-007093
-  ✗ CX-007094  C05 problems: kill sql empty
+  ✓ CX-007094
   ✓ CX-007095
   ✓ CX-007096
   ✓ CX-007097
-  ✗ CX-007098  C05 problems: kill sql empty
+  ✓ CX-007098
   ✓ CX-007099
   ✓ CX-007100
   ✓ CX-007101
-  ✗ CX-007102  C05 problems: kill sql empty
+  ✓ CX-007102
   ✓ CX-007103
   ✓ CX-007104
   ✓ CX-007105
-  ✗ CX-007106  C05 problems: kill sql empty
+  ✓ CX-007106
   ✓ CX-007107
   ✓ CX-007108
   ✓ CX-007109
-  ✗ CX-007110  C05 problems: kill sql empty
+  ✓ CX-007110
   ✓ CX-007111
   ✓ CX-007112
   ✓ CX-007113
-  ✗ CX-007114  C05 problems: kill sql empty
+  ✓ CX-007114
   ✓ CX-007115
   ✓ CX-007116
   ✓ CX-007117
-  ✗ CX-007118  C05 problems: kill sql empty
+  ✓ CX-007118
   ✓ CX-007119
   ✓ CX-007120
   ✓ CX-007121
-  ✗ CX-007122  C05 problems: kill sql empty
+  ✓ CX-007122
   ✓ CX-007123
   ✓ CX-007124
   ✓ CX-007125
-  ✗ CX-007126  C05 problems: kill sql empty
+  ✓ CX-007126
   ✓ CX-007127
   ✓ CX-007128
   ✓ CX-007129
-  ✗ CX-007130  C05 problems: kill sql empty
+  ✓ CX-007130
   ✓ CX-007131
   ✓ CX-007132
   ✓ CX-007133
-  ✗ CX-007134  C05 problems: kill sql empty
+  ✓ CX-007134
   ✓ CX-007135
   ✓ CX-007136
   ✓ CX-007137
-  ✗ CX-007138  C05 problems: kill sql empty
+  ✓ CX-007138
   ✓ CX-007139
   ✓ CX-007140
   ✓ CX-007141
-  ✗ CX-007142  C05 problems: kill sql empty
+  ✓ CX-007142
   ✓ CX-007143
   ✓ CX-007144
   ✓ CX-007145
-  ✗ CX-007146  C05 problems: kill sql empty
+  ✓ CX-007146
   ✓ CX-007147
   ✓ CX-007148
   ✓ CX-007149
-  ✗ CX-007150  C05 problems: kill sql empty
+  ✓ CX-007150
   ✓ CX-007151
   ✓ CX-007152
   ✓ CX-007153
-  ✗ CX-007154  C05 problems: kill sql empty
+  ✓ CX-007154
   ✓ CX-007155
   ✓ CX-007156
   ✓ CX-007157
-  ✗ CX-007158  C05 problems: kill sql empty
+  ✓ CX-007158
   ✓ CX-007159
   ✓ CX-007160
   ✓ CX-007161
-  ✗ CX-007162  C05 problems: kill sql empty
+  ✓ CX-007162
   ✓ CX-007163
   ✓ CX-007164
   ✓ CX-007165
-  ✗ CX-007166  C05 problems: kill sql empty
+  ✓ CX-007166
   ✓ CX-007167
   ✓ CX-007168
   ✓ CX-007169
-  ✗ CX-007170  C05 problems: kill sql empty
+  ✓ CX-007170
   ✓ CX-007171
   ✓ CX-007172
   ✓ CX-007173
-  ✗ CX-007174  C05 problems: kill sql empty
+  ✓ CX-007174
   ✓ CX-007175
   ✓ CX-007176
   ✓ CX-007177
-  ✗ CX-007178  C05 problems: kill sql empty
+  ✓ CX-007178
   ✓ CX-007179
   ✓ CX-007180
   ✓ CX-007181
-  ✗ CX-007182  C05 problems: kill sql empty
+  ✓ CX-007182
   ✓ CX-007183
   ✓ CX-007184
   ✓ CX-007185
-  ✗ CX-007186  C05 problems: kill sql empty
+  ✓ CX-007186
   ✓ CX-007187
   ✓ CX-007188
   ✓ CX-007189
-  ✗ CX-007190  C05 problems: kill sql empty
+  ✓ CX-007190
   ✓ CX-007191
   ✓ CX-007192
   ✓ CX-007193
-  ✗ CX-007194  C05 problems: kill sql empty
+  ✓ CX-007194
   ✓ CX-007195
   ✓ CX-007196
   ✓ CX-007197
-  ✗ CX-007198  C05 problems: kill sql empty
+  ✓ CX-007198
   ✓ CX-007199
   ✓ CX-007200
   ✓ CX-007201
-  ✗ CX-007202  C05 problems: kill sql empty
+  ✓ CX-007202
   ✓ CX-007203
   ✓ CX-007204
   ✓ CX-007205
-  ✗ CX-007206  C05 problems: kill sql empty
+  ✓ CX-007206
   ✓ CX-007207
   ✓ CX-007208
   ✓ CX-007209
-  ✗ CX-007210  C05 problems: kill sql empty
+  ✓ CX-007210
   ✓ CX-007211
   ✓ CX-007212
   ✓ CX-007213
-  ✗ CX-007214  C05 problems: kill sql empty
+  ✓ CX-007214
   ✓ CX-007215
   ✓ CX-007216
   ✓ CX-007217
-  ✗ CX-007218  C05 problems: kill sql empty
+  ✓ CX-007218
   ✓ CX-007219
   ✓ CX-007220
   ✓ CX-007221
-  ✗ CX-007222  C05 problems: kill sql empty
+  ✓ CX-007222
   ✓ CX-007223
   ✓ CX-007224
   ✓ CX-007225
-  ✗ CX-007226  C05 problems: kill sql empty
+  ✓ CX-007226
   ✓ CX-007227
   ✓ CX-007228
   ✓ CX-007229
-  ✗ CX-007230  C05 problems: kill sql empty
+  ✓ CX-007230
   ✓ CX-007231
   ✓ CX-007232
   ✓ CX-007233
-  ✗ CX-007234  C05 problems: kill sql empty
+  ✓ CX-007234
   ✓ CX-007235
   ✓ CX-007236
   ✓ CX-007237
-  ✗ CX-007238  C05 problems: kill sql empty
+  ✓ CX-007238
   ✓ CX-007239
   ✓ CX-007240
   ✓ CX-007241
-  ✗ CX-007242  C05 problems: kill sql empty
+  ✓ CX-007242
   ✓ CX-007244
   ✓ CX-007245
-  ✗ CX-007246  C05 problems: kill sql empty
+  ✓ CX-007246
   ✓ CX-007248
   ✓ CX-007249
-  ✗ CX-007250  C05 problems: kill sql empty
+  ✓ CX-007250
   ✓ CX-007252
   ✓ CX-007253
-  ✗ CX-007254  C05 problems: kill sql empty
+  ✓ CX-007254
   ✓ CX-007256
   ✓ CX-007257
-  ✗ CX-007258  C05 problems: kill sql empty
+  ✓ CX-007258
   ✓ CX-007260
   ✓ CX-007261
-  ✗ CX-007262  C05 problems: kill sql empty
+  ✓ CX-007262
   ✓ CX-007264
   ✓ CX-007265
-  ✗ CX-007266  C05 problems: kill sql empty
+  ✓ CX-007266
   ✓ CX-007268
   ✓ CX-007269
-  ✗ CX-007270  C05 problems: kill sql empty
+  ✓ CX-007270
   ✓ CX-007272
   ✓ CX-007273
-  ✗ CX-007274  C05 problems: kill sql empty
+  ✓ CX-007274
   ✓ CX-007276
   ✓ CX-007277
-  ✗ CX-007278  C05 problems: kill sql empty
+  ✓ CX-007278
   ✓ CX-007280
   ✓ CX-007281
-  ✗ CX-007282  C05 problems: kill sql empty
+  ✓ CX-007282
   ✓ CX-007283
   ✓ CX-007284
   ✓ CX-007285
-  ✗ CX-007286  C05 problems: kill sql empty
+  ✓ CX-007286
   ✓ CX-007287
   ✓ CX-007288
   ✓ CX-007289
-  ✗ CX-007290  C05 problems: kill sql empty
+  ✓ CX-007290
   ✓ CX-007291
   ✓ CX-007292
   ✓ CX-007293
-  ✗ CX-007294  C05 problems: kill sql empty
+  ✓ CX-007294
   ✓ CX-007295
   ✓ CX-007296
   ✓ CX-007297
-  ✗ CX-007298  C05 problems: kill sql empty
+  ✓ CX-007298
   ✓ CX-007299
   ✓ CX-007300
   ✓ CX-007301
-  ✗ CX-007302  C05 problems: kill sql empty
+  ✓ CX-007302
   ✓ CX-007303
   ✓ CX-007304
   ✓ CX-007305
-  ✗ CX-007306  C05 problems: kill sql empty
+  ✓ CX-007306
   ✓ CX-007307
   ✓ CX-007308
   ✓ CX-007309
-  ✗ CX-007310  C05 problems: kill sql empty
+  ✓ CX-007310
   ✓ CX-007311
   ✓ CX-007312
   ✓ CX-007313
-  ✗ CX-007314  C05 problems: kill sql empty
+  ✓ CX-007314
   ✓ CX-007315
   ✓ CX-007316
   ✓ CX-007317
-  ✗ CX-007318  C05 problems: kill sql empty
+  ✓ CX-007318
   ✓ CX-007319
   ✓ CX-007320
   ✓ CX-007321
-  ✗ CX-007322  C05 problems: kill sql empty
+  ✓ CX-007322
   ✓ CX-007323
   ✓ CX-007324
   ✓ CX-007325
-  ✗ CX-007326  C05 problems: kill sql empty
+  ✓ CX-007326
   ✓ CX-007327
   ✓ CX-007328
   ✓ CX-007329
-  ✗ CX-007330  C05 problems: kill sql empty
+  ✓ CX-007330
   ✓ CX-007331
   ✓ CX-007332
   ✓ CX-007333
-  ✗ CX-007334  C05 problems: kill sql empty
+  ✓ CX-007334
   ✓ CX-007335
   ✓ CX-007336
   ✓ CX-007337
-  ✗ CX-007338  C05 problems: kill sql empty
+  ✓ CX-007338
   ✓ CX-007339
   ✓ CX-007340
   ✓ CX-007341
-  ✗ CX-007342  C05 problems: kill sql empty
+  ✓ CX-007342
   ✓ CX-007343
   ✓ CX-007344
   ✓ CX-007345
-  ✗ CX-007346  C05 problems: kill sql empty
+  ✓ CX-007346
   ✓ CX-007347
   ✓ CX-007348
   ✓ CX-007349
-  ✗ CX-007350  C05 problems: kill sql empty
+  ✓ CX-007350
   ✓ CX-007351
   ✓ CX-007352
   ✓ CX-007353
-  ✗ CX-007354  C05 problems: kill sql empty
+  ✓ CX-007354
   ✓ CX-007355
   ✓ CX-007356
   ✓ CX-007357
-  ✗ CX-007358  C05 problems: kill sql empty
+  ✓ CX-007358
   ✓ CX-007359
   ✓ CX-007360
   ✓ CX-007361
-  ✗ CX-007362  C05 problems: kill sql empty
+  ✓ CX-007362
   ✓ CX-007363
   ✓ CX-007364
   ✓ CX-007365
-  ✗ CX-007366  C05 problems: kill sql empty
+  ✓ CX-007366
   ✓ CX-007367
   ✓ CX-007368
   ✓ CX-007369
-  ✗ CX-007370  C05 problems: kill sql empty
+  ✓ CX-007370
   ✓ CX-007371
   ✓ CX-007372
   ✓ CX-007373
-  ✗ CX-007374  C05 problems: kill sql empty
+  ✓ CX-007374
   ✓ CX-007375
   ✓ CX-007376
   ✓ CX-007377
-  ✗ CX-007378  C05 problems: kill sql empty
+  ✓ CX-007378
   ✓ CX-007379
   ✓ CX-007380
   ✓ CX-007381
-  ✗ CX-007382  C05 problems: kill sql empty
+  ✓ CX-007382
   ✓ CX-007383
   ✓ CX-007384
   ✓ CX-007385
-  ✗ CX-007386  C05 problems: kill sql empty
+  ✓ CX-007386
   ✓ CX-007387
   ✓ CX-007388
   ✓ CX-007389
-  ✗ CX-007390  C05 problems: kill sql empty
+  ✓ CX-007390
   ✓ CX-007391
   ✓ CX-007392
   ✓ CX-007393
-  ✗ CX-007394  C05 problems: kill sql empty
+  ✓ CX-007394
   ✓ CX-007395
   ✓ CX-007396
   ✓ CX-007397
-  ✗ CX-007398  C05 problems: kill sql empty
+  ✓ CX-007398
   ✓ CX-007399
   ✓ CX-007400
   ✓ CX-007401
-  ✗ CX-007402  C05 problems: kill sql empty
+  ✓ CX-007402
   ✓ CX-007403
   ✓ CX-007404
   ✓ CX-007405
-  ✗ CX-007406  C05 problems: kill sql empty
+  ✓ CX-007406
   ✓ CX-007407
   ✓ CX-007408
   ✓ CX-007409
-  ✗ CX-007410  C05 problems: kill sql empty
+  ✓ CX-007410
   ✓ CX-007411
   ✓ CX-007412
   ✓ CX-007413
-  ✗ CX-007414  C05 problems: kill sql empty
+  ✓ CX-007414
   ✓ CX-007415
   ✓ CX-007416
   ✓ CX-007417
-  ✗ CX-007418  C05 problems: kill sql empty
+  ✓ CX-007418
   ✓ CX-007419
   ✓ CX-007420
   ✓ CX-007421
-  ✗ CX-007422  C05 problems: kill sql empty
+  ✓ CX-007422
   ✓ CX-007423
   ✓ CX-007424
   ✓ CX-007425
-  ✗ CX-007426  C05 problems: kill sql empty
+  ✓ CX-007426
   ✓ CX-007427
   ✓ CX-007428
   ✓ CX-007429
-  ✗ CX-007430  C05 problems: kill sql empty
+  ✓ CX-007430
   ✓ CX-007431
   ✓ CX-007432
   ✓ CX-007433
-  ✗ CX-007434  C05 problems: kill sql empty
+  ✓ CX-007434
   ✓ CX-007435
   ✓ CX-007436
   ✓ CX-007437
-  ✗ CX-007438  C05 problems: kill sql empty
+  ✓ CX-007438
   ✓ CX-007439
   ✓ CX-007440
   ✓ CX-007441
-  ✗ CX-007442  C05 problems: kill sql empty
+  ✓ CX-007442
   ✓ CX-007443
   ✓ CX-007444
   ✓ CX-007445
-  ✗ CX-007446  C05 problems: kill sql empty
+  ✓ CX-007446
   ✓ CX-007447
   ✓ CX-007448
   ✓ CX-007449
-  ✗ CX-007450  C05 problems: kill sql empty
+  ✓ CX-007450
   ✓ CX-007451
   ✓ CX-007452
   ✓ CX-007453
-  ✗ CX-007454  C05 problems: kill sql empty
+  ✓ CX-007454
   ✓ CX-007455
   ✓ CX-007456
   ✓ CX-007457
-  ✗ CX-007458  C05 problems: kill sql empty
+  ✓ CX-007458
   ✓ CX-007459
   ✓ CX-007460
   ✓ CX-007461
-  ✗ CX-007462  C05 problems: kill sql empty
+  ✓ CX-007462
   ✓ CX-007463
   ✓ CX-007464
   ✓ CX-007465
-  ✗ CX-007466  C05 problems: kill sql empty
+  ✓ CX-007466
   ✓ CX-007467
   ✓ CX-007468
   ✓ CX-007469
-  ✗ CX-007470  C05 problems: kill sql empty
+  ✓ CX-007470
   ✓ CX-007471
   ✓ CX-007472
   ✓ CX-007473
-  ✗ CX-007474  C05 problems: kill sql empty
+  ✓ CX-007474
   ✓ CX-007475
   ✓ CX-007476
   ✓ CX-007477
-  ✗ CX-007478  C05 problems: kill sql empty
+  ✓ CX-007478
   ✓ CX-007479
   ✓ CX-007480
   ✓ CX-007481
-  ✗ CX-007482  C05 problems: kill sql empty
+  ✓ CX-007482
   ✓ CX-007483
   ✓ CX-007484
   ✓ CX-007485
-  ✗ CX-007486  C05 problems: kill sql empty
+  ✓ CX-007486
   ✓ CX-007487
   ✓ CX-007488
   ✓ CX-007489
-  ✗ CX-007490  C05 problems: kill sql empty
+  ✓ CX-007490
   ✓ CX-007491
   ✓ CX-007492
   ✓ CX-007493
-  ✗ CX-007494  C05 problems: kill sql empty
+  ✓ CX-007494
   ✓ CX-007495
   ✓ CX-007496
   ✓ CX-007497
-  ✗ CX-007498  C05 problems: kill sql empty
+  ✓ CX-007498
   ✓ CX-007499
   ✓ CX-007500
   ✓ CX-007501
-  ✗ CX-007502  C05 problems: kill sql empty
+  ✓ CX-007502
   ✓ CX-007503
   ✓ CX-007504
   ✓ CX-007505
-  ✗ CX-007506  C05 problems: kill sql empty
+  ✓ CX-007506
   ✓ CX-007507
   ✓ CX-007508
   ✓ CX-007509
-  ✗ CX-007510  C05 problems: kill sql empty
+  ✓ CX-007510
   ✓ CX-007511
   ✓ CX-007512
   ✓ CX-007513
-  ✗ CX-007514  C05 problems: kill sql empty
+  ✓ CX-007514
   ✓ CX-007515
   ✓ CX-007516
   ✓ CX-007517
-  ✗ CX-007518  C05 problems: kill sql empty
+  ✓ CX-007518
   ✓ CX-007519
   ✓ CX-007520
   ✓ CX-007521
-  ✗ CX-007522  C05 problems: kill sql empty
+  ✓ CX-007522
   ✓ CX-007523
   ✓ CX-007524
   ✓ CX-007525
-  ✗ CX-007526  C05 problems: kill sql empty
+  ✓ CX-007526
   ✓ CX-007527
   ✓ CX-007528
   ✓ CX-007529
-  ✗ CX-007530  C05 problems: kill sql empty
+  ✓ CX-007530
   ✓ CX-007531
   ✓ CX-007532
   ✓ CX-007533
-  ✗ CX-007534  C05 problems: kill sql empty
+  ✓ CX-007534
   ✓ CX-007535
   ✓ CX-007536
   ✓ CX-007537
-  ✗ CX-007538  C05 problems: kill sql empty
+  ✓ CX-007538
   ✓ CX-007539
   ✓ CX-007540
   ✓ CX-007541
-  ✗ CX-007542  C05 problems: kill sql empty
+  ✓ CX-007542
   ✓ CX-007543
   ✓ CX-007544
   ✓ CX-007545
-  ✗ CX-007546  C05 problems: kill sql empty
+  ✓ CX-007546
   ✓ CX-007547
   ✓ CX-007548
   ✓ CX-007549
-  ✗ CX-007550  C05 problems: kill sql empty
+  ✓ CX-007550
   ✓ CX-007551
   ✓ CX-007552
   ✓ CX-007553
-  ✗ CX-007554  C05 problems: kill sql empty
+  ✓ CX-007554
   ✓ CX-007555
   ✓ CX-007556
   ✓ CX-007557
-  ✗ CX-007558  C05 problems: kill sql empty
+  ✓ CX-007558
   ✓ CX-007559
   ✓ CX-007560
   ✓ CX-007561
-  ✗ CX-007562  C05 problems: kill sql empty
+  ✓ CX-007562
   ✓ CX-007563
   ✓ CX-007564
   ✓ CX-007565
-  ✗ CX-007566  C05 problems: kill sql empty
+  ✓ CX-007566
   ✓ CX-007567
   ✓ CX-007568
   ✓ CX-007569
-  ✗ CX-007570  C05 problems: kill sql empty
+  ✓ CX-007570
   ✓ CX-007571
   ✓ CX-007572
   ✓ CX-007573
-  ✗ CX-007574  C05 problems: kill sql empty
+  ✓ CX-007574
   ✓ CX-007575
   ✓ CX-007576
   ✓ CX-007577
-  ✗ CX-007578  C05 problems: kill sql empty
+  ✓ CX-007578
   ✓ CX-007579
   ✓ CX-007580
   ✓ CX-007581
-  ✗ CX-007582  C05 problems: kill sql empty
+  ✓ CX-007582
   ✓ CX-007583
   ✓ CX-007584
   ✓ CX-007585
-  ✗ CX-007586  C05 problems: kill sql empty
+  ✓ CX-007586
   ✓ CX-007587
   ✓ CX-007588
   ✓ CX-007589
-  ✗ CX-007590  C05 problems: kill sql empty
+  ✓ CX-007590
   ✓ CX-007591
   ✓ CX-007592
   ✓ CX-007593
-  ✗ CX-007594  C05 problems: kill sql empty
+  ✓ CX-007594
   ✓ CX-007595
   ✓ CX-007596
   ✓ CX-007597
-  ✗ CX-007598  C05 problems: kill sql empty
+  ✓ CX-007598
   ✓ CX-007599
   ✓ CX-007600
   ✓ CX-007601
-  ✗ CX-007602  C05 problems: kill sql empty
+  ✓ CX-007602
   ✓ CX-007603
   ✓ CX-007604
   ✓ CX-007605
-  ✗ CX-007606  C05 problems: kill sql empty
+  ✓ CX-007606
   ✓ CX-007607
   ✓ CX-007608
   ✓ CX-007609
-  ✗ CX-007610  C05 problems: kill sql empty
+  ✓ CX-007610
   ✓ CX-007611
   ✓ CX-007612
   ✓ CX-007613
-  ✗ CX-007614  C05 problems: kill sql empty
+  ✓ CX-007614
   ✓ CX-007615
   ✓ CX-007616
   ✓ CX-007617
-  ✗ CX-007618  C05 problems: kill sql empty
+  ✓ CX-007618
   ✓ CX-007619
   ✓ CX-007620
   ✓ CX-007621
-  ✗ CX-007622  C05 problems: kill sql empty
+  ✓ CX-007622
   ✓ CX-007623
   ✓ CX-007624
   ✓ CX-007625
-  ✗ CX-007626  C05 problems: kill sql empty
+  ✓ CX-007626
   ✓ CX-007627
   ✓ CX-007628
   ✓ CX-007629
-  ✗ CX-007630  C05 problems: kill sql empty
+  ✓ CX-007630
   ✓ CX-007631
   ✓ CX-007632
   ✓ CX-007633
-  ✗ CX-007634  C05 problems: kill sql empty
+  ✓ CX-007634
   ✓ CX-007635
   ✓ CX-007636
   ✓ CX-007637
-  ✗ CX-007638  C05 problems: kill sql empty
+  ✓ CX-007638
   ✓ CX-007639
   ✓ CX-007640
   ✓ CX-007641
-  ✗ CX-007642  C05 problems: kill sql empty
+  ✓ CX-007642
   ✓ CX-007643
   ✓ CX-007644
   ✓ CX-007645
-  ✗ CX-007646  C05 problems: kill sql empty
+  ✓ CX-007646
   ✓ CX-007647
   ✓ CX-007648
   ✓ CX-007649
-  ✗ CX-007650  C05 problems: kill sql empty
+  ✓ CX-007650
   ✓ CX-007651
   ✓ CX-007652
   ✓ CX-007653
-  ✗ CX-007654  C05 problems: kill sql empty
+  ✓ CX-007654
   ✓ CX-007655
   ✓ CX-007656
   ✓ CX-007657
-  ✗ CX-007658  C05 problems: kill sql empty
+  ✓ CX-007658
   ✓ CX-007659
   ✓ CX-007660
   ✓ CX-007661
-  ✗ CX-007662  C05 problems: kill sql empty
+  ✓ CX-007662
   ✓ CX-007663
   ✓ CX-007664
   ✓ CX-007665
-  ✗ CX-007666  C05 problems: kill sql empty
+  ✓ CX-007666
   ✓ CX-007667
   ✓ CX-007668
   ✓ CX-007669
-  ✗ CX-007670  C05 problems: kill sql empty
+  ✓ CX-007670
   ✓ CX-007671
   ✓ CX-007672
   ✓ CX-007673
-  ✗ CX-007674  C05 problems: kill sql empty
+  ✓ CX-007674
   ✓ CX-007675
   ✓ CX-007676
   ✓ CX-007677
-  ✗ CX-007678  C05 problems: kill sql empty
+  ✓ CX-007678
   ✓ CX-007679
   ✓ CX-007680
   ✓ CX-007681
-  ✗ CX-007682  C05 problems: kill sql empty
+  ✓ CX-007682
   ✓ CX-007683
   ✓ CX-007684
   ✓ CX-007685
-  ✗ CX-007686  C05 problems: kill sql empty
+  ✓ CX-007686
   ✓ CX-007687
   ✓ CX-007688
   ✓ CX-007689
-  ✗ CX-007690  C05 problems: kill sql empty
+  ✓ CX-007690
   ✓ CX-007691
   ✓ CX-007692
   ✓ CX-007693
-  ✗ CX-007694  C05 problems: kill sql empty
+  ✓ CX-007694
   ✓ CX-007695
   ✓ CX-007696
   ✓ CX-007697
-  ✗ CX-007698  C05 problems: kill sql empty
+  ✓ CX-007698
   ✓ CX-007699
   ✓ CX-007700
   ✓ CX-007701
-  ✗ CX-007702  C05 problems: kill sql empty
+  ✓ CX-007702
   ✓ CX-007703
   ✓ CX-007704
   ✓ CX-007705
-  ✗ CX-007706  C05 problems: kill sql empty
+  ✓ CX-007706
   ✓ CX-007707
   ✓ CX-007708
   ✓ CX-007709
-  ✗ CX-007710  C05 problems: kill sql empty
+  ✓ CX-007710
   ✓ CX-007711
   ✓ CX-007712
   ✓ CX-007713
-  ✗ CX-007714  C05 problems: kill sql empty
+  ✓ CX-007714
   ✓ CX-007715
   ✓ CX-007716
   ✓ CX-007717
-  ✗ CX-007718  C05 problems: kill sql empty
+  ✓ CX-007718
   ✓ CX-007719
   ✓ CX-007720
   ✓ CX-007721
-  ✗ CX-007722  C05 problems: kill sql empty
+  ✓ CX-007722
   ✓ CX-007723
   ✓ CX-007724
   ✓ CX-007725
-  ✗ CX-007726  C05 problems: kill sql empty
+  ✓ CX-007726
   ✓ CX-007727
   ✓ CX-007728
   ✓ CX-007729
-  ✗ CX-007730  C05 problems: kill sql empty
+  ✓ CX-007730
   ✓ CX-007731
   ✓ CX-007732
   ✓ CX-007733
-  ✗ CX-007734  C05 problems: kill sql empty
+  ✓ CX-007734
   ✓ CX-007735
   ✓ CX-007736
   ✓ CX-007737
-  ✗ CX-007738  C05 problems: kill sql empty
+  ✓ CX-007738
   ✓ CX-007739
   ✓ CX-007740
   ✓ CX-007741
-  ✗ CX-007742  C05 problems: kill sql empty
+  ✓ CX-007742
   ✓ CX-007743
   ✓ CX-007744
   ✓ CX-007745
-  ✗ CX-007746  C05 problems: kill sql empty
+  ✓ CX-007746
   ✓ CX-007747
   ✓ CX-007748
   ✓ CX-007749
-  ✗ CX-007750  C05 problems: kill sql empty
+  ✓ CX-007750
   ✓ CX-007751
   ✓ CX-007752
   ✓ CX-007753
-  ✗ CX-007754  C05 problems: kill sql empty
+  ✓ CX-007754
   ✓ CX-007755
   ✓ CX-007756
   ✓ CX-007757
-  ✗ CX-007758  C05 problems: kill sql empty
+  ✓ CX-007758
   ✓ CX-007759
   ✓ CX-007760
   ✓ CX-007761
-  ✗ CX-007762  C05 problems: kill sql empty
+  ✓ CX-007762
   ✓ CX-007763
   ✓ CX-007764
   ✓ CX-007765
-  ✗ CX-007766  C05 problems: kill sql empty
+  ✓ CX-007766
   ✓ CX-007767
   ✓ CX-007768
   ✓ CX-007769
-  ✗ CX-007770  C05 problems: kill sql empty
+  ✓ CX-007770
   ✓ CX-007771
   ✓ CX-007772
   ✓ CX-007773
-  ✗ CX-007774  C05 problems: kill sql empty
+  ✓ CX-007774
   ✓ CX-007775
   ✓ CX-007776
   ✓ CX-007777
-  ✗ CX-007778  C05 problems: kill sql empty
+  ✓ CX-007778
   ✓ CX-007779
   ✓ CX-007780
   ✓ CX-007781
-  ✗ CX-007782  C05 problems: kill sql empty
+  ✓ CX-007782
   ✓ CX-007783
   ✓ CX-007784
   ✓ CX-007785
-  ✗ CX-007786  C05 problems: kill sql empty
+  ✓ CX-007786
   ✓ CX-007787
   ✓ CX-007788
   ✓ CX-007789
-  ✗ CX-007790  C05 problems: kill sql empty
+  ✓ CX-007790
   ✓ CX-007791
   ✓ CX-007792
   ✓ CX-007793
-  ✗ CX-007794  C05 problems: kill sql empty
+  ✓ CX-007794
   ✓ CX-007795
   ✓ CX-007796
   ✓ CX-007797
-  ✗ CX-007798  C05 problems: kill sql empty
+  ✓ CX-007798
   ✓ CX-007799
   ✓ CX-007800
   ✓ CX-007801
@@ -35018,10 +35018,10 @@
 
 == 分层结果 ==
 单元: 465 / 465
-集成: 1034 / 1040
-系统: 32905 / 33315
+集成: 1040 / 1040
+系统: 33315 / 33315
 暴力: 59 / 59
 万链: 6 / 6
 制度补齐: 27 / 27
 
-通过 34496 / 34912
+通过 34912 / 34912
