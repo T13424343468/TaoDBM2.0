@@ -11,6 +11,7 @@ public partial class MainWindow
 {
     private LayoutTier? _currentTier;
     private bool _autoSidebarCollapsed;   // 批次六格2：<1000 DIP 自动收起侧栏（区别于用户手动收起，回宽自动还原）
+    private GridLength? _autoSidebarSavedWidth;   // 批8修红：收起前存档列宽（null=尚无存档，回宽回落 300）
 
     /// <summary>当前生效档位（测试与走查读取；null=尚未应用）。</summary>
     internal LayoutTier? CurrentTier => _currentTier;

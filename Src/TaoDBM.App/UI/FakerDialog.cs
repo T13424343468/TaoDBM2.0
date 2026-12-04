@@ -155,10 +155,12 @@ public static class FakerDialog
         panel.Children.Add(cancelBtn);
         panel.Children.Add(statusText);
 
+        // 批8修红：edges 提升到方法级——预览/写入 lambda 与加载 lambda 共用同一列表（原局部声明在加载 lambda 内，其余 lambda 不可见编译错）
+        var edges = new List<SeedEdge>();
+
         // 读取库内全部表结构（读库在后台，含列读失败的容错），完成后填充行输入
         _ = Safe.RunAsync(async () =>
         {
-            var edges = new List<SeedEdge>();   // 批8：静态 _edges 改面板局部，避免多面板串状态
             var (loaded, readErrors) = await CollectTablesAsync(provider, db, edges);
             tables = loaded;
             if (tables.Count == 0)

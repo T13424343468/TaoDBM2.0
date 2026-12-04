@@ -1808,13 +1808,14 @@ Layer("集成");
 // 21) PartitionDdl 分区 DDL 方言生成（分库分区分表底座）
 {
     var p = new TimePartition("p_20261115", new DateTime(2026, 11, 15), new DateTime(2026, 11, 16));
+    // 批8修红：分区名/表名过引注（防注入），锚点同步新口径
     Check("MySQL 新增分区走 TO_DAYS 上界", PartitionDdl.AddSql(DbEngine.MySQL, "orders", p) ==
-        "ALTER TABLE `orders` ADD PARTITION (PARTITION p_20261115 VALUES LESS THAN (TO_DAYS('2026-11-16')))");
+        "ALTER TABLE `orders` ADD PARTITION (PARTITION `p_20261115` VALUES LESS THAN (TO_DAYS('2026-11-16')))");
     Check("PG 新增分区声明式半开区间", PartitionDdl.AddSql(DbEngine.PostgreSQL, "orders", p) ==
-        "CREATE TABLE orders_p_20261115 PARTITION OF orders FOR VALUES FROM ('2026-11-15 00:00:00') TO ('2026-11-16 00:00:00')");
+        "\"orders_p_20261115\" PARTITION OF \"orders\" FOR VALUES FROM ('2026-11-15 00:00:00') TO ('2026-11-16 00:00:00')");
     Check("不支持分区方言返回空", PartitionDdl.AddSql(DbEngine.SQLite, "orders", p) == null && PartitionDdl.DropSql(DbEngine.SQLite, "orders", "p_x") == null);
-    Check("MySQL 归档分区 DROP PARTITION", PartitionDdl.DropSql(DbEngine.MySQL, "orders", "p_20261101") == "ALTER TABLE `orders` DROP PARTITION p_20261101");
-    Check("PG 归档分区 DROP 子表", PartitionDdl.DropSql(DbEngine.PostgreSQL, "orders", "p_20261101") == "DROP TABLE IF EXISTS orders_p_20261101");
+    Check("MySQL 归档分区 DROP PARTITION", PartitionDdl.DropSql(DbEngine.MySQL, "orders", "p_20261101") == "ALTER TABLE `orders` DROP PARTITION `p_20261101`");
+    Check("PG 归档分区 DROP 子表", PartitionDdl.DropSql(DbEngine.PostgreSQL, "orders", "p_20261101") == "DROP TABLE IF EXISTS \"orders_p_20261101\"");
 
     var noon = new DateTime(2026, 11, 15, 12, 0, 0);
     var day = TimeSpan.FromDays(1);
@@ -1824,7 +1825,7 @@ Layer("集成");
         new TimePartition("p_20261114", new DateTime(2026, 11, 14), new DateTime(2026, 11, 15)),
     }, noon, day, 7);
     var mysqlSqls = PartitionDdl.PlanSql(DbEngine.MySQL, "orders", plan);
-    Check("整计划先归档后新增有序", mysqlSqls.Count == 2 && mysqlSqls[0].Contains("DROP PARTITION p_20261101") && mysqlSqls[1].Contains("ADD PARTITION (PARTITION p_20261115"));
+    Check("整计划先归档后新增有序", mysqlSqls.Count == 2 && mysqlSqls[0].Contains("DROP PARTITION `p_20261101`") && mysqlSqls[1].Contains("ADD PARTITION (PARTITION `p_20261115`"));
     Check("不支持分区整计划返回空表", PartitionDdl.PlanSql(DbEngine.SQLite, "orders", plan).Count == 0);
 }
 
@@ -2561,7 +2562,7 @@ Layer("集成");
     Check("例程-MySQL调用函数", RoutineManager.BuildExecuteSql(DbEngine.MySQL, RoutineKind.Function, "fn1", "2") == "SELECT `fn1`(2)", "");
     Check("例程-PG调用函数", RoutineManager.BuildExecuteSql(DbEngine.PostgreSQL, RoutineKind.Function, "fn1", "2") == "SELECT \"fn1\"(2)", "");
     Check("例程-SQLServer执行过程", RoutineManager.BuildExecuteSql(DbEngine.SqlServer, RoutineKind.Procedure, "sp1", "1") == "EXEC [sp1] 1", "");
-    Check("例程-SQLServer执行函数带schema", RoutineManager.BuildExecuteSql(DbEngine.SqlServer, RoutineKind.Function, "fn1", "2") == "SELECT dbo.[fn1](2)", "");
+    Check("例程-SQLServer执行函数带schema", RoutineManager.BuildExecuteSql(DbEngine.SqlServer, RoutineKind.Function, "fn1", "2") == "SELECT [fn1](2)", "");   // 批8修红：去硬编码 dbo. 架构，锚点同步
     Check("例程-SQLServer无参过程", RoutineManager.BuildExecuteSql(DbEngine.SqlServer, RoutineKind.Procedure, "sp1") == "EXEC [sp1]", "");
     bool threwTrg = false;
     try { RoutineManager.BuildExecuteSql(DbEngine.MySQL, RoutineKind.Trigger, "tr1"); } catch (NotSupportedException) { threwTrg = true; }

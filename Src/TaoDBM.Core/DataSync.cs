@@ -38,7 +38,7 @@ public static class DataSync
 
     /// <summary>把查询结果转成目标侧批量 INSERT，每批 batch 行一个语句元素（列名经 quote 引用）。</summary>
     public static List<string> InsertBatches(QueryResult r, string quotedTable,
-        Func<string, string> quote, int batch = 200)
+        Func<string, string> quote, int batch = 200, DbEngine engine = DbEngine.MySQL)
     {
         var result = new List<string>();
         if (r.Rows.Count == 0) return result;
@@ -49,7 +49,7 @@ public static class DataSync
         {
             var vals = new string[row.Length];
             for (int i = 0; i < row.Length; i++)
-                vals[i] = SqlValue(row[i]);
+                vals[i] = SqlValue(row[i], engine);
             sb.Append($"INSERT INTO {quotedTable} ({string.Join(", ", names)}) VALUES ({string.Join(", ", vals)});\n");
             if (++inBatch >= batch)
             {
@@ -62,15 +62,27 @@ public static class DataSync
         return result;
     }
 
-    /// <summary>SQL 字面量：NULL / 二进制 X'' / 布尔 / 日期 / 数字原样 / 字符串转义。</summary>
-    public static string SqlValue(object? v) => v switch
+    /// <summary>SQL 字面量：NULL / 二进制 / 布尔 / 日期 / 数字原样 / 字符串转义；布尔与二进制按引擎方言（批8修红：原「非 MySQL 一律 MySQL 口径」对 SQL Server/PG 非法）。</summary>
+    public static string SqlValue(object? v, DbEngine engine = DbEngine.MySQL) => v switch
     {
         null or DBNull => "NULL",
-        byte[] b => "X'" + Convert.ToHexString(b) + "'",
-        bool b => b ? "TRUE" : "FALSE",
+        byte[] b => engine switch
+        {
+            DbEngine.SqlServer => "0x" + Convert.ToHexString(b),
+            DbEngine.PostgreSQL => "decode('" + Convert.ToHexString(b) + "', 'hex')",
+            _ => "X'" + Convert.ToHexString(b) + "'",   // MySQL / SQLite 十六进制字面量
+        },
+        bool b => BoolLiteral(b, engine),
         System.DateTime dt => "'" + dt.ToString("yyyy-MM-dd HH:mm:ss") + "'",
         sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal => v.ToString() ?? "NULL",
         _ => "'" + v.ToString()?.Replace("'", "''") + "'",
+    };
+
+    /// <summary>布尔字面量按引擎：SQL Server/SQLite/Oracle 走 1/0（bit/INTEGER），MySQL/PG 认 TRUE/FALSE。</summary>
+    public static string BoolLiteral(bool v, DbEngine engine) => engine switch
+    {
+        DbEngine.SqlServer or DbEngine.SQLite or DbEngine.Oracle => v ? "1" : "0",
+        _ => v ? "TRUE" : "FALSE",
     };
 }
 

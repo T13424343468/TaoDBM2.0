@@ -68,12 +68,11 @@ public static class LockAnalyzer
             .FirstOrDefault();
     }
 
-    /// <summary>跨方言终止会话语句；该引擎无会话终止能力时返回 null。</summary>
+    /// <summary>跨方言终止会话语句；该引擎无会话终止能力时返回 null。会话号数字白名单防注入（批8修红：MySQL/SqlServer 与 PG 同口径，KILL 均要求数字型 ID）。</summary>
     public static string? KillSql(string sessionId, DbEngine engine) => engine switch
     {
-        DbEngine.MySQL => $"KILL {sessionId}",
-        DbEngine.SqlServer => $"KILL {sessionId}",
-        // 批8：PG 会话号为整数 PID，非数字输入拒绝生成语句（参数化口径：数字白名单防注入）
+        DbEngine.MySQL => long.TryParse(sessionId.Trim(), out var myId) ? $"KILL {myId}" : null,
+        DbEngine.SqlServer => long.TryParse(sessionId.Trim(), out var svId) ? $"KILL {svId}" : null,
         DbEngine.PostgreSQL => long.TryParse(sessionId.Trim(), out var pid)
             ? $"SELECT pg_terminate_backend({pid});"
             : null,
