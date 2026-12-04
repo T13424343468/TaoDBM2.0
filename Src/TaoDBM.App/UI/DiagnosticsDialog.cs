@@ -166,8 +166,8 @@ public static class DiagnosticsDialog
         dlgPanel.Children.Add(status);   // 共享状态行：各页签加载 / 诊断结果统一回显
 
         dlgPanel.Unloaded += (_, _) => refreshTimer.Stop();   // 发现149：页签关闭即停自动刷新，无泄漏（弹窗改页签同口径）
-        _ = LoadSlowQueriesAsync(slowListPanel, slowTab, status);   // 首页签默认选中不触发 SelectionChanged，显式加载
-        _ = RunDiagAsync(owner, info, prov, report, status);
+        _ = Safe.RunAsync(() => LoadSlowQueriesAsync(slowListPanel, slowTab, status), "慢查询加载");   // 修红：裸 fire-and-forget 停存异常统一 Safe.RunAsync；首页签默认选中不触发 SelectionChanged，显式加载
+        _ = Safe.RunAsync(() => RunDiagAsync(owner, info, prov, report, status), "一键诊断");   // 修红：同上
         return dlgPanel;
     }
 
@@ -223,7 +223,7 @@ public static class DiagnosticsDialog
                     CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
                     Margin = new Thickness(16, 0, 0, 0),
                 };
-                killBtn.Click += (_, _) => _ = KillSessionAsync(owner, engine, prov, dbName, sid, status);
+                killBtn.Click += (_, _) => _ = Safe.RunAsync(() => KillSessionAsync(owner, engine, prov, dbName, sid, status), "终止会话");   // 修红：Safe.RunAsync 口径
                 panel.Children.Add(killBtn);
             }
             status.Text = "会话清单加载完成（只读）。";
@@ -697,19 +697,19 @@ public static class DiagnosticsDialog
         // s16：冻结快照 + 终止会话（危险确认+留痕）+ 复制诊断包
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 4, 0, 0) };
         var freezeBtn = new Button { Content = "冻结快照", FontSize = AntTokens.FontCaption, CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
-        freezeBtn.Click += (_, _) => _ = FreezeSnapshotAsync(info, prov, dbName, waits, status);
+        freezeBtn.Click += (_, _) => _ = Safe.RunAsync(() => FreezeSnapshotAsync(info, prov, dbName, waits, status), "冻结快照");   // 修红：Safe.RunAsync 口径
         actions.Children.Add(freezeBtn);
         foreach (var id in waits.Select(w => w.Holder).Distinct().Take(5))
         {
             var killBtn = new Button { Content = $"终止会话 {id}", FontSize = AntTokens.FontCaption, CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
             var sid = id;
-            killBtn.Click += (_, _) => _ = KillSessionAsync(owner, info, prov, dbName, sid, status);
+            killBtn.Click += (_, _) => _ = Safe.RunAsync(() => KillSessionAsync(owner, info, prov, dbName, sid, status), "终止会话");   // 修红：Safe.RunAsync 口径
             actions.Children.Add(killBtn);
         }
         if (ReplicationCatalog.Supported(info.Profile.Engine))
         {
             var packBtn = new Button { Content = "复制诊断包", FontSize = AntTokens.FontCaption, CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
-            packBtn.Click += (_, _) => _ = ReplicationPackAsync(info, prov, dbName, waits, status);
+            packBtn.Click += (_, _) => _ = Safe.RunAsync(() => ReplicationPackAsync(info, prov, dbName, waits, status), "复制诊断包");   // 修红：Safe.RunAsync 口径
             actions.Children.Add(packBtn);
         }
         report.Children.Add(actions);

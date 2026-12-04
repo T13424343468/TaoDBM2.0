@@ -121,7 +121,7 @@ public static class BackupDialog
         step1.Children.Add(row1);
         step1.Children.Add(scopeInfo);
 
-        async void LoadScope()
+        void LoadScope() => _ = Safe.RunAsync(async () =>   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
         {
             string db = dbBox.SelectedItem as string ?? "";
             if (db.Length == 0) { scopeInfo.Text = "请选择数据库。"; return; }
@@ -132,7 +132,7 @@ public static class BackupDialog
                 scopeInfo.Text = $"整库口径：{db} 共 {tables.Count} 张表；备份 / 恢复按整库进行。";
             }
             catch (Exception ex) { scopeInfo.Text = HumanError.Say(ex, "表清单读取") + "（不影响备份 / 恢复执行）。"; }
-        }
+        }, "备份范围");
         dbBox.SelectionChanged += (_, _) => LoadScope();
 
         // ---- 步骤 ②：备份点 / 文件 ----
@@ -339,7 +339,7 @@ public static class BackupDialog
         autoBackup.Unchecked += (_, _) => RefreshPrecheck();
         step3.Children.Add(precheckCard);
 
-        async void LoadImpact()
+        void LoadImpact() => _ = Safe.RunAsync(async () =>   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
         {
             string db = targetBox.Text.Trim();
             if (db.Length == 0) { impactBox.Text = "请先填目标数据库。"; return; }
@@ -367,7 +367,7 @@ public static class BackupDialog
                 impactBox.Text = string.Join('\n', lines);
             }
             catch (Exception ex) { impactBox.Text = HumanError.Say(ex, "影响预览失败"); }
-        }
+        }, "备份影响预览");
         impactBtn.Click += (_, _) => LoadImpact();
 
         // ---- 步骤 ④：执行确认 ----
@@ -587,8 +587,8 @@ public static class BackupDialog
             if (cur < 3) ShowStep(cur + 1);
         };
 
-        // ---- 执行（沿用既有引擎分流；恢复前自动备份默认开启） ----
-        async Task<string> RunBackupAsync(string db, string file, CancellationToken ct, IProgress<int> progress)
+        // ---- 执行（沿用既有引擎分流；恢复前自动备份默认开启）。修红：结果改结构化 (Ok, Text)，判定不再依赖文案前缀 ----
+        async Task<(bool Ok, string Text)> RunBackupAsync(string db, string file, CancellationToken ct, IProgress<int> progress)
         {
             switch (profile.Engine)
             {
@@ -598,8 +598,8 @@ public static class BackupDialog
                     var spec = BackupTools.MysqlDump(h, p, profile.User, profile.Password, db, file);
                     var (code, text) = await RunTool(spec, ct, progress);
                     return code == 0 && text.Trim().Length == 0
-                        ? $"备份完成：{file}（{Core.HumanSize.Of(new FileInfo(file).Length)}）"
-                        : $"退出码 {code}\n{text}";
+                        ? (true, $"备份完成：{file}（{Core.HumanSize.Of(new FileInfo(file).Length)}）")
+                        : (false, $"退出码 {code}\n{text}");
                 }
                 case DbEngine.PostgreSQL:
                 {
@@ -607,8 +607,8 @@ public static class BackupDialog
                     var spec = BackupTools.PgDump(h, p, profile.User, profile.Password, db, file);
                     var (code, text) = await RunTool(spec, ct, progress);
                     return code == 0 && text.Trim().Length == 0
-                        ? $"备份完成：{file}（{Core.HumanSize.Of(new FileInfo(file).Length)}）"
-                        : $"退出码 {code}\n{text}";
+                        ? (true, $"备份完成：{file}（{Core.HumanSize.Of(new FileInfo(file).Length)}）")
+                        : (false, $"退出码 {code}\n{text}");
                 }
                 case DbEngine.SqlServer:
                 {
@@ -616,12 +616,12 @@ public static class BackupDialog
                     ct.ThrowIfCancellationRequested(); // 格10：T-SQL 执行前检查点
                     var list = await prov.Execute("", sql);
                     var err = list.FirstOrDefault(r => r.Failed());   // 审查黄9：失败判定收敛 Failed()
-                    return err is null ? $"备份完成：服务器已写入 {file}" : err.Message;
+                    return err is null ? (true, $"备份完成：服务器已写入 {file}") : (false, err.Message);
                 }
                 case DbEngine.SQLite:
                     // 格10：SQLite 备份后台化，取消走检查点
                     await Task.Run(() => { ct.ThrowIfCancellationRequested(); BackupTools.SqliteBackup(profile.Database, file); }, ct);
-                    return $"备份完成：{profile.Database} → {file}";
+                    return (true, $"备份完成：{profile.Database} → {file}");
                 case DbEngine.MongoDB:
                 {
                     // 批次四格4：mongodump（--out 目录），密码走 --config 文件；输出行数落账
@@ -631,15 +631,15 @@ public static class BackupDialog
                     int lines = text.Length > 0 ? text.Split('\n').Length : 0;
                     AppLog.Write($"[备份] mongo dump lines={lines}");   // 批次四格4 验收锚点
                     return code == 0
-                        ? $"备份完成：{db} → {file}（mongodump 输出 {lines} 行）"
-                        : $"退出码 {code}\n{text}\n（mongodump 未安装或不可用时，请先安装 MongoDB Database Tools 并加入 PATH）";
+                        ? (true, $"备份完成：{db} → {file}（mongodump 输出 {lines} 行）")
+                        : (false, $"退出码 {code}\n{text}\n（mongodump 未安装或不可用时，请先安装 MongoDB Database Tools 并加入 PATH）");
                 }
                 default:
-                    return "当前向导支持 MySQL / PostgreSQL / SQL Server / SQLite / MongoDB；其他引擎请使用恢复演练或备份计划。";
+                    return (false, "当前向导支持 MySQL / PostgreSQL / SQL Server / SQLite / MongoDB；其他引擎请使用恢复演练或备份计划。");
             }
         }
 
-        async Task<string> RunRestoreAsync(string db, string file, CancellationToken ct, IProgress<int> progress)
+        async Task<(bool Ok, string Text)> RunRestoreAsync(string db, string file, CancellationToken ct, IProgress<int> progress)
         {
             switch (profile.Engine)
             {
@@ -648,14 +648,14 @@ public static class BackupDialog
                     var (h, p) = TunnelResolver.Resolve(profile, profile.Host, profile.Port > 0 ? profile.Port : 3306);
                     var spec = BackupTools.MysqlRestore(h, p, profile.User, profile.Password, db, file);
                     var (code, text) = await RunTool(spec, ct, progress);
-                    return code == 0 ? $"还原完成：{file} → {db}" : $"退出码 {code}\n{text}";
+                    return code == 0 ? (true, $"还原完成：{file} → {db}") : (false, $"退出码 {code}\n{text}");
                 }
                 case DbEngine.PostgreSQL:
                 {
                     var (h, p) = TunnelResolver.Resolve(profile, profile.Host, profile.Port > 0 ? profile.Port : 5432);
                     var spec = BackupTools.PgRestore(h, p, profile.User, profile.Password, db, file);
                     var (code, text) = await RunTool(spec, ct, progress);
-                    return code == 0 ? $"还原完成：{file} → {db}" : $"退出码 {code}\n{text}";
+                    return code == 0 ? (true, $"还原完成：{file} → {db}") : (false, $"退出码 {code}\n{text}");
                 }
                 case DbEngine.SqlServer:
                 {
@@ -663,11 +663,11 @@ public static class BackupDialog
                     ct.ThrowIfCancellationRequested(); // 格10：T-SQL 执行前检查点
                     var list = await prov.Execute("", sql);
                     var err = list.FirstOrDefault(r => r.Failed());   // 审查黄9：失败判定收敛 Failed()
-                    return err is null ? $"还原完成：{db} 已从 {file} 恢复" : err.Message;
+                    return err is null ? (true, $"还原完成：{db} 已从 {file} 恢复") : (false, err.Message);
                 }
                 case DbEngine.SQLite:
                     await Task.Run(() => { ct.ThrowIfCancellationRequested(); BackupTools.SqliteRestore(profile.Database, file); }, ct);
-                    return $"还原完成：{file} → {profile.Database}";
+                    return (true, $"还原完成：{file} → {profile.Database}");
                 case DbEngine.MongoDB:
                 {
                     // 批次四格4：mongorestore（--drop 先清后写），密码走 --config 文件
@@ -677,11 +677,11 @@ public static class BackupDialog
                     int lines = text.Length > 0 ? text.Split('\n').Length : 0;
                     AppLog.Write($"[备份] mongo restore lines={lines}");   // 批次四格4 验收锚点
                     return code == 0
-                        ? $"还原完成：{file} → {db}（mongorestore 输出 {lines} 行）"
-                        : $"退出码 {code}\n{text}\n（mongorestore 未安装或不可用时，请先安装 MongoDB Database Tools 并加入 PATH）";
+                        ? (true, $"还原完成：{file} → {db}（mongorestore 输出 {lines} 行）")
+                        : (false, $"退出码 {code}\n{text}\n（mongorestore 未安装或不可用时，请先安装 MongoDB Database Tools 并加入 PATH）");
                 }
                 default:
-                    return "当前向导支持 MySQL / PostgreSQL / SQL Server / SQLite / MongoDB；其他引擎请使用恢复演练或备份计划。";
+                    return (false, "当前向导支持 MySQL / PostgreSQL / SQL Server / SQLite / MongoDB；其他引擎请使用恢复演练或备份计划。");
             }
         }
 
@@ -696,7 +696,7 @@ public static class BackupDialog
         // 格10：执行期 CTS 引用（OnExecute 每次新建，取消按钮转发）
         CancellationTokenSource? liveCts = null;
 
-        async void OnExecute()
+        void OnExecute() => _ = Safe.RunAsync(async () =>   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
         {
             bool backup = isBackup.IsChecked == true;
             string db = backup ? dbBox.SelectedItem as string ?? "" : targetBox.Text.Trim();
@@ -727,9 +727,10 @@ public static class BackupDialog
             try
             {
                 string result;
+                bool okResult;
                 if (backup)
                 {
-                    result = await RunBackupAsync(db, file, cts.Token, progress);
+                    (okResult, result) = await RunBackupAsync(db, file, cts.Token, progress);
                 }
                 else
                 {
@@ -737,19 +738,18 @@ public static class BackupDialog
                     {
                         string pre = PreRestoreFile(file);
                         output.Text = $"恢复前自动备份当前状态 → {pre}\n执行中…";
-                        string preResult = await RunBackupAsync(db, pre, cts.Token, progress);
-                        if (!preResult.StartsWith("备份完成", StringComparison.Ordinal))
+                        var preRun = await RunBackupAsync(db, pre, cts.Token, progress);
+                        if (!preRun.Ok)
                         {
-                            output.Text = $"恢复前自动备份失败，已停止恢复（现有数据未动）：\n{preResult}";
+                            output.Text = $"恢复前自动备份失败，已停止恢复（现有数据未动）：\n{preRun.Text}";
                             return;
                         }
                         output.Text = $"恢复前自动备份完成：{pre}\n开始恢复…";
                     }
-                    result = await RunRestoreAsync(db, file, cts.Token, progress);
+                    (okResult, result) = await RunRestoreAsync(db, file, cts.Token, progress);
                 }
                 output.Text = result;
-                // 发现301原型：完成后进度区收口＋SHA-256 校验行
-                bool okResult = result.StartsWith(backup ? "备份完成" : "还原完成", StringComparison.Ordinal);
+                // 发现301原型：完成后进度区收口＋SHA-256 校验行（修红：成功判定走结构化 Ok，不再依赖文案前缀）
                 progBar.IsIndeterminate = false;
                 progStatus.Text = okResult ? "● 完成" : "● 已停止";
                 progPercent.Text = okResult ? "100%" : "";
@@ -785,7 +785,7 @@ public static class BackupDialog
                 progBar.IsIndeterminate = false;
                 RefreshConfirm();
             }
-        }
+        }, "备份执行");
         startBtn.Click += (_, _) => OnExecute();
         cancelBtn.Click += (_, _) => { output.Text = "取消中…"; liveCts?.Cancel(); };
 

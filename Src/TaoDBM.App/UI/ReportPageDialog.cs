@@ -56,8 +56,8 @@ public static class ReportPageDialog
             await RefreshAllAsync(info, grid, status, kpiRow);
         };
 
-        // 打开即重建：所有卡片按钉住清单重跑重绘（格19 重建口径）
-        _ = RefreshAllAsync(info, grid, status, kpiRow);
+        // 打开即重建：所有卡片按钉住清单重跑重绘（格19 重建口径）；修红：裸 fire-and-forget 停存异常统一 Safe.RunAsync
+        _ = Safe.RunAsync(() => RefreshAllAsync(info, grid, status, kpiRow), "报表页刷新");
         return panel;
     }
 

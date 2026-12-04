@@ -164,8 +164,8 @@ public static class ShardingWizardDialog
             status.Text = "";
         }
 
-        // ── 第 1 步交互：拉表清单 ──
-        _ = LoadTablesAsync();
+        // ── 第 1 步交互：拉表清单（修红：裸 fire-and-forget 停存异常统一 Safe.RunAsync） ──
+        _ = Safe.RunAsync(() => LoadTablesAsync(), "分片向导拉表清单");
         async Task LoadTablesAsync()
         {
             try

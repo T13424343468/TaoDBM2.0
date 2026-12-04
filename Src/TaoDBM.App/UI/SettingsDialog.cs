@@ -332,7 +332,7 @@ public static class SettingsDialog
             done.TrySetResult(true);
         };
 
-        _ = dlg.ShowThemedAsync();
+        _ = Safe.RunAsync(() => dlg.ShowThemedAsync(), "设置弹窗");   // 修红：裸 fire-and-forget 停存异常统一 Safe.RunAsync
         bool saved = await done.Task;
         if (saved) { status.Text = ""; refresh(); }
         else if (err.Text.Length > 0) status.Text = err.Text;

@@ -33,7 +33,7 @@ public static class DbSearchDialog
         // 弹窗改页签（2026-11-28 老板令）：内嵌页签承载；页签关闭（Unloaded）即取消在途搜索
         content.Unloaded += (_, _) => cancelCts.Cancel();
 
-        async void Run()
+        void Run() => _ = Safe.RunAsync(async () =>   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
         {
             var keyword = kw.Text.Trim();
             if (keyword.Length == 0) { status.Text = "请输入关键词。"; return; }
@@ -80,7 +80,7 @@ public static class DbSearchDialog
                 status.Text = HumanError.Say(ex, "搜索失败");
             }
             finally { progress.Visibility = Visibility.Collapsed; }
-        }
+        }, "库搜索");
 
         ((Button)content.Children[1]).Click += (_, _) => Run();
         return content;

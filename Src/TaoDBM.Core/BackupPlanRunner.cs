@@ -68,8 +68,8 @@ public static class BackupPlanRunner
         return TaoPaths.FilePathIn("backups", name);
     }
 
-    /// <summary>任务中心到期分派入口：Kind="backup" 条目按策略执行一次备份，落账并返回结果一句话。</summary>
-    public static async Task<string> RunEntryAsync(ScheduledSqlEntry e, IDbProvider prov)
+    /// <summary>任务中心到期分派入口：Kind="backup" 条目按策略执行一次备份，落账并返回结构化结果（修红：成功判定不再依赖文案前缀，Redis BGSAVE 等口径如实记成功）。</summary>
+    public static async Task<(bool Ok, string Text)> RunEntryAsync(ScheduledSqlEntry e, IDbProvider prov)
     {
         var policy = ParsePolicy(e.Sql);
         var profile = prov.Profile;
@@ -81,11 +81,13 @@ public static class BackupPlanRunner
 
         string file = BackupFileFor(profile, db, kind);
         string result;
+        bool ok;
         switch (profile.Engine)
         {
             case DbEngine.SQLite:
                 await Task.Run(() => BackupTools.SqliteBackup(profile.Database, file));
                 result = $"备份完成：{profile.Database} → {file}";
+                ok = true;
                 break;
             case DbEngine.SqlServer:
             {
@@ -94,7 +96,8 @@ public static class BackupPlanRunner
                     : BackupTools.SqlServerBackupSql(db, file);
                 var rs = await prov.Execute("", sql);
                 var err = rs.FirstOrDefault(r => r.Failed());   // 审查黄9：失败判定收敛 Failed()
-                result = err is null ? $"备份完成：服务器已写入 {file}" : err.Message;
+                ok = err is null;
+                result = ok ? $"备份完成：服务器已写入 {file}" : err!.Message;
                 break;
             }
             case DbEngine.MySQL or DbEngine.PostgreSQL:
@@ -105,9 +108,8 @@ public static class BackupPlanRunner
                     ? BackupTools.MysqlDump(h, p, profile.User, profile.Password, db, file)
                     : BackupTools.PgDump(h, p, profile.User, profile.Password, db, file);
                 var (code, text) = await RunTool(spec, CancellationToken.None);
-                result = code == 0
-                    ? $"备份完成：{db} → {file}"
-                    : $"退出码 {code}\n{text}";
+                ok = code == 0;
+                result = ok ? $"备份完成：{db} → {file}" : $"退出码 {code}\n{text}";
                 break;
             }
             case DbEngine.MongoDB:
@@ -115,7 +117,8 @@ public static class BackupPlanRunner
                 var (h, p) = TunnelResolver.Resolve(profile, profile.Host, profile.Port > 0 ? profile.Port : 27017);
                 var spec = BackupTools.MongoDump(h, p, profile.User, profile.Password, db, file);
                 var (code, text) = await RunTool(spec, CancellationToken.None);
-                result = code == 0 ? $"备份完成：{db} → {file}（mongodump 目录）" : $"退出码 {code}\n{text}";
+                ok = code == 0;
+                result = ok ? $"备份完成：{db} → {file}（mongodump 目录）" : $"退出码 {code}\n{text}";
                 break;
             }
             case DbEngine.Redis:
@@ -123,13 +126,13 @@ public static class BackupPlanRunner
                 await prov.Execute(db, BackupTools.RedisBackupCommand());
                 result = "已触发 BGSAVE，RDB 由 Redis 服务端落盘；自动取回需配置服务器端目录，详见备份 / 还原向导。";
                 file = "(server-side rdb)";
+                ok = true;   // 修红：BGSAVE 已触发即成功，原按「备份完成」前缀判定被误记失败
                 break;
             }
             default:
                 throw new NotSupportedException(OracleUnsupportedText);
         }
 
-        bool ok = result.StartsWith("备份完成", StringComparison.Ordinal);
         long size = 0;
         try { if (ok && file.Length > 0 && System.IO.File.Exists(file)) size = new FileInfo(file).Length; } catch { /* 目录口径不取大小 */ }
         BackupHistory.Add(prov.EngineName, db, incr ? "备份(增量)" : "备份", file, ok, size, result.Split('\n')[0].Trim());
@@ -137,7 +140,7 @@ public static class BackupPlanRunner
             ? "（该引擎无增量口径，本次按全量执行）"
             : "";
         AppLog.Write($"[备份计划] entry={e.Id} engine={profile.Engine} db={db} kind={kind} ok={ok} {note}");
-        return result + note;
+        return (ok, result + note);
     }
 
     public static string OracleUnsupportedText =>

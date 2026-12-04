@@ -708,7 +708,7 @@ public partial class MainWindow : Window
             case NodeKind.Connection:
                 Item("刷新", (_, _) => RefreshNode(node));   // D-10 修红：连接节点补刷新入口（此前仅左上角图标菜单）
                 Item("展开连接", (_, _) => { if (!node.IsExpanded) node.IsExpanded = true; });
-                Item("编辑连接", async (_, _) => await EditConnection(info));
+                Item("编辑连接", (_, _) => _ = Safe.RunAsync(() => EditConnection(info), "编辑连接"));   // 修红：async lambda 转 async void 会成停存异常，统一 Safe.RunAsync
                 Item("移到分组", (_, _) => MoveToGroup(info, sender as FrameworkElement ?? ConnTree));   // 批次二格6；页签化对账批改就地下拉气泡
                 Item("移出分组", (_, _) => { ConnectionGroups.MoveTo(info.Profile.Id, ""); RebuildRoots(); SetStatus($"已把 {info.Profile.DisplayName} 移出分组"); });   // 批次二格6
                 Item(info.Profile.Starred ? "取消星标" : "星标", (_, _) => { info.Profile.Starred = !info.Profile.Starred; ConnectionStore.Save(_profiles); RebuildRoots(); });   // E②：星标置顶
@@ -741,7 +741,7 @@ public partial class MainWindow : Window
                 });
                 Sep();
                 Item("关闭连接", (_, _) => CloseConnection(info, node));
-                Item("删除连接", async (_, _) => await DeleteConnection(info), danger: true);
+                Item("删除连接", (_, _) => _ = Safe.RunAsync(() => DeleteConnection(info), "删除连接"), danger: true);   // 修红：同上 Safe.RunAsync 口径
                 break;
             case NodeKind.Database:
                 Item("刷新", (_, _) => RefreshNode(node));
@@ -792,11 +792,11 @@ public partial class MainWindow : Window
                     Item("详情", (_, _) => _ = InfoAsync(info.RowText.Length > 0 ? info.RowText : "（无详情）"));
                 if (info.Category == "routines")
                     Item(RoutineManager.DebugSupported(info.Profile.Engine) ? "断点调试" : "断点调试（v2.0 暂不支持）",
-                        async (_, _) =>
+                        (_, _) => _ = Safe.RunAsync(async () =>
                         {
                             if (!RoutineManager.DebugSupported(info.Profile.Engine)) { await InfoAsync(RoutineManager.DebugUnsupportedText); return; }
                             await OpenRoutineDebug(info);
-                        });
+                        }, "断点调试"));   // 修红：async lambda 转 async void 会成停存异常，统一 Safe.RunAsync
                 break;
             case NodeKind.BackupHistory:   // 发现144：备份节点——刷新重读账本
                 Item("刷新", (_, _) => RefreshNode(node));
@@ -806,9 +806,9 @@ public partial class MainWindow : Window
                 var entry = info.BackupEntry;
                 if (entry is null) break;
                 bool exists = System.IO.File.Exists(entry.File);
-                if (exists) Item("还原", async (_, _) => await RestoreBackupEntry(info, entry));
+                if (exists) Item("还原", (_, _) => _ = Safe.RunAsync(() => RestoreBackupEntry(info, entry), "还原备份"));   // 修红：Safe.RunAsync 口径
                 Item("打开所在文件夹", (_, _) => RevealInExplorer(entry.File), danger: false);
-                Item(exists ? "删除" : "删除记录", async (_, _) => await DeleteBackupEntry(node, info, entry), danger: true);
+                Item(exists ? "删除" : "删除记录", (_, _) => _ = Safe.RunAsync(() => DeleteBackupEntry(node, info, entry), "删除备份记录"), danger: true);   // 修红：Safe.RunAsync 口径
                 break;
             }
         }
@@ -1168,8 +1168,8 @@ public partial class MainWindow : Window
         switch (info.Kind)
         {
             case NodeKind.Connection:
-                if (info.Profile.Engine == DbEngine.Redis)
-                    (info.Provider as RedisProvider)!.CurrentKey = null;
+                if (info.Profile.Engine == DbEngine.Redis && info.Provider is RedisProvider redis)
+                    redis.CurrentKey = null;   // 修红：Provider 懒建时可能为空，原 `as …!` 直接 NRE
                 break;
             case NodeKind.Table when info.Provider is RedisProvider rp:
                 rp.CurrentKey = info.Name;
@@ -1219,6 +1219,7 @@ public partial class MainWindow : Window
 
     /// <summary>选中表 → 改表结构（设计器只认表上下文）。U2 D-13：设计器内嵌主窗口页签（Navicat 口径），不再弹框。</summary>
     private async void OnDesignSel(object sender, RoutedEventArgs e)
+        => await Safe.RunAsync(async () =>   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
     {
         var info = SelectedInfo();
         if (info?.Provider is null || info.Kind != NodeKind.Table)
@@ -1230,7 +1231,7 @@ public partial class MainWindow : Window
         try { cols = await info.Provider.GetColumns(info.Db, info.Name); }
         catch (Exception ex) { await InfoAsync(HumanError.Say(ex, "读取表结构失败")); return; }
         OpenDesignerTab(info.Provider, info.Db, info.Name, cols);
-    }
+    }, "设计表");
 
     /// <summary>修红（2026-12-04 老板令③④）：新建表永远开空白设计器——选中的是库或表，都取它所属的库；
     /// 无选中绑第一个已存连接（与 OnNewQuerySel 同口径）；零连接也直接进页面，连接/库在设计器页内选，不弹提示挡路。</summary>
@@ -1618,13 +1619,13 @@ public partial class MainWindow : Window
         }
         void Sep() => fly.Items.Add(new MenuFlyoutSeparator());
         Item("关闭", (_, _) => CloseTabItem(WorkTabs, tab));
-        Item("关闭左侧", async (_, _) => await CloseTabsBatchAsync(TabsRelativeTo(tab, left: true)));
-        Item("关闭右侧", async (_, _) => await CloseTabsBatchAsync(TabsRelativeTo(tab, left: false)));
+        Item("关闭左侧", (_, _) => _ = Safe.RunAsync(() => CloseTabsBatchAsync(TabsRelativeTo(tab, left: true)), "关闭左侧页签"));   // 修红：Safe.RunAsync 口径
+        Item("关闭右侧", (_, _) => _ = Safe.RunAsync(() => CloseTabsBatchAsync(TabsRelativeTo(tab, left: false)), "关闭右侧页签"));   // 修红：Safe.RunAsync 口径
         Sep();
-        Item("关闭其他页签", async (_, _) => await CloseTabsBatchAsync(
-            WorkTabs.TabItems.OfType<TabViewItem>().Where(t => !ReferenceEquals(t, tab))));
-        Item("关闭全部页签", async (_, _) => await CloseTabsBatchAsync(
-            WorkTabs.TabItems.OfType<TabViewItem>().ToList()), danger: true);
+        Item("关闭其他页签", (_, _) => _ = Safe.RunAsync(() => CloseTabsBatchAsync(
+            WorkTabs.TabItems.OfType<TabViewItem>().Where(t => !ReferenceEquals(t, tab))), "关闭其他页签"));   // 修红：Safe.RunAsync 口径
+        Item("关闭全部页签", (_, _) => _ = Safe.RunAsync(() => CloseTabsBatchAsync(
+            WorkTabs.TabItems.OfType<TabViewItem>().ToList()), "关闭全部页签"), danger: true);   // 修红：Safe.RunAsync 口径
         tab.ContextFlyout = fly;
     }
 

@@ -406,11 +406,10 @@ public static class TaskCenterDialog
                         continue;
                     }
                     // 发现153：backup 类条目走备份计划执行器（策略现取凭据，产物落数据根 backups/，历史落备份账）；
-                    // 执行器返回「备份完成」前缀才算成功，Redis BGSAVE 等口径与备份账一致
+                    // 修红：成功判定走执行器结构化 Ok，不再依赖「备份完成」文案前缀（Redis BGSAVE 等口径与备份账一致）
                     if (e.Kind == "backup")
                     {
-                        var r = await BackupPlanRunner.RunEntryAsync(e, prov);
-                        bool backupOk = r.StartsWith("备份完成", StringComparison.Ordinal);
+                        var (backupOk, r) = await BackupPlanRunner.RunEntryAsync(e, prov);
                         SqlScheduler.RecordResult(e.Id, backupOk ? "done" : "failed: " + r);
                         if (backupOk) ok++;
                         continue;

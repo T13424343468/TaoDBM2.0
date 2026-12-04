@@ -190,6 +190,7 @@ public partial class MainWindow
     }
 
     private async void OnActionBarAction(string key, NodeInfo info)
+        => await Safe.RunAsync(async () =>   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
     {
         AppLog.Write($"[操作栏] click key={key} kind={info.Kind} name={info.Name}");
         switch (key)
@@ -238,7 +239,7 @@ public partial class MainWindow
                 await InfoAsync("当前版本未提供删表入口；如需清理请使用库工具中的「批量清理」。");
                 break;
         }
-    }
+    }, "操作栏动作");
 
     // ---------- 发现134：选中即详情侧栏 ----------
 

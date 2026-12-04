@@ -862,9 +862,7 @@ public partial class WorkTab : Grid
     }
 
     private async void RunNow()
-    {
-        try { await RunOrRefresh(); } catch { /* 已在界面提示 */ }
-    }
+        => await Safe.RunAsync(RunOrRefresh, "立即执行");   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
 
     private void UpdateButtons()
     {
@@ -2195,7 +2193,8 @@ public partial class WorkTab : Grid
                     : empty ? (CsvImporter.IsNumeric(_cols[i].DataType) ? null : "")
                     : fields[i].GetText();
             }
-            var audit = ChangeAudit.CaptureRow(_child, KeyCol!.Name, Exporter.Format(existing[_cols.IndexOf(KeyCol)]), beforeMap, afterMap, sql);
+            // 修红：无主键表 KeyCol 为空，原 KeyCol!.Name 直接 NRE（修改不落库且无提示）；同 InPlaceEdit 口径判空
+            var audit = ChangeAudit.CaptureRow(_child, KeyCol?.Name ?? "", KeyCol is null ? "" : Exporter.Format(existing[_cols.IndexOf(KeyCol)]), beforeMap, afterMap, sql);
             return await ExecWrite(sql, "已保存修改", audit);
         }
 
@@ -2518,6 +2517,7 @@ public partial class WorkTab : Grid
     // ---------- 查询收藏 ----------
 
     private async void ShowFavorites()
+        => await Safe.RunAsync(async () =>   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
     {
         var lv = new ListView { SelectionMode = ListViewSelectionMode.Single, Height = 260 };
         Action refill = () =>
@@ -2582,11 +2582,12 @@ public partial class WorkTab : Grid
             Favorites.Remove(listNow, listNow[lv.SelectedIndex].Id);
             Favorites.Save(listNow);
         }
-    }
+    }, "查询收藏");
 
     // ---------- 查询历史 ----------
 
     private async void ShowHistory()
+        => await Safe.RunAsync(async () =>   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
     {
         var list = QueryHistory.Items.Take(50).ToList();
         if (list.Count == 0)
@@ -2621,7 +2622,7 @@ public partial class WorkTab : Grid
         var result = await dlg.ShowThemedAsync();
         if (result == ContentDialogResult.Primary && lv.SelectedIndex >= 0)
             EditorText = list[lv.SelectedIndex].Sql;
-    }
+    }, "查询历史");
 
     // ---------- 报表 ----------
 
@@ -3129,7 +3130,7 @@ public partial class WorkTab : Grid
         _inserting = true;
         try
         {
-            doc.GetRange(start, caret - start).Text = insert;
+            doc.GetRange(start, caret).Text = insert;   // 修红：GetRange 是 start/end 口径，原传长度致行中补全插入错位（同文件 2821/2842 按终点用）
             doc.Selection?.SetRange(start + insert.Length, start + insert.Length);
         }
         finally { _inserting = false; }

@@ -88,6 +88,7 @@ public partial class WorkTab
 
     /// <summary>执行选中片段；无选区执行光标所在语句（F6）。</summary>
     private async void RunSelectionOrCurrent()
+        => await Safe.RunAsync(async () =>   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
     {
         CloseCompletePopup();   // 云460修红：执行前收补全浮层
         try
@@ -102,7 +103,7 @@ public partial class WorkTab
             await RunOrRefresh(stmt);
         }
         catch (Exception ex) { ShowError(HumanError.Say(ex, "执行失败")); }
-    }
+    }, "执行语句");
 
     private void BeautifySql()
     {
