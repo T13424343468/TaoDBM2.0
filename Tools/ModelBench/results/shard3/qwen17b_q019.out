@@ -34,7 +34,7 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT * FROM payments
 WHERE amount > 1000;
 
-[ Prompt: 58.3 t/s | Generation: 18.0 t/s ]
+[ Prompt: 56.7 t/s | Generation: 18.6 t/s ]
 
 
 Exiting...

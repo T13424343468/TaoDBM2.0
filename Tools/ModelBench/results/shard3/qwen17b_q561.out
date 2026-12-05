@@ -37,7 +37,7 @@ JOIN orders ON payments.order_id = orders.id
 JOIN users ON orders.user_id = users.id
 WHERE paid_at > created_at;
 
-[ Prompt: 63.5 t/s | Generation: 15.8 t/s ]
+[ Prompt: 64.1 t/s | Generation: 13.4 t/s ]
 
 
 Exiting...

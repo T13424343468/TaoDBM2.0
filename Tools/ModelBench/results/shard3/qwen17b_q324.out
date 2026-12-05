@@ -38,7 +38,7 @@ JOIN orders ON order_items.order_id = orders.id
 JOIN payments ON orders.id = payments.order_id
 WHERE products.id = 1;
 
-[ Prompt: 64.3 t/s | Generation: 13.7 t/s ]
+[ Prompt: 68.1 t/s | Generation: 13.7 t/s ]
 
 
 Exiting...

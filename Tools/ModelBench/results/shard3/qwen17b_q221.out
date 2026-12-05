@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (i ... (truncated)
 DELETE FROM users WHERE name LIKE '% ';
 
-[ Prompt: 65.0 t/s | Generation: 14.8 t/s ]
+[ Prompt: 65.9 t/s | Generation: 16.0 t/s ]
 
 
 Exiting...

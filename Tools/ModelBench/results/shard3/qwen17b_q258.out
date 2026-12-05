@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (i ... (truncated)
 SELECT name FROM users WHERE name LIKE '%a%'
 
-[ Prompt: 60.2 t/s | Generation: 14.4 t/s ]
+[ Prompt: 59.3 t/s | Generation: 17.5 t/s ]
 
 
 Exiting...

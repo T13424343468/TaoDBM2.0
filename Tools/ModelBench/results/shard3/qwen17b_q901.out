@@ -41,7 +41,7 @@ BEGIN
   WHERE created_at < CURRENT_TIMESTAMP - INTERVAL 30 DAY;
 END;
 
-[ Prompt: 65.7 t/s | Generation: 14.7 t/s ]
+[ Prompt: 59.9 t/s | Generation: 14.0 t/s ]
 
 
 Exiting...

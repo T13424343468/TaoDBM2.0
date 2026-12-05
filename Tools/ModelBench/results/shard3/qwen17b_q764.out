@@ -38,7 +38,7 @@ WHERE o.id NOT IN (
     FROM payments
 );
 
-[ Prompt: 54.1 t/s | Generation: 16.2 t/s ]
+[ Prompt: 63.0 t/s | Generation: 14.2 t/s ]
 
 
 Exiting...

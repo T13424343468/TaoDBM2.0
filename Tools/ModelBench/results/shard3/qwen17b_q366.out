@@ -36,7 +36,7 @@ FROM products
 JOIN order_items ON products.id = order_items.product_id
 WHERE order_items.created_at >= DATEADD(DAY, -7, GETDATE());
 
-[ Prompt: 66.4 t/s | Generation: 14.8 t/s ]
+[ Prompt: 60.9 t/s | Generation: 16.0 t/s ]
 
 
 Exiting...

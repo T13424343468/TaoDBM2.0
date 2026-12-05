@@ -36,7 +36,7 @@ FROM orders o
 JOIN payments p ON o.id = p.order_id
 WHERE o.id = p.order_id;
 
-[ Prompt: 54.3 t/s | Generation: 12.5 t/s ]
+[ Prompt: 46.7 t/s | Generation: 10.5 t/s ]
 
 
 Exiting...

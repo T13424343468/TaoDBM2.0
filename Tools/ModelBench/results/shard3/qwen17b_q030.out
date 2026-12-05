@@ -35,7 +35,7 @@ SELECT SUM(quantity) AS total_items_sold
 FROM order_items
 WHERE created_at BETWEEN DATE_SUB(NOW(), INTERVAL 1 DAY) AND NOW();
 
-[ Prompt: 68.7 t/s | Generation: 14.5 t/s ]
+[ Prompt: 65.4 t/s | Generation: 14.0 t/s ]
 
 
 Exiting...

@@ -39,7 +39,7 @@ WHERE id IN (
     WHERE paid_at = (SELECT MIN(paid_at) FROM payments)
 )
 
-[ Prompt: 62.2 t/s | Generation: 14.9 t/s ]
+[ Prompt: 58.8 t/s | Generation: 12.2 t/s ]
 
 
 Exiting...

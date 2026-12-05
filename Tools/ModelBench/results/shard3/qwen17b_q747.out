@@ -36,7 +36,7 @@ FROM order_items
 JOIN products ON order_items.product_id = products.id
 WHERE order_items.order_id = (SELECT order_id FROM orders WHERE status = 'paid');
 
-[ Prompt: 57.0 t/s | Generation: 13.8 t/s ]
+[ Prompt: 49.8 t/s | Generation: 13.0 t/s ]
 
 
 Exiting...

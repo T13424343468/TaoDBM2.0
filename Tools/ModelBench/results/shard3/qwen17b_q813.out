@@ -34,7 +34,7 @@ CREATE TABLE order_items (i ... (truncated)
 SELECT COUNT(*) FROM orders
 WHERE created_at BETWEEN CURRENT_DATE - INTERVAL '1 week' AND CURRENT_DATE;
 
-[ Prompt: 69.3 t/s | Generation: 14.2 t/s ]
+[ Prompt: 57.9 t/s | Generation: 12.8 t/s ]
 
 
 Exiting...

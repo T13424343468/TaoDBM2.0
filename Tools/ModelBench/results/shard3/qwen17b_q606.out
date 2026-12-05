@@ -35,7 +35,7 @@ SELECT u.id, u.name, u.city, o.created_at, ROW_NUMBER() OVER (PARTITION BY u.id 
 FROM users u
 JOIN orders o ON u.id = o.user_id;
 
-[ Prompt: 71.2 t/s | Generation: 13.9 t/s ]
+[ Prompt: 55.0 t/s | Generation: 14.4 t/s ]
 
 
 Exiting...

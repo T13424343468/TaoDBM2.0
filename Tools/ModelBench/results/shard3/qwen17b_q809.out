@@ -40,7 +40,7 @@ WHERE oi.order_id IN (
     WHERE method = 'credit_card'
 );
 
-[ Prompt: 69.1 t/s | Generation: 15.0 t/s ]
+[ Prompt: 56.2 t/s | Generation: 12.4 t/s ]
 
 
 Exiting...

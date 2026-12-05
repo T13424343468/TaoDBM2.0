@@ -35,7 +35,7 @@ SELECT YEAR(created_at) AS year, MONTH(created_at) AS month, COUNT(*) AS order_c
 FROM orders
 GROUP BY year, month;
 
-[ Prompt: 67.3 t/s | Generation: 14.1 t/s ]
+[ Prompt: 69.4 t/s | Generation: 15.2 t/s ]
 
 
 Exiting...

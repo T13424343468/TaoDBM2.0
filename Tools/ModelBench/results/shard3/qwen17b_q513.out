@@ -35,7 +35,7 @@ SELECT COUNT(*) AS quarter_order_count
 FROM orders
 WHERE EXTRACT(QQ FROM created_at) = EXTRACT(QQ FROM CURRENT_DATE);
 
-[ Prompt: 61.8 t/s | Generation: 15.5 t/s ]
+[ Prompt: 58.8 t/s | Generation: 14.6 t/s ]
 
 
 Exiting...

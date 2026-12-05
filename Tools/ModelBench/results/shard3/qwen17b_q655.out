@@ -37,7 +37,7 @@ JOIN orders o ON p.order_id = o.id
 JOIN users u ON o.user_id = u.id
 WHERE o.created_at > (SELECT created_at FROM users WHERE id = 1)
 
-[ Prompt: 64.0 t/s | Generation: 14.4 t/s ]
+[ Prompt: 59.3 t/s | Generation: 13.1 t/s ]
 
 
 Exiting...

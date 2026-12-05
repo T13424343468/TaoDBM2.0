@@ -35,7 +35,7 @@ SELECT u.name, o.status, o.created_at
 FROM users u
 RIGHT JOIN orders o ON u.id = o.user_id;
 
-[ Prompt: 61.9 t/s | Generation: 15.6 t/s ]
+[ Prompt: 53.9 t/s | Generation: 10.1 t/s ]
 
 
 Exiting...

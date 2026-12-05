@@ -40,7 +40,7 @@ SELECT MAX(paid_at) FROM payments
 WHERE paid_at IN (SELECT paid_at FROM payments
                  WINDOW latest_paid AS (ORDER BY paid_at DESC ROWS BETWEEN 1 PRECEDING AND CURRENT ROW))
 
-[ Prompt: 66.8 t/s | Generation: 13.2 t/s ]
+[ Prompt: 57.8 t/s | Generation: 13.3 t/s ]
 
 
 Exiting...

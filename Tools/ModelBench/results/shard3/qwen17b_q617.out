@@ -39,7 +39,7 @@ WHERE p.status = 'paid'
 ORDER BY p.amount DESC
 LIMIT 2;
 
-[ Prompt: 64.2 t/s | Generation: 12.7 t/s ]
+[ Prompt: 58.2 t/s | Generation: 14.2 t/s ]
 
 
 Exiting...

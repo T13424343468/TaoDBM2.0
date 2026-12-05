@@ -37,7 +37,7 @@ JOIN orders o ON u.id = o.user_id
 JOIN payments p ON o.id = p.order_id
 GROUP BY u.id, u.name;
 
-[ Prompt: 65.6 t/s | Generation: 14.9 t/s ]
+[ Prompt: 49.5 t/s | Generation: 13.6 t/s ]
 
 
 Exiting...

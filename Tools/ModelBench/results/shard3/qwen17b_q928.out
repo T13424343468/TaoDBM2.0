@@ -34,7 +34,7 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT * FROM orders
 ORDER BY category, price;
 
-[ Prompt: 114.1 t/s | Generation: 22.0 t/s ]
+[ Prompt: 100.1 t/s | Generation: 20.7 t/s ]
 
 
 Exiting...

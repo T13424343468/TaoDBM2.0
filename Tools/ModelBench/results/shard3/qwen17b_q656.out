@@ -38,7 +38,7 @@ JOIN users u ON o.user_id = u.id
 WINDOW latest_payment AS (ORDER BY p.paid_at DESC ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)
 ORDER BY latest_payment.RANK() ASC;
 
-[ Prompt: 59.2 t/s | Generation: 15.1 t/s ]
+[ Prompt: 54.2 t/s | Generation: 14.5 t/s ]
 
 
 Exiting...

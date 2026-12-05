@@ -34,7 +34,7 @@ CREATE TABLE order_items (i ... (truncated)
 SELECT u.id, u.name, u.city, u.created_at, ROW_NUMBER() OVER (PARTITION BY u.id ORDER BY u.created_at DESC) AS rank
 FROM users u;
 
-[ Prompt: 59.7 t/s | Generation: 15.9 t/s ]
+[ Prompt: 58.2 t/s | Generation: 16.1 t/s ]
 
 
 Exiting...

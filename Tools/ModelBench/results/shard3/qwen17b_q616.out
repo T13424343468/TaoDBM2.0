@@ -39,7 +39,7 @@ WHERE p2.paid_at = (SELECT MAX(paid_at) FROM payments)
 ORDER BY p2.amount DESC
 LIMIT 2;
 
-[ Prompt: 68.5 t/s | Generation: 14.8 t/s ]
+[ Prompt: 65.2 t/s | Generation: 14.5 t/s ]
 
 
 Exiting...

@@ -38,7 +38,7 @@ LEFT JOIN payments ON orders.id = payments.order_id
 LEFT JOIN users ON orders.user_id = users.id
 WHERE 1=1;
 
-[ Prompt: 59.9 t/s | Generation: 13.5 t/s ]
+[ Prompt: 46.6 t/s | Generation: 12.7 t/s ]
 
 
 Exiting...

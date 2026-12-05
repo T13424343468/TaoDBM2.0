@@ -34,7 +34,7 @@ CREATE TABLE order_items (id INT ... (truncated)
 DELETE FROM order_items;
 DELETE FROM orders;
 
-[ Prompt: 63.4 t/s | Generation: 14.7 t/s ]
+[ Prompt: 64.6 t/s | Generation: 15.4 t/s ]
 
 
 Exiting...

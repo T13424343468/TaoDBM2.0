@@ -37,7 +37,7 @@ BEGIN
     SELECT @out = stock FROM products WHERE id = 1;
 END;
 
-[ Prompt: 65.8 t/s | Generation: 14.5 t/s ]
+[ Prompt: 61.3 t/s | Generation: 13.8 t/s ]
 
 
 Exiting...

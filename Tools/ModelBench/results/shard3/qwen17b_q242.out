@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (i ... (truncated)
 SELECT name REPLACE 'a' WITH 'x' FROM users;
 
-[ Prompt: 63.1 t/s | Generation: 14.8 t/s ]
+[ Prompt: 58.6 t/s | Generation: 14.5 t/s ]
 
 
 Exiting...

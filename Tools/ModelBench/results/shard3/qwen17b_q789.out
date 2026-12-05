@@ -35,7 +35,7 @@ SELECT o.id
 FROM orders o
 WHERE o.created_at > CURRENT_DATE;
 
-[ Prompt: 69.4 t/s | Generation: 14.9 t/s ]
+[ Prompt: 55.4 t/s | Generation: 10.5 t/s ]
 
 
 Exiting...
