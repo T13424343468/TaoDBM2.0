@@ -75,17 +75,22 @@ jobs:
             echo "## ModelBench shard ${{ matrix.shard }} (windows-latest 4vCPU/16GB)"
             echo '### llama-bench'
             echo '```'
-            cat Tools/ModelBench/out/bench_qwen17b.txt 2>/dev/null
-            cat Tools/ModelBench/out/bench_r115b.txt 2>/dev/null
+            # 2026-12-05 second root cause (bench(2) re-red after the 900k cap):
+            # the dsr15b glob never matches (only qwen17b is fed), so tail on the
+            # literal pattern exits 1 and `set -eo pipefail` aborts the step
+            # before the 900k cap line ever runs — the same 13s fast-fail as the
+            # original three-peat. Guard every best-effort read with || true.
+            cat Tools/ModelBench/out/bench_qwen17b.txt 2>/dev/null || true
+            cat Tools/ModelBench/out/bench_r115b.txt 2>/dev/null || true
             echo '```'
             echo '### per-question wall time (tail, full log in artifacts)'
             echo '```'
-            tail -c 200000 Tools/ModelBench/out/run.log 2>/dev/null
+            tail -c 200000 Tools/ModelBench/out/run.log 2>/dev/null || true
             echo '```'
             for f in Tools/ModelBench/out/qwen17b_*.out Tools/ModelBench/out/dsr15b_*.out; do
               echo "### $f"
               echo '```'
-              tail -c 2500 "$f" 2>/dev/null
+              tail -c 2500 "$f" 2>/dev/null || true
               echo '```'
             done
           } > summary.md
