@@ -1,8 +1,8 @@
 probe quiet-watch start (10s, no UIA)
 probe quiet-watch done
-shot shot-01-start.png 47256 bytes
+shot shot-01-start.png 47264 bytes
 coverage: 34 named elements in main window
-shot shot-05-newconn-dialog.png 61462 bytes
+shot shot-05-newconn-dialog.png 61448 bytes
 coverage-func S01 新建连接-打开对话框 => pass
 coverage-func S02 连接-选择SQLite引擎 => pass
 coverage-func S03 连接-填写名称 => pass
@@ -12,12 +12,12 @@ coverage-func S04c 连接-填写账号 => pass
 S04d setvalue field mask-readback (password-like), clipboard-paste fallback once, accepted without verify
 coverage-func S04d 连接-填写密码 => pass
 coverage-func S04e 连接-填写数据库 => pass
-shot shot-06-conn-saved.png 48777 bytes
+shot shot-06-conn-saved.png 48791 bytes
 coverage-func S05 连接-保存 => pass
 coverage-func S06 对象树-连接节点出现 => pass
 coverage-func S07 对象树-展开连接 => pass
 coverage-func S08 对象树-展开数据库 => pass
-shot shot-07-table-tree.png 58111 bytes
+shot shot-07-table-tree.png 58127 bytes
 coverage-func S09 对象树-真实表清单 => pass
 step S10 skipped (SkipIds)
 coverage-func S10 查询-选中连接 => skip
