@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (id IN ... (truncated)
 SELECT created_at FROM users WHERE created_at >= DATE_SUB(CURRENT_DATE, INTERVAL 1 DAY)
 
-[ Prompt: 53.7 t/s | Generation: 16.8 t/s ]
+[ Prompt: 36.2 t/s | Generation: 9.7 t/s ]
 
 
 Exiting...

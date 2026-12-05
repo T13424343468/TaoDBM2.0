@@ -35,7 +35,7 @@ SELECT name, INSTR(name, 'a') AS pos
 FROM users
 WHERE INSTR(name, 'a') > 0;
 
-[ Prompt: 52.6 t/s | Generation: 10.9 t/s ]
+[ Prompt: 33.2 t/s | Generation: 9.1 t/s ]
 
 
 Exiting...

@@ -38,7 +38,7 @@ BEGIN
   WHERE city = city;
 END;
 
-[ Prompt: 59.7 t/s | Generation: 16.3 t/s ]
+[ Prompt: 35.0 t/s | Generation: 8.4 t/s ]
 
 
 Exiting...

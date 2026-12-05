@@ -35,7 +35,7 @@ SELECT * FROM payments
 ORDER BY amount DESC
 LIMIT 5;
 
-[ Prompt: 62.8 t/s | Generation: 13.9 t/s ]
+[ Prompt: 34.5 t/s | Generation: 9.7 t/s ]
 
 
 Exiting...

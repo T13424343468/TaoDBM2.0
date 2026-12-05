@@ -35,7 +35,7 @@ SELECT p.stock
 FROM products p
 WHERE p.stock < 0;
 
-[ Prompt: 58.6 t/s | Generation: 13.1 t/s ]
+[ Prompt: 37.3 t/s | Generation: 9.5 t/s ]
 
 
 Exiting...

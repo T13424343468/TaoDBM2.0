@@ -36,7 +36,7 @@ FROM order_items
 LEFT JOIN orders ON order_items.order_id = orders.id
 LEFT JOIN users ON orders.user_id = users.id;
 
-[ Prompt: 57.8 t/s | Generation: 12.4 t/s ]
+[ Prompt: 38.1 t/s | Generation: 9.8 t/s ]
 
 
 Exiting...

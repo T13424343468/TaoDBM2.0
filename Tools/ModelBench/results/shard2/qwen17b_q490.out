@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (i ... (truncated)
 SELECT DATEADD(DAY, -7, created_at) as week_ago FROM orders;
 
-[ Prompt: 63.8 t/s | Generation: 13.9 t/s ]
+[ Prompt: 33.4 t/s | Generation: 11.5 t/s ]
 
 
 Exiting...

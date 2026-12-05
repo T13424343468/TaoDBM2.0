@@ -40,7 +40,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-[ Prompt: 61.9 t/s | Generation: 14.9 t/s ]
+[ Prompt: 38.1 t/s | Generation: 9.2 t/s ]
 
 
 Exiting...

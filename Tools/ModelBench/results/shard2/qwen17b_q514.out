@@ -36,7 +36,7 @@ FROM orders
 WHERE created_at BETWEEN DATEADD(QQ, -1, created_at) AND created_at
 GROUP BY YEAR(created_at)
 
-[ Prompt: 61.0 t/s | Generation: 13.9 t/s ]
+[ Prompt: 35.4 t/s | Generation: 9.5 t/s ]
 
 
 Exiting...

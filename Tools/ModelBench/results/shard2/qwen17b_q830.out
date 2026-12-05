@@ -35,7 +35,7 @@ CREATE OR REPLACE FUNCTION get_user_count() RETURNS INT AS $$
 SELECT COUNT(*) FROM users;
 $$ LANGUAGE sql;
 
-[ Prompt: 60.9 t/s | Generation: 16.0 t/s ]
+[ Prompt: 39.3 t/s | Generation: 9.1 t/s ]
 
 
 Exiting...

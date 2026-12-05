@@ -35,7 +35,7 @@ SELECT * FROM orders
 WHERE created_at = CURRENT_TIME
 AND status = 'completed';
 
-[ Prompt: 62.7 t/s | Generation: 15.3 t/s ]
+[ Prompt: 35.2 t/s | Generation: 10.0 t/s ]
 
 
 Exiting...

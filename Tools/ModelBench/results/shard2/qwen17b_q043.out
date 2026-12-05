@@ -37,7 +37,7 @@ JOIN orders o ON u.id = o.user_id
 JOIN order_items oi ON o.id = oi.order_id
 WHERE oi.quantity > 0;
 
-[ Prompt: 58.1 t/s | Generation: 14.9 t/s ]
+[ Prompt: 38.0 t/s | Generation: 9.0 t/s ]
 
 
 Exiting...

@@ -38,7 +38,7 @@ GROUP BY p.category
 HAVING COUNT(*) > 1
 ORDER BY count DESC;
 
-[ Prompt: 79.5 t/s | Generation: 15.9 t/s ]
+[ Prompt: 43.2 t/s | Generation: 12.3 t/s ]
 
 
 Exiting...

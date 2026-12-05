@@ -37,7 +37,7 @@ JOIN users u2 ON u1.id = u2.id
 WHERE u1.city = u2.city
 AND u1.id < u2.id;
 
-[ Prompt: 47.2 t/s | Generation: 14.1 t/s ]
+[ Prompt: 39.4 t/s | Generation: 9.0 t/s ]
 
 
 Exiting...

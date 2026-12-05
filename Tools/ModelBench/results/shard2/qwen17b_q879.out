@@ -36,7 +36,7 @@ BEGIN
     RETURN (SELECT id, name, city FROM users WHERE city = @city)
 END
 
-[ Prompt: 55.9 t/s | Generation: 14.2 t/s ]
+[ Prompt: 34.1 t/s | Generation: 9.2 t/s ]
 
 
 Exiting...

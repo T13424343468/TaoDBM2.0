@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (id IN ... (truncated)
 SELECT sqrt(price) FROM products;
 
-[ Prompt: 53.3 t/s | Generation: 13.3 t/s ]
+[ Prompt: 34.6 t/s | Generation: 10.9 t/s ]
 
 
 Exiting...

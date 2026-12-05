@@ -35,7 +35,7 @@ SELECT unit_price
 FROM order_items
 WHERE unit_price >= FLOOR(unit_price);
 
-[ Prompt: 57.7 t/s | Generation: 14.4 t/s ]
+[ Prompt: 35.0 t/s | Generation: 10.4 t/s ]
 
 
 Exiting...

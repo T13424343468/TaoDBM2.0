@@ -37,7 +37,7 @@ FULL JOIN orders o ON u.id = o.user_id
 FULL JOIN order_items pi ON o.id = pi.order_id
 FULL JOIN payments pa ON o.id = pa.order_id;
 
-[ Prompt: 59.6 t/s | Generation: 14.1 t/s ]
+[ Prompt: 36.3 t/s | Generation: 9.1 t/s ]
 
 
 Exiting...

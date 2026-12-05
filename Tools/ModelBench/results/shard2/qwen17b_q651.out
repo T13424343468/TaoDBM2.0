@@ -38,7 +38,7 @@ GROUP BY user_id
 ORDER BY total_amount DESC
 LIMIT 4;
 
-[ Prompt: 60.1 t/s | Generation: 14.9 t/s ]
+[ Prompt: 37.8 t/s | Generation: 8.6 t/s ]
 
 
 Exiting...

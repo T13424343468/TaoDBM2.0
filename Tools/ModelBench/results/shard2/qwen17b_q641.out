@@ -34,7 +34,7 @@ CREATE TABLE order_items (i ... (truncated)
 SELECT p.price - AVG(p.price) FROM products p
 WHERE p.category = 'electronics';
 
-[ Prompt: 64.7 t/s | Generation: 13.9 t/s ]
+[ Prompt: 39.5 t/s | Generation: 9.5 t/s ]
 
 
 Exiting...

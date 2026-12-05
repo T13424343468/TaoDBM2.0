@@ -48,7 +48,7 @@ WHERE
             paid_at = (SELECT MIN(paid_at) FROM payments)
     );
 
-[ Prompt: 56.2 t/s | Generation: 13.7 t/s ]
+[ Prompt: 36.8 t/s | Generation: 9.3 t/s ]
 
 
 Exiting...

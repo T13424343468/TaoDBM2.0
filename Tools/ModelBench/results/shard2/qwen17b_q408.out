@@ -34,7 +34,7 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT product_id, price, power(price, 2) AS price_squared
 FROM products;
 
-[ Prompt: 57.2 t/s | Generation: 12.6 t/s ]
+[ Prompt: 34.9 t/s | Generation: 10.5 t/s ]
 
 
 Exiting...

@@ -36,7 +36,7 @@ FROM products p
 JOIN order_items o ON p.id = o.product_id
 GROUP BY p.id;
 
-[ Prompt: 54.3 t/s | Generation: 13.6 t/s ]
+[ Prompt: 35.6 t/s | Generation: 8.8 t/s ]
 
 
 Exiting...

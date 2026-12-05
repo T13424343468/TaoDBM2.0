@@ -52,7 +52,7 @@ WHERE u.id IN (
     )
 );
 
-[ Prompt: 58.6 t/s | Generation: 12.4 t/s ]
+[ Prompt: 38.8 t/s | Generation: 8.5 t/s ]
 
 
 Exiting...
