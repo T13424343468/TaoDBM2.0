@@ -1,8 +1,8 @@
 probe quiet-watch start (10s, no UIA)
 probe quiet-watch done
-shot shot-01-start.png 47290 bytes
+shot shot-01-start.png 47244 bytes
 coverage: 34 named elements in main window
-shot shot-05-newconn-dialog.png 61478 bytes
+shot shot-05-newconn-dialog.png 61439 bytes
 coverage-func S01 新建连接-打开对话框 => pass
 coverage-func S02 连接-选择SQLite引擎 => pass
 coverage-func S03 连接-填写名称 => pass
@@ -11,12 +11,12 @@ coverage-func S04b 连接-填写端口 => pass
 coverage-func S04c 连接-填写账号 => pass
 coverage-func S04d 连接-填写密码 => pass
 coverage-func S04e 连接-填写数据库 => pass
-shot shot-06-conn-saved.png 48202 bytes
+shot shot-06-conn-saved.png 48272 bytes
 coverage-func S05 连接-保存 => pass
 coverage-func S06 对象树-连接节点出现 => pass
 coverage-func S07 对象树-展开连接 => pass
 coverage-func S08 对象树-展开数据库 => pass
-shot shot-07-table-tree.png 58366 bytes
+shot shot-07-table-tree.png 58392 bytes
 coverage-func S09 对象树-真实表清单 => pass
 step S10 skipped (SkipIds)
 coverage-func S10 查询-选中连接 => skip
@@ -41,7 +41,7 @@ coverage-func S19 关于页 => skip
 coverage-func S47 P0-06 部署向导-打开 => pass
 coverage-func S48 P0-06 向导-下一步单步 => pass
 coverage-func S49 P0-06 单步导航断言（停在步骤2不跳步） => pass
-shot shot-21-wizard-back.png 53248 bytes
+shot shot-21-wizard-back.png 53285 bytes
 coverage-func S50 P0-06 向导-上一步单步 => pass
 coverage-func S51 P0-06 回退断言（停在步骤1） => pass
 coverage-func S52 P0-06 向导收场 => pass
@@ -148,15 +148,15 @@ coverage-func S86 P1-格16 权限-打开审计 => pass
 coverage-func S86b P1-格16 权限-弹窗断言 => pass
 coverage-func S86c P1-格16 权限-收场 => pass
 coverage-func R01 结果集-打开orders表数据页签 => pass
-shot shot-rs-01-fullgrid.png 92342 bytes
+shot shot-rs-01-fullgrid.png 92223 bytes
 coverage-func R02 结果集-满格网格留证 => pass
 coverage-func R03 结果集-列头点击循环排序 => pass
 coverage-func R04 结果集-排序实效断言 => pass
-shot shot-rs-02-sorted.png 92374 bytes
+shot shot-rs-02-sorted.png 92257 bytes
 coverage-func R05 结果集-排序后留证 => pass
 coverage-func R06 结果集-网格右键打开菜单 => pass
 coverage-func R07 结果集-复制为CSV实效 => pass
 coverage-func R08 结果集-右键再开菜单 => pass
 coverage-func R09 结果集-就地编辑打开 => pass
-shot shot-rs-03-editrow.png 92398 bytes
+shot shot-rs-03-editrow.png 92289 bytes
 coverage-func R10 结果集-就地编辑留证 => pass
