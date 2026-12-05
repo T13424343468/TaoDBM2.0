@@ -66,6 +66,11 @@ jobs:
         if: always()
         shell: bash
         run: |
+          # 2026-12-05 root cause (bench shards 1/2/3 three-peat): GitHub caps
+          # $GITHUB_STEP_SUMMARY at 1024k; the unbounded per-question dump hit
+          # 1506k and the summary upload aborted. Cap the assembled summary at
+          # 900k; full outputs remain in the published branch, main results
+          # commit and job artifacts.
           {
             echo "## ModelBench shard ${{ matrix.shard }} (windows-latest 4vCPU/16GB)"
             echo '### llama-bench'
@@ -73,9 +78,9 @@ jobs:
             cat Tools/ModelBench/out/bench_qwen17b.txt 2>/dev/null
             cat Tools/ModelBench/out/bench_r115b.txt 2>/dev/null
             echo '```'
-            echo '### per-question wall time'
+            echo '### per-question wall time (tail, full log in artifacts)'
             echo '```'
-            cat Tools/ModelBench/out/run.log 2>/dev/null
+            tail -c 200000 Tools/ModelBench/out/run.log 2>/dev/null
             echo '```'
             for f in Tools/ModelBench/out/qwen17b_*.out Tools/ModelBench/out/dsr15b_*.out; do
               echo "### $f"
@@ -83,6 +88,11 @@ jobs:
               tail -c 2500 "$f" 2>/dev/null
               echo '```'
             done
+          } > summary.md
+          head -c 900000 summary.md >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo
+            echo "_[summary capped at 900k of $(wc -c < summary.md) bytes; full outputs in model-bench-shard${{ matrix.shard }} branch and job artifacts]_"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish results to public branch (per-shard)
