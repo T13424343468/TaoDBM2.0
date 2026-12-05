@@ -1,0 +1,39 @@
+2026-12-05 22:20:01.873 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
+2026-12-05 22:20:01.972 TaoDBM 启动 TaoDBM v2.0.0
+2026-12-05 22:20:02.021 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
+2026-12-05 22:20:02.021 托盘: 消息托管到主窗 hwnd=0x30190
+2026-12-05 22:20:02.030 托盘: 向系统注册成功
+2026-12-05 22:20:02.044 [连接树] filter= shown=0 groups=0 hidden=0
+2026-12-05 22:20:02.044 [启动] 树就绪
+2026-12-05 22:20:02.305 [启动] 首帧
+2026-12-05 22:20:02.654 布局分档切换: Compact @ 1008 DIP
+2026-12-05 22:21:22.025 [连接树] filter= shown=1 groups=0 hidden=0
+2026-12-05 22:22:01.288 [Flyout] opening
+2026-12-05 22:22:19.699 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=null
+2026-12-05 22:22:19.715 [新建查询] worktab built db=main
+2026-12-05 22:22:19.728 [新建查询] tab selected
+2026-12-05 22:22:19.732 [库下拉] 已加载 1 个库
+2026-12-05 22:22:53.088 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
+2026-12-05 22:22:53.093 [点停账] channel=streaming cancelable=1
+2026-12-05 22:22:53.095 [点停账] run-alive: rows=0 t=0.0s
+2026-12-05 22:22:53.107 [执行账] sql=SELECT COUNT(*) AS c FROM orders;  | title=SELECT COUNT(*) AS c FROM orders rows=1 cols=c row0=5000
+2026-12-05 22:23:41.213 [Flyout] opening
+2026-12-05 22:23:41.239 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-05 22:23:41.245 [新建查询] worktab built db=main
+2026-12-05 22:23:41.251 [新建查询] tab selected
+2026-12-05 22:23:41.256 [库下拉] 已加载 1 个库
+2026-12-05 22:24:23.815 [编辑器] beautify
+2026-12-05 22:25:45.959 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
+2026-12-05 22:25:45.959 [点停账] channel=streaming cancelable=1
+2026-12-05 22:25:45.960 [点停账] run-alive: rows=0 t=0.0s
+2026-12-05 22:25:45.960 [点停账] run-alive: rows=0 t=0.0s
+2026-12-05 22:25:45.965 [执行账] sql=SELECT 1; SELECT 2;  | title=SELECT 1 rows=1 cols=1 row0=1 | title=SELECT 2 rows=1 cols=2 row0=2
+2026-12-05 22:26:36.089 [编辑器] comment-toggle
+2026-12-05 22:27:34.756 [编辑器] explain engine=SQLite
+2026-12-05 22:27:34.756 [人话文案] 执行计划｜原始异常 NotSupportedException: 该引擎暂无统一执行计划包装口径
+2026-12-05 22:30:11.293 [堆栈] 入栈 len=23
+2026-12-05 22:30:41.521 [堆栈] 入口
+2026-12-05 22:30:41.522 [堆栈] 打开 items=1
+2026-12-05 22:31:19.502 [堆栈] 清空
+2026-12-05 22:32:59.629 [补全] 触发 词=L caret=23 候选=3
+2026-12-05 22:32:59.631 [补全] 打开 候选=3 词=L
