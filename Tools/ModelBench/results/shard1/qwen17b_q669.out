@@ -38,11 +38,9 @@ SELECT
 FROM 
     orders o
 JOIN 
-    payments p ON o.id = p.order_id
-WHERE 
-    o.status = 'paid';
+    payments p ON o.id = p.order_id;
 
-[ Prompt: 21.8 t/s | Generation: 7.6 t/s ]
+[ Prompt: 41.3 t/s | Generation: 8.4 t/s ]
 
 
 Exiting...

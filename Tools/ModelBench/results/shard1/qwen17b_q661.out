@@ -35,9 +35,9 @@ SELECT p.paid_at
 FROM payments p
 JOIN orders o ON p.order_id = o.id
 JOIN users u ON o.user_id = u.id
-WHERE u.created_at = (SELECT MIN(created_at) FROM users)
+WHERE p.paid_at = (SELECT MIN(paid_at) FROM payments);
 
-[ Prompt: 21.5 t/s | Generation: 7.7 t/s ]
+[ Prompt: 39.5 t/s | Generation: 9.1 t/s ]
 
 
 Exiting...

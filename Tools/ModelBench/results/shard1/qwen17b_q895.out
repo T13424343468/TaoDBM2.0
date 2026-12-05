@@ -39,7 +39,7 @@ BEGIN
   WHERE o.created_at < CURRENT_DATE - INTERVAL 30 DAY;
 END;
 
-[ Prompt: 21.5 t/s | Generation: 8.0 t/s ]
+[ Prompt: 37.3 t/s | Generation: 9.2 t/s ]
 
 
 Exiting...

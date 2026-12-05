@@ -35,7 +35,7 @@ SELECT paid_at
 FROM payments
 WHERE order_id IN (
     SELECT order_id
-    FROM orders
+    FROM order_items
     WHERE user_id = (
         SELECT id
         FROM users
@@ -44,7 +44,7 @@ WHERE order_id IN (
     )
 );
 
-[ Prompt: 21.1 t/s | Generation: 7.8 t/s ]
+[ Prompt: 35.2 t/s | Generation: 9.6 t/s ]
 
 
 Exiting...

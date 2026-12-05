@@ -35,7 +35,7 @@ SELECT category, COUNT(*) AS count
 FROM products
 GROUP BY category;
 
-[ Prompt: 21.2 t/s | Generation: 7.5 t/s ]
+[ Prompt: 32.7 t/s | Generation: 8.2 t/s ]
 
 
 Exiting...

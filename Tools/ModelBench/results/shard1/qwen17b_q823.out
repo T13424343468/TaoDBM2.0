@@ -46,7 +46,7 @@ WHERE oi.order_id IN (
     )
 )
 
-[ Prompt: 21.5 t/s | Generation: 7.6 t/s ]
+[ Prompt: 34.7 t/s | Generation: 9.2 t/s ]
 
 
 Exiting...
