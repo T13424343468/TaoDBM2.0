@@ -1,0 +1,64 @@
+tag=step-start S01 time=2026-12-05T22:23:47.4228117+00:00 appMem=132 MB
+tag=step-start S02 time=2026-12-05T22:24:02.2535829+00:00 appMem=153 MB
+tag=step-start S03 time=2026-12-05T22:24:13.8834293+00:00 appMem=156 MB
+tag=step-start S04 time=2026-12-05T22:24:22.8918901+00:00 appMem=160 MB
+tag=step-start S05 time=2026-12-05T22:24:31.7112446+00:00 appMem=160 MB
+tag=step-start S10 time=2026-12-05T22:24:42.0518373+00:00 appMem=161 MB
+tag=step-start S11 time=2026-12-05T22:24:51.4794569+00:00 appMem=161 MB
+tag=menu-find-start time=2026-12-05T22:25:00.0726448+00:00 appMem=161 MB
+tag=menu-button-found time=2026-12-05T22:25:08.6193705+00:00 appMem=161 MB
+tag=menu-button-invoked att=1 time=2026-12-05T22:25:17.2096897+00:00 appMem=162 MB
+tag=menu-item-found time=2026-12-05T22:25:25.3681470+00:00 appMem=165 MB
+tag=menu-item-invoked time=2026-12-05T22:25:33.6065055+00:00 appMem=168 MB
+tag=step-start S12 time=2026-12-05T22:25:44.9032598+00:00 appMem=173 MB
+tag=S12 run-invoked time=2026-12-05T22:26:04.6930539+00:00 appMem=169 MB
+tag=S12 result-shot time=2026-12-05T22:26:16.0745388+00:00 appMem=170 MB
+tag=S12 ledger-hit time=2026-12-05T22:26:25.0053634+00:00 appMem=170 MB
+tag=step-start S15 time=2026-12-05T22:26:33.5946628+00:00 appMem=169 MB
+tag=S15 editor-dirty, fresh tab time=2026-12-05T22:26:41.9662499+00:00 appMem=167 MB
+tag=S15 run-invoked time=2026-12-05T22:27:03.4557349+00:00 appMem=166 MB
+tag=S15 result-shot time=2026-12-05T22:27:14.7161932+00:00 appMem=166 MB
+tag=S15 ledger-hit time=2026-12-05T22:27:23.2765549+00:00 appMem=164 MB
+tag=step-start S16 time=2026-12-05T22:27:32.0661735+00:00 appMem=162 MB
+tag=S16 editor-dirty, fresh tab time=2026-12-05T22:27:40.3133694+00:00 appMem=160 MB
+tag=S16 run-invoked time=2026-12-05T22:28:01.8556110+00:00 appMem=148 MB
+tag=S16 result-shot time=2026-12-05T22:28:13.2291133+00:00 appMem=146 MB
+tag=S16 ledger-hit time=2026-12-05T22:28:21.4304347+00:00 appMem=143 MB
+tag=step-start S27 time=2026-12-05T22:28:29.6558467+00:00 appMem=142 MB
+tag=S27 offset-click t=1 ox=386 oy=435 rect=306,415,480,68 time=2026-12-05T22:28:38.0944522+00:00 appMem=141 MB
+tag=step-start S28 time=2026-12-05T22:28:48.5720119+00:00 appMem=142 MB
+tag=S28 menu-item-invoked ch=invoke att=1 time=2026-12-05T22:28:57.7699374+00:00 appMem=147 MB
+tag=step-start S29 time=2026-12-05T22:29:08.1016415+00:00 appMem=147 MB
+tag=S29 menu-item-invoked ch=invoke att=1 time=2026-12-05T22:29:16.4346164+00:00 appMem=146 MB
+tag=step-start S30 time=2026-12-05T22:29:26.7396125+00:00 appMem=140 MB
+tag=S30 applog-hit [看板] 钉住 pin= time=2026-12-05T22:29:34.9605695+00:00 appMem=139 MB
+tag=step-start S31 time=2026-12-05T22:29:43.2432062+00:00 appMem=138 MB
+tag=step-start S32 time=2026-12-05T22:29:57.3476995+00:00 appMem=140 MB
+tag=step-start S33 time=2026-12-05T22:30:08.4248179+00:00 appMem=137 MB
+tag=S33 applog-hit [看板] 刷新 pin= time=2026-12-05T22:30:16.8089471+00:00 appMem=136 MB
+tag=step-start S33b time=2026-12-05T22:30:25.2180674+00:00 appMem=134 MB
+tag=step-start S34 time=2026-12-05T22:30:56.4826097+00:00 appMem=130 MB
+tag=step-start S35 time=2026-12-05T22:31:10.3014509+00:00 appMem=133 MB
+tag=step-start S36 time=2026-12-05T22:31:19.2617852+00:00 appMem=134 MB
+tag=step-start S37 time=2026-12-05T22:31:28.6281186+00:00 appMem=133 MB
+tag=step-start S38 time=2026-12-05T22:31:39.5632255+00:00 appMem=133 MB
+tag=S38 applog-hit [智能工具] 回访登记 title=walk-follow-001 time=2026-12-05T22:31:48.0441337+00:00 appMem=132 MB
+tag=step-start S39 time=2026-12-05T22:31:56.3622236+00:00 appMem=131 MB
+tag=step-start S40 time=2026-12-05T22:32:06.6677945+00:00 appMem=131 MB
+tag=S40 applog-hit [任务中心] 终态 && state=done time=2026-12-05T22:32:15.1854802+00:00 appMem=130 MB
+tag=step-start S40b time=2026-12-05T22:32:23.2984147+00:00 appMem=129 MB
+tag=step-start S41 time=2026-12-05T22:32:54.5747044+00:00 appMem=124 MB
+tag=step-start S42 time=2026-12-05T22:33:08.7126743+00:00 appMem=130 MB
+tag=step-start S43 time=2026-12-05T22:33:17.5985427+00:00 appMem=133 MB
+tag=step-start S44 time=2026-12-05T22:33:26.2748584+00:00 appMem=133 MB
+tag=step-start S45 time=2026-12-05T22:33:36.6759144+00:00 appMem=135 MB
+tag=S45 applog-hit [任务中心] 终态 && state=done time=2026-12-05T22:33:45.0032880+00:00 appMem=134 MB
+tag=step-start S46 time=2026-12-05T22:33:53.1763442+00:00 appMem=134 MB
+tag=step-start S47 time=2026-12-05T22:34:23.9627472+00:00 appMem=130 MB
+tag=step-start S48 time=2026-12-05T22:34:37.6704160+00:00 appMem=137 MB
+tag=S48 window-hit 当前支持 MySQL 主从 time=2026-12-05T22:34:46.2690506+00:00 appMem=137 MB
+tag=step-start S52 time=2026-12-05T22:34:54.6213866+00:00 appMem=136 MB
+tag=step-start S74b time=2026-12-05T22:35:26.0165718+00:00 appMem=134 MB
+tag=S74b editor-recover-fresh-tab time=2026-12-05T22:35:42.8167013+00:00 appMem=133 MB
+tag=S74b focus-guard fallback SetFocus time=2026-12-05T22:35:54.3500761+00:00 appMem=143 MB
+tag=S74b keys-sent {END}L time=2026-12-05T22:36:03.8456469+00:00 appMem=146 MB
