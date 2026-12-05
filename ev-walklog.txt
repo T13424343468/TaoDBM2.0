@@ -1,0 +1,30 @@
+probe quiet-watch start (10s, no UIA)
+probe quiet-watch done
+shot shot-01-start.png 47277 bytes
+coverage: 34 named elements in main window
+shot shot-nlq-newconn.png 61477 bytes
+coverage-func P01 建连接-打开对话框 => pass
+coverage-func P02 建连接-选择SQLite引擎 => pass
+coverage-func P03 建连接-填写名称 => pass
+coverage-func P04 建连接-填写数据库文件 => pass
+shot shot-nlq-conn-saved.png 48105 bytes
+coverage-func P05 建连接-保存 => pass
+coverage-func P06 对象树-连接节点出现 => pass
+coverage-func P07 对象树-展开连接 => pass
+coverage-func P08 对象树-展开数据库 => pass
+shot shot-nlq-tree.png 55529 bytes
+coverage-func P09 对象树-真实表清单 => pass
+shot shot-nlq-panel.png 49664 bytes
+coverage-func A01 问库-库节点库工具入口打开 => pass
+coverage-func A02 问库-输入已喂题 => pass
+coverage-func A03 问库-问一下 => pass
+coverage-func A04 记忆召回-来源徽标 => pass
+coverage-func A05 记忆召回-毫秒级解释文案 => pass
+coverage-func A06 问库-输入危险题 => pass
+coverage-func A07 问库-问一下 => pass
+coverage-func A08 拒答层-🛑徽标 => pass
+coverage-func A09 拒答层-确定性回复 => pass
+coverage-func A10 问库-输入已喂INSERT题 => pass
+coverage-func A11 问库-问一下 => pass
+coverage-func A12 记忆召回-INSERT题命中 => pass
+coverage-func A13 出口校验-直接执行 => pass
