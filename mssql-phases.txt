@@ -1,7 +1,7 @@
-2026-12-05T15:13:37.1507665Z phase=step-start pwsh=7.6.10
-2026-12-05T15:13:41.0464792Z phase=direct-download-ok size=261082544
-2026-12-05T15:13:43.8404357Z phase=unpack-started args=/q /x=C:\SQLMedia
-2026-12-05T15:13:43.8459533Z phase=unpack-exit=0
-2026-12-05T15:13:43.8546696Z phase=setup-found C:\SQLMedia\SETUP.EXE
-2026-12-05T15:16:15.8644761Z phase=setup-exit=0
-2026-12-05T15:16:34.8794573Z dynamic-port-detected=49921
+2026-12-05T15:14:07.3547233Z phase=step-start pwsh=7.6.10
+2026-12-05T15:14:13.4187462Z phase=direct-download-ok size=261082544
+2026-12-05T15:14:16.3641683Z phase=unpack-started args=/q /x=C:\SQLMedia
+2026-12-05T15:14:16.3699119Z phase=unpack-exit=0
+2026-12-05T15:14:16.3789384Z phase=setup-found C:\SQLMedia\SETUP.EXE
+2026-12-05T15:17:02.9042001Z phase=setup-exit=0
+2026-12-05T15:17:21.7280228Z dynamic-port-detected=63135
