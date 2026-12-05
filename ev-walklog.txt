@@ -1,0 +1,52 @@
+probe quiet-watch start (10s, no UIA)
+probe quiet-watch done
+shot shot-01-start.png 47247 bytes
+coverage: 34 named elements in main window
+shot shot-nlq-newconn.png 61413 bytes
+coverage-func P01 建连接-打开对话框 => pass
+coverage-func P02 建连接-选择SQLite引擎 => pass
+coverage-func P03 建连接-填写名称 => pass
+coverage-func P04 建连接-填写数据库文件 => pass
+shot shot-nlq-conn-saved.png 48047 bytes
+coverage-func P05 建连接-保存 => pass
+coverage-func P06 对象树-连接节点出现 => pass
+coverage-func P07 对象树-展开连接 => pass
+coverage-func P08 对象树-展开数据库 => pass
+shot shot-nlq-tree.png 55480 bytes
+coverage-func P09 对象树-真实表清单 => pass
+step A01 skipped (SkipIds)
+coverage-func A01 问库-库节点库工具入口打开 => skip
+step A02 skipped (SkipIds)
+coverage-func A02 问库-输入已喂题 => skip
+step A03 skipped (SkipIds)
+coverage-func A03 问库-问一下 => skip
+step A04 skipped (SkipIds)
+coverage-func A04 记忆召回-来源徽标 => skip
+step A05 skipped (SkipIds)
+coverage-func A05 记忆召回-毫秒级解释文案 => skip
+step A06 skipped (SkipIds)
+coverage-func A06 问库-输入危险题 => skip
+step A07 skipped (SkipIds)
+coverage-func A07 问库-问一下 => skip
+step A08 skipped (SkipIds)
+coverage-func A08 拒答层-🛑徽标 => skip
+step A09 skipped (SkipIds)
+coverage-func A09 拒答层-确定性回复 => skip
+step A10 skipped (SkipIds)
+coverage-func A10 问库-输入已喂INSERT题 => skip
+step A11 skipped (SkipIds)
+coverage-func A11 问库-问一下 => skip
+step A12 skipped (SkipIds)
+coverage-func A12 记忆召回-INSERT题命中 => skip
+step A13 skipped (SkipIds)
+coverage-func A13 出口校验-直接执行 => skip
+step A14 skipped (SkipIds)
+coverage-func A14 出口校验-打回提示 => skip
+coverage-func B01 问库-表节点直入口打开 => pass
+coverage-func B02 问库-输入未喂规则题 => pass
+coverage-func B03 问库-问一下 => pass
+coverage-func B04 规则层-来源徽标 => pass
+coverage-func B05 规则层-人话解释 => pass
+coverage-func B06 人工闸-记入记忆 => pass
+coverage-func B07 人工闸-回写成功徽标 => pass
+coverage-func B08 回写后-再问同一题 => pass
