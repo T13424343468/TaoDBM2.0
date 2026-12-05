@@ -1,8 +1,8 @@
 probe quiet-watch start (10s, no UIA)
 probe quiet-watch done
-shot shot-01-start.png 47276 bytes
+shot shot-01-start.png 47290 bytes
 coverage: 34 named elements in main window
-shot shot-05-newconn-dialog.png 61461 bytes
+shot shot-05-newconn-dialog.png 61477 bytes
 coverage-func S01 新建连接-打开对话框 => pass
 coverage-func S02 连接-选择SQLite引擎 => pass
 coverage-func S03 连接-填写名称 => pass
@@ -12,7 +12,7 @@ coverage-func S04c 连接-填写账号 => pass
 S04d setvalue field mask-readback (password-like), clipboard-paste fallback once, accepted without verify
 coverage-func S04d 连接-填写密码 => pass
 coverage-func S04e 连接-填写数据库 => pass
-shot shot-06-conn-saved.png 48794 bytes
+shot shot-06-conn-saved.png 48782 bytes
 coverage-func S05 连接-保存 => pass
 step S06 skipped (SkipIds)
 coverage-func S06 对象树-连接节点出现 => skip
@@ -25,9 +25,9 @@ coverage-func S09 对象树-真实表清单 => skip
 coverage-func S10 查询-选中连接 => pass
 coverage-func S11 查询-新建查询入口 => pass
 S12 editor SetValue attempt 1 threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
-shot ev-shot-result-S12.png 49466 bytes
-S12 ledger: 2026-12-05 22:07:35.154 [执行账] sql=SELECT COUNT(*) AS c FROM orders;  | title=SELECT COUNT(*) AS c FROM orders rows=1 cols=c row0=5000
-shot shot-08-count-5000.png 49480 bytes
+shot ev-shot-result-S12.png 49539 bytes
+S12 ledger: 2026-12-05 22:39:37.867 [执行账] sql=SELECT COUNT(*) AS c FROM orders;  | title=SELECT COUNT(*) AS c FROM orders rows=1 cols=c row0=5000
+shot shot-08-count-5000.png 49491 bytes
 coverage-func S12 SQL真实执行-计数 => pass
 step S13 skipped (SkipIds)
 coverage-func S13 SQL真实执行-聚合 => skip
