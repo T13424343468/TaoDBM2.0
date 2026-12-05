@@ -37,7 +37,7 @@ JOIN products p ON oi.product_id = p.id
 JOIN orders o ON oi.order_id = o.id
 WHERE o.id = 1;
 
-[ Prompt: 58.5 t/s | Generation: 10.2 t/s ]
+[ Prompt: 37.5 t/s | Generation: 9.3 t/s ]
 
 
 Exiting...

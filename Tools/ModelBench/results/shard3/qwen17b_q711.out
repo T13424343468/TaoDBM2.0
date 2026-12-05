@@ -37,7 +37,7 @@ RIGHT JOIN payments p ON u.id = p.user_id
 RIGHT JOIN order_items o ON p.id = o.id
 RIGHT JOIN orders o2 ON o.order_id = o2.id;
 
-[ Prompt: 54.9 t/s | Generation: 12.0 t/s ]
+[ Prompt: 38.9 t/s | Generation: 9.0 t/s ]
 
 
 Exiting...

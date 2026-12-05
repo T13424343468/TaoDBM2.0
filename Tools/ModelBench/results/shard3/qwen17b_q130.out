@@ -37,7 +37,7 @@ FROM (
     FROM users
 ) AS subquery;
 
-[ Prompt: 65.0 t/s | Generation: 13.1 t/s ]
+[ Prompt: 31.9 t/s | Generation: 7.3 t/s ]
 
 
 Exiting...

@@ -34,7 +34,7 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT SUM(LENGTH(name) - LENGTH(REPLACE(name, ' ', '')) + 1) AS total_length
 FROM users;
 
-[ Prompt: 56.3 t/s | Generation: 13.1 t/s ]
+[ Prompt: 32.0 t/s | Generation: 7.4 t/s ]
 
 
 Exiting...

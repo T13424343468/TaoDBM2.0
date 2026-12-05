@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (id IN ... (truncated)
 SELECT created_at + INTERVAL '1 month' FROM users;
 
-[ Prompt: 56.1 t/s | Generation: 17.3 t/s ]
+[ Prompt: 32.2 t/s | Generation: 9.5 t/s ]
 
 
 Exiting...

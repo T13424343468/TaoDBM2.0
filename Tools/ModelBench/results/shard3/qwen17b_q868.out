@@ -37,7 +37,7 @@ UPDATE users SET city = 'New York' WHERE id = 1;
 
 COMMIT;
 
-[ Prompt: 51.7 t/s | Generation: 13.2 t/s ]
+[ Prompt: 33.1 t/s | Generation: 8.2 t/s ]
 
 
 Exiting...

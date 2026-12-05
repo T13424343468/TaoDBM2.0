@@ -37,7 +37,7 @@ FULL JOIN order_items oi ON o.id = oi.order_id
 FULL JOIN payments p ON o.id = p.order_id
 WHERE o.id IS NULL OR oi.id IS NULL;
 
-[ Prompt: 55.7 t/s | Generation: 10.6 t/s ]
+[ Prompt: 36.9 t/s | Generation: 8.5 t/s ]
 
 
 Exiting...

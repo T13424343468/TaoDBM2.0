@@ -38,7 +38,7 @@ GROUP BY p.id
 ORDER BY total_quantity DESC
 LIMIT 1;
 
-[ Prompt: 67.3 t/s | Generation: 14.9 t/s ]
+[ Prompt: 37.2 t/s | Generation: 9.0 t/s ]
 
 
 Exiting...

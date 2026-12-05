@@ -34,7 +34,7 @@ CREATE TABLE order_items (i ... (truncated)
 SELECT CONVERT(INT, CAST(created_at AS DATETIME)) AS unix_timestamp
 FROM users;
 
-[ Prompt: 59.1 t/s | Generation: 12.0 t/s ]
+[ Prompt: 38.8 t/s | Generation: 9.2 t/s ]
 
 
 Exiting...

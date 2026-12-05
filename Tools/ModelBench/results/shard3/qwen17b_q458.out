@@ -34,7 +34,7 @@ CREATE TABLE order_items (i ... (truncated)
 SELECT DATEPART(year, created_at) AS year, DATEPART(month, created_at) AS month, DATEPART(day, created_at) AS day
 FROM users
 
-[ Prompt: 63.2 t/s | Generation: 15.1 t/s ]
+[ Prompt: 38.4 t/s | Generation: 8.6 t/s ]
 
 
 Exiting...

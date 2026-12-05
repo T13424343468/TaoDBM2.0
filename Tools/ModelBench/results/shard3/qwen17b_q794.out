@@ -37,7 +37,7 @@ GROUP BY created_at
 ORDER BY order_count DESC
 LIMIT 1;
 
-[ Prompt: 62.3 t/s | Generation: 14.2 t/s ]
+[ Prompt: 37.6 t/s | Generation: 8.9 t/s ]
 
 
 Exiting...

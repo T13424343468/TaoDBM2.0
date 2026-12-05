@@ -40,7 +40,7 @@ JOIN
 WHERE 
     orders.id = 1;
 
-[ Prompt: 64.5 t/s | Generation: 14.9 t/s ]
+[ Prompt: 34.6 t/s | Generation: 9.5 t/s ]
 
 
 Exiting...

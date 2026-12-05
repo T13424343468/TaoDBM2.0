@@ -45,7 +45,7 @@ FROM
 WHERE 
     order_items.order_id = 1;
 
-[ Prompt: 55.3 t/s | Generation: 11.7 t/s ]
+[ Prompt: 36.2 t/s | Generation: 9.1 t/s ]
 
 
 Exiting...

@@ -44,7 +44,7 @@ user_order_details AS (
 )
 SELECT * FROM user_order_details;
 
-[ Prompt: 51.9 t/s | Generation: 12.0 t/s ]
+[ Prompt: 39.2 t/s | Generation: 8.8 t/s ]
 
 
 Exiting...

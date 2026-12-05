@@ -35,7 +35,7 @@ SELECT category, SUM(stock) AS total_stock
 FROM products
 GROUP BY category;
 
-[ Prompt: 59.5 t/s | Generation: 13.0 t/s ]
+[ Prompt: 38.6 t/s | Generation: 8.3 t/s ]
 
 
 Exiting...

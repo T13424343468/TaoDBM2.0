@@ -36,7 +36,7 @@ BEGIN
     SELECT stock INTO OUT stock FROM products WHERE id = user_id;
 END;
 
-[ Prompt: 59.5 t/s | Generation: 14.0 t/s ]
+[ Prompt: 34.8 t/s | Generation: 9.6 t/s ]
 
 
 Exiting...

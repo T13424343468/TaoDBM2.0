@@ -36,7 +36,7 @@ FROM orders o
 LEFT JOIN order_items oi ON o.id = oi.order_id
 LEFT JOIN products p ON oi.product_id = p.id;
 
-[ Prompt: 44.5 t/s | Generation: 11.2 t/s ]
+[ Prompt: 35.1 t/s | Generation: 8.2 t/s ]
 
 
 Exiting...

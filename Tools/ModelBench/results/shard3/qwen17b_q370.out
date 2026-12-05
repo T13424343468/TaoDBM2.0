@@ -34,7 +34,7 @@ CREATE TABLE order_items (i ... (truncated)
 SELECT p.stock + CASE WHEN p.price * p.stock < 0 THEN 0 ELSE 1 END AS abs_stock
 FROM products p;
 
-[ Prompt: 71.3 t/s | Generation: 14.0 t/s ]
+[ Prompt: 33.8 t/s | Generation: 11.1 t/s ]
 
 
 Exiting...

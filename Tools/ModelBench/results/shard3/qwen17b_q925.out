@@ -35,7 +35,7 @@ SELECT method, COUNT(*) AS count
 FROM payments
 GROUP BY method;
 
-[ Prompt: 86.5 t/s | Generation: 16.5 t/s ]
+[ Prompt: 42.6 t/s | Generation: 12.4 t/s ]
 
 
 Exiting...

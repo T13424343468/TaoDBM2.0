@@ -39,7 +39,7 @@ GROUP BY name
 ORDER BY total_amount DESC
 LIMIT 4;
 
-[ Prompt: 60.9 t/s | Generation: 12.9 t/s ]
+[ Prompt: 34.8 t/s | Generation: 9.4 t/s ]
 
 
 Exiting...
