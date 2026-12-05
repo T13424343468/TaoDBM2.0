@@ -2424,6 +2424,8 @@ exit 0
           if (-not $tSeen) { throw "tree-context expectWindow not reached: $expectT" }
           Push-Evidence "$id expect-window-ok $expectT"
         }
+        # 证据补口（2026-12-06）：tree-context 步骤的 shot 字段此前不落盘——问库面板/AI建表弹窗等右键入口页一直无像素留证；与 click 路径同口径补齐
+        if ($s.shot) { Start-Sleep -Seconds 2; Save-Shot (Tpl $s.shot) }
       }
       'press-esc' {
         # 弹层收场：ESC 关 ContentDialog/MenuFlyout，恢复主窗可操作

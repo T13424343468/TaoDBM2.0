@@ -1108,7 +1108,8 @@
         "name": "✦ AI 建表"
       },
       "note": "AI版首包必过目：操作栏 AI 建表入口点开真实流程弹窗",
-      "allowMiss": true
+      "allowMiss": true,
+      "shot": "ux-u108a-aitable-dialog.png"
     },
     {
       "id": "U108b",
@@ -1127,7 +1128,8 @@
       "find": {
         "automationId": "ai-ddl-build"
       },
-      "allowMiss": true
+      "allowMiss": true,
+      "shot": "ux-u108c-aitable-preview.png"
     },
     {
       "id": "U108d",
