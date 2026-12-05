@@ -175,13 +175,13 @@ public static class DataSyncDialog
                         // 1) 结构同步
                         List<ColumnSpec> srcCols;
                         try { srcCols = await src.GetColumns(sdb, t); }
-                        catch { srcCols = new(); }
+                        catch { srcCols = new(); }   // 批8：源列读取失败按空列处理，结构同步该表跳过
                         if (syncStruct.IsChecked == true && srcCols.Count > 0)
                         {
                             List<string> dstNames = new();
                             bool targetExists = true;
                             try { dstNames = (await dst.GetColumns(ddb, t)).Select(c => c.Name).ToList(); }
-                            catch { targetExists = false; }
+                            catch { targetExists = false; }   // 批8：目标列读取失败按表不存在处理，走建表分支
                             if (!targetExists)
                             {
                                 var create = DataSync.CreateForTarget(t, srcCols, ((RelationalProvider)dst).Profile.Engine, dst.Quote);
@@ -230,7 +230,7 @@ public static class DataSyncDialog
                                             var qr = new QueryResult();
                                             qr.Columns.AddRange(sq.Columns);
                                             foreach (var r in page.Rows) qr.Rows.Add(r);
-                                            foreach (var b in DataSync.InsertBatches(qr, dst.Quote(t), dst.Quote))
+                                            foreach (var b in DataSync.InsertBatches(qr, dst.Quote(t), dst.Quote, engine: dst.Profile.Engine))
                                                 await dst.Execute(ddb, b);
                                             inserted += page.Rows.Length;
                                             pages++;
@@ -251,7 +251,7 @@ public static class DataSyncDialog
                                 if (qr is null || qr.Rows.Count == 0) { line.Add("  数据：源无行，跳过"); }
                                 else
                                 {
-                                    foreach (var b in DataSync.InsertBatches(qr, dst.Quote(t), dst.Quote))
+                                    foreach (var b in DataSync.InsertBatches(qr, dst.Quote(t), dst.Quote, engine: dst.Profile.Engine))
                                     {
                                         ct.ThrowIfCancellationRequested();
                                         await dst.Execute(ddb, b);
@@ -370,8 +370,9 @@ public static class DataSyncDialog
                 var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
                 row.Children.Add(new TextBlock { Text = n, VerticalAlignment = VerticalAlignment.Center });
                 var delBtn = new Button { Content = "删除", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusBadge) };
-                delBtn.Click += (_, _) =>
+                delBtn.Click += async (_, _) =>
                 {
+                    if (!await owner.ConfirmAsync($"确定删除同步配置「{n}」？删除后不可恢复。", "删除")) return;   // 批8：删配置补确认
                     SyncProfiles.Delete(n);
                     panel.Children.Remove(row);
                     if (cfgBox.Items.Contains(n)) cfgBox.Items.Remove(n);
@@ -579,7 +580,7 @@ public static class DataSyncDialog
                 {
                     List<ColumnSpec> srcCols;
                     try { srcCols = await src.GetColumns(profile.SourceDb, t); }
-                    catch { srcCols = new(); }
+                    catch { srcCols = new(); }   // 批8：源列读取失败按空列处理，结构同步该表跳过
                     if (srcCols.Count > 0)
                     {
                         List<string> dstNames = new();
@@ -610,7 +611,7 @@ public static class DataSyncDialog
                     }
                     var qr = (await src.Execute(profile.SourceDb, $"SELECT * FROM {src.Quote(t)}")).FirstOrDefault();
                     if (qr is not null && qr.Rows.Count > 0)
-                        foreach (var b in DataSync.InsertBatches(qr, dst.Quote(t), dst.Quote))
+                        foreach (var b in DataSync.InsertBatches(qr, dst.Quote(t), dst.Quote, engine: dst.Profile.Engine))
                             await dst.Execute(profile.TargetDb, b);
                 }
             }
@@ -634,7 +635,7 @@ public static class DataSyncDialog
             if (qr is null || qr.Rows.Count == 0) return false;
             return Convert.ToInt64(qr.Rows[0][0]) > 0;
         }
-        catch { return false; }
+        catch { return false; }   // 批8：存在性探测失败按不存在处理，由调用方决定重试
     }
 
     /// <summary>格11：同步账表 tao_sync_log——建表（缺则建）＋记录本次传输（追加模式）。</summary>

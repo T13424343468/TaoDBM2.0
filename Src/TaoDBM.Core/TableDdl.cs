@@ -199,12 +199,14 @@ public static class TableDdl
         // 新增列
         foreach (var c in t.Columns.Where(c => c.Name.Length > 0 && !existing.Contains(c.Name)))
         {
+            var col = c;
             if (c.AutoIncrement && engine is DbEngine.SqlServer or DbEngine.Oracle)
             {
                 skipped.Add($"{engine}: 无法对已有表新增 IDENTITY/自增列（{c.Name}），请手动处理。");
-                c.AutoIncrement = false;
+                // 批8：副本关掉自增落 ALTER 口径，不改写入参（foreach 迭代变量不可赋值，改用局部变量）
+                col = new TableColumnDesign { Name = c.Name, SqlType = c.SqlType, Nullable = c.Nullable, IsPrimaryKey = c.IsPrimaryKey, DefaultValue = c.DefaultValue, Comment = c.Comment, DefaultConstraintName = c.DefaultConstraintName };
             }
-            var def = ColumnDef(c, engine, quote, tableLevelPk: false);
+            var def = ColumnDef(col, engine, quote, tableLevelPk: false);
             stmts.Add(engine == DbEngine.Oracle
                 ? $"ALTER TABLE {table} ADD ({def})"
                 : $"ALTER TABLE {table} ADD {def}");

@@ -34,7 +34,9 @@ public static class NaturalLanguageQuery
             return null;
         }
 
-        var mentioned = cols.Where(c => q.Contains(c.Name.Replace("_", "").ToLowerInvariant())).ToList();
+        // 批8：列名匹配统一小写归一，避免混合大小写列名（如 UserId）在原文问句里匹配不上
+        var qNorm = q.ToLowerInvariant();
+        var mentioned = cols.Where(c => qNorm.Contains(c.Name.Replace("_", "").ToLowerInvariant())).ToList();
 
         // ---- 聚合词 ----
         bool wantsDistinct = q.Contains("不同") || q.Contains("去重");
@@ -105,7 +107,6 @@ public static class NaturalLanguageQuery
         }
         else if (mentioned.Count > 0)
         {
-            var oc = wantsOrder ? mentioned[0] : null;
             select = $"SELECT * FROM {qt}";
             human = $"列出表 {table} 中满足条件的记录。";
         }

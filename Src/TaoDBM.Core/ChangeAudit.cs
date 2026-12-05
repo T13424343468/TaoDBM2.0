@@ -60,17 +60,26 @@ public static class ChangeAudit
         };
     }
 
-    /// <summary>单条回滚语句：把该行改回旧值（列按账目顺序合并进一条 UPDATE）。</summary>
-    public static string UndoSql(AuditEntry entry)
+    /// <summary>单条回滚语句：把该行改回旧值（列按账目顺序合并进一条 UPDATE）；默认 MySQL 反引号口径（既有测试锚定）。</summary>
+    public static string UndoSql(AuditEntry entry) => UndoSql(entry, DbEngine.MySQL);
+
+    /// <summary>单条回滚语句（引擎感知重载，批8修红）：标识符引注按引擎方言——MySQL 反引号、SQL Server 方括号、PG/SQLite 双引号。</summary>
+    public static string UndoSql(AuditEntry entry, DbEngine engine)
     {
         if (!entry.HasChanges) return "";
+        string Id(string identifier) => engine switch
+        {
+            DbEngine.MySQL => "`" + identifier.Replace("`", "``", StringComparison.Ordinal) + "`",
+            DbEngine.SqlServer => "[" + identifier.Replace("]", "]]", StringComparison.Ordinal) + "]",
+            _ => "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"",
+        };
         var sets = entry.Changes.Select(c => $"{Id(c.Column)} = {Lit(c.OldValue)}");
         return $"UPDATE {Id(entry.Table)} SET {string.Join(", ", sets)} WHERE {Id(entry.PkColumn)} = {Lit(entry.PkValue)}";
     }
 
     /// <summary>多条账目的回滚脚本：按留痕倒序（后改的先回滚），每条一个分号换行。</summary>
     public static string UndoScript(IEnumerable<AuditEntry> entries) =>
-        string.Join(";\n", entries.Reverse().Where(e => e.HasChanges).Select(UndoSql)) +
+        string.Join(";\n", entries.Reverse().Where(e => e.HasChanges).Select(e => UndoSql(e))) +
         (entries.Any(e => e.HasChanges) ? ";\n" : "");
 
     /// <summary>留痕账落 JSONL 文件（一行一账，追加写由调用方控制；此处整体写）。</summary>
@@ -95,9 +104,6 @@ public static class ChangeAudit
         }
         return list;
     }
-
-    private static string Id(string identifier) =>
-        "`" + identifier.Replace("`", "``", StringComparison.Ordinal) + "`";
 
     private static string Lit(string? value) =>
         value is null ? "NULL" : "'" + value.Replace("'", "''", StringComparison.Ordinal) + "'";

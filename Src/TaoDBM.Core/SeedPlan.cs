@@ -177,7 +177,8 @@ public static class SeedPlan
         Dictionary<string, Dictionary<string, List<object?>>> pools, int seed, bool keepPk = true)
     {
         var rows = new List<List<object?>>();
-        var myEdges = edges.Where(x => x.FromTable == t.Name).ToList();
+        // 批8：edge 匹配统一 OrdinalIgnoreCase，避免表/列名大小写差异导致外键采样落空
+        var myEdges = edges.Where(x => string.Equals(x.FromTable, t.Name, StringComparison.OrdinalIgnoreCase)).ToList();
         var rnd = new Random(seed);   // 确定性：同 seed 同值序列
         var autoInc = new Dictionary<string, long>();
         for (long rowNo = 1; rowNo <= t.Rows; rowNo++)
@@ -193,7 +194,7 @@ public static class SeedPlan
                 }
                 else
                 {
-                    var edge = myEdges.FirstOrDefault(x => x.FromCol == col.Name);
+                    var edge = myEdges.FirstOrDefault(x => string.Equals(x.FromCol, col.Name, StringComparison.OrdinalIgnoreCase));
                     if (edge is not null && pools.TryGetValue(edge.ToTable, out var colPools) &&
                         colPools.TryGetValue(edge.ToCol, out var pool) && pool.Count > 0)
                     {

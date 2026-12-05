@@ -142,6 +142,13 @@ public sealed class AdaptiveDbConnection : DbConnection
     public override int ConnectionTimeout => _inner.ConnectionTimeout;
     public override void ChangeDatabase(string databaseName) => _inner.ChangeDatabase(databaseName);
     public override void Close() => _inner.Close();
+
+    /// <summary>批8：补 Dispose 链——原只重写 Close，_inner 的非托管资源随 Close 释放不完整。</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _inner.Dispose();
+        base.Dispose(disposing);
+    }
     protected override DbTransaction BeginDbTransaction(System.Data.IsolationLevel isolationLevel) => _inner.BeginTransaction(isolationLevel);
     protected override DbCommand CreateDbCommand() => _inner.CreateCommand();
     public override void EnlistTransaction(Transaction? transaction) => _inner.EnlistTransaction(transaction);

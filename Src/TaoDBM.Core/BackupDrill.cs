@@ -78,7 +78,8 @@ public static class BackupDrill
     /// <summary>建临时库：MySQL 用字符集显式声明；PG / SQL Server 简单建库；SQLite / 不适用返回 null。</summary>
     public static string? CreateTempDbSql(DbEngine e, string tempDb) => e switch
     {
-        DbEngine.MySQL => $"CREATE DATABASE IF NOT EXISTS {BackupTools.QuoteArg(tempDb).Replace('"', '`')} CHARACTER SET utf8mb4;",
+        // 批8：MySQL 建库走标准反引号引注并转义内嵌反引号，不再用 QuoteArg+Replace 绕引号
+        DbEngine.MySQL => $"CREATE DATABASE IF NOT EXISTS `{tempDb.Replace("`", "``")}` CHARACTER SET utf8mb4;",
         DbEngine.PostgreSQL => $"CREATE DATABASE \"{tempDb.Replace("\"", "\"\"")}\";",
         DbEngine.SqlServer => $"IF DB_ID(N'{tempDb.Replace("'", "''")}') IS NULL CREATE DATABASE [{tempDb.Replace("]", "]]")}];",
         _ => null,
@@ -87,7 +88,8 @@ public static class BackupDrill
     /// <summary>删临时库（演练收尾）；SQLite / 不适用返回 null。</summary>
     public static string? DropTempDbSql(DbEngine e, string tempDb) => e switch
     {
-        DbEngine.MySQL => $"DROP DATABASE IF EXISTS {BackupTools.QuoteArg(tempDb).Replace('"', '`')};",
+        // 批8：同 CreateTempDbSql，MySQL 删库改标准反引号引注
+        DbEngine.MySQL => $"DROP DATABASE IF EXISTS `{tempDb.Replace("`", "``")}`;",
         DbEngine.PostgreSQL => $"DROP DATABASE IF EXISTS \"{tempDb.Replace("\"", "\"\"")}\";",
         DbEngine.SqlServer => $"IF DB_ID(N'{tempDb.Replace("'", "''")}') IS NOT NULL DROP DATABASE [{tempDb.Replace("]", "]]")}];",
         _ => null,

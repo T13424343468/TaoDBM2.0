@@ -43,11 +43,11 @@ public class PolarDbProvider : MySqlProvider
     public async Task ProbeReadOnlyAsync(string? db)
     {
         await using var conn = Open(db);
-        await conn.OpenAsync();
+        await conn.OpenAsync().ConfigureAwait(false);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = ReadOnlyProbeSql;
         await using var r = await cmd.ExecuteReaderAsync();
-        if (await r.ReadAsync())
+        if (await r.ReadAsync().ConfigureAwait(false))
             IsReadOnlyNode = string.Equals(Convert.ToString(r.GetValue(1)), "ON", StringComparison.OrdinalIgnoreCase);
     }
 }

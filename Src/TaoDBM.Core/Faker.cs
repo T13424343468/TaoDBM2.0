@@ -484,7 +484,7 @@ public static class Faker
         var t = NormType(col.RawType);
         if (IsNumericType(t)) return ClampInt(r.Next(0, 10000), col);
         if (IsDateType(t)) return BaseType(t) == "DATE" ? DateStr(RandomDate(r, BaseDate.AddYears(-2), BaseDate)) : DateTimeStr(RandomDate(r, BaseDate.AddYears(-2), BaseDate));
-        if (IsUuidType(t)) return GuidLike(col, r);
+        if (IsUuidType(t)) return GuidLike(col, r, rowNo);   // 批8：拼入行号，全表不再同 GUID
         var s = "TaoDBM-" + rowNo.ToString(CultureInfo.InvariantCulture) + "-" + HashLike(r)[..6];
         return Truncate(s, col);
     }

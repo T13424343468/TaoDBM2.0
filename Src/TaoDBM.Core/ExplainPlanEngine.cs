@@ -114,7 +114,8 @@ public static class ExplainPlanEngine
     {
         var m = System.Text.RegularExpressions.Regex.Match(text, @"Table scan on\s+`?(?<t>[\w$]+)`?", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         if (m.Success) return m.Groups["t"].Value;
-        m = System.Text.RegularExpressions.Regex.Match(text, @"SCAN\s+(?!ON\b)`?(?<t>[\w$]+)`?", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        // 批8：兼容 SQLite 老式「SCAN TABLE t」输出——跳过可选的 TABLE 关键字再取表名，避免把 TABLE 当表名
+        m = System.Text.RegularExpressions.Regex.Match(text, @"SCAN\s+(?:TABLE\s+)?(?!ON\b)`?(?<t>[\w$]+)`?", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         if (m.Success && !text.Contains("USING INDEX", StringComparison.OrdinalIgnoreCase)) return m.Groups["t"].Value;
         m = System.Text.RegularExpressions.Regex.Match(text, @"(?:Table|Clustered\s+Index|Index)\s+Scan\s*\(\s*OBJECT:\s*\((?<obj>[^\)]*)\)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         if (m.Success)

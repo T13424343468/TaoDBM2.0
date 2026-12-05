@@ -9,11 +9,11 @@ namespace TaoDBM.UI;
 /// 页签化对账批：确认改内嵌主窗口页签（对账批拍板项），勾选列表就地确认执行，执行/取消后页签自行收口。</summary>
 public static class DraftOps
 {
-    public static void ConfirmExecute(MainWindow owner, IDbProvider prov, string title, List<string> drafts, TextBlock status)
-        => owner.OpenPanelTab(title, () => BuildDraftPanel(owner, prov, title, drafts, status));
+    public static void ConfirmExecute(MainWindow owner, IDbProvider prov, string title, List<string> drafts, TextBlock status, Action? onExecuted = null)
+        => owner.OpenPanelTab(title, () => BuildDraftPanel(owner, prov, title, drafts, status, onExecuted));
 
     /// <summary>页签化对账批：危险草稿确认面板——警示＋勾选列表＋执行/取消，执行后回写调用方面板状态并收口页签。</summary>
-    private static FrameworkElement BuildDraftPanel(MainWindow owner, IDbProvider prov, string title, List<string> drafts, TextBlock status)
+    private static FrameworkElement BuildDraftPanel(MainWindow owner, IDbProvider prov, string title, List<string> drafts, TextBlock status, Action? onExecuted = null)
     {
         var checks = drafts.Select(d => new CheckBox { Content = new TextBlock { Text = d, FontFamily = new FontFamily("Consolas"), FontSize = AntTokens.FontMinor, TextWrapping = TextWrapping.Wrap }, IsChecked = true }).ToList();
         var list = new StackPanel { Spacing = 6 };
@@ -49,6 +49,7 @@ public static class DraftOps
                 Safe.Run(() => File.AppendAllLines(TaoPaths.FilePath("permops.log"),
                     picked.Select(s => $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}\t{s}")), "权限操作历史");
                 status.Text = $"已执行 {picked.Count} 条语句。";
+                onExecuted?.Invoke();   // 批8：执行成功后回调调用方刷新，避免矩阵停留在旧数据
             }
             catch (Exception ex)
             {

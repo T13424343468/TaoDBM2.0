@@ -377,14 +377,24 @@ public static class SmartToolsDialog
         {
             registerBtn.IsEnabled = true;
         }
-        var task = OptimizationFollowup.Register(title, sql, "SQLite", baselineCodes,
-            new List<string>(), baselineMs, interval);
-        Followups.Add(task);
-        FollowupLedger.Save(Followups);
-        AppLog.Write($"[智能工具] 回访登记 title={task.Title} baselineMs={baselineMs}");   // 走查 S26 实效断言锚点
-        AddSection(report, "回访已登记");
-        foreach (var line in OptimizationFollowup.CompareCard(task)) AddLine(report, line);
-        status.Text = $"已登记，{interval} 天后到期可复测。";
+        // 批8：登记尾段纳入 try/catch——落账/存档/出卡异常不再逃出 async void 点击回调
+        try
+        {
+            // 批8：引擎改传当前连接实际引擎，不再硬编码 SQLite
+            var eng = info.Provider?.Profile.Engine ?? info.Profile.Engine;
+            var task = OptimizationFollowup.Register(title, sql, EngineInfo.Name(eng), baselineCodes,
+                new List<string>(), baselineMs, interval);
+            Followups.Add(task);
+            FollowupLedger.Save(Followups);
+            AppLog.Write($"[智能工具] 回访登记 title={task.Title} baselineMs={baselineMs}");   // 走查 S26 实效断言锚点
+            AddSection(report, "回访已登记");
+            foreach (var line in OptimizationFollowup.CompareCard(task)) AddLine(report, line);
+            status.Text = $"已登记，{interval} 天后到期可复测。";
+        }
+        catch (Exception ex)
+        {
+            status.Text = HumanError.Say(ex, "回访登记失败");
+        }
     }
 
     private static void ShowDueFollowups(StackPanel report, TextBlock status)

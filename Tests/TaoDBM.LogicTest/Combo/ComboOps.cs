@@ -250,11 +250,12 @@ public static class ComboOps
                 EnginePath = "Src/TaoDBM.App/UI/DiagnosticsDialog.cs + Src/TaoDBM.Core/LockAnalyzer.cs + Src/TaoDBM.Core/SmartLine.cs",
                 Run = (d, eng) =>
                 {
-                    var waits = new[] { new LockWait("S1", "S2", "r" + (d.Rows.Count > 0 ? d.Rows[0][0] : "x")), new LockWait("S2", "S1", "r1") };
+                    // 批8修红：会话号改数字形态——Kill 数字白名单（防注入）后符号会话号不再生成语句，测试场景对齐真实数据库的数字型会话号
+                    var waits = new[] { new LockWait("101", "102", "r" + (d.Rows.Count > 0 ? d.Rows[0][0] : "x")), new LockWait("102", "101", "r1") };
                     var cycles = LockAnalyzer.FindDeadlocks(waits);
                     if (cycles.Count != 1) return $"deadlock cycles {cycles.Count} != 1";
-                    var victim = LockAnalyzer.PickVictim(cycles[0], new Dictionary<string, SessionInfo> { ["S1"] = new("S1", "u", "UPD", 1000), ["S2"] = new("S2", "u", "UPD", 5) });
-                    if (victim != "S2") return $"victim {victim} != S2";
+                    var victim = LockAnalyzer.PickVictim(cycles[0], new Dictionary<string, SessionInfo> { ["101"] = new("101", "u", "UPD", 1000), ["102"] = new("102", "u", "UPD", 5) });
+                    if (victim != "102") return $"victim {victim} != 102";
                     var kill = LockAnalyzer.KillSql(victim, eng);
                     if (eng == DbEngine.SQLite && kill != null) return "SQLite kill must be null (LockAnalyzer.cs:72)";
                     if (eng != DbEngine.SQLite && string.IsNullOrEmpty(kill)) return "kill sql empty";

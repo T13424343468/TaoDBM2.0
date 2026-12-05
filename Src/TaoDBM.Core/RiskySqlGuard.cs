@@ -99,9 +99,12 @@ public static partial class RiskySqlGuard
         if (head is not ("UPDATE" or "DELETE")) return null;
         var table = ObjectName(skeleton, head);
         var where = Regex.Match(skeleton, @"\bWHERE\b(.*)$", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        return where.Success
-            ? $"SELECT COUNT(*) FROM {quote(table)} WHERE{where.Groups[1].Value}"
-            : $"SELECT COUNT(*) FROM {quote(table)}";
+        if (!where.Success) return $"SELECT COUNT(*) FROM {quote(table)}";
+        // 批8：预估行数只关心 WHERE 过滤本身，尾部 ORDER BY/LIMIT 对 COUNT 无意义，剥掉避免方言语法干扰
+        var cond = where.Groups[1].Value;
+        var tail = Regex.Match(cond, @"\bORDER\s+BY\b|\bLIMIT\b|\bFETCH\s+FIRST\b", RegexOptions.IgnoreCase);
+        if (tail.Success) cond = cond[..tail.Index];
+        return $"SELECT COUNT(*) FROM {quote(table)} WHERE{cond}";
     }
 
     /// <summary>安全模式改写：给无 WHERE 的 UPDATE/DELETE 加行数上限分批（设计稿 §7「改用安全模式」）。
@@ -141,6 +144,8 @@ public static partial class RiskySqlGuard
                         if (i + 1 < sql.Length && sql[i + 1] == q) { i += 2; continue; } // 转义双写
                         break;
                     }
+                    // 批8：MySQL 方言反斜杠转义（如 \'），跳过转义对防止提前闭合误判
+                    if (sql[i] == '\\' && i + 1 < sql.Length) { i += 2; continue; }
                     i++;
                 }
                 sb.Append(q == '`' ? ' ' : '?');   // 标识符保留占位，字面量变 ?

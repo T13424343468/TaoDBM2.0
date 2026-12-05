@@ -187,15 +187,17 @@ public static class UserPermissionDialog
             if (picked.Count == 0) { status.Text = "未勾选任何行，未生成回收草稿。"; return; }
             var drafts = picked.SelectMany(PermissionAuditor.RevokeSql).Distinct().ToList();
             AppLog.Write($"[权限] 回收={drafts.Count}");
-            ConfirmExecute(owner, prov, $"回收 {current.Label} 的权限", drafts, status);
-            // 执行后重读授权刷新矩阵（对应行消失）
-            if (accountBox.SelectedIndex >= 0 && accountBox.SelectedIndex < accounts.Count)
+            // 批8：刷新改到执行成功后的回调里做——原实现开确认面板后立即重读，矩阵停留在旧数据
+            ConfirmExecute(owner, prov, $"回收 {current.Label} 的权限", drafts, status, async () =>
             {
-                var (u, h) = accounts[accountBox.SelectedIndex];
-                var label = accountBox.SelectedItem?.ToString() ?? "";
-                current = await LoadGrantsAsync(u, h, label);
-                Render();
-            }
+                if (accountBox.SelectedIndex >= 0 && accountBox.SelectedIndex < accounts.Count)
+                {
+                    var (u, h) = accounts[accountBox.SelectedIndex];
+                    var label = accountBox.SelectedItem?.ToString() ?? "";
+                    current = await LoadGrantsAsync(u, h, label);
+                    Render();
+                }
+            });
         };
 
         createUserBtn.Click += async (_, _) =>
@@ -234,6 +236,8 @@ public static class UserPermissionDialog
             var u = userBox.Text.Trim();
             var pwd = pwdBox.Password;
             if (u.Length == 0 || pwd.Length == 0) { status.Text = "用户名与新口令均必填。"; return; }
+            // 批8：设计局限说明——prov.Execute 只收脚本字符串、无参数绑定通道，口令只能转义后内联；
+            // 已按各引擎引号双写转义，且口令不落盘不落账；待执行层开放参数化接口后应改为真参数绑定。
             string sql = profile.Engine switch
             {
                 DbEngine.MySQL => $"ALTER USER '{u.Replace("'", "''")}'@'{hostBox.Text.Trim().Replace("'", "''")}' IDENTIFIED BY '{pwd.Replace("'", "''")}'",
@@ -285,9 +289,9 @@ public static class UserPermissionDialog
         return panel;
     }
 
-    /// <summary>草稿预览执行：公共口径见 DraftOps（逐条勾选，确认后执行并写本地操作历史）；页签化对账批改页签后为同步入口。</summary>
-    private static void ConfirmExecute(MainWindow owner, IDbProvider prov, string title, List<string> drafts, TextBlock status)
-        => DraftOps.ConfirmExecute(owner, prov, title, drafts, status);
+    /// <summary>草稿预览执行：公共口径见 DraftOps（逐条勾选，确认后执行并写本地操作历史）；页签化对账批改页签后为同步入口。批8修红：补 onExecuted 可选回调（执行成功后刷新），与 DraftOps 六参口径对齐（CS1501）。</summary>
+    private static void ConfirmExecute(MainWindow owner, IDbProvider prov, string title, List<string> drafts, TextBlock status, Action? onExecuted = null)
+        => DraftOps.ConfirmExecute(owner, prov, title, drafts, status, onExecuted);
 
     /// <summary>新建用户草稿：只生成 CREATE USER（不含口令，口令由数据库自身流程设置），预览确认后执行。</summary>
     private static async Task NewUserDraftAsync(MainWindow owner, DbEngine engine, IDbProvider prov, TextBlock status)

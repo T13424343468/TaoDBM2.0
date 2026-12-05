@@ -38,7 +38,7 @@ public static class TeamShareMerge
         return new ShareMergeResult(merged, added, updated, tombstones);
     }
 
-    /// <summary>入包净化：Payload JSON 中命中凭据黑名单的键整键剔除；被剔键名随返回值留痕，坏 JSON 原样放行交由人工过目。</summary>
+    /// <summary>入包净化：Payload JSON 递归扫描（含嵌套对象/数组），命中凭据黑名单的键整键剔除；被剔键名随返回值留痕，坏 JSON 原样放行交由人工过目。</summary>
     public static (ShareItem Clean, List<string> Dropped) Sanitize(ShareItem item)
     {
         if (string.IsNullOrWhiteSpace(item.Payload)) return (item, new List<string>());
@@ -47,23 +47,51 @@ public static class TeamShareMerge
             using var doc = JsonDocument.Parse(item.Payload);
             var root = doc.RootElement;
             if (root.ValueKind != JsonValueKind.Object) return (item, new List<string>());
-            var dropped = root.EnumerateObject().Where(p => ForbiddenKeys.Contains(p.Name)).Select(p => p.Name).ToList();
+            var dropped = new List<string>();
+            var json = CleanNode(root, dropped);
             if (dropped.Count == 0) return (item, dropped);
-            var buffer = new System.Text.StringBuilder("{");
-            bool first = true;
-            foreach (var p in root.EnumerateObject())
-            {
-                if (ForbiddenKeys.Contains(p.Name)) continue;
-                if (!first) buffer.Append(',');
-                first = false;
-                buffer.Append(JsonEncodedText.Encode(p.Name)).Append(':').Append(p.Value.GetRawText());
-            }
-            buffer.Append('}');
-            return (item with { Payload = buffer.ToString() }, dropped);
+            return (item with { Payload = json }, dropped);
         }
         catch (JsonException)
         {
             return (item, new List<string>());
+        }
+    }
+
+    /// <summary>批8：递归重建 JSON——对象与数组逐层下钻，黑名单键整键剔除（原实现只扫顶层，嵌套凭据漏网）。</summary>
+    private static string CleanNode(JsonElement el, List<string> dropped)
+    {
+        switch (el.ValueKind)
+        {
+            case JsonValueKind.Object:
+            {
+                var sb = new System.Text.StringBuilder("{");
+                bool first = true;
+                foreach (var p in el.EnumerateObject())
+                {
+                    if (ForbiddenKeys.Contains(p.Name)) { dropped.Add(p.Name); continue; }
+                    if (!first) sb.Append(',');
+                    first = false;
+                    sb.Append(JsonEncodedText.Encode(p.Name)).Append(':').Append(CleanNode(p.Value, dropped));
+                }
+                sb.Append('}');
+                return sb.ToString();
+            }
+            case JsonValueKind.Array:
+            {
+                var sb = new System.Text.StringBuilder("[");
+                bool first = true;
+                foreach (var item in el.EnumerateArray())
+                {
+                    if (!first) sb.Append(',');
+                    first = false;
+                    sb.Append(CleanNode(item, dropped));
+                }
+                sb.Append(']');
+                return sb.ToString();
+            }
+            default:
+                return el.GetRawText();
         }
     }
 

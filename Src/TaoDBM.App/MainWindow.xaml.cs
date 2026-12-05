@@ -49,9 +49,17 @@ public partial class MainWindow : Window
         AppTitleText.Text = Title;
         Core.AppLog.Write($"TaoDBM 启动 {Title}");
         // 发现114：老库兼容降级重连成功后一次性人话提示（状态栏一句话，不弹窗打断）
-        Core.AdaptiveDbConnection.FallbackConnected += msg => _ = DispatcherQueue.TryEnqueue(() => _ = InfoAsync(msg));
+        Core.AdaptiveDbConnection.FallbackConnected += OnFallbackConnected;
         UI.Ant.ThemeApplied += PinTitleBar;
         UI.Ant.ThemeApplied += PinRootTheme;
+        // 批8：窗口关闭退订静态事件，日后支持多窗不再互相漏挂
+        Closed += (_, _) =>
+        {
+            Core.AdaptiveDbConnection.FallbackConnected -= OnFallbackConnected;
+            UI.Ant.ThemeApplied -= PinTitleBar;
+            UI.Ant.ThemeApplied -= PinRootTheme;
+            UI.ToastCenter.RouteRequested -= OnToastRoute;
+        };
         PinTitleBar(Core.ThemePalette.Get(Core.ThemeStore.Load()));
         PinRootTheme(Core.ThemePalette.Get(Core.ThemeStore.Load()));
         // 顶栏两处下拉菜单是弹层，挂窗口内容之外，须逐个钉明暗象（换肤后再开也随象）
@@ -91,7 +99,11 @@ public partial class MainWindow : Window
         // 改到内容加载完成后再钉（Safe.Run 兜底：失败仅丢拖拽区，不崩启动，落账可查）。
         // Loaded 定义在 FrameworkElement 上（Window.Content 声明类型是 UIElement，直取 CS1061），强转后挂接；
         // 主窗 Content 恒为 XAML 根 Grid，转换必成。
-        ((Microsoft.UI.Xaml.FrameworkElement)Content).Loaded += (_, _) => Safe.Run(() => SetTitleBar(HeadBorder), "顶栏拖拽区");
+        ((Microsoft.UI.Xaml.FrameworkElement)Content).Loaded += (_, _) =>
+        {
+            Core.AppLog.Write("[启动] 首帧");   // 批7：首帧打点（内容加载完成即首帧可见）
+            Safe.Run(() => SetTitleBar(HeadBorder), "顶栏拖拽区");
+        };
 
         // P4：通知点击路由——NotificationInvoked 在后台线程派发，这里切回 UI 线程再跳入口
         UI.ToastCenter.RouteRequested += OnToastRoute;
@@ -151,6 +163,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>系统通知点击跳转：回主窗并打开对应功能入口（P4）。路由键见 ToastCenter.Route。</summary>
+    private void OnFallbackConnected(string msg) => _ = DispatcherQueue.TryEnqueue(() => _ = Info(msg));   // 批8：退订需具名方法，原 lambda 无法摘钩
+
     private void OnToastRoute(string target)
     {
         DispatcherQueue.TryEnqueue(() =>
@@ -199,6 +213,7 @@ public partial class MainWindow : Window
     private UI.TrayIcon? _tray;
     private bool _allowClose;
     private bool _balloonShown;
+    private bool _treeReadyLogged;   // 批7：启动打点——树就绪锚只落一次账
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _trayRetry;
 
     /// <summary>创建托盘：消息托管在主窗句柄上（子类化转发），回调在本 UI 线程派发，动作无需再切线程。</summary>
@@ -396,6 +411,7 @@ public partial class MainWindow : Window
         SetStatus(filter.Length > 0 ? $"筛选「{filter}」：{shown}/{_profiles.Count} 个连接" : $"共 {_profiles.Count} 个连接 · {groupNames.Count} 个分组" + (hiddenList.Count > 0 ? $" · 已隐藏 {hiddenList.Count}" : ""));
         UpdateConnCount();   // Navicat 口径：状态栏右侧常驻连接计数
         AppLog.Write($"[连接树] filter={filter} shown={shown} groups={groupNames.Count} hidden={hiddenList.Count}");   // 格18：走查 S85 断言锚点
+        if (!_treeReadyLogged) { _treeReadyLogged = true; AppLog.Write("[启动] 树就绪"); }   // 批7：首次重建完成即树就绪锚
     }
 
     /// <summary>状态栏右侧连接计数（Navicat「N 连接」口径）：N=配置数，M=已连上（绿点）数。</summary>
@@ -424,7 +440,7 @@ public partial class MainWindow : Window
         ["backup"] = "\uE8E5",  // 发现144：备份（SaveLocal 储存字形）
     };
 
-    private static readonly FontFamily IconFont = new("Segoe MDL2 Assets");
+    private static readonly FontFamily IconFont = new("Segoe Fluent Icons,Segoe MDL2 Assets");   // 批8：Fluent 优先、MDL2 兜底，与 XAML 菜单同口径
 
     /// <summary>#288 B 路线定谳：TreeViewItem 对等名取 Content.ToString()，Content 元素上的 AutomationProperties</summary>
     /// <summary>传不上来（#285 证伪），容器 SetName 随虚拟化重建丢失（#286 证伪）。改用重写 ToString 的面板作</summary>
@@ -486,7 +502,7 @@ public partial class MainWindow : Window
                 }
                 // 树先随内存重建再弹错：模态报错框会挂起其后代码，RebuildRoots 排在弹框后时框不关树不刷（#78 定谳）
                 RebuildRoots();
-                if (saveErr != null) await InfoAsync($"连接存盘失败：{saveErr}");
+                if (saveErr != null) await Info($"连接存盘失败：{saveErr}");
                 SetStatus($"已添加连接 {dlg.Profile.DisplayName}");
             }
         }, "新建连接");
@@ -497,7 +513,7 @@ public partial class MainWindow : Window
         await Safe.RunAsync(async () =>
         {
             var info = SelectedInfo();
-            if (info?.Kind != NodeKind.Connection) { await InfoAsync("请先在左侧树中选中一个连接。"); return; }
+            if (info?.Kind != NodeKind.Connection) { await Info("请先在左侧树中选中一个连接。"); return; }
             var dlg = new UI.ConnectionDialog(info.Profile);
             bool saved = await dlg.ShowAsync(this, isNew: false);
             if (saved)
@@ -515,7 +531,7 @@ public partial class MainWindow : Window
                 }
                 // 树先随内存重建再弹错：模态报错框会挂起其后代码（#78 定谳）
                 RebuildRoots();
-                if (saveErr != null) await InfoAsync($"连接存盘失败：{saveErr}");
+                if (saveErr != null) await Info($"连接存盘失败：{saveErr}");
             }
         }, "编辑连接");
     }
@@ -583,7 +599,7 @@ public partial class MainWindow : Window
         await Safe.RunAsync(async () =>
         {
             var info = SelectedInfo();
-            if (info?.Kind != NodeKind.Connection) { await InfoAsync("请先选中一个连接。"); return; }
+            if (info?.Kind != NodeKind.Connection) { await Info("请先选中一个连接。"); return; }
             await DeleteConnection(info);
         }, "删除连接");
     }
@@ -612,7 +628,7 @@ public partial class MainWindow : Window
         RebuildRoots();
         SetStatus($"已删除连接 {info.Profile.DisplayName}");
         AppLog.Write($"[删除连接] 成功: {info.Profile.DisplayName}");   // 发现130：成功路径补落账
-        if (saveErr != null) await InfoAsync($"连接存盘失败：{saveErr}");
+        if (saveErr != null) await Info($"连接存盘失败：{saveErr}");
         // P4：危险操作执行完成 → 通知调度（规则判定不够格就静默）
         ToastCenter.Publish(new NotifyEvent(NotifyKind.RiskySqlDone, info.Profile.DisplayName,
             "危险操作完成", $"连接 {info.Profile.DisplayName} 已删除", DateTime.Now));
@@ -708,7 +724,7 @@ public partial class MainWindow : Window
             case NodeKind.Connection:
                 Item("刷新", (_, _) => RefreshNode(node));   // D-10 修红：连接节点补刷新入口（此前仅左上角图标菜单）
                 Item("展开连接", (_, _) => { if (!node.IsExpanded) node.IsExpanded = true; });
-                Item("编辑连接", async (_, _) => await EditConnection(info));
+                Item("编辑连接", (_, _) => _ = Safe.RunAsync(() => EditConnection(info), "编辑连接"));   // 修红：async lambda 转 async void 会成停存异常，统一 Safe.RunAsync
                 Item("移到分组", (_, _) => MoveToGroup(info, sender as FrameworkElement ?? ConnTree));   // 批次二格6；页签化对账批改就地下拉气泡
                 Item("移出分组", (_, _) => { ConnectionGroups.MoveTo(info.Profile.Id, ""); RebuildRoots(); SetStatus($"已把 {info.Profile.DisplayName} 移出分组"); });   // 批次二格6
                 Item(info.Profile.Starred ? "取消星标" : "星标", (_, _) => { info.Profile.Starred = !info.Profile.Starred; ConnectionStore.Save(_profiles); RebuildRoots(); });   // E②：星标置顶
@@ -741,7 +757,7 @@ public partial class MainWindow : Window
                 });
                 Sep();
                 Item("关闭连接", (_, _) => CloseConnection(info, node));
-                Item("删除连接", async (_, _) => await DeleteConnection(info), danger: true);
+                Item("删除连接", (_, _) => _ = Safe.RunAsync(() => DeleteConnection(info), "删除连接"), danger: true);   // 修红：同上 Safe.RunAsync 口径
                 break;
             case NodeKind.Database:
                 Item("刷新", (_, _) => RefreshNode(node));
@@ -789,14 +805,14 @@ public partial class MainWindow : Window
                 if (info.Category is "views" or "routines" or "triggers")
                     Item("打开到查询窗口", (_, _) => _ = OpenObjectToQuery(info));
                 else
-                    Item("详情", (_, _) => _ = InfoAsync(info.RowText.Length > 0 ? info.RowText : "（无详情）"));
+                    Item("详情", (_, _) => _ = Info(info.RowText.Length > 0 ? info.RowText : "（无详情）"));
                 if (info.Category == "routines")
                     Item(RoutineManager.DebugSupported(info.Profile.Engine) ? "断点调试" : "断点调试（v2.0 暂不支持）",
-                        async (_, _) =>
+                        (_, _) => _ = Safe.RunAsync(async () =>
                         {
-                            if (!RoutineManager.DebugSupported(info.Profile.Engine)) { await InfoAsync(RoutineManager.DebugUnsupportedText); return; }
+                            if (!RoutineManager.DebugSupported(info.Profile.Engine)) { await Info(RoutineManager.DebugUnsupportedText); return; }
                             await OpenRoutineDebug(info);
-                        });
+                        }, "断点调试"));   // 修红：async lambda 转 async void 会成停存异常，统一 Safe.RunAsync
                 break;
             case NodeKind.BackupHistory:   // 发现144：备份节点——刷新重读账本
                 Item("刷新", (_, _) => RefreshNode(node));
@@ -806,9 +822,9 @@ public partial class MainWindow : Window
                 var entry = info.BackupEntry;
                 if (entry is null) break;
                 bool exists = System.IO.File.Exists(entry.File);
-                if (exists) Item("还原", async (_, _) => await RestoreBackupEntry(info, entry));
+                if (exists) Item("还原", (_, _) => _ = Safe.RunAsync(() => RestoreBackupEntry(info, entry), "还原备份"));   // 修红：Safe.RunAsync 口径
                 Item("打开所在文件夹", (_, _) => RevealInExplorer(entry.File), danger: false);
-                Item(exists ? "删除" : "删除记录", async (_, _) => await DeleteBackupEntry(node, info, entry), danger: true);
+                Item(exists ? "删除" : "删除记录", (_, _) => _ = Safe.RunAsync(() => DeleteBackupEntry(node, info, entry), "删除备份记录"), danger: true);   // 修红：Safe.RunAsync 口径
                 break;
             }
         }
@@ -867,7 +883,7 @@ public partial class MainWindow : Window
             }
             // 树先随内存重建再弹错：模态报错框会挂起其后代码（#78 定谳）
             RebuildRoots();
-            if (saveErr != null) await InfoAsync($"连接存盘失败：{saveErr}");
+            if (saveErr != null) await Info($"连接存盘失败：{saveErr}");
         }
     }
 
@@ -909,7 +925,7 @@ public partial class MainWindow : Window
             string msg = HumanError.Say(ex, "还原失败");
             SetStatus(msg);
             AppLog.Write($"[备份树] 还原 db={entry.Db} file={entry.File} ok=false {msg}");
-            await InfoAsync(msg);
+            await Info(msg);
             ToastCenter.Publish(new NotifyEvent(NotifyKind.Restore, info.Profile.DisplayName, "还原失败", msg, DateTime.Now));
         }
     }
@@ -937,7 +953,7 @@ public partial class MainWindow : Window
             }
             RefreshNode(node);
         }
-        catch (Exception ex) { await InfoAsync(HumanError.Say(ex, "删除失败")); }
+        catch (Exception ex) { await Info(HumanError.Say(ex, "删除失败")); }
     }
 
     /// <summary>发现144：资源管理器定位备份文件。</summary>
@@ -1155,7 +1171,12 @@ public partial class MainWindow : Window
     private void OnMetaRetry(object sender, RoutedEventArgs e)
     {
         MetaRetryBar.IsOpen = false;
-        if (_metaRetryNode is not null) RefreshNode(_metaRetryNode);
+        if (_metaRetryNode is not null)
+        {
+            RefreshNode(_metaRetryNode);
+            _metaRetryNode.IsExpanded = false;
+            _metaRetryNode.IsExpanded = true;   // 批8：重试后直接触发展开，不用再点一次节点
+        }
     }
 
     private void OnTreeSelection(TreeView sender, TreeViewSelectionChangedEventArgs args)
@@ -1168,8 +1189,8 @@ public partial class MainWindow : Window
         switch (info.Kind)
         {
             case NodeKind.Connection:
-                if (info.Profile.Engine == DbEngine.Redis)
-                    (info.Provider as RedisProvider)!.CurrentKey = null;
+                if (info.Profile.Engine == DbEngine.Redis && info.Provider is RedisProvider redis)
+                    redis.CurrentKey = null;   // 修红：Provider 懒建时可能为空，原 `as …!` 直接 NRE
                 break;
             case NodeKind.Table when info.Provider is RedisProvider rp:
                 rp.CurrentKey = info.Name;
@@ -1219,6 +1240,7 @@ public partial class MainWindow : Window
 
     /// <summary>选中表 → 改表结构（设计器只认表上下文）。U2 D-13：设计器内嵌主窗口页签（Navicat 口径），不再弹框。</summary>
     private async void OnDesignSel(object sender, RoutedEventArgs e)
+        => await Safe.RunAsync(async () =>   // 修红：async void 直抛会成停存异常，统一 Safe.RunAsync 兜底
     {
         var info = SelectedInfo();
         if (info?.Provider is null || info.Kind != NodeKind.Table)
@@ -1228,9 +1250,9 @@ public partial class MainWindow : Window
         }
         List<ColumnSpec> cols;
         try { cols = await info.Provider.GetColumns(info.Db, info.Name); }
-        catch (Exception ex) { await InfoAsync(HumanError.Say(ex, "读取表结构失败")); return; }
+        catch (Exception ex) { await Info(HumanError.Say(ex, "读取表结构失败")); return; }
         OpenDesignerTab(info.Provider, info.Db, info.Name, cols);
-    }
+    }, "设计表");
 
     /// <summary>修红（2026-12-04 老板令③④）：新建表永远开空白设计器——选中的是库或表，都取它所属的库；
     /// 无选中绑第一个已存连接（与 OnNewQuerySel 同口径）；零连接也直接进页面，连接/库在设计器页内选，不弹提示挡路。</summary>
@@ -1246,9 +1268,9 @@ public partial class MainWindow : Window
             {
                 NodeKind.Table => info.Db,
                 NodeKind.Database => info.Name,
-                _ => p.IsNoSql ? "" : (p.Profile.Engine == DbEngine.SQLite
+                _ => p.Profile.Engine == DbEngine.SQLite
                     ? (p.Profile.Database.Length > 0 ? "main" : "")
-                    : p.Profile.Database),
+                    : p.Profile.Database,   // 批8：外层已判 !p.IsNoSql，恒假分支删除
             };
         }
         else
@@ -1361,7 +1383,7 @@ public partial class MainWindow : Window
         // 页签化对账批：纯提示改就地下拉气泡，不再弹窗打断（对账批拍板项）
         var text = "WinUI3 + .NET 10 · Ant Design 视觉\n支持 MySQL / PostgreSQL / SQL Server / SQLite / Oracle / MongoDB / Redis\n以及 OceanBase / GaussDB / 达梦 / 金仓 / PolarDB / TDSQL\n\n道生一，一生二，二生三，三生万物。数据即万物。";
         var panel = new StackPanel { Spacing = AntTokens.SpaceSm, MaxWidth = 360 };
-        panel.Children.Add(new TextBlock { Text = "TaoDBM v2.0", Foreground = Ant.Text });
+        panel.Children.Add(new TextBlock { Text = "TaoDBM" + VersionLabel(), Foreground = Ant.Text });   // 批8：复用程序集版本号，升版不再漂移
         panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "bubble-about");
         BubbleCard.Show(BtnAbout, panel, "bubble-about");
@@ -1378,7 +1400,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            if (info is null) { _ = InfoAsync("请先在左侧树中选中库、表或连接。"); return; }
+            if (info is null) { _ = Info("请先在左侧树中选中库、表或连接。"); return; }
             Core.AppLog.Write($"[新建查询] enter kind={info.Kind} name={info.Name} provider={(info.Provider is null ? "null" : "ok")}");
             // #153 修红：走查 seg2/seg3 跳过树展开步（S07/S08）时连接节点 Provider 尚未懒建——
             // WorkTab 拿到 null provider 后会话保存（SessionConnectionId→Profile.Id）与执行账双 NRE，
@@ -1418,7 +1440,7 @@ public partial class MainWindow : Window
             // #88 S11 红场（0xC000027B）：首跑云路径异常不得带崩整个应用——落账＋界面提示，走查按 work-editor 缺席定谳
             Core.AppLog.Write($"[新建查询] {ex.GetType().Name}: {ex.Message}");
             Core.AppLog.Write($"[新建查询] stack: {ex.StackTrace}");   // 修红：只有 message 没栈无法定位抛点，补落账
-            _ = InfoAsync(HumanError.Say(ex, "新建查询失败"));
+            _ = Info(HumanError.Say(ex, "新建查询失败"));
         }
     }
 
@@ -1427,7 +1449,9 @@ public partial class MainWindow : Window
     {
         try
         {
-            info ??= new NodeInfo { Kind = NodeKind.Connection, Name = "SQL" };
+            info ??= _profiles.Count > 0
+                ? new NodeInfo { Kind = NodeKind.Connection, Profile = _profiles[0], Name = _profiles[0].DisplayName }   // 批8：优先绑第一个已存连接，不再造 MySQL 幻影档案
+                : new NodeInfo { Kind = NodeKind.Connection, Name = "SQL" };
             info.Provider ??= ProviderFactory.Create(info.Profile);
             var db = info.Kind == NodeKind.Database ? info.Name
                 : info.Profile.Engine == DbEngine.SQLite
@@ -1447,7 +1471,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             Core.AppLog.Write($"[ERD] DDL 进查询窗口失败 {ex.GetType().Name}: {ex.Message}");
-            _ = InfoAsync(HumanError.Say(ex, "打开查询窗口失败"));
+            _ = Info(HumanError.Say(ex, "打开查询窗口失败"));
         }
     }
 
@@ -1477,7 +1501,7 @@ public partial class MainWindow : Window
                 return;
             }
             if (info is not null && info.Kind == NodeKind.Database) { OpenQueryTab(info); return; }
-            _ = InfoAsync("请选中一个表 / 集合 / 键后查看数据。");
+            _ = Info("请选中一个表 / 集合 / 键后查看数据。");
             return;
         }
         var prov = info.Provider!;
@@ -1536,6 +1560,7 @@ public partial class MainWindow : Window
         if (wt is not null) wt.TabAttached = false;   // 审查黄3：销册前置假，执行回写前判页签在册
         tabView.TabItems.Remove(tab);
         _panelTabs.Remove(tab);   // 页签化对账批：面板页签关闭即销册
+        _focusSavedHeaders.Remove(tab);   // 批8：专注态关闭的页签同步出暂存字典，不再滞留
         if (_workTabs.Remove(tab)) SaveSession();
     }
 
@@ -1618,13 +1643,13 @@ public partial class MainWindow : Window
         }
         void Sep() => fly.Items.Add(new MenuFlyoutSeparator());
         Item("关闭", (_, _) => CloseTabItem(WorkTabs, tab));
-        Item("关闭左侧", async (_, _) => await CloseTabsBatchAsync(TabsRelativeTo(tab, left: true)));
-        Item("关闭右侧", async (_, _) => await CloseTabsBatchAsync(TabsRelativeTo(tab, left: false)));
+        Item("关闭左侧", (_, _) => _ = Safe.RunAsync(() => CloseTabsBatchAsync(TabsRelativeTo(tab, left: true)), "关闭左侧页签"));   // 修红：Safe.RunAsync 口径
+        Item("关闭右侧", (_, _) => _ = Safe.RunAsync(() => CloseTabsBatchAsync(TabsRelativeTo(tab, left: false)), "关闭右侧页签"));   // 修红：Safe.RunAsync 口径
         Sep();
-        Item("关闭其他页签", async (_, _) => await CloseTabsBatchAsync(
-            WorkTabs.TabItems.OfType<TabViewItem>().Where(t => !ReferenceEquals(t, tab))));
-        Item("关闭全部页签", async (_, _) => await CloseTabsBatchAsync(
-            WorkTabs.TabItems.OfType<TabViewItem>().ToList()), danger: true);
+        Item("关闭其他页签", (_, _) => _ = Safe.RunAsync(() => CloseTabsBatchAsync(
+            WorkTabs.TabItems.OfType<TabViewItem>().Where(t => !ReferenceEquals(t, tab))), "关闭其他页签"));   // 修红：Safe.RunAsync 口径
+        Item("关闭全部页签", (_, _) => _ = Safe.RunAsync(() => CloseTabsBatchAsync(
+            WorkTabs.TabItems.OfType<TabViewItem>().ToList()), "关闭全部页签"), danger: true);   // 修红：Safe.RunAsync 口径
         tab.ContextFlyout = fly;
     }
 
@@ -1745,7 +1770,7 @@ public partial class MainWindow : Window
     /// <summary>B2：读取对象定义文本；失败或为空时弹窗说明并返回 null。</summary>
     private async Task<string?> TryReadDefinition(NodeInfo info)
     {
-        if (info.Provider is null) { await InfoAsync("连接不可用，请重新展开后再试。"); return null; }
+        if (info.Provider is null) { await Info("连接不可用，请重新展开后再试。"); return null; }
         try
         {
             SetStatus($"正在读取 {info.Name} 定义…");
@@ -1753,11 +1778,11 @@ public partial class MainWindow : Window
             var ddl = rs.Count > 0 && rs[0].Rows.Count > 0
                 ? rs[0].Rows[0].LastOrDefault(v => v is not null)?.ToString() ?? ""
                 : "";
-            if (ddl.Length == 0) { await InfoAsync("未取到定义（对象可能已被删除）。"); return null; }
+            if (ddl.Length == 0) { await Info("未取到定义（对象可能已被删除）。"); return null; }
             SetStatus($"已载入 {info.Name} 定义");
             return ddl;
         }
-        catch (Exception ex) { await InfoAsync(HumanError.Say(ex, "读取定义失败")); return null; }
+        catch (Exception ex) { await Info(HumanError.Say(ex, "读取定义失败")); return null; }
     }
 
     /// <summary>B2：查看对象定义。视图/例程/触发器弹等宽只读 DDL 预览（可打开到查询窗口），索引/外键无 DDL 直接展示目录行详情。</summary>
@@ -1765,7 +1790,7 @@ public partial class MainWindow : Window
     {
         if (info.Category is "indexes" or "fks")
         {
-            await InfoAsync(info.RowText.Length > 0 ? info.RowText : "（无详情）");
+            await Info(info.RowText.Length > 0 ? info.RowText : "（无详情）");
             return;
         }
         var ddl = await TryReadDefinition(info);
@@ -1813,7 +1838,7 @@ public partial class MainWindow : Window
     /// <summary>例程断点调试入口：v2.0 仅 MySQL（2026-11-19 拍板），把调试脚手架打开到查询窗口，过程内中间结果用 SELECT 观测。</summary>
     private async Task OpenRoutineDebug(NodeInfo info)
     {
-        if (!RoutineManager.DebugSupported(info.Profile.Engine)) { await InfoAsync(RoutineManager.DebugUnsupportedText); return; }
+        if (!RoutineManager.DebugSupported(info.Profile.Engine)) { await Info(RoutineManager.DebugUnsupportedText); return; }
         var kind = info.RowText.Contains("FUNCTION", StringComparison.OrdinalIgnoreCase)
             ? RoutineKind.Function
             : RoutineKind.Procedure;
@@ -1821,7 +1846,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>引导/提示类消息（P1-01 降模态）：走状态栏一句话，不再弹 ContentDialog 打断操作；确认类仍走 ConfirmAsync 模态。</summary>
-    private Task InfoAsync(string msg)
+    private Task Info(string msg)
     {
         SetStatus(msg);
         Core.AppLog.Write($"[引导提示] {msg}");

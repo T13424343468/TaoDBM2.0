@@ -81,18 +81,18 @@ public static class UiBatchBCheck
         System.IO.File.WriteAllText(src, "sqlite-main");
         var profile = new ConnectionProfile { Engine = DbEngine.SQLite, Database = src };
         var entry = new ScheduledSqlEntry { Id = "t1", Name = "备份计划-全量-src", Db = "src", Sql = BackupPlanRunner.PolicyJson(24, 0, 3), Kind = "backup" };
-        string result = BackupPlanRunner.RunEntryAsync(entry, new SqliteProbe(profile)).GetAwaiter().GetResult();
+        var (ok1, result) = BackupPlanRunner.RunEntryAsync(entry, new SqliteProbe(profile)).GetAwaiter().GetResult();
         string backupDir = System.IO.Path.Combine(TaoPaths.Root, "backups");
         var produced = System.IO.Directory.Exists(backupDir)
             ? System.IO.Directory.GetFiles(backupDir, "src-full-*").OrderBy(static f => System.IO.File.GetLastWriteTime(f)).LastOrDefault()
             : null;
-        d("153 SQLite 计划备份完成且产物落盘", result.StartsWith("备份完成", StringComparison.Ordinal) && produced is not null && System.IO.File.ReadAllText(produced!) == "sqlite-main", result);
+        d("153 SQLite 计划备份完成且产物落盘", ok1 && produced is not null && System.IO.File.ReadAllText(produced!) == "sqlite-main", result);
         var hist = BackupHistory.All().FirstOrDefault(h => h.Db == "src" && h.Kind == "备份");
         d("153 备份落 tao_backup_history 账", hist is not null && hist.Ok, hist?.File ?? "");
         // 增量条目：SQLite 无增量口径，按全量执行并如实标注
         var entry2 = new ScheduledSqlEntry { Id = "t2", Name = "备份计划-增量-src", Db = "src", Sql = BackupPlanRunner.PolicyJson(24, 6, 3), Kind = "backup" };
-        string result2 = BackupPlanRunner.RunEntryAsync(entry2, new SqliteProbe(profile)).GetAwaiter().GetResult();
-        d("153 无增量口径引擎如实标注按全量执行", result2.StartsWith("备份完成", StringComparison.Ordinal) && result2.Contains("按全量执行"), result2);
+        var (ok2, result2) = BackupPlanRunner.RunEntryAsync(entry2, new SqliteProbe(profile)).GetAwaiter().GetResult();
+        d("153 无增量口径引擎如实标注按全量执行", ok2 && result2.Contains("按全量执行"), result2);
         // Oracle：人话不支持，不静默
         bool oracle = false;
         try

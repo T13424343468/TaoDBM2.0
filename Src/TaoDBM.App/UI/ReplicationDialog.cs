@@ -273,19 +273,19 @@ public static class ReplicationDialog
         }
 
         var pauseBtn = OpButton("暂停复制");
-        pauseBtn.Click += async (_, _) =>
+        pauseBtn.Click += (_, _) =>
         {
             DraftOps.ConfirmExecute(owner, prov, "暂停复制（草稿）",
                 ReplicationCatalog.PauseReplicaSql(profile.Engine, pause: true), status);
         };
         var resumeBtn = OpButton("恢复复制");
-        resumeBtn.Click += async (_, _) =>
+        resumeBtn.Click += (_, _) =>
         {
             DraftOps.ConfirmExecute(owner, prov, "恢复复制（草稿）",
                 ReplicationCatalog.PauseReplicaSql(profile.Engine, pause: false), status);
         };
         var reconnectBtn = OpButton("重建复制通道（模板）");
-        reconnectBtn.Click += async (_, _) =>
+        reconnectBtn.Click += (_, _) =>
         {
             var drafts = ReplicationCatalog.ReconnectTemplateSql(profile.Engine,
                 profile.Host.Length > 0 ? profile.Host : "<来源主机>", profile.Port > 0 ? profile.Port : EngineInfo.DefaultPort(profile.Engine),

@@ -62,13 +62,13 @@ public static class TaskCombos
                 .Select(p => System.IO.Path.GetFileNameWithoutExtension(p) ?? "")
                 .OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
         }
-        catch { return new List<string>(); }
+        catch { return new List<string>(); }   // 批8：目录不可读按空清单处理
     }
 
     public static bool Delete(string name)
     {
         try { System.IO.File.Delete(PathOf(name)); AppLog.Write($"[任务组合] 已删除 {name}"); return true; }
-        catch { return false; }
+        catch { return false; }   // 批8：删除失败如实返回 false，由调用方提示
     }
 
     /// <summary>发现142：组合校验——剔除空标题/空 SQL 步骤，重复标题按顺序加序号后缀；

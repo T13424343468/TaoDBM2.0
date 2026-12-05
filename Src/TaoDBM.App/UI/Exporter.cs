@@ -83,15 +83,16 @@ public static class Exporter
 
     static string HumanSize(int n) => Core.HumanSize.Of(n);
 
-    /// <summary>导出为 INSERT 语句（需要表名）。</summary>
-    public static string InsertSql(QueryResult r, string table)
+    /// <summary>导出为 INSERT 语句（需要表名）；quote 传引擎引注，未传保持原样（历史调用兼容）。</summary>
+    public static string InsertSql(QueryResult r, string table, Func<string, string>? quote = null)
     {
+        var q = quote ?? (s => s);   // 批8：表名/列名过引注
         var sb = new StringBuilder();
         foreach (var row in r.Rows)
         {
             var vals = new string[row.Length];
             for (int i = 0; i < row.Length; i++) vals[i] = SqlValue(row[i]);
-            sb.AppendLine($"INSERT INTO {table} ({string.Join(", ", r.Columns)}) VALUES ({string.Join(", ", vals)});");
+            sb.AppendLine($"INSERT INTO {q(table)} ({string.Join(", ", r.Columns.Select(q))}) VALUES ({string.Join(", ", vals)});");
         }
         return sb.ToString();
     }
@@ -163,8 +164,9 @@ public static class Exporter
     }
 
     /// <summary>A1 流式导出（INSERT）：逐页写 TextWriter，不整包攒串；返回写出行数。</summary>
-    public static long InsertSqlStream(IEnumerable<Core.Streaming.QueryPage> pages, IReadOnlyList<string> columns, string table, TextWriter w, CancellationToken ct = default)
+    public static long InsertSqlStream(IEnumerable<Core.Streaming.QueryPage> pages, IReadOnlyList<string> columns, string table, TextWriter w, CancellationToken ct = default, Func<string, string>? quote = null)
     {
+        var q = quote ?? (s => s);   // 批8：表名/列名过引注
         EnterStream();
         try
         {
@@ -176,7 +178,7 @@ public static class Exporter
                 {
                     var vals = new string[row.Length];
                     for (int i = 0; i < row.Length; i++) vals[i] = SqlValue(row[i]);
-                    w.WriteLine($"INSERT INTO {table} ({string.Join(", ", columns)}) VALUES ({string.Join(", ", vals)});");
+                    w.WriteLine($"INSERT INTO {q(table)} ({string.Join(", ", columns.Select(q))}) VALUES ({string.Join(", ", vals)});");
                     written++;
                 }
             }

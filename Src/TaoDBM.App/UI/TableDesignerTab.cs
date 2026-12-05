@@ -97,6 +97,7 @@ public class TableDesignerTab : Grid
         CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
     };
     private bool _busy;
+    private bool _dirty;   // 批8：未保存点绑脏状态——有未落库改动才亮，执行成功后熄灭
 
     public TableDesignerTab(MainWindow owner, IDbProvider? prov, string db, string? table, List<ColumnSpec>? existing, List<ConnectionProfile>? profiles = null)
     {
@@ -297,6 +298,8 @@ public class TableDesignerTab : Grid
 
         _runBtn.Click += (_, _) => _ = RunAsync();
         RefreshPreview();
+        _dirty = false;   // 批8：初始打开不算未保存
+        RefreshChrome();
         _undo.Add(Read());   // 撤销基线：打开时初始结构
         _undoPos = 0;
     }
@@ -446,8 +449,9 @@ public class TableDesignerTab : Grid
     {
         RefreshDiff();
         var now = Read();
-        var oldNames = _existingNames.ToDictionary(n => n, StringComparer.OrdinalIgnoreCase);
-        int added = now.Columns.Count(c => c.Name.Length > 0 && !oldNames.ContainsKey(c.Name));
+        // 批8：线上列名去重后建集合，防同名重复键抛异常
+        var oldNames = new HashSet<string>(_existingNames, StringComparer.OrdinalIgnoreCase);
+        int added = now.Columns.Count(c => c.Name.Length > 0 && !oldNames.Contains(c.Name));
         int dropped = _existingNames.Count(n => !now.Columns.Any(c => c.Name.Equals(n, StringComparison.OrdinalIgnoreCase)));
         _status.Text = _table == null
             ? "新建表无线上结构可比，差异以 SQL 预览为准。"
@@ -675,8 +679,10 @@ public class TableDesignerTab : Grid
             if (_idxChecks.Count == 0)
                 _idxHost.Children.Add(new TextBlock { Text = "该表没有可管理的索引。", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
         }
-        catch
+        catch (Exception ex)
         {
+            Core.AppLog.Write($"[表设计] 索引清单读取失败：{ex.Message}");   // 批8：失败留观察账，不再静默
+
             _idxHost.Children.Add(new TextBlock { Text = "索引清单读取失败（权限或引擎限制）。", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
         }
         if (_prov is null) return;
@@ -710,8 +716,10 @@ public class TableDesignerTab : Grid
             if (_fkChecks.Count == 0)
                 _fkHost.Children.Add(new TextBlock { Text = "该表没有外键。", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
         }
-        catch
+        catch (Exception ex)
         {
+            Core.AppLog.Write($"[表设计] 外键清单读取失败：{ex.Message}");   // 批8：失败留观察账，不再静默
+
             _fkHost.Children.Add(new TextBlock { Text = "外键清单读取失败（权限或引擎限制）。", FontSize = AntTokens.FontMinor, Foreground = Ant.TextSub });
         }
     }
@@ -889,6 +897,7 @@ public class TableDesignerTab : Grid
 
     private void RefreshPreview()
     {
+        if (!_restoring) _dirty = true;   // 批8：内容编辑即置脏（还原/撤销路径除外）
         var (_, _, text) = Build();
         _preview.Text = text;
         if (_ddlMirror != null) _ddlMirror.Text = text;   // DDL 预览页签同源镜像
@@ -899,7 +908,7 @@ public class TableDesignerTab : Grid
     private void RefreshChrome()
     {
         if (_unsavedDot != null)
-            _unsavedDot.Visibility = _table != null ? Visibility.Visible : Visibility.Collapsed;
+            _unsavedDot.Visibility = _dirty ? Visibility.Visible : Visibility.Collapsed;   // 批8：未保存点绑脏状态
         if (_structSummary != null)
         {
             int cols = _colRows.Count;
@@ -921,13 +930,14 @@ public class TableDesignerTab : Grid
         var (stmts, _, text) = Build();
         _preview.Text = text;
         if (stmts.Count == 0) return;
+        var tNow = Read();   // 批8：确认文案复用同一份读取结果，不再二次 Read
         var confirm = new ContentDialog
         {
             Title = _table == null ? "确认新建表" : "确认修改表结构",
             Content = new TextBlock
             {
                 Text = (_table == null
-                    ? $"将在 {_db} 新建表 {Read().TableName}。"
+                    ? $"将在 {_db} 新建表 {tNow.TableName}。"
                     : $"将修改 {_db}.{_table} 的结构，被删除 / 改类型的列会丢数据。")
                     + "\n变更语句见下方 SQL 预览，确认执行？",
                 TextWrapping = TextWrapping.Wrap,
@@ -1001,6 +1011,8 @@ public class TableDesignerTab : Grid
             }
             if (okAll)
             {
+                _dirty = false;   // 批8：全部落库后未保存点熄灭
+                RefreshChrome();
                 _status.Text = $"[表设计] {stmts.Count} 条语句全部成功。请在左侧树点「刷新」查看结果。";
                 _status.Foreground = Ant.Success;
                 QueryHistory.Add(_prov!.EngineName, _db, "-- 表结构设计：" + Read().TableName + "\n" + string.Join(";\n", stmts));

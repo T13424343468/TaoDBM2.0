@@ -226,7 +226,7 @@ public static class OdbcCore
         public override int ExecuteNonQuery()
         {
             using var r = (OdbcDbReader)ExecuteDbDataReader(CommandBehavior.Default);
-            return r.RecordsAffected;
+            return r.RecordsAffected;   // 批8：返回真实受影响行数（驱动未回报时为 -1，如实透出）
         }
         public override object? ExecuteScalar()
         {
@@ -256,6 +256,9 @@ public static class OdbcCore
             throw new OdbcException2(what, handle, SQL_HANDLE_STMT);
         }
     }
+
+    /// <summary>批8：单值文本读取上限（字节）——超长文本截断到 8KB，防大字段拖爆内存。</summary>
+    internal const int OdbcTextCapBytes = 8192;
 
     /// <summary>ODBC 结果读取：列元数据走 SQLDescribeColW，取值走 SQLGetData（字符 / 数值 / 二进制最小口径）。</summary>
     public sealed class OdbcDbReader : DbDataReader
@@ -322,7 +325,7 @@ public static class OdbcCore
         public override object GetValue(int i)
         {
             // 最小口径：全部按 UTF-16 文本取（SQL_C_WCHAR），二进制按字节；NULL → DBNull
-            var buf = new byte[8192];
+            var buf = new byte[OdbcTextCapBytes];   // 批8：单值上限提常量明示（超长文本截断到 8KB）
             var ret = SQLGetData(_stmt, (short)(i + 1), SQL_C_WCHAR, buf, buf.Length, out var ind);
             if (ret == SQL_SUCCESS || ret == SQL_SUCCESS_WITH_INFO)
             {

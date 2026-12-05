@@ -28,7 +28,12 @@ public static class KanbanDialog
 
         // 弹窗改页签（2026-11-28 老板令）：页签打开期间才挂刷新表，页签关闭（Unloaded）即停，不后台空转（家法：不激活不空转）
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
-        timer.Tick += async (_, _) => await RefreshDueAsync(provider, status, cardData, lastValues);
+        // 批8：定时刷新补兜底——调度/存储层异常落状态行，不逃出 async void Tick 打断计时器
+        timer.Tick += async (_, _) =>
+        {
+            try { await RefreshDueAsync(provider, status, cardData, lastValues); }
+            catch (Exception ex) { status.Text = HumanError.Say(ex, "看板定时刷新失败"); }
+        };
         var host = new ScrollViewer { Content = pinsHost, MaxHeight = 520 };
         host.Unloaded += (_, _) => timer.Stop();
         timer.Start();

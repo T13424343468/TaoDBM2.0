@@ -223,16 +223,6 @@ public static class SchemaDiff
         }).ToList(),
     };
 
-    private static SchemaTableSnapshot Clone(SchemaTableSnapshot s) => new()
-    {
-        Table = s.Table,
-        Columns = s.Columns.Select(c => new TableColumnDesign
-        {
-            Name = c.Name, SqlType = c.SqlType, Nullable = c.Nullable,
-            IsPrimaryKey = c.IsPrimaryKey, AutoIncrement = c.AutoIncrement, DefaultValue = c.DefaultValue,
-        }).ToList(),
-    };
-
     private static string TypeOr(TableColumnDesign c) =>
         string.IsNullOrWhiteSpace(c.SqlType) ? "(未指定类型)" : c.SqlType.Trim();
 

@@ -282,7 +282,7 @@ public static class DesignAssistDialog
             if (v.Ok)
             {
                 AddSection(report, "校验通过，可生成参数化 INSERT（草稿）");
-                var (sql, parms) = FormSchemaBuilder.BuildInsert(draft.Table, draft.Fields, values);
+                var (sql, parms) = FormSchemaBuilder.BuildInsert(draft.Table, draft.Fields, values, draft.Prov.Quote);
                 AddLine(report, sql);
                 foreach (var kv in parms)
                     AddLine(report, $"  @{kv.Key} = {kv.Value}", indent: 1);
@@ -325,7 +325,7 @@ public static class DesignAssistDialog
         string sql, literal;
         try
         {
-            (sql, _) = FormSchemaBuilder.BuildInsert(draft.Table, draft.Fields, values);
+            (sql, _) = FormSchemaBuilder.BuildInsert(draft.Table, draft.Fields, values, draft.Prov.Quote);
             literal = BuildLiteralInsert(draft, values);
         }
         catch (Exception ex)
@@ -339,7 +339,7 @@ public static class DesignAssistDialog
             AcceptsReturn = true,
             IsReadOnly = true,
             Text = "-- 将执行（字面值版）\n" + literal + "\n\n-- 参数化形态\n" + sql + "\n"
-                + string.Join("\n", FormSchemaBuilder.BuildInsert(draft.Table, draft.Fields, values).Params.Select(p => $"@{p.Key} = {p.Value}")),
+                + string.Join("\n", FormSchemaBuilder.BuildInsert(draft.Table, draft.Fields, values, draft.Prov.Quote).Params.Select(p => $"@{p.Key} = {p.Value}")),
             FontFamily = new FontFamily("Consolas"),
             MinWidth = 620,
             MinHeight = 240,
@@ -382,8 +382,11 @@ public static class DesignAssistDialog
     }
 
     // 字面值版 INSERT：校验已过，文本/时间类加引号并转义单引号，数字与布尔不加引号。
+    // 修红批4方言族：布尔字面量按引擎生成（PG boolean 不收整数字面量，SQL Server/Oracle 无 TRUE/FALSE）；
+    // 表名/列名过 provider 引注出口。
     private static string BuildLiteralInsert(FormDraft draft, Dictionary<string, string?> values)
     {
+        var engine = draft.Prov.Profile.Engine;
         var cols = new List<string>();
         var vals = new List<string>();
         foreach (var f in draft.Fields)
@@ -395,13 +398,15 @@ public static class DesignAssistDialog
             string lit = f.InputType switch
             {
                 "number" => v,
-                "bool" => v.Equals("true", StringComparison.OrdinalIgnoreCase) || v == "1" ? "1" : "0",
+                "bool" => v.Equals("true", StringComparison.OrdinalIgnoreCase) || v == "1"
+                    ? DataSync.BoolLiteral(true, engine)
+                    : DataSync.BoolLiteral(false, engine),
                 _ => "'" + v.Replace("'", "''") + "'",
             };
-            cols.Add(f.Column);
+            cols.Add(draft.Prov.Quote(f.Column));
             vals.Add(lit);
         }
-        return $"INSERT INTO {draft.Table} ({string.Join(", ", cols)}) VALUES ({string.Join(", ", vals)});";
+        return $"INSERT INTO {draft.Prov.Quote(draft.Table)} ({string.Join(", ", cols)}) VALUES ({string.Join(", ", vals)});";
     }
 
     internal static Dictionary<string, List<LineageObject>>? ParseCorpus(string text)

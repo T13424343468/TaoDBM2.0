@@ -217,21 +217,20 @@ public static class RoutinesDialog
                         var it = new Item { Name = name, Kind = kind.ToUpperInvariant().Contains("FUNC") ? "FUNCTION" : "PROCEDURE" };
                         groups.First(g => g.Kind == it.KindEnum).Items.Add(it);
                     }
-                {
-                    var ts = await prov.Execute(db, ObjectTreeCatalog.ListTriggers(info.Profile.Engine, db));
-                    if (ts.Count > 0)
-                        foreach (var row in ts[0].Rows)
+                // 批8：去掉悬挂裸代码块，触发器查询并入同一 try 顺序执行
+                var ts = await prov.Execute(db, ObjectTreeCatalog.ListTriggers(info.Profile.Engine, db));
+                if (ts.Count > 0)
+                    foreach (var row in ts[0].Rows)
+                    {
+                        var name = row.Length > 0 ? row[0]?.ToString() ?? "" : "";
+                        if (name.Length == 0) continue;
+                        groups[2].Items.Add(new Item
                         {
-                            var name = row.Length > 0 ? row[0]?.ToString() ?? "" : "";
-                            if (name.Length == 0) continue;
-                            groups[2].Items.Add(new Item
-                            {
-                                Name = name,
-                                Kind = "TRIGGER",
-                                Table = row.Length > 1 ? row[1]?.ToString() ?? "" : "",
-                            });
-                        }
-                }
+                            Name = name,
+                            Kind = "TRIGGER",
+                            Table = row.Length > 1 ? row[1]?.ToString() ?? "" : "",
+                        });
+                    }
                 leftHost.Children.Clear();
                 leftHost.Children.Add(tree);
                 foreach (var (kind, label, items) in groups)

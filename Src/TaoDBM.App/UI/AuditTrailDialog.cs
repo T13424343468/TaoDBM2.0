@@ -105,7 +105,7 @@ public static class AuditTrailDialog
 
     private static async Task UndoAsync(MainWindow owner, IDbProvider prov, string db, AuditEntry e, TextBlock status, Func<Task> refresh)
     {
-        var undo = ChangeAudit.UndoSql(e);
+        var undo = ChangeAudit.UndoSql(e, prov.Profile.Engine);
         if (undo.Length == 0) { status.Text = "该账没有可回滚的改动。"; return; }
         var confirm = new ContentDialog
         {

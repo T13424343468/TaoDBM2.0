@@ -11,6 +11,7 @@ public partial class MainWindow
 {
     private LayoutTier? _currentTier;
     private bool _autoSidebarCollapsed;   // 批次六格2：<1000 DIP 自动收起侧栏（区别于用户手动收起，回宽自动还原）
+    private GridLength? _autoSidebarSavedWidth;   // 批8修红：收起前存档列宽（null=尚无存档，回宽回落 300）
 
     /// <summary>当前生效档位（测试与走查读取；null=尚未应用）。</summary>
     internal LayoutTier? CurrentTier => _currentTier;
@@ -46,6 +47,7 @@ public partial class MainWindow
         if (w < 1000 && !_autoSidebarCollapsed && TreeCol.Width.Value > 0.5)
         {
             _autoSidebarCollapsed = true;
+            _autoSidebarSavedWidth = TreeCol.Width;   // 批8：收起前存当前宽，回宽按存档恢复
             TreeCol.MinWidth = 0;
             TreeCol.Width = new GridLength(0);
             TreeSplitter.Visibility = Visibility.Collapsed;
@@ -54,7 +56,8 @@ public partial class MainWindow
         {
             _autoSidebarCollapsed = false;
             TreeCol.MinWidth = 200;
-            TreeCol.Width = new GridLength(300);
+            // 批8：恢复用收起前存档宽（原硬编码 300 丢用户拖过的宽度）
+            TreeCol.Width = _autoSidebarSavedWidth ?? new GridLength(300);
             TreeSplitter.Visibility = Visibility.Visible;
         }
 

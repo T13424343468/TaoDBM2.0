@@ -20,7 +20,7 @@ public class MongoProvider : IDbProvider
     public Task<long> InsertManyAsync(string db, string collection, List<BsonDocument> docs) => Task.Run(async () =>
     {
         if (docs.Count == 0) return 0L;
-        await DB(db).GetCollection<BsonDocument>(collection).InsertManyAsync(docs);
+        await DB(db).GetCollection<BsonDocument>(collection).InsertManyAsync(docs).ConfigureAwait(false);
         return docs.Count;
     });
 
@@ -44,14 +44,14 @@ public class MongoProvider : IDbProvider
     public Task<List<string>> GetDatabases() => Task.Run(async () =>
     {
         var client = BuildClient();
-        var names = await (await client.ListDatabaseNamesAsync()).ToListAsync();
+        var names = await (await client.ListDatabaseNamesAsync()).ToListAsync().ConfigureAwait(false);
         return names;
     });
 
 
     public Task<List<string>> GetChildren(string db) => Task.Run(async () =>
     {
-        var list = await (await DB(db).ListCollectionNamesAsync()).ToListAsync();
+        var list = await (await DB(db).ListCollectionNamesAsync()).ToListAsync().ConfigureAwait(false);
         return list;
     });
 
@@ -70,7 +70,7 @@ public class MongoProvider : IDbProvider
     {
         // 对象树目录命令（TAODBMCMD:）：listViews / listIndexes / none / collInfo:<集合>，不走 find 过滤器路径
         if (script.StartsWith("TAODBMCMD:", StringComparison.Ordinal))
-            return await RunCatalog(db, script["TAODBMCMD:".Length..]);
+            return await RunCatalog(db, script["TAODBMCMD:".Length..]).ConfigureAwait(false);
 
         // 约定：输入为 JSON 过滤器（可为空 {}），对选中集合执行 find
         var col = CurrentCollection ?? throw new InvalidOperationException("请先在左侧树中选择集合，或新建查询时选中集合节点。");
@@ -94,7 +94,7 @@ public class MongoProvider : IDbProvider
         }
         var qr = new QueryResult { Title = $"{col} · find({script.Trim()})" };
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        var docs = await DB(db).GetCollection<BsonDocument>(col).Find(filter).Limit(200).ToListAsync();
+        var docs = await DB(db).GetCollection<BsonDocument>(col).Find(filter).Limit(200).ToListAsync().ConfigureAwait(false);
         qr.Columns.Add("_id");
         qr.Columns.Add("(document)");
         foreach (var d in docs)
@@ -120,18 +120,18 @@ public class MongoProvider : IDbProvider
                 qr.Columns.Add("definition");
                 var viewFilter = new BsonDocument("type", "view");
                 foreach (var c in await (await database.ListCollectionsAsync(
-                    new ListCollectionsOptions { Filter = viewFilter })).ToListAsync())
+                    new ListCollectionsOptions { Filter = viewFilter }).ConfigureAwait(false)).ToListAsync().ConfigureAwait(false))
                     qr.Rows.Add(new object?[] { c["name"].AsString, c.TryGetValue("options", out var o) ? o.ToJson() : "" });
                 break;
             case "listIndexes":
                 qr.Columns.Add("index_name");
                 qr.Columns.Add("collection");
                 qr.Columns.Add("keys");
-                var collNames = await (await database.ListCollectionNamesAsync()).ToListAsync();
+                var collNames = await (await database.ListCollectionNamesAsync()).ToListAsync().ConfigureAwait(false);
                 foreach (var name in collNames)
                 {
-                    var cursor = await database.GetCollection<BsonDocument>(name).Indexes.ListAsync();
-                    foreach (var ix in await cursor.ToListAsync())
+                    var cursor = await database.GetCollection<BsonDocument>(name).Indexes.ListAsync().ConfigureAwait(false);
+                    foreach (var ix in await cursor.ToListAsync().ConfigureAwait(false))
                     {
                         string ixName = ix.TryGetValue("name", out var n) ? n.AsString : "";
                         if (ixName == "_id_") continue;
@@ -145,7 +145,7 @@ public class MongoProvider : IDbProvider
                 break;
             case "serverStatus":
             {
-                var status = await database.RunCommandAsync<BsonDocument>(new BsonDocument("serverStatus", 1));
+                var status = await database.RunCommandAsync<BsonDocument>(new BsonDocument("serverStatus", 1)).ConfigureAwait(false);
                 qr.Columns.Add("指标");
                 qr.Columns.Add("值");
                 qr.Rows.Add(new object?[] { "host", status.TryGetValue("host", out var h) ? h.AsString : "" });
@@ -171,13 +171,13 @@ public class MongoProvider : IDbProvider
             {
                 qr.Columns.Add("collection");
                 qr.Columns.Add("count");
-                var collNames2 = await (await database.ListCollectionNamesAsync()).ToListAsync();
+                var collNames2 = await (await database.ListCollectionNamesAsync()).ToListAsync().ConfigureAwait(false);
                 foreach (var name in collNames2)
                 {
-                    var est = await database.GetCollection<BsonDocument>(name).EstimatedDocumentCountAsync();
+                    var est = await database.GetCollection<BsonDocument>(name).EstimatedDocumentCountAsync().ConfigureAwait(false);
                     qr.Rows.Add(new object?[] { name, est.ToString() });
                 }
-                qr.Message = "（按集合估算文档数，最多展示 8 项）";
+                qr.Message = "（按集合估算文档数，全量展示）";   // 批8：文案对齐实际（代码未截 8 项）
                 break;
             }
             default:
@@ -187,8 +187,8 @@ public class MongoProvider : IDbProvider
                     qr.Columns.Add("name");
                     qr.Columns.Add("info");
                     var nameFilter = new BsonDocument("name", coll);
-                    var infos = await database.ListCollectionsAsync(new ListCollectionsOptions { Filter = nameFilter });
-                    foreach (var c in await infos.ToListAsync())
+                    var infos = await database.ListCollectionsAsync(new ListCollectionsOptions { Filter = nameFilter }).ConfigureAwait(false);
+                    foreach (var c in await infos.ToListAsync().ConfigureAwait(false))
                         qr.Rows.Add(new object?[] { c["name"].AsString, c.ToJson() });
                 }
                 else throw new InvalidOperationException("未知 Mongo 目录命令：" + command);
@@ -202,8 +202,8 @@ public class MongoProvider : IDbProvider
     {
         var col = DB(db).GetCollection<BsonDocument>(collection);
         var qr = new QueryResult { Title = collection };
-        qr.TotalRows = await col.CountDocumentsAsync(new BsonDocument());
-        var docs = await col.Find(new BsonDocument()).Skip(offset).Limit(limit).ToListAsync();
+        qr.TotalRows = await col.CountDocumentsAsync(new BsonDocument()).ConfigureAwait(false);
+        var docs = await col.Find(new BsonDocument()).Skip(offset).Limit(limit).ToListAsync().ConfigureAwait(false);
         qr.Columns.Add("_id");
         qr.Columns.Add("(document)");
         foreach (var d in docs)

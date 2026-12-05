@@ -1732,9 +1732,11 @@ jobs:
     # 只动测试工具链：-ShotAll 每步落盘 sweep-*.png；步骤全部 critical:false（导航步除外），单步失败不拦场
     # 云519定谳：连续多轮「取消」实为 45 分钟超时墙（run46694465410 16:55:15→17:40:32 恰 45m17s 被标
     # cancelled，非玄学掉线）——补拍四项加入后全程超 45 分钟；提到 75 分钟
+    # 云run47379010494（2026-12-05）：75 分钟墙再次被踩（作业 17:09:51Z 起跑，18:24:52Z 恰 75m01s 被掐，
+    # 走查至 U100k 仅差末尾数步，107 pass 0 fail）——提到 110 分钟
     needs: msi
     runs-on: windows-latest
-    timeout-minutes: 75
+    timeout-minutes: 110
     steps:
       - name: Checkout (walk script from source)
         uses: actions/checkout@v4

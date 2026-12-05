@@ -309,7 +309,9 @@ public static class ImportPreviewDialog
         };
         prevBtn.Click += (_, _) => { if (step > 0) ShowStep(step - 1); };
         cancelBtn.Click += (_, _) => Done(null);
-        // 用户直接关页签（X）也解锁调用方，按取消处理
+        // 用户直接关页签（X）也解锁调用方，按取消处理。
+        // 批8：卸载语义核实——OpenPanelTab 重建同标题页签时旧内容替换也会触发 Unloaded；
+        // Done 以 finished 标记幂等，先完成的 finish（导入/取消）不会被后到的 Unloaded 覆盖。
         panel.Unloaded += (_, _) => Done(null);
 
         ShowStep(0);

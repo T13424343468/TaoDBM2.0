@@ -40,7 +40,7 @@ public static class QueryRouter
                 while (true)
                 {
                     ct.ThrowIfCancellationRequested();
-                    var page = await sq.NextPageAsync(2000, ct);
+                    var page = await sq.NextPageAsync(2000, ct).ConfigureAwait(false);
                     // 同 ExecuteLazyAsync：快产快消通道不能独占调用线程，取消与 UI 交互要进得来
                     // 云538修红（run47015581435 seg2 第9轮定谳·根因收口）：Task.Yield 续接回 UI 线程 Dispatcher
                     //（Normal 优先级），让出节奏 ≤40ms 使队列常驻不空＝消息泵饿死——真实鼠标点击、键盘、UIA
@@ -88,7 +88,7 @@ public static class QueryRouter
         var statements = SqlSplitter.Split(script);
         if (statements.Count == 0) return results;
         await using var conn = provider.OpenStream(db);
-        await conn.OpenAsync(ct);
+        await conn.OpenAsync(ct).ConfigureAwait(false);
         foreach (var sql in statements)
         {
             var qr = new QueryResult { Title = sql.Length > 60 ? sql[..60] + "…" : sql };
@@ -122,7 +122,7 @@ public static class QueryRouter
                     // 让出改双口径：行数节奏保留（快产快消低开销），加时间节奏 40ms 必让，饿死量子与行产速脱钩
                     var sinceYield = System.Diagnostics.Stopwatch.StartNew();
                     long lastBeatMs = -5000;   // 点停插桩批：首行即打一拍
-                    while (await reader.ReadAsync(ct))
+                    while (await reader.ReadAsync(ct).ConfigureAwait(false))
                     {
                         ct.ThrowIfCancellationRequested();
                         // 点停插桩批：循环存活心跳——云538修红后续接在线程池（不再回 UI 线程），有账＝读取环活着；

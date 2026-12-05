@@ -121,7 +121,7 @@ public class RedisProvider : IDbProvider
                     var server = Connect().GetServers().FirstOrDefault() ?? throw new InvalidOperationException("Redis 服务器不可用。");
                     qr.Columns.Add("key");
                     int i = 0;
-                    var iter = server.Keys(int.Parse(db!.Substring(2)), pattern: parts.Length > 1 ? parts[1] : "*", pageSize: 500);
+                    var iter = server.Keys(db!.Length > 2 ? int.Parse(db.Substring(2)) : 0, pattern: parts.Length > 1 ? parts[1] : "*", pageSize: 500);   // 批8：空 db 判空回落 0 号库
                     foreach (var k in iter)
                     {
                         qr.Rows.Add(new object?[] { k.ToString() });
@@ -130,43 +130,44 @@ public class RedisProvider : IDbProvider
                     break;
                 case "GET":
                 {
-                    var v = await d.StringGetAsync(key);
-                    qr.Columns.Add("value"); qr.Rows.Add(new object?[] { v.ToString() });
+                    var v = await d.StringGetAsync(key).ConfigureAwait(false);
+                    // 批8：RedisValue 是值类型，用 HasValue 判缺键（is null 编译不过），缺键如实给空
+                    qr.Columns.Add("value"); qr.Rows.Add(new object?[] { v.HasValue ? v.ToString() : DBNull.Value });
                     break;
                 }
                 case "TYPE":
                 {
-                    var t = await d.KeyTypeAsync(key);
+                    var t = await d.KeyTypeAsync(key).ConfigureAwait(false);
                     qr.Columns.Add("type"); qr.Rows.Add(new object?[] { t.ToString() });
                     break;
                 }
                 case "TTL":
                 {
-                    var t = await d.KeyTimeToLiveAsync(key);
+                    var t = await d.KeyTimeToLiveAsync(key).ConfigureAwait(false);
                     qr.Columns.Add("ttl"); qr.Rows.Add(new object?[] { t?.ToString() ?? "-1" });
                     break;
                 }
                 case "EXISTS":
                 {
-                    var t = await d.KeyExistsAsync(key);
+                    var t = await d.KeyExistsAsync(key).ConfigureAwait(false);
                     qr.Columns.Add("exists"); qr.Rows.Add(new object?[] { t ? "1" : "0" });
                     break;
                 }
                 case "STRLEN":
                 {
-                    var t = await d.StringLengthAsync(key);
+                    var t = await d.StringLengthAsync(key).ConfigureAwait(false);
                     qr.Columns.Add("length"); qr.Rows.Add(new object?[] { t.ToString() });
                     break;
                 }
                 case "LLEN":
                 {
-                    var t = await d.ListLengthAsync(key);
+                    var t = await d.ListLengthAsync(key).ConfigureAwait(false);
                     qr.Columns.Add("length"); qr.Rows.Add(new object?[] { t.ToString() });
                     break;
                 }
                 case "DEL":
                 {
-                    var n = await d.KeyDeleteAsync(key);
+                    var n = await d.KeyDeleteAsync(key).ConfigureAwait(false);
                     qr.Columns.Add("deleted"); qr.Rows.Add(new object?[] { n ? "1" : "0" });
                     break;
                 }
@@ -226,20 +227,20 @@ public class RedisProvider : IDbProvider
             }
             foreach (var key in keys)
             {
-                var type = await d.KeyTypeAsync(key);
-                var ttl = await d.KeyTimeToLiveAsync(key);
-                string size = await KeySizeAsync(d, type, key);
+                var type = await d.KeyTypeAsync(key).ConfigureAwait(false);
+                var ttl = await d.KeyTimeToLiveAsync(key).ConfigureAwait(false);
+                string size = await KeySizeAsync(d, type, key).ConfigureAwait(false);
                 qr.Rows.Add(new object?[] { key, type.ToString(), (ttl?.TotalSeconds ?? -1).ToString("0"), size });
             }
             qr.TotalRows = scanned;
         }
         else
         {
-            var type = await d.KeyTypeAsync(child);
+            var type = await d.KeyTypeAsync(child).ConfigureAwait(false);
             if (type == RedisType.None) throw new InvalidOperationException($"键 {child} 不存在（可能已过期或被删除）。");
-            var ttl = await d.KeyTimeToLiveAsync(child);
-            string size = await KeySizeAsync(d, type, child);
-            string value = await ReadValueAsync(d, type, child);
+            var ttl = await d.KeyTimeToLiveAsync(child).ConfigureAwait(false);
+            string size = await KeySizeAsync(d, type, child).ConfigureAwait(false);
+            string value = await ReadValueAsync(d, type, child).ConfigureAwait(false);
             qr.Columns.Add("属性");
             qr.Columns.Add("值");
             qr.Rows.Add(new object?[] { "键名", child });
@@ -261,16 +262,16 @@ public class RedisProvider : IDbProvider
         {
             return type switch
             {
-                RedisType.String => (await d.StringLengthAsync(key)).ToString(),
-                RedisType.List => (await d.ListLengthAsync(key)).ToString(),
-                RedisType.Set => (await d.SetLengthAsync(key)).ToString(),
-                RedisType.SortedSet => (await d.SortedSetLengthAsync(key)).ToString(),
-                RedisType.Hash => (await d.HashLengthAsync(key)).ToString(),
+                RedisType.String => (await d.StringLengthAsync(key).ConfigureAwait(false)).ToString(),
+                RedisType.List => (await d.ListLengthAsync(key).ConfigureAwait(false)).ToString(),
+                RedisType.Set => (await d.SetLengthAsync(key).ConfigureAwait(false)).ToString(),
+                RedisType.SortedSet => (await d.SortedSetLengthAsync(key).ConfigureAwait(false)).ToString(),
+                RedisType.Hash => (await d.HashLengthAsync(key).ConfigureAwait(false)).ToString(),
                 RedisType.Stream => "流",
                 _ => "-",
             };
         }
-        catch { return "-"; }
+        catch { return "-"; }   // 批8：类型读取失败回落未知占位，不阻断键列表
     }
 
     /// <summary>读键值：String 取原文；容器类型取前若干项摘要，避免一次拉爆。</summary>
@@ -282,29 +283,29 @@ public class RedisProvider : IDbProvider
             switch (type)
             {
                 case RedisType.String:
-                    return (string?)await d.StringGetAsync(key) ?? "(空)";
+                    return (string?)await d.StringGetAsync(key).ConfigureAwait(false) ?? "(空)";
                 case RedisType.List:
                 {
-                    var len = await d.ListLengthAsync(key);
-                    var items = await d.ListRangeAsync(key, 0, Show - 1);
+                    var len = await d.ListLengthAsync(key).ConfigureAwait(false);
+                    var items = await d.ListRangeAsync(key, 0, Show - 1).ConfigureAwait(false);
                     return Summarize("元素", items.Select(x => x.ToString()), len, items.Length);
                 }
                 case RedisType.Set:
                 {
-                    var len = await d.SetLengthAsync(key);
-                    var items = await d.SetMembersAsync(key);
+                    var len = await d.SetLengthAsync(key).ConfigureAwait(false);
+                    var items = await d.SetMembersAsync(key).ConfigureAwait(false);
                     return Summarize("成员", items.Select(x => x.ToString()), len, (int)Math.Min(len, Show));
                 }
                 case RedisType.SortedSet:
                 {
-                    var len = await d.SortedSetLengthAsync(key);
-                    var items = await d.SortedSetRangeByRankWithScoresAsync(key, 0, Show - 1);
+                    var len = await d.SortedSetLengthAsync(key).ConfigureAwait(false);
+                    var items = await d.SortedSetRangeByRankWithScoresAsync(key, 0, Show - 1).ConfigureAwait(false);
                     return Summarize("条目", items.Select(x => $"{x.Element}（分值 {x.Score:0.##}）"), len, items.Length);
                 }
                 case RedisType.Hash:
                 {
-                    var len = await d.HashLengthAsync(key);
-                    var entries = await d.HashGetAllAsync(key);
+                    var len = await d.HashLengthAsync(key).ConfigureAwait(false);
+                    var entries = await d.HashGetAllAsync(key).ConfigureAwait(false);
                     return Summarize("字段", entries.Select(x => $"{x.Name} = {x.Value}"), len, entries.Length);
                 }
                 default:

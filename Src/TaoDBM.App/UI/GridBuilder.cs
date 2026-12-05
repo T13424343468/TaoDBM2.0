@@ -123,6 +123,7 @@ public static class GridBuilder
         void PopulateRows()
         {
             rowsHost.Children.Clear();
+            keyNav.ClearCells();   // 批8：重渲（排序/翻页）前清格映射，旧 Border 引用不随页签生命周期累积
             int shown = Math.Min(r.Rows.Count, 1000);
             for (int d = 0; d < shown; d++)
                 rowsHost.Children.Add(BuildRow(r, order[d], nCols, onRowTap, sourceSql: sourceSql, engine: engine, widths: widths, owner: owner, info: info,
@@ -152,11 +153,13 @@ public static class GridBuilder
         };
         outer.Children.Add(scroll);
 
-        if (r.Rows.Count > 1000)
+        // 批8：原 Rows.Count>1000 截断提示块为死代码（>500 已走虚拟渲染进不去），删除
+        if (r.Columns.Count > nCols)
         {
+            // 批8：普通渲染列数硬截 64，超出列补提示（原静默不显示）
             var note = new TextBlock
             {
-                Text = $"共 {r.Rows.Count} 行，界面渲染前 1000 行（导出不受影响）。",
+                Text = $"共 {r.Columns.Count} 列，界面渲染前 {nCols} 列（导出不受影响）。",
                 Margin = new Thickness(12, 4, 4, 4),
                 Foreground = Ant.TextSub,
                 FontSize = AntTokens.FontMinor,
@@ -338,7 +341,11 @@ public sealed class GridKeyNav   // public：BuildRow 公开签名收 GridKeyNav
             if (e.Key == Windows.System.VirtualKey.Control) _ctrlDown = false;
             if (e.Key == Windows.System.VirtualKey.Shift) _shiftDown = false;
         };
+        _scroll.LostFocus += (_, _) => { _ctrlDown = false; _shiftDown = false; };   // 批8：失焦复位修饰键，防焦点丢失后状态卡住
     }
+
+    /// <summary>批8：重渲前清空格映射，旧 Border 引用随字典释放。</summary>
+    public void ClearCells() => _cellRows.Clear();
 
     /// <summary>BuildRow 逐格挂接：点选即选中（高亮＋焦点落宿主），并记数据行号/显示位次供编辑与定位。</summary>
     public void AttachCell(Border cell, int dataRowIdx, int displayIdx, int colIdx)

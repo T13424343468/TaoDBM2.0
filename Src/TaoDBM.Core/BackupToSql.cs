@@ -75,55 +75,56 @@ public static class BackupToSql
         while ((line = sr.ReadLine()) is not null)
         {
             ct.ThrowIfCancellationRequested();
-            if (sb.Length == 0)
-            {
-                var t = line.TrimStart();
-                // 整行即可判定的噪音：注释、SET、LOCK、UNLOCK、DROP、PRAGMA、事务控制、空行
-                if (t.Length == 0
-                    || t.StartsWith("--", StringComparison.Ordinal)
-                    || t.StartsWith("/*", StringComparison.Ordinal)
-                    || t.StartsWith("#", StringComparison.Ordinal)
-                    || t.StartsWith("SET ", StringComparison.OrdinalIgnoreCase)
-                    || t.StartsWith("LOCK ", StringComparison.OrdinalIgnoreCase)
-                    || t.StartsWith("UNLOCK ", StringComparison.OrdinalIgnoreCase)
-                    || t.StartsWith("DROP ", StringComparison.OrdinalIgnoreCase)
-                    || t.StartsWith("PRAGMA", StringComparison.OrdinalIgnoreCase)
-                    || t.StartsWith("BEGIN", StringComparison.OrdinalIgnoreCase)
-                    || t.StartsWith("COMMIT", StringComparison.OrdinalIgnoreCase)
-                    || t.StartsWith("START TRANSACTION", StringComparison.OrdinalIgnoreCase)
-                    || t.StartsWith("DELIMITER", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-            }
-            sb.AppendLine(line);
-            // 扫描本行：引号外分号 = 语句边界（'' 转义内不切）
             var s = line;
-            for (int i = 0; i < s.Length; i++)
+            if (sb.Length == 0 && IsNoiseLine(s.TrimStart())) continue;
+            int i = 0;
+            while (i < s.Length)
             {
                 char c = s[i];
                 if (inString)
                 {
+                    sb.Append(c);
                     if (c == '\'')
                     {
-                        if (i + 1 < s.Length && s[i + 1] == '\'') i++;
+                        if (i + 1 < s.Length && s[i + 1] == '\'') { sb.Append('\''); i++; }   // '' 转义内不切
                         else inString = false;
                     }
+                    i++;
                 }
-                else if (c == '\'') inString = true;
-                else if (c == '-' && i + 1 < s.Length && s[i + 1] == '-') break;   // 行注释，剩余不扫
+                else if (c == '\'') { inString = true; sb.Append(c); i++; }
+                else if (c == '-' && i + 1 < s.Length && s[i + 1] == '-') break;   // 行注释，剩余不扫不入语句
                 else if (c == ';')
                 {
                     var stmt = sb.ToString().Trim();
                     sb.Clear();
                     if (stmt.Length > 0 && IsWanted(stmt)) yield return stmt;
-                    break;
+                    i++;
+                    // 批8：分号后同行剩余段再判一次噪音（如尾随 SET/注释行），支持同行多语句完整切分
+                    if (i < s.Length && IsNoiseLine(s[i..].TrimStart())) i = s.Length;
                 }
+                else { sb.Append(c); i++; }
             }
+            if (sb.Length > 0) sb.Append('\n');   // 跨行语句保留换行
         }
         var tail = sb.ToString().Trim();
         if (tail.Length > 0 && IsWanted(tail)) yield return tail;
     }
+
+    /// <summary>语句起始即可判定的噪音：注释、SET、LOCK、UNLOCK、DROP、PRAGMA、事务控制、空行。</summary>
+    private static bool IsNoiseLine(string t) =>
+        t.Length == 0
+        || t.StartsWith("--", StringComparison.Ordinal)
+        || t.StartsWith("/*", StringComparison.Ordinal)
+        || t.StartsWith("#", StringComparison.Ordinal)
+        || t.StartsWith("SET ", StringComparison.OrdinalIgnoreCase)
+        || t.StartsWith("LOCK ", StringComparison.OrdinalIgnoreCase)
+        || t.StartsWith("UNLOCK ", StringComparison.OrdinalIgnoreCase)
+        || t.StartsWith("DROP ", StringComparison.OrdinalIgnoreCase)
+        || t.StartsWith("PRAGMA", StringComparison.OrdinalIgnoreCase)
+        || t.StartsWith("BEGIN", StringComparison.OrdinalIgnoreCase)
+        || t.StartsWith("COMMIT", StringComparison.OrdinalIgnoreCase)
+        || t.StartsWith("START TRANSACTION", StringComparison.OrdinalIgnoreCase)
+        || t.StartsWith("DELIMITER", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsWanted(string stmt)
     {
