@@ -44,7 +44,7 @@ WHERE id IN (
 ORDER BY created_at ASC
 LIMIT 1;
 
-[ Prompt: 20.9 t/s | Generation: 7.5 t/s ]
+[ Prompt: 20.5 t/s | Generation: 7.4 t/s ]
 
 
 Exiting...

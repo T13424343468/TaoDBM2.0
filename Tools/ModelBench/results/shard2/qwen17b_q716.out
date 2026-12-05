@@ -38,7 +38,7 @@ JOIN products p ON i.product_id = p.id
 JOIN payments pa ON o.id = pa.order_id
 WHERE o.id = pa.order_id;
 
-[ Prompt: 20.8 t/s | Generation: 7.3 t/s ]
+[ Prompt: 16.3 t/s | Generation: 5.7 t/s ]
 
 
 Exiting...

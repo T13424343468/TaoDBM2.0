@@ -37,7 +37,7 @@ EXEC sp_rename 'orders.id', 'id', 'orders';
 EXEC sp_rename 'order_items.id', 'id', 'order_items';  
 EXEC sp_rename 'payments.id', 'id', 'payments';
 
-[ Prompt: 21.3 t/s | Generation: 7.4 t/s ]
+[ Prompt: 21.7 t/s | Generation: 7.2 t/s ]
 
 
 Exiting...

@@ -37,7 +37,7 @@ JOIN orders o ON p.order_id = o.id
 JOIN users u ON o.user_id = u.id
 WHERE u.created_at = (SELECT MIN(created_at) FROM users)
 
-[ Prompt: 20.8 t/s | Generation: 7.5 t/s ]
+[ Prompt: 21.3 t/s | Generation: 7.5 t/s ]
 
 
 Exiting...

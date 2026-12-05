@@ -39,7 +39,7 @@ WHERE o.status = 'paid'
 GROUP BY u.id, u.name
 ORDER BY latest_paid_at DESC;
 
-[ Prompt: 21.3 t/s | Generation: 7.5 t/s ]
+[ Prompt: 20.6 t/s | Generation: 7.7 t/s ]
 
 
 Exiting...

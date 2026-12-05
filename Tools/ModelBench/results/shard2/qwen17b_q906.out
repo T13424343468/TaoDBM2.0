@@ -34,7 +34,7 @@ CREATE TABLE order_items (i ... (truncated)
 EXECUTE AS OWNER = 'dbo';  
 EXECUTE sp_start_job 'archive_job';
 
-[ Prompt: 27.0 t/s | Generation: 8.8 t/s ]
+[ Prompt: 26.3 t/s | Generation: 8.6 t/s ]
 
 
 Exiting...

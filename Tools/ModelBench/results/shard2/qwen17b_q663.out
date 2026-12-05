@@ -39,7 +39,7 @@ GROUP BY o.user_id
 ORDER BY MIN(p.paid_at) ASC
 LIMIT 1;
 
-[ Prompt: 20.8 t/s | Generation: 7.5 t/s ]
+[ Prompt: 21.2 t/s | Generation: 7.5 t/s ]
 
 
 Exiting...

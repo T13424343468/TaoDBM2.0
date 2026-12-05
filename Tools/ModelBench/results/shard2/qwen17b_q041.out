@@ -35,7 +35,7 @@ SELECT COUNT(*) AS total_orders
 FROM orders
 WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
 
-[ Prompt: 17.2 t/s | Generation: 7.3 t/s ]
+[ Prompt: 21.1 t/s | Generation: 7.6 t/s ]
 
 
 Exiting...

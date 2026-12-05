@@ -36,7 +36,7 @@ FROM users u
 FULL JOIN payments p ON u.id = p.order_id
 FULL JOIN orders o ON u.id = o.user_id;
 
-[ Prompt: 21.7 t/s | Generation: 7.4 t/s ]
+[ Prompt: 17.1 t/s | Generation: 5.7 t/s ]
 
 
 Exiting...
