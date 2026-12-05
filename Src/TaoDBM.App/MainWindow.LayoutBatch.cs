@@ -220,11 +220,11 @@ public partial class MainWindow
             case "newconn":
                 OnNewConn(this, new RoutedEventArgs());
                 break;
-            case "ai":   // 发现138：AI 建表入口提级——占位改真实入口，未并入时人话引导，不报错不空白
+            case "ai":   // 发现138：AI 建表入口提级——随 AI 首包接入真实流程（2026-12-04 老板令「随包内置」）
                 if (ObjectActionBarModel.AiTableAvailable)
                 {
-                    AppLog.Write("[AI建表] 入口点击：模型已并入，AI 建表流程随 AI 版批开放");
-                    await Info("AI 建表已就绪：模型已并入，建表流程入口随 AI 版批开放。");
+                    AppLog.Write("[AI建表] 入口点击：打开 AI 建表流程（描述→DDL 预览→确认落库）");
+                    await AiTableDialog.ShowAsync(this, info);
                 }
                 else
                 {

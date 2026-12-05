@@ -1,4 +1,4 @@
-{
+﻿{
   "steps": [
     {
       "id": "U000",
@@ -1087,6 +1087,50 @@
     {
       "id": "U100l",
       "feature": "巡检-入口可达：操作手册收场",
+      "action": "press-esc",
+      "allowMiss": true
+    },
+    {
+      "id": "U108a",
+      "feature": "巡检-AI建表入口真拍",
+      "action": "click",
+      "find": {
+        "controlType": "Button",
+        "name": "✦ AI 建表"
+      },
+      "note": "AI版首包必过目：操作栏 AI 建表入口点开真实流程弹窗",
+      "allowMiss": true
+    },
+    {
+      "id": "U108b",
+      "feature": "巡检-AI建表描述填入",
+      "action": "set-text",
+      "find": {
+        "automationId": "ai-ddl-desc"
+      },
+      "value": "表名：users。字段：id 整数 主键 自增；name 文本 50 非空；created_at 时间",
+      "allowMiss": true
+    },
+    {
+      "id": "U108c",
+      "feature": "巡检-AI建表生成预览",
+      "action": "click",
+      "find": {
+        "automationId": "ai-ddl-build"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "U108d",
+      "feature": "巡检-AI建表DDL预览断言",
+      "action": "window-contains",
+      "value": "CREATE TABLE",
+      "note": "只读预览出真 DDL 才算过",
+      "allowMiss": true
+    },
+    {
+      "id": "U108e",
+      "feature": "巡检-AI建表收场",
       "action": "press-esc",
       "allowMiss": true
     },

@@ -1,0 +1,19 @@
+{
+  "batch_id": "B3B4-20261129-r3",
+  "timestamp": "2026-11-29T18:06:43.656214+08:00",
+  "corpus_rev": "78bb4b55ed",
+  "note": "r3 replay re-verified after exit-1 landing (seed 1b2afadba7): python Recall-replica full-pool exact-hit 386/386 (B1B2 155 + B3B4 231), zero conflict, zero dup; 27 r3 question texts + q032 SQL aligned to corpus 78bb4b55ed verbatim; gate preconditions 1+2 satisfied; LogicTest regression runs with next CI round (data-only change, loader untouched)",
+  "gauge2_note": "in-program runtime pending phase-1",
+  "rows_total": 231,
+  "b3": 124,
+  "b4": 107,
+  "cron_first_insert": 21,
+  "refuse_rows": 0,
+  "seed_version": "B3B4-Seed-DRAFT-20261129-r3",
+  "replay": {
+    "pool": 386,
+    "exact_hit": 386,
+    "miss": 0,
+    "refuse_pool": 3
+  }
+}

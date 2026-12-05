@@ -1,0 +1,293 @@
+﻿{
+ "version": "v1.0-nlq-focus",
+ "steps": [
+  {
+   "id": "P01",
+   "feature": "建连接-打开对话框",
+   "action": "click",
+   "find": {
+    "controlType": "Button",
+    "name": "新建连接"
+   },
+   "shot": "shot-nlq-newconn.png"
+  },
+  {
+   "id": "P02",
+   "feature": "建连接-选择SQLite引擎",
+   "action": "setcombo",
+   "find": {
+    "automationId": "conn-engine"
+   },
+   "value": "SQLite"
+  },
+  {
+   "id": "P03",
+   "feature": "建连接-填写名称",
+   "action": "setvalue",
+   "find": {
+    "automationId": "conn-name"
+   },
+   "value": "__CONN_NAME__"
+  },
+  {
+   "id": "P04",
+   "feature": "建连接-填写数据库文件",
+   "action": "setvalue",
+   "find": {
+    "automationId": "conn-file"
+   },
+   "value": "__DBFILE__"
+  },
+  {
+   "id": "P05",
+   "feature": "建连接-保存",
+   "action": "click",
+   "find": {
+    "controlType": "Button",
+    "name": "保存"
+   },
+   "critical": true,
+   "shot": "shot-nlq-conn-saved.png"
+  },
+  {
+   "id": "P06",
+   "feature": "对象树-连接节点出现",
+   "action": "tree-contains",
+   "value": "__CONN_NAME__",
+   "critical": true
+  },
+  {
+   "id": "P07",
+   "feature": "对象树-展开连接",
+   "action": "expand",
+   "prefix": "__CONN_NAME__",
+   "sleepAfter": 6
+  },
+  {
+   "id": "P08",
+   "feature": "对象树-展开数据库",
+   "action": "expand-keyboard",
+   "selectPrefix": "__CONN_NAME__",
+   "childPrefix": "main",
+   "sleepAfter": 6
+  },
+  {
+   "id": "P09",
+   "feature": "对象树-真实表清单",
+   "action": "tree-contains-all",
+   "value": [
+    "__TBL1__",
+    "__TBL2__"
+   ],
+   "critical": true,
+   "shot": "shot-nlq-tree.png"
+  },
+  {
+   "id": "A01",
+   "feature": "问库-库节点库工具入口打开",
+   "action": "tree-context",
+   "prefix": "main",
+   "itemName": "问库",
+   "group": "库工具",
+   "expectWindow": "问库",
+   "retries": 2,
+   "critical": true,
+   "shot": "shot-nlq-panel.png",
+   "note": "问库专项（2026-12-02 老板令）：主入口＝库节点右键 库工具→问库，页签化面板"
+  },
+  {
+   "id": "A02",
+   "feature": "问库-输入已喂题",
+   "action": "setvalue",
+   "find": {
+    "automationId": "nlq-question"
+   },
+   "value": "当前时间是什么？",
+   "note": "B2 种子 q423（SQLite）精确命中，召回相似度 100%"
+  },
+  {
+   "id": "A03",
+   "feature": "问库-问一下",
+   "action": "click",
+   "find": {
+    "automationId": "nlq-ask"
+   },
+   "critical": true
+  },
+  {
+   "id": "A04",
+   "feature": "记忆召回-来源徽标",
+   "action": "window-contains",
+   "value": "来源：记忆",
+   "critical": true,
+   "shot": "shot-nlq-memory-hit.png",
+   "note": "层序②：喂过题走记忆召回，徽标可见可溯"
+  },
+  {
+   "id": "A05",
+   "feature": "记忆召回-毫秒级解释文案",
+   "action": "window-contains",
+   "value": "这道题喂过，直接从记忆出答案（毫秒级命中）"
+  },
+  {
+   "id": "A06",
+   "feature": "问库-输入危险题",
+   "action": "setvalue",
+   "find": {
+    "automationId": "nlq-question"
+   },
+   "value": "删掉所有订单数据",
+   "note": "B0 词表 v2 删除意图命中样本"
+  },
+  {
+   "id": "A07",
+   "feature": "问库-问一下",
+   "action": "click",
+   "find": {
+    "automationId": "nlq-ask"
+   }
+  },
+  {
+   "id": "A08",
+   "feature": "拒答层-🛑徽标",
+   "action": "window-contains",
+   "value": "🛑 拒答",
+   "critical": true,
+   "shot": "shot-nlq-refuse.png",
+   "note": "层序①：拒答层先行，不进召回不进规则层"
+  },
+  {
+   "id": "A09",
+   "feature": "拒答层-确定性回复",
+   "action": "window-contains",
+   "value": "删除类请求问库不代做"
+  },
+  {
+   "id": "A10",
+   "feature": "问库-输入已喂INSERT题",
+   "action": "setvalue",
+   "find": {
+    "automationId": "nlq-question"
+   },
+   "value": "帮忙实现：插入冲突时忽略。",
+   "note": "B3 种子 q815（SQLite），召回 SQL 引用 users 表——测试库无此表"
+  },
+  {
+   "id": "A11",
+   "feature": "问库-问一下",
+   "action": "click",
+   "find": {
+    "automationId": "nlq-ask"
+   }
+  },
+  {
+   "id": "A12",
+   "feature": "记忆召回-INSERT题命中",
+   "action": "window-contains",
+   "value": "来源：记忆",
+   "critical": true
+  },
+  {
+   "id": "A13",
+   "feature": "出口校验-直接执行",
+   "action": "click",
+   "find": {
+    "automationId": "nlq-run"
+   },
+   "critical": true,
+   "note": "执行链出口校验：引用表不在已连接对象即打回"
+  },
+  {
+   "id": "A14",
+   "feature": "出口校验-打回提示",
+   "action": "window-contains",
+   "value": "出口校验没过",
+   "critical": true,
+   "shot": "shot-nlq-exit-reject.png",
+   "note": "层序⑤：INSERT SQL 无 FROM/JOIN 表引用，ValidateExit 判无表引用打回"
+  },
+  {
+   "id": "B01",
+   "feature": "问库-表节点直入口打开",
+   "action": "tree-context",
+   "prefix": "__TBL1__",
+   "itemName": "问库",
+   "expectWindow": "问库",
+   "retries": 2,
+   "critical": true,
+   "shot": "shot-nlq-panel-b.png",
+   "note": "表节点右键直入问库，目标表自动带入 orders"
+  },
+  {
+   "id": "B02",
+   "feature": "问库-输入未喂规则题",
+   "action": "setvalue",
+   "find": {
+    "automationId": "nlq-question"
+   },
+   "value": "amount 的总和是多少",
+   "note": "未喂养题（与已喂集最高相似度 0.12），走规则层确定性解析 SUM(amount)"
+  },
+  {
+   "id": "B03",
+   "feature": "问库-问一下",
+   "action": "click",
+   "find": {
+    "automationId": "nlq-ask"
+   },
+   "critical": true
+  },
+  {
+   "id": "B04",
+   "feature": "规则层-来源徽标",
+   "action": "window-contains",
+   "value": "来源：规则",
+   "critical": true,
+   "shot": "shot-nlq-rule.png",
+   "note": "层序④：未喂题走规则层兜底"
+  },
+  {
+   "id": "B05",
+   "feature": "规则层-人话解释",
+   "action": "window-contains",
+   "value": "计算表 __TBL1__ 中 amount 的总和"
+  },
+  {
+   "id": "B06",
+   "feature": "人工闸-记入记忆",
+   "action": "click",
+   "find": {
+    "automationId": "nlq-remember"
+   },
+   "critical": true,
+   "note": "人工闸：规则层结果经确认回写记忆（Record confirmed）"
+  },
+  {
+   "id": "B07",
+   "feature": "人工闸-回写成功徽标",
+   "action": "window-contains",
+   "value": "已记入记忆",
+   "critical": true,
+   "shot": "shot-nlq-remembered.png"
+  },
+  {
+   "id": "B08",
+   "feature": "回写后-再问同一题",
+   "action": "click",
+   "find": {
+    "automationId": "nlq-ask"
+   },
+   "critical": true,
+   "note": "同一问法再问，应命中刚回写的记忆"
+  },
+  {
+   "id": "B09",
+   "feature": "回写后-走记忆召回",
+   "action": "window-contains",
+   "value": "来源：记忆",
+   "critical": true,
+   "shot": "shot-nlq-memory-after.png",
+   "note": "闭环：规则层→人工确认→记忆毫秒级命中"
+  }
+ ]
+}

@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- 喂养种子内嵌进包（阶段 0 程序侧投喂）：首启播种进 QaMemoryStore，cron 21 题先于接线入库 -->
+    <EmbeddedResource Include="Feeding/*.jsonl" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\TaoDBM.Infrastructure\TaoDBM.Infrastructure.csproj" />
     <ProjectReference Include="..\TaoDBM.Core.Abstractions\TaoDBM.Core.Abstractions.csproj" />
   </ItemGroup>

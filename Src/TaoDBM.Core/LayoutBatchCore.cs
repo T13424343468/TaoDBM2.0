@@ -84,8 +84,9 @@ public static class ObjectActionBarModel
     public static string IdleHint(int connCount) =>
         connCount == 0 ? "还没有连接：点「新建连接」开始。" : $"共 {connCount} 个连接：选中连接 / 库 / 表后，这里给出联动操作。";
 
-    /// <summary>发现138：AI 建表可用开关——模型喂养并入后由 AI 版批置 true，入口即走 AI 建表流程；默认 false 走人话引导。</summary>
-    public static bool AiTableAvailable { get; set; }
+    /// <summary>发现138：AI 建表可用开关——AI 版分支默认 true（2026-12-04 老板令「随包内置」：建表流程随 AI 首包交付），
+    /// 入口即走 AI 建表流程；常规版主干不带本开关置位，保持 false 走人话引导。</summary>
+    public static bool AiTableAvailable { get; set; } = true;
 
     /// <summary>发现138：开关未开时点击 AI 建表的人话引导（不报错不空白）。</summary>
     public const string AiTableGuide = "AI 建表还没接入：模型喂养完成后随 AI 版生效。现在可以先用「新建表」手工建。";
