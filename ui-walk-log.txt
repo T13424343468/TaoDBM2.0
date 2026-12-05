@@ -1,0 +1,163 @@
+probe quiet-watch start (10s, no UIA)
+probe quiet-watch done
+shot shot-01-start.png 47290 bytes
+coverage: 34 named elements in main window
+shot shot-05-newconn-dialog.png 61478 bytes
+coverage-func S01 新建连接-打开对话框 => pass
+coverage-func S02 连接-选择SQLite引擎 => pass
+coverage-func S03 连接-填写名称 => pass
+coverage-func S04 连接-填写主机 => pass
+coverage-func S04b 连接-填写端口 => pass
+coverage-func S04c 连接-填写账号 => pass
+coverage-func S04d 连接-填写密码 => pass
+coverage-func S04e 连接-填写数据库 => pass
+shot shot-06-conn-saved.png 48202 bytes
+coverage-func S05 连接-保存 => pass
+coverage-func S06 对象树-连接节点出现 => pass
+coverage-func S07 对象树-展开连接 => pass
+coverage-func S08 对象树-展开数据库 => pass
+shot shot-07-table-tree.png 58366 bytes
+coverage-func S09 对象树-真实表清单 => pass
+step S10 skipped (SkipIds)
+coverage-func S10 查询-选中连接 => skip
+step S11 skipped (SkipIds)
+coverage-func S11 查询-新建查询入口 => skip
+step S12 skipped (SkipIds)
+coverage-func S12 SQL真实执行-计数 => skip
+step S13 skipped (SkipIds)
+coverage-func S13 SQL真实执行-聚合 => skip
+step S14 skipped (SkipIds)
+coverage-func S14 SQL真实执行-空值过滤 => skip
+step S15 skipped (SkipIds)
+coverage-func S15 SQL真实执行-取值比对 => skip
+step S16 skipped (SkipIds)
+coverage-func S16 SQL真实执行-脏数据行 => skip
+step S17 skipped (SkipIds)
+coverage-func S17 导出CSV => skip
+step S18 skipped (SkipIds)
+coverage-func S18 主题切换 => skip
+step S19 skipped (SkipIds)
+coverage-func S19 关于页 => skip
+coverage-func S47 P0-06 部署向导-打开 => pass
+coverage-func S48 P0-06 向导-下一步单步 => pass
+coverage-func S49 P0-06 单步导航断言（停在步骤2不跳步） => pass
+shot shot-21-wizard-back.png 53248 bytes
+coverage-func S50 P0-06 向导-上一步单步 => pass
+coverage-func S51 P0-06 回退断言（停在步骤1） => pass
+coverage-func S52 P0-06 向导收场 => pass
+coverage-func S54 批次一-前置-重开查询页签 => pass
+S55 editor-set attempt 1 SetValue threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+S55 paste focus=
+coverage-func S55 批次一-编辑器填多语句 => pass
+coverage-func S56 批次一-右键打开编辑器菜单 => pass
+coverage-func S56b 批次一-美化SQL菜单项 => pass
+coverage-func S56c 批次一-美化实效断言 => pass
+S57 keys focus-guard: focus not on editor, mouse-click into editor
+S57 keys arrival missing, retry once with foreground+focus
+S57 keys still not arrived, fallback invoke work-run
+coverage-func S57 批次一-F6执行当前语句 => pass
+coverage-func S57b 批次一-执行账落账 => pass
+coverage-func S58 批次一-右键注释切换 => pass
+coverage-func S58b 批次一-注释切换菜单项 => pass
+coverage-func S58c 批次一-注释切换实效断言 => pass
+coverage-func S59 批次一-右键执行计划 => pass
+coverage-func S59b 批次一-执行计划菜单项 => pass
+coverage-func S59c 批次一-执行计划实效断言 => pass
+coverage-func S60 批次一-右键代码段 => pass
+coverage-func S60b 批次一-代码段菜单项 => pass
+coverage-func S60c 批次一-代码段弹层断言 => pass
+coverage-func S60d 批次一-代码段收场 => pass
+S60e keys focus-guard: focus not on editor, mouse-click into editor
+coverage-func S60e 批次一-全选编辑器 => pass
+S60f keys focus-guard: focus not on editor, mouse-click into editor
+coverage-func S60f 批次一-复制入堆栈 => pass
+coverage-func S61 批次一-右键剪贴板堆栈 => pass
+coverage-func S61b 批次一-堆栈菜单项 => pass
+coverage-func S61c 批次一-堆栈弹层断言 => pass
+coverage-func S61d 批次一-堆栈收场 => pass
+S62 keys focus-guard: focus not on editor, mouse-click into editor
+coverage-func S62 批次一-Ctrl+F查找替换 => pass
+coverage-func S62b 批次一-查找替换弹层断言 => pass
+coverage-func S62c 批次一-查找替换收场 => pass
+S63a editor-set attempt 1 SetValue threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+S63a paste focus=
+coverage-func S63a P1-01 错误横幅-执行必败SQL => pass
+S63b keys focus-guard: focus not on editor, mouse-click into editor
+coverage-func S63b P1-01 错误横幅-F6执行 => pass
+coverage-func S63c P1-01 错误横幅-横幅落账 => pass
+coverage-func S63d P1-01 错误横幅-横幅可见 => pass
+S63e editor-set attempt 1 SetValue threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+S63e paste focus=
+coverage-func S63e P1-01 错误横幅-改成功语句 => pass
+S63f keys focus-guard: focus not on editor, mouse-click into editor
+S63f keys arrival missing, retry once with foreground+focus
+S63f keys still not arrived, fallback invoke work-run
+coverage-func S63f P1-01 错误横幅-成功执行 => pass
+coverage-func S63g P1-01 错误横幅-收起落账 => pass
+coverage-func S63h P1-01 错误横幅-横幅消失 => pass
+coverage-func S63z P1-01 引导降模态-选中连接节点 => pass
+coverage-func S64a P1-01 引导降模态-触发引导 => pass
+coverage-func S64b P1-01 引导降模态-非模态落账 => pass
+coverage-func S64c P1-01 引导降模态-状态栏可见 => pass
+S65a editor-set attempt 1 SetValue threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+S65a paste focus=
+coverage-func S65a P1-02 脏标记-编辑置脏 => pass
+coverage-func S65b P1-02 脏标记-标题出现● => pass
+S65c keys focus-guard: focus not on editor, mouse-click into editor
+coverage-func S65c P1-02 脏标记-Ctrl+S另存弹层 => pass
+coverage-func S65d P1-02 脏标记-取消另存 => pass
+coverage-func S65e P1-02 脏标记-取消后●保留 => pass
+S66a keys focus-guard: focus not on editor, mouse-click into editor
+coverage-func S66a P1-02 未保存保护-Ctrl+W关页签 => pass
+coverage-func S66b P1-02 未保存保护-确认框出现 => pass
+coverage-func S66c P1-02 未保存保护-点取消 => pass
+coverage-func S66d P1-02 未保存保护-取消页签保留 => pass
+S66e keys focus-guard: focus not on editor, mouse-click into editor
+coverage-func S66e P1-02 未保存保护-Ctrl+W再关页签 => pass
+coverage-func S66f P1-02 未保存保护-点不保存 => pass
+coverage-func S66g P1-02 未保存保护-页签移除 => pass
+coverage-func S68 P1-格5 表设计器-改表模式打开 => pass
+coverage-func S69 P1-格5 改表弹窗断言 => pass
+coverage-func S70 P1-格5 索引外键区可见 => pass
+coverage-func S71 P1-格5 生成SQL => pass
+coverage-func S72 P1-格5 预览断言 => pass
+coverage-func S73 P1-格5 收场 => pass
+fresh-tab: editor pre-filled (len=30), clear in place
+S74 editor-set attempt 1 SetValue threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+S74 paste focus=
+coverage-func S74 P1-格1 补全-编辑器铺底 => pass
+S74b keys focus-guard: focus not on editor, mouse-click into editor
+coverage-func S74b P1-格1 补全-真键入触发自动弹层 => pass
+S75 keys focus-guard: focus not on editor, mouse-click into editor
+coverage-func S75 P1-格1 补全-Ctrl+Space触发 => pass
+coverage-func S76 P1-格1 补全-浮层落账 => pass
+coverage-func S77 P1-格1 补全-收场 => pass
+step S78 P1-格7 导出流式-真实导出 => miss : save picker not handled
+coverage-func S78 P1-格7 导出流式-真实导出 => miss
+coverage-func S79 P1-格10 备份-打开向导 => pass
+coverage-func S80 P1-格10 备份-弹窗断言 => pass
+coverage-func S81 P1-格10 备份-收场 => pass
+coverage-func S82 P1-格11 同步-打开 => pass
+coverage-func S83 P1-格11 同步-页签打开断言 => pass
+coverage-func S83b P1-格11 同步-单连接守卫断言 => pass
+coverage-func S84 P1-格11 同步-收场 => pass
+coverage-func S85 P1-格14 ERD-打开 => pass
+coverage-func S85b P1-格14 ERD-弹窗断言 => pass
+coverage-func S85c P1-格14 ERD-收场 => pass
+coverage-func S86 P1-格16 权限-打开审计 => pass
+coverage-func S86b P1-格16 权限-弹窗断言 => pass
+coverage-func S86c P1-格16 权限-收场 => pass
+coverage-func R01 结果集-打开orders表数据页签 => pass
+shot shot-rs-01-fullgrid.png 92342 bytes
+coverage-func R02 结果集-满格网格留证 => pass
+coverage-func R03 结果集-列头点击循环排序 => pass
+coverage-func R04 结果集-排序实效断言 => pass
+shot shot-rs-02-sorted.png 92374 bytes
+coverage-func R05 结果集-排序后留证 => pass
+coverage-func R06 结果集-网格右键打开菜单 => pass
+coverage-func R07 结果集-复制为CSV实效 => pass
+coverage-func R08 结果集-右键再开菜单 => pass
+coverage-func R09 结果集-就地编辑打开 => pass
+shot shot-rs-03-editrow.png 92398 bytes
+coverage-func R10 结果集-就地编辑留证 => pass
+coverage-func R11 结果集-编辑收场 => pass
