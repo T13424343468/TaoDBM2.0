@@ -1,0 +1,37 @@
+tag=step-start P01 time=2026-12-05T14:10:50.9170722+00:00 appMem=132 MB
+tag=step-start P02 time=2026-12-05T14:11:05.2035398+00:00 appMem=153 MB
+tag=step-start P03 time=2026-12-05T14:11:16.7067708+00:00 appMem=156 MB
+tag=step-start P04 time=2026-12-05T14:11:25.1483390+00:00 appMem=160 MB
+tag=step-start P05 time=2026-12-05T14:11:33.4066247+00:00 appMem=159 MB
+tag=step-start P06 time=2026-12-05T14:11:43.5375770+00:00 appMem=160 MB
+tag=step-start P07 time=2026-12-05T14:11:57.6070703+00:00 appMem=160 MB
+tag=expand-ok ui-auto-sqlite time=2026-12-05T14:12:05.3429939+00:00 appMem=162 MB
+tag=step-start P08 time=2026-12-05T14:12:20.6537029+00:00 appMem=167 MB
+tag=kb-tree-items Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Restore | Close | 新建连接 | 新建连接 | 主题 | 主题 | 刷新 | 刷新 | 手册 | 手册 | 关于 | 关于 | 新建查询 | 新建查询 | 备份 | 备份 | 任务中心 time=2026-12-05T14:12:29.9567302+00:00 appMem=165 MB
+tag=kb-state main Collapsed time=2026-12-05T14:12:37.8071316+00:00 appMem=165 MB
+tag=kb-state-afterA main Collapsed time=2026-12-05T14:12:46.9376203+00:00 appMem=164 MB
+tag=kb-state-afterB main Expanded time=2026-12-05T14:12:56.6823085+00:00 appMem=157 MB
+tag=kb-tree-items-after Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Restore | Close | 新建连接 | 新建连接 | 主题 | 主题 | 刷新 | 刷新 | 手册 | 手册 | 关于 | 关于 | 新建表 | 新建表 | 新建查询 | 新建查询 | 备份 | 备份 | 还原 | 还原 | 筛选连接（名称 / 主机） time=2026-12-05T14:13:04.1298282+00:00 appMem=156 MB
+tag=expand-kb-ok ui-auto-sqlite child=main state=Expanded time=2026-12-05T14:13:12.4681507+00:00 appMem=152 MB
+tag=step-start P09 time=2026-12-05T14:13:26.5885488+00:00 appMem=148 MB
+tag=step-start A01 time=2026-12-05T14:13:40.2478226+00:00 appMem=144 MB
+tag=A01 expect-window-ok 问库 time=2026-12-05T14:13:53.5332204+00:00 appMem=152 MB
+tag=step-start A02 time=2026-12-05T14:14:01.3093205+00:00 appMem=150 MB
+tag=step-start A03 time=2026-12-05T14:14:09.4376072+00:00 appMem=150 MB
+tag=step-start A04 time=2026-12-05T14:14:18.0868748+00:00 appMem=170 MB
+tag=A04 window-hit 来源：记忆 time=2026-12-05T14:14:26.0430082+00:00 appMem=169 MB
+tag=step-start A05 time=2026-12-05T14:14:33.6912831+00:00 appMem=161 MB
+tag=A05 window-hit 这道题喂过，直接从记忆出答案（毫秒级命中） time=2026-12-05T14:14:41.7692453+00:00 appMem=159 MB
+tag=step-start A06 time=2026-12-05T14:14:49.3205129+00:00 appMem=154 MB
+tag=step-start A07 time=2026-12-05T14:14:57.5781797+00:00 appMem=155 MB
+tag=step-start A08 time=2026-12-05T14:15:05.2332067+00:00 appMem=151 MB
+tag=A08 window-hit 🛑 拒答 time=2026-12-05T14:15:14.2662557+00:00 appMem=153 MB
+tag=step-start A09 time=2026-12-05T14:15:21.8728788+00:00 appMem=152 MB
+tag=A09 window-hit 删除类请求问库不代做 time=2026-12-05T14:15:29.5574012+00:00 appMem=151 MB
+tag=step-start A10 time=2026-12-05T14:15:37.2511515+00:00 appMem=153 MB
+tag=step-start A11 time=2026-12-05T14:15:46.1063409+00:00 appMem=155 MB
+tag=step-start A12 time=2026-12-05T14:15:53.6781704+00:00 appMem=153 MB
+tag=A12 window-hit 来源：记忆 time=2026-12-05T14:16:01.5677243+00:00 appMem=155 MB
+tag=step-start A13 time=2026-12-05T14:16:08.9508826+00:00 appMem=155 MB
+tag=step-start A14 time=2026-12-05T14:16:16.3351993+00:00 appMem=153 MB
+tag=A14 window-hit 出口校验没过 time=2026-12-05T14:16:24.2231979+00:00 appMem=150 MB
