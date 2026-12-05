@@ -75,4 +75,22 @@ public static class EngineInfo
         new[] { DbEngine.OceanBase, DbEngine.GaussDB, DbEngine.Dameng, DbEngine.Kingbase, DbEngine.PolarDB, DbEngine.Tdsql };
 
     public static bool IsDomestic(DbEngine e) => Domestic.Contains(e);
+
+    /// <summary>批8修红：按显示名或枚举名解析引擎（不区分大小写）；未命中返回 false（CS0117）。</summary>
+    public static bool TryParse(string? name, out DbEngine engine)
+    {
+        engine = DbEngine.MySQL;
+        if (string.IsNullOrWhiteSpace(name)) return false;
+        var key = name.Trim();
+        foreach (var e in All)
+        {
+            if (string.Equals(e.ToString(), key, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(Name(e), key, StringComparison.OrdinalIgnoreCase))
+            {
+                engine = e;
+                return true;
+            }
+        }
+        return false;
+    }
 }

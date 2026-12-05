@@ -2404,7 +2404,7 @@ public partial class WorkTab : Grid
             var ct = _importCts.Token;
             AppLog.Write($"[导入] 开始 file={file.Name} json={isJson} xlsx={isXlsx}");
 
-            int total = 0, ok = 0; bool truncated = false;
+            long total = 0, ok = 0; bool truncated = false;   // 批8修红：total 保持 long，防大文件行数 int 溢出（CS0266）
             var errs = new System.Text.StringBuilder();
             int errCount = 0;
             // 发现62：错误明细封顶 20 条，超出只报条数，不再无限拼进消息

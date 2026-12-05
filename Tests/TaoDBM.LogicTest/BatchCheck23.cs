@@ -77,7 +77,7 @@ public static class BatchCheck23
         d("InsertSql.列引用", sql.Contains("`id`") && sql.Contains("`name`"));
         d("InsertSql.字符串转义", sql.Contains("'it''s'") && sql.Contains("'a,b'"));
         d("InsertSql.NULL字面量", sql.Contains("NULL"));
-        d("InsertSql.二进制字面量", sql.Contains("0x01AB"));
+        d("InsertSql.二进制字面量", sql.Contains("X'01AB'"));   // 批8修红：字面量走 DataSync.SqlValue 引擎口径，MySQL 为 X'…'
         d("InsertSql.布尔字面量", sql.Contains("TRUE") && sql.Contains("FALSE"));
         d("InsertSql.数值不变量", sql.Contains("9.5") && sql.Contains(", 0,"));
         // 越界行号跳过不炸

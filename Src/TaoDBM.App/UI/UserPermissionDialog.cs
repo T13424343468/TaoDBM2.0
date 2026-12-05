@@ -289,9 +289,9 @@ public static class UserPermissionDialog
         return panel;
     }
 
-    /// <summary>草稿预览执行：公共口径见 DraftOps（逐条勾选，确认后执行并写本地操作历史）；页签化对账批改页签后为同步入口。</summary>
-    private static void ConfirmExecute(MainWindow owner, IDbProvider prov, string title, List<string> drafts, TextBlock status)
-        => DraftOps.ConfirmExecute(owner, prov, title, drafts, status);
+    /// <summary>草稿预览执行：公共口径见 DraftOps（逐条勾选，确认后执行并写本地操作历史）；页签化对账批改页签后为同步入口。批8修红：补 onExecuted 可选回调（执行成功后刷新），与 DraftOps 六参口径对齐（CS1501）。</summary>
+    private static void ConfirmExecute(MainWindow owner, IDbProvider prov, string title, List<string> drafts, TextBlock status, Action? onExecuted = null)
+        => DraftOps.ConfirmExecute(owner, prov, title, drafts, status, onExecuted);
 
     /// <summary>新建用户草稿：只生成 CREATE USER（不含口令，口令由数据库自身流程设置），预览确认后执行。</summary>
     private static async Task NewUserDraftAsync(MainWindow owner, DbEngine engine, IDbProvider prov, TextBlock status)

@@ -43,10 +43,10 @@ public static class ResultGridOps
     };
 
     /// <summary>批次二格4：行集转 INSERT 语句（跨库复制粘贴的复制端）。
-    /// quoteIdent 为标识符引用出口（走 provider 方言，勿硬编码反引号）；值字面量按 SQL 通用口径
-    /// （字符串单引号转义、NULL/二进制 0x…/布尔 TRUE/FALSE、数值原样），与 Exporter.Literal 同语义。</summary>
+    /// quoteIdent 为标识符引用出口（走 provider 方言，勿硬编码反引号）；值字面量按引擎方言走 DataSync.SqlValue
+    /// （批8修红：补 engine 形参，布尔/二进制按引擎生成，不再一律 MySQL 口径）。</summary>
     public static string ToInsertSql(string table, IReadOnlyList<string> columns,
-        IReadOnlyList<object?[]> rows, IEnumerable<int> rowIndices, Func<string, string>? quoteIdent = null)
+        IReadOnlyList<object?[]> rows, IEnumerable<int> rowIndices, Func<string, string>? quoteIdent = null, DbEngine engine = DbEngine.MySQL)
     {
         var q = quoteIdent ?? (s => s);
         var sb = new System.Text.StringBuilder();
@@ -57,7 +57,7 @@ public static class ResultGridOps
             var row = rows[i];
             var vals = new string[columns.Count];
             for (int c = 0; c < columns.Count; c++)
-                vals[c] = SqlLiteral(c < row.Length ? row[c] : null);
+                vals[c] = DataSync.SqlValue(c < row.Length ? row[c] : null, engine);
             sb.Append($"INSERT INTO {q(table)} ({string.Join(", ", columns.Select(q))}) VALUES ({string.Join(", ", vals)});\n");
             n++;
             if (n >= CopyRowLimit) break;
