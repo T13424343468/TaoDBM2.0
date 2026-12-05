@@ -143,6 +143,7 @@ feature-level coverage account:
 [U106] 巡检-手册收场 => pass
 [U107] 巡检-关于 => pass
 [U108] 巡检-主题入口 => pass
+[U108a0] 巡检-选中表节点（AI建表前置） => pass
 [U100a] 巡检-入口可达：五域导航·备份直进（无选中不挡路） => pass
 [U100b] 巡检-入口可达：五域导航·任务中心直进（无选中不挡路） => pass
 [U100c] 巡检-入口可达：五域导航·模型设计直进 => pass
@@ -155,9 +156,9 @@ feature-level coverage account:
 [U100j] 巡检-入口可达：logo 菜单·ER 图项命中 => pass
 [U100k] 巡检-入口可达：logo 菜单·操作手册项命中 => pass
 [U100l] 巡检-入口可达：操作手册收场 => pass
-[U108a] 巡检-AI建表入口真拍 => miss
-[U108b] 巡检-AI建表描述填入 => miss
-[U108c] 巡检-AI建表生成预览 => miss
+[U108a] 巡检-AI建表入口真拍 => pass
+[U108b] 巡检-AI建表描述填入 => pass
+[U108c] 巡检-AI建表生成预览 => pass
 [U108d] 巡检-AI建表DDL预览断言 => miss
 [U108e] 巡检-AI建表收场 => pass
 [U109] 巡检-收尾主窗口 => pass
