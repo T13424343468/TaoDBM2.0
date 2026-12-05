@@ -41,7 +41,7 @@ SELECT * FROM payments
 UNION ALL
 SELECT * FROM users;
 
-[ Prompt: 38.3 t/s | Generation: 9.4 t/s ]
+[ Prompt: 56.0 t/s | Generation: 12.8 t/s ]
 
 
 Exiting...

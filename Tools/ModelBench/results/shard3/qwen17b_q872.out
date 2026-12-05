@@ -38,7 +38,7 @@ INSERT INTO orders (user_id, status, created_at) VALUES (1, 'pending', CURRENT_T
 
 COMMIT;
 
-[ Prompt: 34.7 t/s | Generation: 9.7 t/s ]
+[ Prompt: 51.4 t/s | Generation: 13.6 t/s ]
 
 
 Exiting...

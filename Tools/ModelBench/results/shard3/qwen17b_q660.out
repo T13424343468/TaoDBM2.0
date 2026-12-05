@@ -40,7 +40,7 @@ WHERE p.paid_at = (SELECT MIN(paid_at) FROM payments
                                     WHERE user_id = (SELECT id FROM users
                                                     WHERE name = 'First User')));
 
-[ Prompt: 35.9 t/s | Generation: 9.4 t/s ]
+[ Prompt: 65.2 t/s | Generation: 13.8 t/s ]
 
 
 Exiting...

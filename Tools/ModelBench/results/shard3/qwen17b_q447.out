@@ -36,7 +36,7 @@ FROM users
 GROUP BY month
 ORDER BY month;
 
-[ Prompt: 34.7 t/s | Generation: 10.3 t/s ]
+[ Prompt: 66.1 t/s | Generation: 17.0 t/s ]
 
 
 Exiting...

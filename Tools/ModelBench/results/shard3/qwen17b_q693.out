@@ -44,7 +44,7 @@ SELECT *
 FROM ranked_orders
 WHERE rank = 1;
 
-[ Prompt: 36.3 t/s | Generation: 9.1 t/s ]
+[ Prompt: 56.2 t/s | Generation: 14.0 t/s ]
 
 
 Exiting...

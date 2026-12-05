@@ -35,7 +35,7 @@ SELECT YEAR(created_at) AS year, COUNT(*) AS count
 FROM users
 GROUP BY YEAR(created_at)
 
-[ Prompt: 38.8 t/s | Generation: 9.4 t/s ]
+[ Prompt: 63.4 t/s | Generation: 14.1 t/s ]
 
 
 Exiting...

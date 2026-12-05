@@ -39,7 +39,7 @@ GROUP BY u.id
 ORDER BY SUM(p.amount) DESC
 LIMIT 4;
 
-[ Prompt: 34.9 t/s | Generation: 9.6 t/s ]
+[ Prompt: 56.4 t/s | Generation: 15.0 t/s ]
 
 
 Exiting...

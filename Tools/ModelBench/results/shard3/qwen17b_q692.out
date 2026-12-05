@@ -44,7 +44,7 @@ SELECT *
 FROM ranked_orders
 WHERE rn <= 3;
 
-[ Prompt: 36.2 t/s | Generation: 9.1 t/s ]
+[ Prompt: 52.8 t/s | Generation: 13.7 t/s ]
 
 
 Exiting...

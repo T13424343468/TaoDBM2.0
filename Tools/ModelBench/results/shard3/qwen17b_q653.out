@@ -44,7 +44,7 @@ WHERE order_id IN (
     )
 );
 
-[ Prompt: 34.8 t/s | Generation: 10.3 t/s ]
+[ Prompt: 58.3 t/s | Generation: 15.0 t/s ]
 
 
 Exiting...

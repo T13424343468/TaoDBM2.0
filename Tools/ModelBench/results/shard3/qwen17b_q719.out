@@ -36,7 +36,7 @@ FROM orders o
 LEFT JOIN payments pa ON o.id = pa.order_id
 LEFT JOIN products p ON o.id = p.id;
 
-[ Prompt: 34.5 t/s | Generation: 9.3 t/s ]
+[ Prompt: 58.8 t/s | Generation: 12.8 t/s ]
 
 
 Exiting...

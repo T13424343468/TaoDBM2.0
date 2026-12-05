@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (id INT ... (truncated)
 SELECT MAX(created_at) AS latest_order_time FROM orders;
 
-[ Prompt: 42.9 t/s | Generation: 11.1 t/s ]
+[ Prompt: 75.7 t/s | Generation: 14.6 t/s ]
 
 
 Exiting...

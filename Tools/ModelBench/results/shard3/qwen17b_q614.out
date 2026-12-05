@@ -34,7 +34,7 @@ CREATE TABLE order_items (id INT ... (truncated)
 SELECT category, name, price, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price ASC) as rank
 FROM products;
 
-[ Prompt: 36.2 t/s | Generation: 8.3 t/s ]
+[ Prompt: 56.9 t/s | Generation: 16.1 t/s ]
 
 
 Exiting...

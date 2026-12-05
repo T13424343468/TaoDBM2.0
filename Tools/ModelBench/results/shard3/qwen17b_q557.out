@@ -36,7 +36,7 @@ FROM payments
 JOIN orders ON payments.order_id = orders.id
 WHERE payments.paid_at > orders.created_at;
 
-[ Prompt: 36.3 t/s | Generation: 9.8 t/s ]
+[ Prompt: 68.5 t/s | Generation: 14.9 t/s ]
 
 
 Exiting...

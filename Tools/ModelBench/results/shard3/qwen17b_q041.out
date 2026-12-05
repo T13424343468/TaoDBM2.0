@@ -35,7 +35,7 @@ SELECT COUNT(*) FROM orders
 WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
 AND status = 'completed';
 
-[ Prompt: 35.9 t/s | Generation: 10.4 t/s ]
+[ Prompt: 60.8 t/s | Generation: 14.8 t/s ]
 
 
 Exiting...

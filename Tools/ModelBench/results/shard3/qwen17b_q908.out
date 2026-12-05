@@ -35,7 +35,7 @@ SELECT product.name, product.price / COALESCE(product.stock, 1) AS price_per_uni
 FROM products
 WHERE products.stock > 0;
 
-[ Prompt: 55.3 t/s | Generation: 13.8 t/s ]
+[ Prompt: 67.4 t/s | Generation: 20.3 t/s ]
 
 
 Exiting...

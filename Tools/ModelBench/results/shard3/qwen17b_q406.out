@@ -35,7 +35,7 @@ SELECT unit_price
 FROM order_items
 WHERE e^price = unit_price;
 
-[ Prompt: 36.7 t/s | Generation: 10.5 t/s ]
+[ Prompt: 67.3 t/s | Generation: 14.9 t/s ]
 
 
 Exiting...

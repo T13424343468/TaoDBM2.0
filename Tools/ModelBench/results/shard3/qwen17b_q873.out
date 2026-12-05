@@ -38,7 +38,7 @@ UPDATE orders SET status = 'paid', paid_at = GETDATE() WHERE id = 1;
 
 COMMIT;
 
-[ Prompt: 36.2 t/s | Generation: 8.9 t/s ]
+[ Prompt: 55.6 t/s | Generation: 10.7 t/s ]
 
 
 Exiting...

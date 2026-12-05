@@ -35,7 +35,7 @@ SELECT SUM(amount) AS total_amount
 FROM payments
 WHERE method = '微信';
 
-[ Prompt: 36.6 t/s | Generation: 10.1 t/s ]
+[ Prompt: 67.2 t/s | Generation: 14.0 t/s ]
 
 
 Exiting...

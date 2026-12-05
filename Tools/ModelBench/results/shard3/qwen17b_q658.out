@@ -41,7 +41,7 @@ WHERE id IN (
     SELECT MIN(created_at) FROM users
 );
 
-[ Prompt: 34.6 t/s | Generation: 9.1 t/s ]
+[ Prompt: 59.4 t/s | Generation: 13.9 t/s ]
 
 
 Exiting...

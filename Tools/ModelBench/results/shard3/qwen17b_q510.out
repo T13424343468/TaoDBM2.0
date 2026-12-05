@@ -35,7 +35,7 @@ SELECT YEAR(created_at) AS quarter, COUNT(*) AS order_count
 FROM orders
 GROUP BY YEAR(created_at)
 
-[ Prompt: 38.8 t/s | Generation: 8.2 t/s ]
+[ Prompt: 65.6 t/s | Generation: 12.6 t/s ]
 
 
 Exiting...

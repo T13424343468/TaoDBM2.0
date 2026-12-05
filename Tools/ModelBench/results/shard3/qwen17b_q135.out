@@ -33,7 +33,7 @@ CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), create
 CREATE TABLE order_items (id IN ... (truncated)
 SELECT name, LENGTH(name) * 1024 AS byte_length FROM users;
 
-[ Prompt: 32.1 t/s | Generation: 9.6 t/s ]
+[ Prompt: 59.5 t/s | Generation: 14.3 t/s ]
 
 
 Exiting...

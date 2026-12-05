@@ -36,7 +36,7 @@ FROM order_items
 JOIN products ON order_items.product_id = products.id
 WHERE order_items.unit_price > 100;
 
-[ Prompt: 39.4 t/s | Generation: 9.0 t/s ]
+[ Prompt: 67.9 t/s | Generation: 15.9 t/s ]
 
 
 Exiting...
