@@ -65,12 +65,13 @@ else
   fi
 fi
 
-# ── 4) HEAD 已 push（远端 main 核验）──
-REMOTE_SHA=$(git ls-remote taopush refs/heads/main 2>/dev/null | cut -f1 || echo none)
+# ── 4) HEAD 已 push（远端当前分支核验；2026-12-06 AI 版出包适配：闸随工作区分支走，不再写死 main）──
+GATE_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)
+REMOTE_SHA=$(git ls-remote taopush "refs/heads/$GATE_BRANCH" 2>/dev/null | cut -f1 || echo none)
 if [ "$REMOTE_SHA" = "$HEAD_SHA" ] && [ "$HEAD_SHA" != "none" ]; then
-  echo "[PACK-GATE 4] HEAD 已推远端 main（${HEAD_SHA:0:8}）"
+  echo "[PACK-GATE 4] HEAD 已推远端 $GATE_BRANCH（${HEAD_SHA:0:8}）"
 else
-  echo "[PACK-GATE 4] HEAD 未推远端：远端 main=${REMOTE_SHA:0:8} ≠ 本地 HEAD=${HEAD_SHA:0:8}，先 commit+push 远端核验"; fail=1
+  echo "[PACK-GATE 4] HEAD 未推远端：远端 $GATE_BRANCH=${REMOTE_SHA:0:8} ≠ 本地 HEAD=${HEAD_SHA:0:8}，先 commit+push 远端核验"; fail=1
 fi
 
 # ── 5) 以人为本看后记录在位（当日）──
