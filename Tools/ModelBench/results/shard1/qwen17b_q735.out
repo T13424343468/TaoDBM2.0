@@ -36,7 +36,7 @@ FROM orders o
 JOIN order_items oi ON o.id = oi.order_id
 WHERE o.id = oi.order_id;
 
-[ Prompt: 32.4 t/s | Generation: 8.0 t/s ]
+[ Prompt: 20.0 t/s | Generation: 7.4 t/s ]
 
 
 Exiting...

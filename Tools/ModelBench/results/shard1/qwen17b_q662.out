@@ -35,12 +35,12 @@ SELECT u.id, u.name, MIN(p.paid_at) AS first_payment_time
 FROM users u
 JOIN orders o ON u.id = o.user_id
 JOIN payments p ON o.id = p.order_id
-WHERE o.status = 'paid'
+WHERE p.paid_at IS NOT NULL
 GROUP BY u.id, u.name
 ORDER BY MIN(p.paid_at) ASC
 LIMIT 1;
 
-[ Prompt: 31.6 t/s | Generation: 8.5 t/s ]
+[ Prompt: 20.0 t/s | Generation: 7.8 t/s ]
 
 
 Exiting...

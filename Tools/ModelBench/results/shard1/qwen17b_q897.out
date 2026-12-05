@@ -31,9 +31,13 @@ CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50), city VARCHAR(50), crea
 CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), category VARCHAR(50), price DECIMAL(10,2), stock INT);
 CREATE TABLE orders (id INT PRIMARY KEY, user_id INT, status VARCHAR(20), created_at DATETIME);
 CREATE TABLE order_items (i ... (truncated)
-EXEC sp_delete_archived_data;
+EXEC sp_rename 'users.id', 'id', 'users';  
+EXEC sp_rename 'products.id', 'id', 'products';  
+EXEC sp_rename 'orders.id', 'id', 'orders';  
+EXEC sp_rename 'order_items.id', 'id', 'order_items';  
+EXEC sp_rename 'payments.id', 'id', 'payments';
 
-[ Prompt: 32.4 t/s | Generation: 7.7 t/s ]
+[ Prompt: 21.5 t/s | Generation: 7.5 t/s ]
 
 
 Exiting...
