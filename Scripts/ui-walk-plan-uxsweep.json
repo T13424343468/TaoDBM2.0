@@ -984,6 +984,15 @@
       "allowMiss": true
     },
     {
+      "id": "U108a0",
+      "feature": "巡检-选中表节点（AI建表前置）",
+      "action": "select",
+      "prefix": "__TBL1__",
+      "sleepAfter": 4,
+      "allowMiss": true,
+      "note": "AI建表入口在表上下文操作栏（发现133口径），先回到表选中态再点入口"
+    },
+    {
       "id": "U100a",
       "feature": "巡检-入口可达：五域导航·备份直进（无选中不挡路）",
       "action": "click",
