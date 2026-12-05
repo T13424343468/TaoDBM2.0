@@ -35,7 +35,7 @@ SELECT p.name, p.category, p.price
 FROM products p
 WHERE p.price > (SELECT AVG(price) FROM products WHERE category = p.category);
 
-[ Prompt: 20.8 t/s | Generation: 8.1 t/s ]
+[ Prompt: 30.1 t/s | Generation: 9.7 t/s ]
 
 
 Exiting...
