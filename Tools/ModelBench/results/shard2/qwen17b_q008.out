@@ -35,7 +35,7 @@ SELECT city, COUNT(*) AS user_count
 FROM users
 GROUP BY city;
 
-[ Prompt: 20.6 t/s | Generation: 7.7 t/s ]
+[ Prompt: 57.6 t/s | Generation: 11.7 t/s ]
 
 
 Exiting...

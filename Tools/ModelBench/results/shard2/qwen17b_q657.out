@@ -35,12 +35,12 @@ SELECT p.paid_at
 FROM payments p
 JOIN orders o ON p.order_id = o.id
 JOIN users u ON o.user_id = u.id
-WINDOW latest_paid AS (ORDER BY paid_at DESC ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)
+WINDOW latest_paid AS (ORDER BY p.paid_at DESC ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)
 SELECT MAX(paid_at) FROM payments
 WHERE paid_at IN (SELECT paid_at FROM payments
-                 WINDOW latest_paid AS (ORDER BY paid_at DESC ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING))
+                 WINDOW latest_paid AS (ORDER BY paid_at DESC ROWS BETWEEN 1 PRECEDING AND CURRENT ROW))
 
-[ Prompt: 21.1 t/s | Generation: 7.3 t/s ]
+[ Prompt: 58.9 t/s | Generation: 14.1 t/s ]
 
 
 Exiting...

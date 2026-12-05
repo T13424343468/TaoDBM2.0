@@ -35,7 +35,7 @@ SELECT * FROM orders
 UNION ALL
 SELECT * FROM payments;
 
-[ Prompt: 21.0 t/s | Generation: 7.0 t/s ]
+[ Prompt: 56.2 t/s | Generation: 12.6 t/s ]
 
 
 Exiting...

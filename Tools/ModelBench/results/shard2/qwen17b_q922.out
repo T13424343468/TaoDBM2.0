@@ -35,7 +35,7 @@ SELECT user_id, COUNT(*) AS order_count
 FROM orders
 GROUP BY user_id;
 
-[ Prompt: 38.5 t/s | Generation: 11.5 t/s ]
+[ Prompt: 107.8 t/s | Generation: 21.7 t/s ]
 
 
 Exiting...

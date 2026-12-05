@@ -35,7 +35,7 @@ SELECT GROUP_CONCAT(name) AS concatenated_names
 FROM products
 GROUP BY category;
 
-[ Prompt: 21.2 t/s | Generation: 7.5 t/s ]
+[ Prompt: 61.4 t/s | Generation: 16.1 t/s ]
 
 
 Exiting...

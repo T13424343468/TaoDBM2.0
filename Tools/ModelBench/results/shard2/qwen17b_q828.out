@@ -36,7 +36,7 @@ BEGIN
     SELECT COUNT(*) AS user_count FROM users;
 END;
 
-[ Prompt: 21.3 t/s | Generation: 7.4 t/s ]
+[ Prompt: 58.6 t/s | Generation: 13.2 t/s ]
 
 
 Exiting...

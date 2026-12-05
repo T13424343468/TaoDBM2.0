@@ -37,7 +37,7 @@ FROM users
 WHERE city = $1;
 $$ LANGUAGE sql;
 
-[ Prompt: 20.9 t/s | Generation: 7.1 t/s ]
+[ Prompt: 55.5 t/s | Generation: 14.7 t/s ]
 
 
 Exiting...

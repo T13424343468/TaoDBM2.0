@@ -37,7 +37,7 @@ FULL JOIN order_items oi ON o.id = oi.order_id
 FULL JOIN payments pa ON o.id = pa.order_id
 FULL JOIN products p ON oi.product_id = p.id;
 
-[ Prompt: 20.1 t/s | Generation: 7.4 t/s ]
+[ Prompt: 58.9 t/s | Generation: 14.6 t/s ]
 
 
 Exiting...
