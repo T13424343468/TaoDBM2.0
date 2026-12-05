@@ -155,4 +155,9 @@ feature-level coverage account:
 [U100j] 巡检-入口可达：logo 菜单·ER 图项命中 => pass
 [U100k] 巡检-入口可达：logo 菜单·操作手册项命中 => pass
 [U100l] 巡检-入口可达：操作手册收场 => pass
+[U108a] 巡检-AI建表入口真拍 => miss
+[U108b] 巡检-AI建表描述填入 => miss
+[U108c] 巡检-AI建表生成预览 => miss
+[U108d] 巡检-AI建表DDL预览断言 => miss
+[U108e] 巡检-AI建表收场 => pass
 [U109] 巡检-收尾主窗口 => pass
