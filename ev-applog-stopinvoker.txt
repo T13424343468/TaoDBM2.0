@@ -1,0 +1,19 @@
+15:18:47.408 boot pid=9552 scriptStart=15:18:47.400
+15:18:47.456 warm-wait t=0s
+15:19:03.131 trigger seen t=15.7s
+15:19:03.174 root=main-window
+15:19:03.223 work-stop count=1 findDur=26ms
+15:19:03.229   [0] enabled=True name=■ 停止
+15:19:03.244 enabled hit t=15.8s rect-saved
+15:19:03.275 invoke n=1 sent enabled=True t=15.8s
+15:19:05.307 invoke n=2 sent enabled=True t=17.9s
+15:19:07.335 invoke n=3 sent enabled=True t=19.9s
+15:19:09.362 invoke n=4 sent enabled=True t=21.9s
+15:19:11.402 invoke n=5 sent enabled=True t=24.0s
+15:19:13.435 invoke n=6 sent enabled=True t=26.0s
+15:19:15.481 invoke n=7 sent enabled=True t=28.0s
+15:19:17.508 invoke n=8 sent enabled=True t=30.1s
+15:19:19.540 invoke n=9 sent enabled=True t=32.1s
+15:19:21.579 invoke n=10 sent enabled=True t=34.1s
+15:19:23.581 done file seen in invoke loop after n=10, exit
+15:19:23.582 invoke loop done n=10

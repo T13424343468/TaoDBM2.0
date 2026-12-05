@@ -1,0 +1,130 @@
+2026-12-05 15:13:13.439 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
+2026-12-05 15:13:13.544 TaoDBM 启动 TaoDBM v2.0.0
+2026-12-05 15:13:13.607 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
+2026-12-05 15:13:13.608 托盘: 消息托管到主窗 hwnd=0x4018C
+2026-12-05 15:13:13.620 托盘: 向系统注册成功
+2026-12-05 15:13:13.639 [连接树] filter= shown=0 groups=0 hidden=0
+2026-12-05 15:13:13.639 [启动] 树就绪
+2026-12-05 15:13:14.119 [启动] 首帧
+2026-12-05 15:13:14.471 布局分档切换: Compact @ 1008 DIP
+2026-12-05 15:14:27.131 [连接树] filter= shown=1 groups=0 hidden=0
+2026-12-05 15:15:03.081 [Flyout] opening
+2026-12-05 15:15:19.531 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=null
+2026-12-05 15:15:19.552 [新建查询] worktab built db=main
+2026-12-05 15:15:19.567 [新建查询] tab selected
+2026-12-05 15:15:19.571 [库下拉] 已加载 1 个库
+2026-12-05 15:15:50.534 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
+2026-12-05 15:15:50.539 [点停账] channel=streaming cancelable=1
+2026-12-05 15:15:50.541 [点停账] run-alive: rows=0 t=0.0s
+2026-12-05 15:15:50.555 [执行账] sql=SELECT COUNT(*) AS c FROM orders;  | title=SELECT COUNT(*) AS c FROM orders rows=1 cols=c row0=5000
+2026-12-05 15:16:46.342 [Flyout] opening
+2026-12-05 15:16:46.379 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-05 15:16:46.386 [新建查询] worktab built db=main
+2026-12-05 15:16:46.391 [新建查询] tab selected
+2026-12-05 15:16:46.394 [库下拉] 已加载 1 个库
+2026-12-05 15:16:59.751 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
+2026-12-05 15:16:59.751 [点停账] channel=streaming cancelable=1
+2026-12-05 15:16:59.752 [点停账] run-alive: rows=0 t=0.0s
+2026-12-05 15:16:59.755 [执行账] sql=SELECT SUM(amount) AS s FROM orders;  | title=SELECT SUM(amount) AS s FROM orders rows=1 cols=s row0=22722500
+2026-12-05 15:17:45.083 [Flyout] opening
+2026-12-05 15:17:45.111 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-05 15:17:45.116 [新建查询] worktab built db=main
+2026-12-05 15:17:45.121 [新建查询] tab selected
+2026-12-05 15:17:45.125 [库下拉] 已加载 1 个库
+2026-12-05 15:17:58.252 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
+2026-12-05 15:17:58.252 [点停账] channel=streaming cancelable=1
+2026-12-05 15:17:58.253 [点停账] run-alive: rows=0 t=0.0s
+2026-12-05 15:17:58.256 [执行账] sql=SELECT COUNT(*) AS c FROM products WHERE email IS NULL;  | title=SELECT COUNT(*) AS c FROM products WHERE email IS NULL rows=1 cols=c row0=92
+2026-12-05 15:18:44.769 [Flyout] opening
+2026-12-05 15:18:44.803 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-05 15:18:44.809 [新建查询] worktab built db=main
+2026-12-05 15:18:44.816 [新建查询] tab selected
+2026-12-05 15:18:44.820 [库下拉] 已加载 1 个库
+2026-12-05 15:18:51.743 [Flyout] opening
+2026-12-05 15:18:51.785 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-05 15:18:51.791 [新建查询] worktab built db=main
+2026-12-05 15:18:51.795 [新建查询] tab selected
+2026-12-05 15:18:51.799 [库下拉] 已加载 1 个库
+2026-12-05 15:19:02.803 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
+2026-12-05 15:19:02.803 [点停账] channel=streaming cancelable=1
+2026-12-05 15:19:02.822 [点停账] run-alive: rows=0 t=0.0s
+2026-12-05 15:19:03.273 [点停账] click received: busy=True cancelable=True stopEnabled=True
+2026-12-05 15:19:03.274 [点停账] RequestStop enter: busy=True cancelable=True
+2026-12-05 15:19:03.274 [执行账] stop-sqlite-noninterruptible=1
+2026-12-05 15:19:05.306 [点停账] click received: busy=True cancelable=True stopEnabled=True
+2026-12-05 15:19:05.306 [点停账] RequestStop enter: busy=True cancelable=True
+2026-12-05 15:19:05.306 [执行账] stop-sqlite-noninterruptible=1
+2026-12-05 15:19:07.335 [点停账] click received: busy=True cancelable=True stopEnabled=True
+2026-12-05 15:19:07.335 [点停账] RequestStop enter: busy=True cancelable=True
+2026-12-05 15:19:07.335 [执行账] stop-sqlite-noninterruptible=1
+2026-12-05 15:19:07.827 [点停账] run-alive: rows=242 t=5.0s
+2026-12-05 15:19:09.361 [点停账] click received: busy=True cancelable=True stopEnabled=True
+2026-12-05 15:19:09.361 [点停账] RequestStop enter: busy=True cancelable=True
+2026-12-05 15:19:09.362 [执行账] stop-sqlite-noninterruptible=1
+2026-12-05 15:19:11.401 [点停账] click received: busy=True cancelable=True stopEnabled=True
+2026-12-05 15:19:11.401 [点停账] RequestStop enter: busy=True cancelable=True
+2026-12-05 15:19:11.402 [执行账] stop-sqlite-noninterruptible=1
+2026-12-05 15:19:12.829 [点停账] run-alive: rows=490 t=10.0s
+2026-12-05 15:19:13.434 [点停账] click received: busy=True cancelable=True stopEnabled=True
+2026-12-05 15:19:13.434 [点停账] RequestStop enter: busy=True cancelable=True
+2026-12-05 15:19:13.435 [执行账] stop-sqlite-noninterruptible=1
+2026-12-05 15:19:14.189 [点停账] click received: busy=True cancelable=True stopEnabled=True
+2026-12-05 15:19:14.189 [点停账] RequestStop enter: busy=True cancelable=True
+2026-12-05 15:19:14.189 [执行账] stop-sqlite-noninterruptible=1
+2026-12-05 15:19:15.480 [点停账] click received: busy=True cancelable=True stopEnabled=True
+2026-12-05 15:19:15.480 [点停账] RequestStop enter: busy=True cancelable=True
+2026-12-05 15:19:15.480 [执行账] stop-sqlite-noninterruptible=1
+2026-12-05 15:19:17.507 [点停账] click received: busy=True cancelable=True stopEnabled=True
+2026-12-05 15:19:17.507 [点停账] RequestStop enter: busy=True cancelable=True
+2026-12-05 15:19:17.507 [执行账] stop-sqlite-noninterruptible=1
+2026-12-05 15:19:17.830 [点停账] run-alive: rows=734 t=15.0s
+2026-12-05 15:19:19.539 [点停账] click received: busy=True cancelable=True stopEnabled=True
+2026-12-05 15:19:19.539 [点停账] RequestStop enter: busy=True cancelable=True
+2026-12-05 15:19:19.540 [执行账] stop-sqlite-noninterruptible=1
+2026-12-05 15:19:21.578 [点停账] click received: busy=True cancelable=True stopEnabled=True
+2026-12-05 15:19:21.578 [点停账] RequestStop enter: busy=True cancelable=True
+2026-12-05 15:19:21.578 [执行账] stop-sqlite-noninterruptible=1
+2026-12-05 15:19:22.834 [点停账] run-alive: rows=976 t=20.0s
+2026-12-05 15:19:27.840 [点停账] run-alive: rows=1235 t=25.0s
+2026-12-05 15:19:32.857 [点停账] run-alive: rows=1495 t=30.1s
+2026-12-05 15:19:37.860 [点停账] run-alive: rows=1755 t=35.1s
+2026-12-05 15:19:42.877 [点停账] run-alive: rows=2016 t=40.1s
+2026-12-05 15:19:47.885 [点停账] run-alive: rows=2278 t=45.1s
+2026-12-05 15:19:52.887 [点停账] run-alive: rows=2540 t=50.1s
+2026-12-05 15:19:57.897 [点停账] run-alive: rows=2797 t=55.1s
+2026-12-05 15:20:02.901 [点停账] run-alive: rows=3052 t=60.1s
+2026-12-05 15:20:07.908 [点停账] run-alive: rows=3307 t=65.1s
+2026-12-05 15:20:12.916 [点停账] run-alive: rows=3557 t=70.1s
+2026-12-05 15:20:17.933 [点停账] run-alive: rows=3813 t=75.1s
+2026-12-05 15:20:22.947 [点停账] run-alive: rows=4058 t=80.1s
+2026-12-05 15:20:27.962 [点停账] run-alive: rows=4309 t=85.2s
+2026-12-05 15:20:32.974 [点停账] run-alive: rows=4569 t=90.2s
+2026-12-05 15:20:37.975 [点停账] run-alive: rows=4830 t=95.2s
+2026-12-05 15:20:41.366 [执行账] sql=WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM c WHERE x < 500000000) SELECT x FROM c WHERE x % 100000 = 0;  | title=WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM c… rows=5000 cols=x row0=100000 row1=200000 row2=300000 row3=400000 row4=500000 row5=600000 row6=700000 row7=800000
+2026-12-05 15:21:07.298 [Flyout] opening
+2026-12-05 15:21:07.399 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-05 15:21:07.407 [新建查询] worktab built db=main
+2026-12-05 15:21:08.944 [新建查询] tab selected
+2026-12-05 15:21:08.950 [库下拉] 已加载 1 个库
+2026-12-05 15:21:24.769 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
+2026-12-05 15:21:24.769 [点停账] channel=streaming cancelable=1
+2026-12-05 15:21:24.770 [点停账] run-alive: rows=0 t=0.0s
+2026-12-05 15:21:24.784 [执行账] sql=SELECT id, name FROM products ORDER BY id LIMIT 8;  | title=SELECT id, name FROM products ORDER BY id LIMIT 8 rows=8 cols=id/name row0=1,prod-0001 row1=2,prod-0002 row2=3,prod-0003 row3=4,prod-0004 row4=5,prod-0005 row5=6,prod-0006 row6=7,prod-0007 row7=8,prod-0008
+2026-12-05 15:22:09.085 [网格] 排序 col=id mode=1 rows=8
+2026-12-05 15:22:53.558 [Flyout] opening
+2026-12-05 15:23:04.927 [网格复制] rows=1
+2026-12-05 15:23:46.162 [Flyout] opening
+2026-12-05 15:23:46.196 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-05 15:23:46.203 [新建查询] worktab built db=main
+2026-12-05 15:23:46.220 [新建查询] tab selected
+2026-12-05 15:23:46.224 [库下拉] 已加载 1 个库
+2026-12-05 15:23:58.555 [补全] 触发 词=SE caret=2 候选=2
+2026-12-05 15:23:58.560 [补全] 打开 候选=2 词=SE
+2026-12-05 15:23:58.809 [补全] 触发 词=SE caret=2 候选=2
+2026-12-05 15:23:58.812 [补全] 打开 候选=2 词=SE
+2026-12-05 15:24:27.696 [补全] 触发 词=SEL caret=3 候选=1
+2026-12-05 15:24:27.699 [补全] 打开 候选=1 词=SEL
+2026-12-05 15:24:27.953 [补全] 触发 词=SEL caret=3 候选=1
+2026-12-05 15:24:27.956 [补全] 打开 候选=1 词=SEL
+2026-12-05 15:24:55.292 [补全] 触发 词=SEL caret=3 候选=1
+2026-12-05 15:24:55.295 [补全] 打开 候选=1 词=SEL
