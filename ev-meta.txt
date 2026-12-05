@@ -1,30 +1,30 @@
-tag=step-start P01 time=2026-12-05T22:19:10.2728776+00:00 appMem=132 MB
-tag=step-start P02 time=2026-12-05T22:19:26.4323799+00:00 appMem=153 MB
-tag=step-start P03 time=2026-12-05T22:19:40.1027338+00:00 appMem=156 MB
-tag=step-start P04 time=2026-12-05T22:19:50.6182444+00:00 appMem=160 MB
-tag=step-start P05 time=2026-12-05T22:20:01.5746158+00:00 appMem=159 MB
-tag=step-start P06 time=2026-12-05T22:20:13.6248310+00:00 appMem=160 MB
-tag=step-start P07 time=2026-12-05T22:20:30.1546766+00:00 appMem=160 MB
-tag=expand-ok ui-auto-sqlite time=2026-12-05T22:20:40.2694550+00:00 appMem=162 MB
-tag=step-start P08 time=2026-12-05T22:20:56.1801801+00:00 appMem=165 MB
-tag=kb-tree-items Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Restore | Close | 新建连接 | 新建连接 | 主题 | 主题 | 刷新 | 刷新 | 手册 | 手册 | 关于 | 关于 | 新建查询 | 新建查询 | 备份 | 备份 | 任务中心 time=2026-12-05T22:21:08.7919372+00:00 appMem=160 MB
-tag=kb-state main Collapsed time=2026-12-05T22:21:18.6284171+00:00 appMem=157 MB
-tag=kb-state-afterA main Collapsed time=2026-12-05T22:21:30.9617020+00:00 appMem=152 MB
-tag=kb-state-afterB main Expanded time=2026-12-05T22:21:42.6058053+00:00 appMem=151 MB
-tag=kb-tree-items-after Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Restore | Close | 新建连接 | 新建连接 | 主题 | 主题 | 刷新 | 刷新 | 手册 | 手册 | 关于 | 关于 | 新建表 | 新建表 | 新建查询 | 新建查询 | 备份 | 备份 | 还原 | 还原 | 筛选连接（名称 / 主机） time=2026-12-05T22:21:53.0634149+00:00 appMem=148 MB
-tag=expand-kb-ok ui-auto-sqlite child=main state=Expanded time=2026-12-05T22:22:03.0712724+00:00 appMem=144 MB
-tag=step-start P09 time=2026-12-05T22:22:19.0281152+00:00 appMem=137 MB
-tag=step-start B01 time=2026-12-05T22:22:35.7661338+00:00 appMem=128 MB
-tag=B01 expect-window-ok 问库 time=2026-12-05T22:22:50.0948375+00:00 appMem=141 MB
-tag=step-start B02 time=2026-12-05T22:23:02.1633353+00:00 appMem=133 MB
-tag=step-start B03 time=2026-12-05T22:23:12.8623151+00:00 appMem=132 MB
-tag=step-start B04 time=2026-12-05T22:23:23.2428153+00:00 appMem=151 MB
-tag=B04 window-hit 来源：规则 time=2026-12-05T22:23:33.4505738+00:00 appMem=151 MB
-tag=step-start B05 time=2026-12-05T22:23:43.2413624+00:00 appMem=150 MB
-tag=B05 window-hit 计算表 orders 中 amount 的总和 time=2026-12-05T22:23:53.1990949+00:00 appMem=148 MB
-tag=step-start B06 time=2026-12-05T22:24:03.0825266+00:00 appMem=148 MB
-tag=step-start B07 time=2026-12-05T22:24:13.1062884+00:00 appMem=147 MB
-tag=B07 window-hit 已记入记忆 time=2026-12-05T22:24:22.8393061+00:00 appMem=147 MB
-tag=step-start B08 time=2026-12-05T22:24:32.6527129+00:00 appMem=147 MB
-tag=step-start B09 time=2026-12-05T22:24:42.4291948+00:00 appMem=147 MB
-tag=B09 window-hit 来源：记忆 time=2026-12-05T22:24:52.4397683+00:00 appMem=145 MB
+tag=step-start P01 time=2026-12-05T22:25:34.1609738+00:00 appMem=131 MB
+tag=step-start P02 time=2026-12-05T22:25:50.7162621+00:00 appMem=152 MB
+tag=step-start P03 time=2026-12-05T22:26:03.3611923+00:00 appMem=155 MB
+tag=step-start P04 time=2026-12-05T22:26:13.0043512+00:00 appMem=159 MB
+tag=step-start P05 time=2026-12-05T22:26:22.6042588+00:00 appMem=159 MB
+tag=step-start P06 time=2026-12-05T22:26:33.5555453+00:00 appMem=160 MB
+tag=step-start P07 time=2026-12-05T22:26:49.0426475+00:00 appMem=160 MB
+tag=expand-ok ui-auto-sqlite time=2026-12-05T22:26:58.3114655+00:00 appMem=161 MB
+tag=step-start P08 time=2026-12-05T22:27:13.5667898+00:00 appMem=165 MB
+tag=kb-tree-items Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Restore | Close | 新建连接 | 新建连接 | 主题 | 主题 | 刷新 | 刷新 | 手册 | 手册 | 关于 | 关于 | 新建查询 | 新建查询 | 备份 | 备份 | 任务中心 time=2026-12-05T22:27:24.6076996+00:00 appMem=166 MB
+tag=kb-state main Collapsed time=2026-12-05T22:27:33.8492894+00:00 appMem=161 MB
+tag=kb-state-afterA main Collapsed time=2026-12-05T22:27:44.3927431+00:00 appMem=160 MB
+tag=kb-state-afterB main Expanded time=2026-12-05T22:27:55.5887677+00:00 appMem=156 MB
+tag=kb-tree-items-after Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Restore | Close | 新建连接 | 新建连接 | 主题 | 主题 | 刷新 | 刷新 | 手册 | 手册 | 关于 | 关于 | 新建表 | 新建表 | 新建查询 | 新建查询 | 备份 | 备份 | 还原 | 还原 | 筛选连接（名称 / 主机） time=2026-12-05T22:28:04.8608819+00:00 appMem=153 MB
+tag=expand-kb-ok ui-auto-sqlite child=main state=Expanded time=2026-12-05T22:28:13.7064887+00:00 appMem=151 MB
+tag=step-start P09 time=2026-12-05T22:28:28.6349689+00:00 appMem=147 MB
+tag=step-start B01 time=2026-12-05T22:28:43.9807472+00:00 appMem=142 MB
+tag=B01 expect-window-ok 问库 time=2026-12-05T22:28:58.5406724+00:00 appMem=149 MB
+tag=step-start B02 time=2026-12-05T22:29:09.7205069+00:00 appMem=146 MB
+tag=step-start B03 time=2026-12-05T22:29:19.3009163+00:00 appMem=146 MB
+tag=step-start B04 time=2026-12-05T22:29:28.8338156+00:00 appMem=174 MB
+tag=B04 window-hit 来源：规则 time=2026-12-05T22:29:37.8000417+00:00 appMem=173 MB
+tag=step-start B05 time=2026-12-05T22:29:46.6452958+00:00 appMem=167 MB
+tag=B05 window-hit 计算表 orders 中 amount 的总和 time=2026-12-05T22:29:55.6078674+00:00 appMem=165 MB
+tag=step-start B06 time=2026-12-05T22:30:04.9148686+00:00 appMem=163 MB
+tag=step-start B07 time=2026-12-05T22:30:14.1991289+00:00 appMem=161 MB
+tag=B07 window-hit 已记入记忆 time=2026-12-05T22:30:23.4376017+00:00 appMem=160 MB
+tag=step-start B08 time=2026-12-05T22:30:32.6144415+00:00 appMem=159 MB
+tag=step-start B09 time=2026-12-05T22:30:41.6483641+00:00 appMem=159 MB
+tag=B09 window-hit 来源：记忆 time=2026-12-05T22:30:50.9867406+00:00 appMem=159 MB

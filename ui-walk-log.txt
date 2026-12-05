@@ -1,18 +1,18 @@
 probe quiet-watch start (10s, no UIA)
 probe quiet-watch done
-shot shot-01-start.png 47255 bytes
+shot shot-01-start.png 47262 bytes
 coverage: 34 named elements in main window
-shot shot-nlq-newconn.png 61437 bytes
+shot shot-nlq-newconn.png 61448 bytes
 coverage-func P01 建连接-打开对话框 => pass
 coverage-func P02 建连接-选择SQLite引擎 => pass
 coverage-func P03 建连接-填写名称 => pass
 coverage-func P04 建连接-填写数据库文件 => pass
-shot shot-nlq-conn-saved.png 48055 bytes
+shot shot-nlq-conn-saved.png 48095 bytes
 coverage-func P05 建连接-保存 => pass
 coverage-func P06 对象树-连接节点出现 => pass
 coverage-func P07 对象树-展开连接 => pass
 coverage-func P08 对象树-展开数据库 => pass
-shot shot-nlq-tree.png 55529 bytes
+shot shot-nlq-tree.png 55524 bytes
 coverage-func P09 对象树-真实表清单 => pass
 step A01 skipped (SkipIds)
 coverage-func A01 问库-库节点库工具入口打开 => skip
@@ -42,7 +42,7 @@ step A13 skipped (SkipIds)
 coverage-func A13 出口校验-直接执行 => skip
 step A14 skipped (SkipIds)
 coverage-func A14 出口校验-打回提示 => skip
-shot shot-nlq-panel-b.png 54060 bytes
+shot shot-nlq-panel-b.png 54066 bytes
 coverage-func B01 问库-表节点直入口打开 => pass
 coverage-func B02 问库-输入未喂规则题 => pass
 coverage-func B03 问库-问一下 => pass
