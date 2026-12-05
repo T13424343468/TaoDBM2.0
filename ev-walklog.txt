@@ -1,8 +1,8 @@
 probe quiet-watch start (10s, no UIA)
 probe quiet-watch done
-shot shot-01-start.png 47245 bytes
+shot shot-01-start.png 47271 bytes
 coverage: 34 named elements in main window
-shot shot-05-newconn-dialog.png 61427 bytes
+shot shot-05-newconn-dialog.png 61457 bytes
 coverage-func S01 新建连接-打开对话框 => pass
 coverage-func S02 连接-选择SQLite引擎 => pass
 coverage-func S03 连接-填写名称 => pass
@@ -12,7 +12,7 @@ coverage-func S04c 连接-填写账号 => pass
 S04d setvalue field mask-readback (password-like), clipboard-paste fallback once, accepted without verify
 coverage-func S04d 连接-填写密码 => pass
 coverage-func S04e 连接-填写数据库 => pass
-shot shot-06-conn-saved.png 48746 bytes
+shot shot-06-conn-saved.png 48787 bytes
 coverage-func S05 连接-保存 => pass
 step S06 skipped (SkipIds)
 coverage-func S06 对象树-连接节点出现 => skip
@@ -26,18 +26,18 @@ coverage-func S10 查询-选中连接 => pass
 coverage-func S11 查询-新建查询入口 => pass
 S12 editor SetValue attempt 1 threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
 shot ev-shot-result-S12.png 49360 bytes
-S12 ledger: 2026-12-05 22:21:51.305 [执行账] sql=SELECT COUNT(*) AS c FROM orders;  | title=SELECT COUNT(*) AS c FROM orders rows=1 cols=c row0=5000
+S12 ledger: 2026-12-05 22:48:11.321 [执行账] sql=SELECT COUNT(*) AS c FROM orders;  | title=SELECT COUNT(*) AS c FROM orders rows=1 cols=c row0=5000
 shot shot-08-count-5000.png 49360 bytes
 coverage-func S12 SQL真实执行-计数 => pass
 S13 editor SetValue attempt 1 threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
-shot ev-shot-result-S13.png 50408 bytes
-S13 ledger: 2026-12-05 22:22:55.468 [执行账] sql=SELECT SUM(amount) AS s FROM orders;  | title=SELECT SUM(amount) AS s FROM orders rows=1 cols=s row0=22722500
-shot shot-09-sum.png 50408 bytes
+shot ev-shot-result-S13.png 50377 bytes
+S13 ledger: 2026-12-05 22:49:09.024 [执行账] sql=SELECT SUM(amount) AS s FROM orders;  | title=SELECT SUM(amount) AS s FROM orders rows=1 cols=s row0=22722500
+shot shot-09-sum.png 50377 bytes
 coverage-func S13 SQL真实执行-聚合 => pass
 S14 editor SetValue attempt 1 threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
-shot ev-shot-result-S14.png 50545 bytes
-S14 ledger: 2026-12-05 22:23:58.737 [执行账] sql=SELECT COUNT(*) AS c FROM products WHERE email IS NULL;  | title=SELECT COUNT(*) AS c FROM products WHERE email IS NULL rows=1 cols=c row0=92
-shot shot-10-null-emails.png 50545 bytes
+shot ev-shot-result-S14.png 50550 bytes
+S14 ledger: 2026-12-05 22:50:07.773 [执行账] sql=SELECT COUNT(*) AS c FROM products WHERE email IS NULL;  | title=SELECT COUNT(*) AS c FROM products WHERE email IS NULL rows=1 cols=c row0=92
+shot shot-10-null-emails.png 50550 bytes
 coverage-func S14 SQL真实执行-空值过滤 => pass
 step S15 skipped (SkipIds)
 coverage-func S15 SQL真实执行-取值比对 => skip
