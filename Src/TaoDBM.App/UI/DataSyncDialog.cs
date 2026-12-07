@@ -27,8 +27,11 @@ public static class DataSyncDialog
             return col;
         }
 
-        var srcBox = new ComboBox { MinWidth = 260, PlaceholderText = "源连接" };
-        var dstBox = new ComboBox { MinWidth = 260, PlaceholderText = "目标连接" };
+        var srcBox = new ComboBox { MinWidth = 260, PlaceholderText = "源连接", DisplayMemberPath = "DisplayName" };
+        var dstBox = new ComboBox { MinWidth = 260, PlaceholderText = "目标连接", DisplayMemberPath = "DisplayName" };
+        // 覆盖补充批（2026-12-07 穷极覆盖令）：同步面板控件补置文锚点（断言清单第10项）
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(srcBox, "datasync-src");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(dstBox, "datasync-dst");
         foreach (var p in relational)
         {
             srcBox.Items.Add(p);
@@ -65,6 +68,7 @@ public static class DataSyncDialog
         syncStruct.Unchecked += (_, _) => alignTypes.IsEnabled = false;
 
         var loadBtn = new Button { Content = "加载表列表", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(loadBtn, "datasync-load");   // 覆盖补充批（2026-12-07）
         var runBtn = new Button
         {
             Content = "开始传输",
@@ -73,6 +77,7 @@ public static class DataSyncDialog
             BorderThickness = new Thickness(0),
             CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd),
         };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(runBtn, "datasync-run");   // 覆盖补充批（2026-12-07）
         // 格11：取消（贯穿分页枚举与逐页写入）
         var cancelBtn = new Button { Content = "取消", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), IsEnabled = false };
         var output = new TextBox
@@ -291,10 +296,12 @@ public static class DataSyncDialog
 
         // 发现148：同步配置——整套源/目标/表/选项存取，可挂任务中心到点自动跑
         var cfgNameBox = new TextBox { PlaceholderText = "配置名（另存/挂任务用）", MinWidth = 170 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(cfgNameBox, "datasync-cfgname");   // 覆盖补充批（2026-12-07）
         var cfgBox = new ComboBox { MinWidth = 180, PlaceholderText = "选择已存配置" };
         foreach (var n in SyncProfiles.List()) cfgBox.Items.Add(n);
         var cfgLoadBtn = new Button { Content = "加载", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
         var cfgSaveBtn = new Button { Content = "另存", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(cfgSaveBtn, "datasync-save");   // 覆盖补充批（2026-12-07）
         var cfgManageBtn = new Button { Content = "管理", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
         var hookIvBox = new TextBox { PlaceholderText = "间隔(分)", Text = "60", MinWidth = 70 };
         var hookBtn = new Button { Content = "挂到任务中心", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };

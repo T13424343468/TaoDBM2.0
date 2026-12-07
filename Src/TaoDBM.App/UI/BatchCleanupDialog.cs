@@ -24,6 +24,10 @@ public static class BatchCleanupDialog
         var execBtn = new Button { Content = "按批执行（草稿确认）", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), IsEnabled = false };
         var runAllBtn = new Button { Content = "一次跑完（二次确认）", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), IsEnabled = false };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(execBtn, "BatchNext");   // 格12：走查 S79 锚点
+        // 覆盖补充批（2026-12-07 穷极覆盖令）：表名/主键/计划按钮补置文锚点（断言清单第7项）
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(tableBox, "batch-table");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(pkBox, "batch-pk");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(planBtn, "batch-plan");
         BatchCleanupPlan? plan = null;
         int nextBatch = 0;   // 格12：下一批序号（0 基）
         long doneRows = 0;   // 格12：累计已清理行数（按批大小估算）

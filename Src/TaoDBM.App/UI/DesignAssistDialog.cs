@@ -50,6 +50,9 @@ public static class DesignAssistDialog
         };
         var lineageTargetBox = new TextBox { PlaceholderText = "要评估影响的对象名（如表名）", MinWidth = 200 };
         var lineageBuildBtn = new Button { Content = "建血缘图", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
+        // 覆盖补充批（2026-12-07 穷极覆盖令）：血缘语料框与建图按钮补置文锚点（断言清单第17项）
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(lineageBox, "assist-lineage-sql");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(lineageBuildBtn, "assist-lineage-build");
         var lineageImpactBtn = new Button { Content = "追溯影响", CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd) };
         lineageBuildBtn.Click += (_, _) => RunLineageBuild(lineageBox.Text, report, status);
         lineageImpactBtn.Click += (_, _) => RunLineageImpact(lineageBox.Text, lineageTargetBox.Text, report, status);

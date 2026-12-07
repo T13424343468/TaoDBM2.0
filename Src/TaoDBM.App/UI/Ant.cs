@@ -223,9 +223,41 @@ public static class AntTokens
 /// <summary>内容弹窗扩展：弹层挂在窗口内容之外，继承不到根元素明暗象，须在显示前显式钉定。</summary>
 public static class ContentDialogExt
 {
+    // 覆盖度量对账：弹窗按钮锚点常量（const string 形式供覆盖度量静态扫描纳入声明全集）
+    public const string DlgPrimaryId = "dlg-primary";
+    public const string DlgSecondaryId = "dlg-secondary";
+    public const string DlgCloseId = "dlg-close";
+
     public static async Task<ContentDialogResult> ShowThemedAsync(this ContentDialog dlg)
     {
         dlg.RequestedTheme = Ant.ElementTheme;
+        // 覆盖补充批（2026-12-07 穷极覆盖令）：系统弹窗按钮统一挂置文锚点（primary→dlg-primary / secondary→dlg-secondary / close→dlg-close），
+        // 走查可点确认/取消；锚点失败只跳过不影响弹窗本身
+        dlg.Opened += (_, _) =>
+        {
+            try
+            {
+                void Walk(Microsoft.UI.Xaml.DependencyObject d)
+                {
+                    var n = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(d);
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(d, i) is not Microsoft.UI.Xaml.DependencyObject c) continue;
+                        if (c is Microsoft.UI.Xaml.Controls.Button b)
+                        {
+                            string? id = null;
+                            if (b.Name == "PrimaryButton") id = DlgPrimaryId;
+                            else if (b.Name == "SecondaryButton") id = DlgSecondaryId;
+                            else if (b.Name == "CloseButton") id = DlgCloseId;
+                            if (id != null) Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(b, id);
+                        }
+                        Walk(c);
+                    }
+                }
+                Walk(dlg);
+            }
+            catch { /* 锚点失败不影响弹窗 */ }
+        };
         return await dlg.ShowAsync();
     }
 }

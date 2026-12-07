@@ -358,6 +358,10 @@ public partial class WorkTab : Grid
         _mode = mode;
         SourceFile = sourceFile ?? "";
 
+        // 覆盖补充批（2026-12-07 穷极覆盖令）：导入/表单切换补置文锚点（断言清单第5/15项）
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_importBtn, "work-import");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_formBtn, "FormViewToggle");
+
         // 预修批修红（同根 Grid「F1」游离 tooltip 一类）：本页签也挂加速键（Ctrl+F 等），
         // 置 Hidden 关掉框架的加速键 tooltip 展示，快捷键行为不变
         KeyboardAcceleratorPlacementMode = Microsoft.UI.Xaml.Input.KeyboardAcceleratorPlacementMode.Hidden;

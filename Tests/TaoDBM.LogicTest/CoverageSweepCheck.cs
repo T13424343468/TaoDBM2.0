@@ -158,6 +158,9 @@ public static class CoverageSweepCheck
             // 插值拼接（$\"GridCell_{rowIdx}_{i}\"）：取首个 { 之前的字面前缀，动态标识靠前缀命中
             foreach (Match m in Regex.Matches(src, @"SetAutomationId\([^,]+,\s*\$""([^""{]+)"))
                 declared.Add(m.Groups[1].Value);
+            // 常量锚点（public const string XxxId = "dlg-primary"）：变量赋值形式静态扫描纳入声明全集
+            foreach (Match m in Regex.Matches(src, @"const string \w+\s*=\s*""([\w\-]+)"""))
+                declared.Add(m.Groups[1].Value);
         }
         // XAML 声明（AutomationProperties.AutomationId="BtnLogo" 等）
         foreach (var f in Directory.EnumerateFiles(Path.Combine(root, "Src"), "*.xaml", SearchOption.AllDirectories))

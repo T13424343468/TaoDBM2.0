@@ -1416,6 +1416,433 @@
       "allowMiss": true
     },
     {
+      "id": "S96a",
+      "feature": "覆盖补充-数据同步-新建第二连接",
+      "action": "click",
+      "find": {
+        "automationId": "BtnNewConn"
+      },
+      "critical": true,
+      "note": "穷极覆盖令（2026-12-07）断言清单第10项：数据同步实效需两个关系型连接，先建第二连接"
+    },
+    {
+      "id": "S96b",
+      "feature": "覆盖补充-第二连接-选SQLite",
+      "action": "setcombo",
+      "find": {
+        "automationId": "conn-engine"
+      },
+      "value": "SQLite"
+    },
+    {
+      "id": "S96c",
+      "feature": "覆盖补充-第二连接-填名称",
+      "action": "setvalue",
+      "find": {
+        "automationId": "conn-name"
+      },
+      "value": "__CONN2_NAME__"
+    },
+    {
+      "id": "S96d",
+      "feature": "覆盖补充-第二连接-填库文件",
+      "action": "setvalue",
+      "find": {
+        "automationId": "conn-file"
+      },
+      "value": "__DBFILE2__"
+    },
+    {
+      "id": "S96e",
+      "feature": "覆盖补充-第二连接-保存",
+      "action": "click",
+      "find": {
+        "controlType": "Button",
+        "name": "保存"
+      },
+      "critical": true
+    },
+    {
+      "id": "S96f",
+      "feature": "覆盖补充-第二连接-树中出现",
+      "action": "tree-contains",
+      "value": "__CONN2_NAME__",
+      "critical": true
+    },
+    {
+      "id": "S96g",
+      "feature": "覆盖补充-数据同步-重开传输页签",
+      "action": "menu",
+      "buttonAutomationId": "BtnLogo",
+      "itemName": "传输",
+      "critical": true,
+      "note": "两连接齐后重开，BuildPanel 携全量连接快照"
+    },
+    {
+      "id": "S96h",
+      "feature": "覆盖补充-数据同步-面板完整断言",
+      "action": "window-contains",
+      "value": "开始传输",
+      "critical": true,
+      "note": "两连接后面板完整（不再出现单连接守卫文案）"
+    },
+    {
+      "id": "S96i",
+      "feature": "覆盖补充-数据同步-选目标连接",
+      "action": "setcombo",
+      "find": {
+        "automationId": "datasync-dst"
+      },
+      "value": "__CONN2_NAME__",
+      "allowMiss": true,
+      "note": "DisplayMemberPath=DisplayName 后下拉项名=连接名"
+    },
+    {
+      "id": "S96j",
+      "feature": "覆盖补充-数据同步-加载表列表",
+      "action": "click",
+      "find": {
+        "automationId": "datasync-load"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S96k",
+      "feature": "覆盖补充-数据同步-开始传输",
+      "action": "click",
+      "find": {
+        "automationId": "datasync-run"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S96l",
+      "feature": "覆盖补充-数据同步-确认传输",
+      "action": "click",
+      "find": {
+        "automationId": "dlg-primary"
+      },
+      "allowMiss": true,
+      "note": "确认传输 ContentDialog 主按钮（ShowThemedAsync 统一锚点）"
+    },
+    {
+      "id": "S96m",
+      "feature": "覆盖补充-数据同步-完成落账",
+      "action": "applog-contains",
+      "value": [
+        "[同步] 完成 成功="
+      ],
+      "timeout": 90,
+      "allowMiss": true
+    },
+    {
+      "id": "S96n",
+      "feature": "覆盖补充-数据同步-填配置名",
+      "action": "set-text",
+      "find": {
+        "automationId": "datasync-cfgname"
+      },
+      "value": "走查同步配置",
+      "allowMiss": true
+    },
+    {
+      "id": "S96o",
+      "feature": "覆盖补充-数据同步-另存配置",
+      "action": "click",
+      "find": {
+        "automationId": "datasync-save"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S96p",
+      "feature": "覆盖补充-数据同步-配置落账",
+      "action": "applog-contains",
+      "value": [
+        "[同步配置] 已保存 走查同步配置"
+      ],
+      "timeout": 15,
+      "allowMiss": true
+    },
+    {
+      "id": "S96q",
+      "feature": "覆盖补充-数据同步-收场",
+      "action": "press-esc",
+      "allowMiss": true
+    },
+    {
+      "id": "S96r",
+      "feature": "覆盖补充-报表页-打开",
+      "action": "tree-context",
+      "prefix": "__CONN_NAME__",
+      "itemName": "报表页",
+      "group": "工具与向导",
+      "critical": true,
+      "note": "断言清单第13项：报表页实效此前零触达"
+    },
+    {
+      "id": "S96s",
+      "feature": "覆盖补充-报表页-面板断言",
+      "action": "window-contains",
+      "value": "报表页",
+      "critical": true
+    },
+    {
+      "id": "S96t",
+      "feature": "覆盖补充-报表页-收场",
+      "action": "press-esc",
+      "critical": true
+    },
+    {
+      "id": "S96u",
+      "feature": "覆盖补充-批量清理-打开",
+      "action": "tree-context",
+      "prefix": "__CONN_NAME__",
+      "itemName": "批量清理",
+      "group": "库工具",
+      "critical": true,
+      "note": "断言清单第7项：批量清理实效此前零触达（BatchNext 需先建分批计划）"
+    },
+    {
+      "id": "S96v",
+      "feature": "覆盖补充-批量清理-填表名",
+      "action": "set-text",
+      "find": {
+        "automationId": "batch-table"
+      },
+      "value": "__TBL1__",
+      "allowMiss": true
+    },
+    {
+      "id": "S96w",
+      "feature": "覆盖补充-批量清理-填主键",
+      "action": "set-text",
+      "find": {
+        "automationId": "batch-pk"
+      },
+      "value": "id",
+      "allowMiss": true
+    },
+    {
+      "id": "S96x",
+      "feature": "覆盖补充-批量清理-生成分批计划",
+      "action": "click",
+      "find": {
+        "automationId": "batch-plan"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S96y",
+      "feature": "覆盖补充-批量清理-计划就绪断言",
+      "action": "window-contains",
+      "value": "计划就绪",
+      "allowMiss": true
+    },
+    {
+      "id": "S96z",
+      "feature": "覆盖补充-批量清理-按批执行",
+      "action": "click",
+      "find": {
+        "automationId": "BatchNext"
+      },
+      "allowMiss": true,
+      "note": "走草稿确认通道（DraftOps），不绕过逐条勾选口径"
+    },
+    {
+      "id": "S96aa",
+      "feature": "覆盖补充-批量清理-草稿确认执行",
+      "action": "click",
+      "find": {
+        "automationId": "draft-run"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S96ab",
+      "feature": "覆盖补充-批量清理-落账断言",
+      "action": "applog-contains",
+      "value": [
+        "[清理] 批=1/"
+      ],
+      "timeout": 30,
+      "allowMiss": true
+    },
+    {
+      "id": "S96ac",
+      "feature": "覆盖补充-批量清理-收场",
+      "action": "press-esc",
+      "allowMiss": true
+    },
+    {
+      "id": "S96ad",
+      "feature": "覆盖补充-表单视图-打开表数据",
+      "action": "tree-context",
+      "prefix": "__TBL1__",
+      "itemName": "查看数据",
+      "critical": true,
+      "note": "断言清单第15项：表单视图提示条此前零触达"
+    },
+    {
+      "id": "S96ae",
+      "feature": "覆盖补充-表单视图-开更多菜单",
+      "action": "click",
+      "find": {
+        "automationId": "work-more"
+      },
+      "allowMiss": true,
+      "note": "表单按钮收在「更多 ▾」Flyout（B⑥），先开菜单再点目标"
+    },
+    {
+      "id": "S96af",
+      "feature": "覆盖补充-表单视图-切表单",
+      "action": "click",
+      "find": {
+        "automationId": "FormViewToggle"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S96ag",
+      "feature": "覆盖补充-表单视图-提示条断言",
+      "action": "window-contains",
+      "value": "表单视图：宽表逐列编辑",
+      "allowMiss": true
+    },
+    {
+      "id": "S96ah",
+      "feature": "覆盖补充-表单视图-切回网格",
+      "action": "click",
+      "find": {
+        "automationId": "FormViewToggle"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S96ai",
+      "feature": "覆盖补充-血缘图-打开设计辅助",
+      "action": "tree-context",
+      "prefix": "__CONN_NAME__",
+      "itemName": "设计辅助",
+      "group": "库工具",
+      "critical": true,
+      "note": "断言清单第17项：血缘图实效此前零触达"
+    },
+    {
+      "id": "S96aj",
+      "feature": "覆盖补充-血缘图-粘贴语料",
+      "action": "set-text",
+      "find": {
+        "automationId": "assist-lineage-sql"
+      },
+      "value": "CREATE TABLE walk_lin (id INTEGER PRIMARY KEY);",
+      "allowMiss": true
+    },
+    {
+      "id": "S96ak",
+      "feature": "覆盖补充-血缘图-建图",
+      "action": "click",
+      "find": {
+        "automationId": "assist-lineage-build"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S96al",
+      "feature": "覆盖补充-血缘图-地图断言",
+      "action": "window-contains",
+      "value": "血缘地图（对象 → 引用）",
+      "allowMiss": true
+    },
+    {
+      "id": "S96am",
+      "feature": "覆盖补充-血缘图-收场",
+      "action": "press-esc",
+      "allowMiss": true
+    },
+    {
+      "id": "S96an",
+      "feature": "覆盖补充-导入-选文件",
+      "action": "import-csv",
+      "critical": true,
+      "note": "断言清单第5项：导入智慧匹配实效——复用 S17 导出的 ui-export-orders.csv，Win32 零焦点通道填路径"
+    },
+    {
+      "id": "S96ao",
+      "feature": "覆盖补充-导入-下一步到映射",
+      "action": "click",
+      "find": {
+        "automationId": "ImportNext"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S96ap",
+      "feature": "覆盖补充-导入-智慧匹配",
+      "action": "click",
+      "find": {
+        "automationId": "ImportSmartMatch"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S96aq",
+      "feature": "覆盖补充-导入-匹配落账",
+      "action": "applog-contains",
+      "value": [
+        "[导入配置] 智慧匹配命中 "
+      ],
+      "timeout": 15,
+      "allowMiss": true
+    },
+    {
+      "id": "S96ar",
+      "feature": "覆盖补充-导入-下一步到模式",
+      "action": "click",
+      "find": {
+        "automationId": "ImportNext"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S96as",
+      "feature": "覆盖补充-导入-收口不执行",
+      "action": "press-esc",
+      "allowMiss": true,
+      "note": "映射与模式页断言已足，不真执行导入避免重复数据"
+    },
+    {
+      "id": "S96at",
+      "feature": "覆盖补充-连接隐藏-隐藏连接",
+      "action": "tree-context",
+      "prefix": "__CONN_NAME__",
+      "itemName": "隐藏",
+      "critical": true,
+      "note": "断言清单第19项：连接隐藏实效此前零触达；隐藏不删配置，进「已隐藏」组可找回"
+    },
+    {
+      "id": "S96au",
+      "feature": "覆盖补充-连接隐藏-已隐藏组断言",
+      "action": "tree-contains",
+      "value": "已隐藏（1）",
+      "critical": true
+    },
+    {
+      "id": "S96av",
+      "feature": "覆盖补充-连接隐藏-取消隐藏",
+      "action": "tree-context",
+      "prefix": "__CONN_NAME__",
+      "itemName": "取消隐藏",
+      "allowMiss": true
+    },
+    {
+      "id": "S96aw",
+      "feature": "覆盖补充-连接隐藏-恢复断言",
+      "action": "tree-contains",
+      "value": "__CONN_NAME__",
+      "allowMiss": true
+    },
+    {
       "id": "S99A",
       "feature": "三档分辨率-2560x1440",
       "action": "set-window-size",

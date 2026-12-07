@@ -868,6 +868,8 @@ if ($exp) {
 $tpl = @{
   '__DBFILE__'       = $DbFile
   '__CONN_NAME__'    = $connName
+  '__CONN2_NAME__'   = "$($connName)-2"
+  '__DBFILE2__'      = $(if ($DbFile -match '\.([A-Za-z0-9]+)$') { $DbFile -replace '\.([A-Za-z0-9]+)$', '-2.$1' } else { "$DbFile-2.db" })
   '__TBL1__'         = $tbl1
   '__TBL2__'         = $tbl2
   '__ORDERS_COUNT__' = $ordC
@@ -1814,6 +1816,72 @@ exit 0
         }
         Push-Evidence "S17e file=$fileOk"
         if (-not $fileOk) { Log "S17 export file missing after 6s: $csvPath" }
+        if ($s.shot) { Save-Shot (Tpl $s.shot) }
+      }
+      'import-csv' {
+        # 覆盖补充批（2026-12-07 穷极覆盖令，断言清单第5项）：导入智慧匹配实效——
+        # 点 work-import 开文件对话框 → Win32 句柄直取填 S17 导出的 ui-export-orders.csv → IDOK，
+        # 复用 export-csv 定谳的零焦点通道（UIA SetFocus 对该对话框必现 1.2s 循环失败，11-19 定谳）；
+        # 句柄摸不到回退键盘导航；仍不行 allowMiss 弃步记 miss 续链
+        $impBtn = Find-ElWait @{ automationId = 'work-import' } 6 $mainRoot
+        if ($null -eq $impBtn) { $impBtn = Find-ElWait @{ name = '导入' } 4 $mainRoot }
+        if ($null -eq $impBtn) { throw "work-import not found" }
+        Invoke-El $impBtn
+        Push-Evidence "import-btn-invoked"
+        Start-Sleep -Seconds 2
+        $picked = $false
+        $csvPath = Join-Path $PWD "ui-export-orders.csv"
+        try {
+          $dlgHwnds = New-Object System.Collections.Generic.List[IntPtr]
+          $hScan = [IntPtr]::Zero
+          do {
+            $hScan = [WinNative]::FindWindowExW([IntPtr]::Zero, $hScan, '#32770', $null)
+            if ($hScan -ne [IntPtr]::Zero -and [WinNative]::IsWindowVisible($hScan)) { $dlgHwnds.Add($hScan) | Out-Null }
+          } while ($hScan -ne [IntPtr]::Zero)
+          Push-Evidence "import dlg-count=$($dlgHwnds.Count)"
+          foreach ($h in $dlgHwnds) {
+            if ($h -eq $handle -or $h -eq [IntPtr]::Zero) { continue }
+            try {
+              $cn = New-Object System.Text.StringBuilder 256
+              [WinNative]::GetClassNameW($h, $cn, 256) | Out-Null
+              if ($cn.ToString() -notmatch '32770|Picker') { continue }
+              $edit = [WinNative]::FindWindowExW($h, [IntPtr]::Zero, 'Edit', $null)
+              if ($edit -eq [IntPtr]::Zero) {
+                $cb = [WinNative]::FindWindowExW($h, [IntPtr]::Zero, 'ComboBox', $null)
+                if ($cb -ne [IntPtr]::Zero) { $edit = [WinNative]::FindWindowExW($cb, [IntPtr]::Zero, 'Edit', $null) }
+              }
+              Push-Evidence "import edit-found=$($edit -ne [IntPtr]::Zero)"
+              if ($edit -ne [IntPtr]::Zero) {
+                if ([WinNative]::SetWindowTextW($edit, $csvPath)) {
+                  $ok = [WinNative]::GetDlgItem($h, 1)
+                  if ($ok -ne [IntPtr]::Zero) {
+                    [WinNative]::SendMessageW($ok, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+                    Push-Evidence "import bmclick-sent"
+                    $picked = $true
+                    break
+                  }
+                }
+              }
+            } catch { Push-Evidence "import iter-err" }
+          }
+        } catch { Push-Evidence ("import scan-err " + $_.Exception.GetType().Name) }
+        if (-not $picked) {
+          try {
+            Push-Evidence "import kbd-nav-attempt"
+            Force-AppForeground 'import' | Out-Null
+            Start-Sleep -Milliseconds 400
+            [System.Windows.Forms.SendKeys]::SendWait("^a")
+            Start-Sleep -Milliseconds 150
+            [System.Windows.Forms.SendKeys]::SendWait((Escape-SendKeys $csvPath))
+            Start-Sleep -Milliseconds 300
+            [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+            Push-Evidence "import enter-sent"
+            $picked = $true
+          } catch { Push-Evidence "import kbd-nav-err" }
+        }
+        Push-Evidence "import-resolved picked=$picked"
+        Assert-AppAlive "import-after-scan"
+        if (-not $picked) { throw "import file picker not handled" }
         if ($s.shot) { Save-Shot (Tpl $s.shot) }
       }
       'soft-page' {
