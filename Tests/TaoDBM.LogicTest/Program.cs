@@ -4389,6 +4389,7 @@ TaoDBM.LogicTest.UiBatchACheck.RunAll(Check);   // 界面批A：导入智慧匹�
 TaoDBM.LogicTest.LayoutBatchCheck.RunAll(Check);   // 布局批+功能批：域导航/操作栏/详情侧栏/欢迎页/任务取消重跑/聚合提交/悬停元数据/查询构建器（2026-11-26）
 TaoDBM.LogicTest.ColumnLazyCheck.RunAll(Check);   // 批次F：宽表列按需加载（2026-11-20 全覆盖令）
 TaoDBM.LogicTest.SqlCompleteCheck.RunAll(Check);   // ㉔㉘：SQL补全别名感知/报表页卡片存储（2026-11-25 设计稿冻结落码）
+TaoDBM.LogicTest.CoverageSweepCheck.RunAll(Check);   // 覆盖补充批：畸形SQL灌入/连接配置机械遍历/覆盖度量出账（2026-12-07 穷极覆盖令，断言清单第21–23项）
 
 // 制度补齐层：tao-testing-standard 标准测试项与 v3.3 新增把尺逐项落测（2026-11-18 老板令「按制度全覆盖无死角补齐」）
 Layer("制度补齐");

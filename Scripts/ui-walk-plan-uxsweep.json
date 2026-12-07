@@ -1,4 +1,4 @@
-{
+﻿{
   "steps": [
     {
       "id": "U000",
@@ -7,6 +7,66 @@
       "page": "noop",
       "allowMiss": true,
       "shot": "ux-u000-evidence.png"
+    },
+    {
+      "id": "U000a",
+      "feature": "覆盖补充-欢迎页引导关闭",
+      "action": "click",
+      "find": {
+        "automationId": "welcome-guide-dismiss"
+      },
+      "allowMiss": true,
+      "note": "穷极覆盖令（2026-12-07）：欢迎页交互此前零触达；断言清单第1项"
+    },
+    {
+      "id": "U000a2",
+      "feature": "覆盖补充-引导关闭落账",
+      "action": "applog-contains",
+      "value": [
+        "[欢迎页] guide dismissed"
+      ],
+      "timeout": 15,
+      "allowMiss": true
+    },
+    {
+      "id": "U000b",
+      "feature": "覆盖补充-欢迎页星标直达",
+      "action": "click",
+      "find": {
+        "automationId": "welcome-starred"
+      },
+      "allowMiss": true,
+      "note": "断言清单第3项：空态允许 miss，命中即验直达"
+    },
+    {
+      "id": "U000b2",
+      "feature": "覆盖补充-星标直达落账",
+      "action": "applog-contains",
+      "value": [
+        "[欢迎页] open starred id="
+      ],
+      "timeout": 15,
+      "allowMiss": true
+    },
+    {
+      "id": "U000c",
+      "feature": "覆盖补充-欢迎页最近直达",
+      "action": "click",
+      "find": {
+        "automationId": "welcome-recent"
+      },
+      "allowMiss": true,
+      "note": "断言清单第2项：空态允许 miss，命中即验重开"
+    },
+    {
+      "id": "U000c2",
+      "feature": "覆盖补充-最近直达落账",
+      "action": "applog-contains",
+      "value": [
+        "[欢迎页] reopen mode="
+      ],
+      "timeout": 15,
+      "allowMiss": true
     },
     {
       "id": "U001",

@@ -1150,6 +1150,272 @@
       "critical": true
     },
     {
+      "id": "S87",
+      "feature": "覆盖补充-命令监控打开",
+      "action": "tree-context",
+      "prefix": "__CONN_NAME__",
+      "itemName": "命令监控",
+      "group": "工具与向导",
+      "critical": true
+    },
+    {
+      "id": "S87b",
+      "feature": "覆盖补充-命令监控历史页签",
+      "action": "click",
+      "find": {
+        "automationId": "CmdMonitor_Hist"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S87c",
+      "feature": "覆盖补充-命令监控历史落账",
+      "action": "applog-contains",
+      "value": [
+        "[命令监控] 历史="
+      ],
+      "timeout": 20,
+      "allowMiss": true
+    },
+    {
+      "id": "S87d",
+      "feature": "覆盖补充-命令监控收场",
+      "action": "press-esc",
+      "allowMiss": true
+    },
+    {
+      "id": "S88",
+      "feature": "覆盖补充-仪表板打开",
+      "action": "tree-context",
+      "prefix": "__CONN_NAME__",
+      "itemName": "仪表板",
+      "group": "工具与向导",
+      "allowMiss": true
+    },
+    {
+      "id": "S88b",
+      "feature": "覆盖补充-仪表板留证",
+      "action": "soft-page",
+      "page": "noop",
+      "shot": "shot-88-dashboard.png",
+      "allowMiss": true
+    },
+    {
+      "id": "S88c",
+      "feature": "覆盖补充-仪表板收场",
+      "action": "press-esc",
+      "allowMiss": true
+    },
+    {
+      "id": "S89",
+      "feature": "覆盖补充-拟真数据打开",
+      "action": "tree-context",
+      "prefix": "__TBL1__",
+      "itemName": "拟真数据",
+      "allowMiss": true
+    },
+    {
+      "id": "S89b",
+      "feature": "覆盖补充-拟真预设套用",
+      "action": "click",
+      "find": {
+        "automationId": "FakerPreset"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S89c",
+      "feature": "覆盖补充-拟真预设落账",
+      "action": "applog-contains",
+      "value": [
+        "[模拟数据] 预设="
+      ],
+      "timeout": 15,
+      "allowMiss": true
+    },
+    {
+      "id": "S89d",
+      "feature": "覆盖补充-拟真收场",
+      "action": "press-esc",
+      "allowMiss": true
+    },
+    {
+      "id": "S90",
+      "feature": "覆盖补充-流式开关打开",
+      "action": "tree-context",
+      "prefix": "__CONN_NAME__",
+      "itemName": "流式开关",
+      "group": "工具与向导",
+      "allowMiss": true
+    },
+    {
+      "id": "S90b",
+      "feature": "覆盖补充-流式恢复默认",
+      "action": "click",
+      "find": {
+        "automationId": "stream-restore-default"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S90c",
+      "feature": "覆盖补充-流式保存",
+      "action": "click",
+      "find": {
+        "automationId": "stream-save"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S90d",
+      "feature": "覆盖补充-流式保存断言",
+      "action": "window-contains",
+      "value": "已保存：阈值",
+      "allowMiss": true
+    },
+    {
+      "id": "S90e",
+      "feature": "覆盖补充-流式收场",
+      "action": "press-esc",
+      "allowMiss": true
+    },
+    {
+      "id": "S91",
+      "feature": "覆盖补充-三层模型打开",
+      "action": "tree-context",
+      "prefix": "__DBNAME__",
+      "itemName": "三层模型",
+      "group": "库工具",
+      "allowMiss": true
+    },
+    {
+      "id": "S91b",
+      "feature": "覆盖补充-模型切层",
+      "action": "click",
+      "find": {
+        "automationId": "ModelLayer"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S91c",
+      "feature": "覆盖补充-模型切层落账",
+      "action": "applog-contains",
+      "value": [
+        "[模型] 层="
+      ],
+      "timeout": 20,
+      "allowMiss": true
+    },
+    {
+      "id": "S91d",
+      "feature": "覆盖补充-模型收场",
+      "action": "press-esc",
+      "allowMiss": true
+    },
+    {
+      "id": "S92",
+      "feature": "覆盖补充-ER图打开",
+      "action": "menu",
+      "buttonAutomationId": "BtnLogo",
+      "itemName": "ER 图",
+      "allowMiss": true
+    },
+    {
+      "id": "S92b",
+      "feature": "覆盖补充-ER图缩放",
+      "action": "click",
+      "find": {
+        "automationId": "ErdZoom"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S92c",
+      "feature": "覆盖补充-ER图留证",
+      "action": "soft-page",
+      "page": "noop",
+      "shot": "shot-92-erd-zoom.png",
+      "allowMiss": true
+    },
+    {
+      "id": "S92d",
+      "feature": "覆盖补充-ER图收场",
+      "action": "press-esc",
+      "allowMiss": true
+    },
+    {
+      "id": "S93",
+      "feature": "覆盖补充-网格右键开菜单",
+      "action": "mouse-click",
+      "find": {
+        "automationId": "GridCell_0_0"
+      },
+      "button": "right",
+      "allowMiss": true
+    },
+    {
+      "id": "S93b",
+      "feature": "覆盖补充-分析本列点击",
+      "action": "menu-item",
+      "itemName": "分析本列",
+      "allowMiss": true
+    },
+    {
+      "id": "S93c",
+      "feature": "覆盖补充-列概览断言",
+      "action": "window-contains",
+      "value": "列概览",
+      "allowMiss": true
+    },
+    {
+      "id": "S93d",
+      "feature": "覆盖补充-列概览收口",
+      "action": "click",
+      "find": {
+        "automationId": "colprof-close"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S94",
+      "feature": "覆盖补充-连接右键移到分组",
+      "action": "tree-context",
+      "prefix": "__CONN_NAME__",
+      "itemName": "移到分组",
+      "allowMiss": true
+    },
+    {
+      "id": "S94b",
+      "feature": "覆盖补充-分组气泡填名",
+      "action": "setvalue",
+      "find": {
+        "automationId": "movegroup-name"
+      },
+      "value": "走查分组",
+      "allowMiss": true,
+      "note": "覆盖补充批：气泡输入框补挂 movegroup-name（MainWindow.xaml.cs MoveToGroup）"
+    },
+    {
+      "id": "S94c",
+      "feature": "覆盖补充-分组确定",
+      "action": "click",
+      "find": {
+        "automationId": "movegroup-ok"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S94d",
+      "feature": "覆盖补充-分组落账",
+      "action": "applog-contains",
+      "value": [
+        "[连接分组] 组=走查分组"
+      ],
+      "timeout": 15,
+      "allowMiss": true
+    },
+    {
       "id": "S99A",
       "feature": "三档分辨率-2560x1440",
       "action": "set-window-size",

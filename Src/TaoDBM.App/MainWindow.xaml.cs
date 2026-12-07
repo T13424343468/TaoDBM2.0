@@ -641,6 +641,7 @@ public partial class MainWindow : Window
     private void MoveToGroup(NodeInfo info, FrameworkElement anchor)
     {
         var box = new TextBox { Header = "分组名（不存在自动创建；留空取消）", PlaceholderText = "如：生产环境 / 测试环境", Width = 280 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(box, "movegroup-name");   // 覆盖补充批（2026-12-07）：走查置文锚点
         var okBtn = new Button { Content = "确定", Background = Ant.Primary, Foreground = Ant.OnPrimary, BorderThickness = new Thickness(0), CornerRadius = AntTokens.CornerRadius(AntTokens.RadiusMd), Padding = new Thickness(14, 5, 14, 5) };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(okBtn, "movegroup-ok");
         var panel = new StackPanel { Spacing = AntTokens.SpaceSm };

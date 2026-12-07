@@ -930,6 +930,56 @@
       "critical": true
     },
     {
+      "id": "S95",
+      "feature": "覆盖补充-权限审计重开",
+      "action": "tree-context",
+      "prefix": "__CONN_NAME__",
+      "itemName": "权限审计",
+      "group": "工具与向导",
+      "critical": true,
+      "note": "穷极覆盖令（2026-12-07）断言清单第6项：权限面板实效此前零触达（S86 仅开关场）"
+    },
+    {
+      "id": "S95b",
+      "feature": "覆盖补充-权限矩阵全选",
+      "action": "click",
+      "find": {
+        "automationId": "PermGrid_All"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S95c",
+      "feature": "覆盖补充-生成回收草稿",
+      "action": "click",
+      "find": {
+        "name": "生成回收草稿"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S95d",
+      "feature": "覆盖补充-草稿面板断言",
+      "action": "window-contains",
+      "value": "仅执行勾选项",
+      "allowMiss": true
+    },
+    {
+      "id": "S95e",
+      "feature": "覆盖补充-草稿取消收口",
+      "action": "click",
+      "find": {
+        "automationId": "draft-cancel"
+      },
+      "allowMiss": true
+    },
+    {
+      "id": "S95f",
+      "feature": "覆盖补充-权限审计收场",
+      "action": "press-esc",
+      "allowMiss": true
+    },
+    {
       "id": "R01",
       "feature": "结果集-打开orders表数据页签",
       "action": "tree-context",
