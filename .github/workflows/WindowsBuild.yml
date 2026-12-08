@@ -909,7 +909,9 @@ jobs:
     # 云531修红：run530 seg2 首轮 55 分钟＋重跑被 60 分钟墙掐死，重跑协议形同虚设——墙 60→90
     # 覆盖批二批修红（2026-12-08）：run585 seg4b 撞 90 分钟墙（sqlite 走查插 S96a-aw 50 步后超时，
     # 注解「exceeded the maximum execution time of 1h30m0s」，整轮 cancelled）——墙 90→110，与 ux-sweep/servers 对齐
-    timeout-minutes: 110
+    # 覆盖批修红二轮（2026-12-08）：run 47971508213 seg1/seg2 实跑 102/105 分钟带红完赛，seg3/4a/4b 再次被 110 分钟墙掐
+    # （自然时长 ≥110 未可知）——墙 110→150；若仍撞墙，下一打法＝拆段（seg3/4a/4b 再分），不再单纯加墙
+    timeout-minutes: 150
     needs: [msi, targeted-setup]
     strategy:
       fail-fast: false

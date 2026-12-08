@@ -1594,14 +1594,28 @@
       "critical": true
     },
     {
+      "id": "S96ax",
+      "feature": "覆盖补充-重展连接",
+      "action": "expand",
+      "prefix": "__CONN_NAME__",
+      "note": "run47971508213 定谳：S94 移到分组后连接节点收拢，库/表子节点不在 UIA 树；先重展开再锚库节点"
+    },
+    {
+      "id": "S96ay",
+      "feature": "覆盖补充-重展库节点",
+      "action": "expand",
+      "prefix": "__DBNAME__",
+      "note": "展开库节点露出表清单，S96ad 表节点可达前置（同 S08/S09 展开口径）"
+    },
+    {
       "id": "S96u",
       "feature": "覆盖补充-批量清理-打开",
       "action": "tree-context",
-      "prefix": "__CONN_NAME__",
+      "prefix": "__DBNAME__",
       "itemName": "批量清理",
       "group": "库工具",
       "critical": true,
-      "note": "断言清单第7项：批量清理实效此前零触达（BatchNext 需先建分批计划）"
+      "note": "run47971508213 定谳：批量清理/设计辅助在库节点「库工具」子菜单（MainWindow.xaml.cs NodeKind.Database），不在连接节点；锚点改库节点（与 S91 三层模型同口径）"
     },
     {
       "id": "S96v",
@@ -1722,11 +1736,11 @@
       "id": "S96ai",
       "feature": "覆盖补充-血缘图-打开设计辅助",
       "action": "tree-context",
-      "prefix": "__CONN_NAME__",
+      "prefix": "__DBNAME__",
       "itemName": "设计辅助",
       "group": "库工具",
       "critical": true,
-      "note": "断言清单第17项：血缘图实效此前零触达"
+      "note": "run47971508213 定谳：批量清理/设计辅助在库节点「库工具」子菜单（MainWindow.xaml.cs NodeKind.Database），不在连接节点；锚点改库节点（与 S91 三层模型同口径）"
     },
     {
       "id": "S96aj",
