@@ -1605,7 +1605,8 @@
       "feature": "覆盖补充-重展库节点",
       "action": "expand",
       "prefix": "__DBNAME__",
-      "note": "展开库节点露出表清单，S96ad 表节点可达前置（同 S08/S09 展开口径）"
+      "sleepAfter": 8,
+      "note": "展开库节点露出表清单，S96ad 表节点可达前置（同 S08/S09 展开口径）；run47998267630 定谳：展开后表清单装载期 UIA 短时不可读，落 8 秒沉降再进 S96u"
     },
     {
       "id": "S96u",
@@ -1615,7 +1616,9 @@
       "itemName": "批量清理",
       "group": "库工具",
       "critical": true,
-      "note": "run47971508213 定谳：批量清理/设计辅助在库节点「库工具」子菜单（MainWindow.xaml.cs NodeKind.Database），不在连接节点；锚点改库节点（与 S91 三层模型同口径）"
+      "findTimeout": 60,
+      "ensureExpanded": ["__CONN_NAME__", "__DBNAME__"],
+      "note": "run47971508213 定谳：批量清理/设计辅助在库节点「库工具」子菜单（MainWindow.xaml.cs NodeKind.Database），不在连接节点；锚点改库节点（与 S91 三层模型同口径）；run47998267630 定谳：展开后 UIA 短时不可读，加 findTimeout＋祖先链自愈"
     },
     {
       "id": "S96v",
@@ -1695,7 +1698,9 @@
       "prefix": "__TBL1__",
       "itemName": "查看数据",
       "critical": true,
-      "note": "断言清单第15项：表单视图提示条此前零触达"
+      "findTimeout": 60,
+      "ensureExpanded": ["__CONN_NAME__", "__DBNAME__"],
+      "note": "断言清单第15项：表单视图提示条此前零触达；run47998267630 定谳：库展开装载期表节点不可达，加 findTimeout＋祖先链自愈"
     },
     {
       "id": "S96ae",
@@ -1740,7 +1745,9 @@
       "itemName": "设计辅助",
       "group": "库工具",
       "critical": true,
-      "note": "run47971508213 定谳：批量清理/设计辅助在库节点「库工具」子菜单（MainWindow.xaml.cs NodeKind.Database），不在连接节点；锚点改库节点（与 S91 三层模型同口径）"
+      "findTimeout": 60,
+      "ensureExpanded": ["__CONN_NAME__", "__DBNAME__"],
+      "note": "run47971508213 定谳：批量清理/设计辅助在库节点「库工具」子菜单（MainWindow.xaml.cs NodeKind.Database），不在连接节点；锚点改库节点（与 S91 三层模型同口径）；run47998267630 定谳：展开后 UIA 短时不可读，加 findTimeout＋祖先链自愈"
     },
     {
       "id": "S96aj",

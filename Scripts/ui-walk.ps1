@@ -372,18 +372,20 @@ function Get-ScopeText([System.Windows.Automation.AutomationElement]$scope) {
 function Open-TreeContextFlyout([System.Windows.Automation.AutomationElement]$treeItem, [string]$needle, [string]$label) {
   # 右键弹层三段式（2026-11-24 二轮定谳）：直接右键 → 左键选中再右键 → Shift+F10；每段失败记录屏上窗口名，弹层开没开当场留证
   for ($attempt = 1; $attempt -le 3; $attempt++) {
+    # run 47998267630 seg2 定谳：attempt1 Click-TreeItemText 抛空矩形会带崩整个三段式（attempt2/3 永不到达）——
+    # 每段点击各自兜错，失败落账续走下一段
     if ($attempt -eq 1) {
-      Click-TreeItemText $treeItem 'right'
+      try { Click-TreeItemText $treeItem 'right' } catch { Log "ctx click $label attempt $attempt failed: $($_.Exception.Message)" }
     } elseif ($attempt -eq 2) {
       Log "ctx retry $label : select-then-rightclick"
       try { Invoke-El $treeItem | Out-Null } catch { }
       Start-Sleep -Milliseconds 600
-      Click-TreeItemText $treeItem 'right'
+      try { Click-TreeItemText $treeItem 'right' } catch { Log "ctx click $label attempt $attempt failed: $($_.Exception.Message)" }
     } else {
       Log "ctx retry $label : shift-f10"
       try { Invoke-El $treeItem | Out-Null } catch { }
       Start-Sleep -Milliseconds 600
-      [System.Windows.Forms.SendKeys]::SendWait("+{F10}")
+      try { [System.Windows.Forms.SendKeys]::SendWait("+{F10}") } catch { }
     }
     Start-Sleep -Seconds 1
     $mi = Find-ElWait @{ name = $needle } 4 $mainRoot
@@ -2428,7 +2430,22 @@ exit 0
         # 树节点右键 → 弹出菜单点项（连接右键菜单：任务中心/智能工具/看板管理/部署向导…）
         # 2026-11-24 二轮定谳：首轮 35 个 tree-context 全 miss——二级子菜单项未展开不在 UIA 树；
         # 且 U078 一级项也 miss＝右键弹层本身可能没开。本版补：弹层探测＋选中后重试＋Shift+F10 兜底＋现场窗口取证。
-        $item = Find-ElWait @{ controlType = 'TreeItem'; name = (Tpl $s.prefix) } 10 $mainRoot
+        $ctxFindT = 10
+        if ($s.PSObject.Properties['findTimeout']) { $ctxFindT = [int]$s.findTimeout }
+        $item = Find-ElWait @{ controlType = 'TreeItem'; name = (Tpl $s.prefix) } $ctxFindT $mainRoot
+        # run 47998267630 定谳（S96u/S96ad/S96ai 三连红）：库节点展开触发表清单装载，UIA 树短时不可读、
+        # 节点未实现化（seg1/3/4a/4b tree item not found: main；seg2 节点在而 BoundingRectangle 空）——
+        # 可选 ensureExpanded 祖先链自愈：未命中时逐个重展祖先再重找，共两轮；findTimeout 拉长单轮等待窗
+        if ($null -eq $item -and $s.PSObject.Properties['ensureExpanded']) {
+          for ($heal = 1; $heal -le 2 -and $null -eq $item; $heal++) {
+            Log ("ctx heal {0}: re-expand ancestors attempt {1}" -f (Tpl $s.prefix), $heal)
+            foreach ($px in @($s.ensureExpanded)) {
+              try { Expand-TreeItem (Tpl ([string]$px)) 15 | Out-Null } catch { }
+            }
+            Start-Sleep -Seconds 2
+            $item = Find-ElWait @{ controlType = 'TreeItem'; name = (Tpl $s.prefix) } $ctxFindT $mainRoot
+          }
+        }
         if ($null -eq $item) { throw "tree item not found: $(Tpl $s.prefix)" }
         $needle = Tpl ([string]$s.itemName)
         # 复拍轮3 修红（run 46019515974 定谳）：二级分组项（库工具/工具与向导 SubItem）不展开不在 UIA 树，
