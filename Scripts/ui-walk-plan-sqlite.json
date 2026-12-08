@@ -1470,6 +1470,20 @@
       "critical": true
     },
     {
+      "id": "S96f2",
+      "feature": "覆盖补充-重展走查分组",
+      "action": "expand",
+      "prefix": "走查分组",
+      "note": "run48055176218 定谳：S94 移组＋S96e 存 conn2 各触发 RebuildRoots 全树收拢（MainWindow.xaml.cs RebuildRoots 置 IsExpanded=false），conn1 子树未实现化；先展分组节点再展连接，后续 conn1 子树锚点可达"
+    },
+    {
+      "id": "S96f3",
+      "feature": "覆盖补充-重展走查连接",
+      "action": "expand",
+      "prefix": "__CONN_NAME__",
+      "note": "run48055176218 定谳：conn2 名 ui-auto-sqlite-2 包含 conn1 名 ui-auto-sqlite，全局包含匹配先到先得误中 conn2（S96ax 实展 conn2、S96ay 展 conn2 空 main children=0、S96u 右键 conn2 main 报 no such table: orders，三账齐）；执行器 Expand-TreeItem 已改 best-match（精确>前缀起手>包含、同类取最短名）"
+    },
+    {
       "id": "S96g",
       "feature": "覆盖补充-数据同步-重开传输页签",
       "action": "menu",
@@ -1605,8 +1619,9 @@
       "feature": "覆盖补充-重展库节点",
       "action": "expand",
       "prefix": "__DBNAME__",
+      "connScope": "__CONN_NAME__",
       "sleepAfter": 8,
-      "note": "展开库节点露出表清单，S96ad 表节点可达前置（同 S08/S09 展开口径）；run47998267630 定谳：展开后表清单装载期 UIA 短时不可读，落 8 秒沉降再进 S96u"
+      "note": "展开库节点露出表清单，S96ad 表节点可达前置（同 S08/S09 展开口径）；run48055176218 定谳：两库同名 main，conn2 空库同名先中致 children=0、no such table: orders 三账齐，加 connScope 限缩 conn1 子树；展开后仍落 8 秒沉降"
     },
     {
       "id": "S96u",
@@ -1617,8 +1632,9 @@
       "group": "库工具",
       "critical": true,
       "findTimeout": 60,
+      "connScope": "__CONN_NAME__",
       "ensureExpanded": ["__CONN_NAME__", "__DBNAME__"],
-      "note": "run47971508213 定谳：批量清理/设计辅助在库节点「库工具」子菜单（MainWindow.xaml.cs NodeKind.Database），不在连接节点；锚点改库节点（与 S91 三层模型同口径）；run47998267630 定谳：展开后 UIA 短时不可读，加 findTimeout＋祖先链自愈"
+      "note": "run47971508213 定谳：批量清理/设计辅助在库节点「库工具」子菜单（MainWindow.xaml.cs NodeKind.Database），不在连接节点；锚点改库节点（与 S91 三层模型同口径）；run48055176218 定谳：conn2 名包含 conn1 名致全局匹配误中 conn2 空 main（no such table: orders 实锤），改 connScope 连接子树消歧＋执行器 best-match"
     },
     {
       "id": "S96v",
@@ -1699,8 +1715,9 @@
       "itemName": "查看数据",
       "critical": true,
       "findTimeout": 60,
+      "connScope": "__CONN_NAME__",
       "ensureExpanded": ["__CONN_NAME__", "__DBNAME__"],
-      "note": "断言清单第15项：表单视图提示条此前零触达；run47998267630 定谳：库展开装载期表节点不可达，加 findTimeout＋祖先链自愈"
+      "note": "断言清单第15项：表单视图提示条此前零触达；run48055176218 定谳：conn2 名包含 conn1 名致全局匹配误中 conn2 空 main（orders 不可达实锤），改 connScope 连接子树消歧＋执行器 best-match"
     },
     {
       "id": "S96ae",
@@ -1746,8 +1763,9 @@
       "group": "库工具",
       "critical": true,
       "findTimeout": 60,
+      "connScope": "__CONN_NAME__",
       "ensureExpanded": ["__CONN_NAME__", "__DBNAME__"],
-      "note": "run47971508213 定谳：批量清理/设计辅助在库节点「库工具」子菜单（MainWindow.xaml.cs NodeKind.Database），不在连接节点；锚点改库节点（与 S91 三层模型同口径）；run47998267630 定谳：展开后 UIA 短时不可读，加 findTimeout＋祖先链自愈"
+      "note": "run47971508213 定谳：批量清理/设计辅助在库节点「库工具」子菜单（MainWindow.xaml.cs NodeKind.Database），不在连接节点；锚点改库节点（与 S91 三层模型同口径）；run48055176218 定谳：conn2 名包含 conn1 名致全局匹配误中 conn2 空 main（no such table: orders 实锤），改 connScope 连接子树消歧＋执行器 best-match"
     },
     {
       "id": "S96aj",

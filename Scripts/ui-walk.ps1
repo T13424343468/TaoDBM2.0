@@ -789,23 +789,55 @@ function Assert-AppAlive([string]$where) {
     }
   } catch { }
 }
-function Expand-TreeItem([string]$prefix, [int]$seconds) {
+function Find-TreeItemBestOnce([string]$prefix, $scope, $connEl) {
+  # 修红五轮（run 48055176218 定谳）：原全局包含匹配先到先得——S94 分组与 S96e 存第二连接各触发 RebuildRoots
+  # 全树收拢，conn1 子树未实现化；conn2 名「ui-auto-sqlite-2」含 conn1 名「ui-auto-sqlite」且顶层可见，
+  # S96ax/S96ay/S96u 全部误中 conn2（12:47:56 连接展开实为 conn2、12:50:08 库展开 children=0 实为 conn2 空
+  # main——taodbm-ui-2.db 从不播种、12:51:19 批量清理执行 no such table: orders，三账齐）。
+  # 改 best-match：精确名 > 前缀起手 > 包含，同类取最短名；connEl 给出时只在连接子树内找（同名 main 消歧）。
+  $roots = @()
+  if ($null -ne $connEl) { $roots += $connEl } else { $roots += $scope }
+  foreach ($root in $roots) {
+    if ($null -eq $root) { continue }
+    try {
+      $allEls = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+    } catch { continue }
+    $best = $null; $bestRank = 99; $bestLen = [int]::MaxValue
+    foreach ($e in $allEls) {
+      try { if ($e.Current.ControlType.ProgrammaticName -ne 'ControlType.TreeItem') { continue } } catch { continue }
+      $nm = $e.Current.Name
+      if ([string]::IsNullOrEmpty($nm)) { continue }
+      $rank = $null
+      if ($nm -eq $prefix) { $rank = 0 } elseif ($nm.StartsWith($prefix)) { $rank = 1 } elseif ($nm.Contains($prefix)) { $rank = 2 } 
+      if ($null -eq $rank) { continue }
+      if ($rank -lt $bestRank -or ($rank -eq $bestRank -and $nm.Length -lt $bestLen)) { $best = $e; $bestRank = $rank; $bestLen = $nm.Length }
+    }
+    if ($null -ne $best) { return $best }
+  }
+  return $null
+}
+function Find-TreeItemBest([string]$prefix, [int]$seconds, $scope, $connEl) {
+  $deadline = (Get-Date).AddSeconds($seconds)
+  while ((Get-Date) -lt $deadline) {
+    $e = Find-TreeItemBestOnce $prefix $scope $connEl
+    if ($null -ne $e) { return $e }
+    Start-Sleep -Milliseconds 600
+  }
+  return $null
+}
+function Expand-TreeItem([string]$prefix, [int]$seconds, $connEl = $null) {
   # 扫描限缩到主窗 scope：原实现在全桌面 Descendants 上 600ms 轮询重扫 15 秒，是 #79-#81 走查中途机器死亡的头号嫌疑
   $scope = $desktop
   try { if ($script:mainRoot) { $scope = $script:mainRoot } } catch { }
   $deadline = (Get-Date).AddSeconds($seconds)
   $polls = 0
   while ((Get-Date) -lt $deadline) {
-    try {
-      $allEls = $scope.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-      foreach ($e in $allEls) {
-        if ($e.Current.ControlType.ProgrammaticName -eq 'ControlType.TreeItem' -and $e.Current.Name -like ("*" + $prefix + "*")) {
-          try { ($e.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)).Expand() } catch { }
-          Push-Evidence "expand-ok $prefix"
-          return $e
-        }
-      }
-    } catch { }
+    $e = Find-TreeItemBestOnce $prefix $scope $connEl
+    if ($null -ne $e) {
+      try { ($e.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)).Expand() } catch { }
+      Push-Evidence "expand-ok $prefix"
+      return $e
+    }
     Assert-AppAlive "expand $prefix"
     $polls++
     if ($polls % 8 -eq 0) { Push-Evidence "poll $prefix n$polls" }
@@ -813,20 +845,17 @@ function Expand-TreeItem([string]$prefix, [int]$seconds) {
   }
   return $null
 }
-function Select-TreeItem([string]$prefix, [int]$seconds) {
+function Select-TreeItem([string]$prefix, [int]$seconds, $connEl = $null) {
+  # 修红五轮：匹配口径同 Expand-TreeItem（best-match＋可选连接子树消歧）
   $scope = $desktop
   try { if ($script:mainRoot) { $scope = $script:mainRoot } } catch { }
   $deadline = (Get-Date).AddSeconds($seconds)
   while ((Get-Date) -lt $deadline) {
-    try {
-      $allEls = $scope.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-      foreach ($e in $allEls) {
-        if ($e.Current.ControlType.ProgrammaticName -eq 'ControlType.TreeItem' -and $e.Current.Name -like ("*" + $prefix + "*")) {
-          try { ($e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)).Select() } catch { try { $e.SetFocus() } catch { } }
-          return $e
-        }
-      }
-    } catch { }
+    $e = Find-TreeItemBestOnce $prefix $scope $connEl
+    if ($null -ne $e) {
+      try { ($e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)).Select() } catch { try { $e.SetFocus() } catch { } }
+      return $e
+    }
     Start-Sleep -Milliseconds 600
   }
   return $null
@@ -1107,7 +1136,13 @@ foreach ($s in $plan.steps) {
         if ($s.shot) { Save-Shot (Tpl $s.shot) }
       }
       'expand' {
-        $el = Expand-TreeItem (Tpl $s.prefix) 15
+        # 修红五轮：可选 connScope——先定位连接节点，库级展开限缩其子树（S96ay 不再误展 conn2 空 main）
+        $expScopeEl = $null
+        if ($s.PSObject.Properties['connScope'] -and $s.connScope) {
+          $expScopeEl = Find-TreeItemBest (Tpl ([string]$s.connScope)) 15 $mainRoot $null
+          if ($null -eq $expScopeEl) { throw "conn scope item not found: $(Tpl $s.connScope)" }
+        }
+        $el = Expand-TreeItem (Tpl $s.prefix) 15 $expScopeEl
         if ($null -eq $el) { throw "tree item not found: $(Tpl $s.prefix)" }
         # 修红四轮：展开后等装载信号（ItemStatus 清空或 applog 装载行），不再盲睡猜窗
         $loadT = 30
@@ -2470,7 +2505,14 @@ exit 0
         # 且 U078 一级项也 miss＝右键弹层本身可能没开。本版补：弹层探测＋选中后重试＋Shift+F10 兜底＋现场窗口取证。
         $ctxFindT = 10
         if ($s.PSObject.Properties['findTimeout']) { $ctxFindT = [int]$s.findTimeout }
-        $item = Find-ElWait @{ controlType = 'TreeItem'; name = (Tpl $s.prefix) } $ctxFindT $mainRoot
+        # 修红五轮：可选 connScope——库/表级锚点先定位连接节点，再在其子树内找目标（两连接同名 main 消歧；
+        # 连接节点找不到即 fail loud，不回退全局误中第二连接）
+        $connScopeEl = $null
+        if ($s.PSObject.Properties['connScope'] -and $s.connScope) {
+          $connScopeEl = Find-TreeItemBest (Tpl ([string]$s.connScope)) $ctxFindT $mainRoot $null
+          if ($null -eq $connScopeEl) { throw "conn scope item not found: $(Tpl $s.connScope)" }
+        }
+        $item = Find-TreeItemBest (Tpl $s.prefix) $ctxFindT $mainRoot $connScopeEl
         # run 47998267630 定谳（S96u/S96ad/S96ai 三连红）：库节点展开触发表清单装载，UIA 树短时不可读、
         # 节点未实现化（seg1/3/4a/4b tree item not found: main；seg2 节点在而 BoundingRectangle 空）——
         # 可选 ensureExpanded 祖先链自愈：未命中时逐个重展祖先再重找，共两轮；findTimeout 拉长单轮等待窗
@@ -2479,7 +2521,10 @@ exit 0
             Log ("ctx heal {0}: re-expand ancestors attempt {1}" -f (Tpl $s.prefix), $heal)
             foreach ($px in @($s.ensureExpanded)) {
               try {
-                $he = Expand-TreeItem (Tpl ([string]$px)) 15
+                # 修红五轮：祖先链除 connScope 本体外一律限缩连接子树展开（main 不再全树误展 conn2 空库）
+                $pxScope = $null
+                if ($null -ne $connScopeEl -and (Tpl ([string]$px)) -ne (Tpl ([string]$s.connScope))) { $pxScope = $connScopeEl }
+                $he = Expand-TreeItem (Tpl ([string]$px)) 15 $pxScope
                 Wait-TreeLoaded $he 30
                 # expand-keyboard 定谳：UIA Expand 对库子节点静默无效（连接根节点同款却成功）——
                 # 状态仍 Collapsed 时补键盘展开兜底（Select/SetFocus＋{RIGHT}，已验证通道）
@@ -2497,7 +2542,7 @@ exit 0
               } catch { }
             }
             Start-Sleep -Seconds 2
-            $item = Find-ElWait @{ controlType = 'TreeItem'; name = (Tpl $s.prefix) } $ctxFindT $mainRoot
+            $item = Find-TreeItemBest (Tpl $s.prefix) $ctxFindT $mainRoot $connScopeEl
           }
         }
         if ($null -eq $item) { throw "tree item not found: $(Tpl $s.prefix)" }
