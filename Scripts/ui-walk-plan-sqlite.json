@@ -1782,6 +1782,12 @@
       "allowMiss": true
     },
     {
+      "id": "S96an-pre",
+      "feature": "覆盖补充-导入-前置查询页签",
+      "action": "open-query-tab",
+      "note": "run48016939626 定谳：work-import 只在查询页签工具栏，设计辅助面板收场后直接导入必红——前置开查询页签再导入"
+    },
+    {
       "id": "S96an",
       "feature": "覆盖补充-导入-选文件",
       "action": "import-csv",

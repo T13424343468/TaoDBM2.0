@@ -831,6 +831,33 @@ function Select-TreeItem([string]$prefix, [int]$seconds) {
   }
   return $null
 }
+function Wait-TreeLoaded($el, [int]$seconds) {
+  # 修红四轮（run 48016939626 定谳）：库展开装载期 UIA 树短时不可读——产品侧已落装载信号
+  # （节点 ItemStatus=Loading，装载完成清空；applog 同步落 [对象树] 库展开/连接展开 行）。
+  # 本 helper 等信号：ItemStatus 非 Loading 或 applog 出现新装载行即过；状态读不到按无信号口径立即放行不挡。
+  if ($null -eq $el) { return }
+  $logPath = 'D:\TaoDBMData\TaoDBM\logs\taodbm.log'
+  if (-not (Test-Path $logPath)) { $logPath = Join-Path $env:LOCALAPPDATA 'TaoDBM\logs\taodbm.log' }
+  $startLen = 0
+  try { if (Test-Path $logPath) { $startLen = (Get-Item $logPath).Length } } catch { }
+  $deadline = (Get-Date).AddSeconds([Math]::Max($seconds, 5))
+  while ((Get-Date) -lt $deadline) {
+    try {
+      $st = $el.Current.ItemStatus
+      if ([string]::IsNullOrWhiteSpace($st) -or $st -ne 'Loading') { return }
+    } catch { return }   # 读不到状态＝该元素无信号口径，放行
+    try {
+      if ((Test-Path $logPath)) {
+        $len = (Get-Item $logPath).Length
+        if ($len -gt $startLen) {
+          $tail = @(Get-Content $logPath -Tail 8 | Where-Object { $_ -match '\[对象树\] (库展开|连接展开)' })
+          if ($tail.Count -gt 0) { return }
+        }
+      }
+    } catch { }
+    Start-Sleep -Milliseconds 400
+  }
+}
 function New-DlgScope {
   try {
     $wins = $desktop.FindAll([System.Windows.Automation.TreeScope]::Children, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Window)))
@@ -1082,6 +1109,10 @@ foreach ($s in $plan.steps) {
       'expand' {
         $el = Expand-TreeItem (Tpl $s.prefix) 15
         if ($null -eq $el) { throw "tree item not found: $(Tpl $s.prefix)" }
+        # 修红四轮：展开后等装载信号（ItemStatus 清空或 applog 装载行），不再盲睡猜窗
+        $loadT = 30
+        if ($s.loadTimeout) { $loadT = [int]$s.loadTimeout }
+        Wait-TreeLoaded $el $loadT
         $sleepSec = 3
         if ($s.sleepAfter) { $sleepSec = [int]$s.sleepAfter }
         Start-Sleep -Seconds $sleepSec
@@ -1820,6 +1851,13 @@ exit 0
         if (-not $fileOk) { Log "S17 export file missing after 6s: $csvPath" }
         if ($s.shot) { Save-Shot (Tpl $s.shot) }
       }
+      'open-query-tab' {
+        # 修红四轮（run 48016939626 定谳）：work-import 只在查询页签工具栏——导入步前置开一个查询页签，
+        # 否则 S96an 在设计辅助面板收场后找不到 work-import 直接红
+        $fresh = Open-FreshQueryTab $mainRoot
+        if ($null -eq $fresh) { throw "open-query-tab: fresh tab not opened" }
+        Start-Sleep -Seconds 1
+      }
       'import-csv' {
         # 覆盖补充批（2026-12-07 穷极覆盖令，断言清单第5项）：导入智慧匹配实效——
         # 点 work-import 开文件对话框 → Win32 句柄直取填 S17 导出的 ui-export-orders.csv → IDOK，
@@ -2440,7 +2478,23 @@ exit 0
           for ($heal = 1; $heal -le 2 -and $null -eq $item; $heal++) {
             Log ("ctx heal {0}: re-expand ancestors attempt {1}" -f (Tpl $s.prefix), $heal)
             foreach ($px in @($s.ensureExpanded)) {
-              try { Expand-TreeItem (Tpl ([string]$px)) 15 | Out-Null } catch { }
+              try {
+                $he = Expand-TreeItem (Tpl ([string]$px)) 15
+                Wait-TreeLoaded $he 30
+                # expand-keyboard 定谳：UIA Expand 对库子节点静默无效（连接根节点同款却成功）——
+                # 状态仍 Collapsed 时补键盘展开兜底（Select/SetFocus＋{RIGHT}，已验证通道）
+                if ($he) {
+                  $ecState = 'no-pattern'
+                  try { $ecState = ($he.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)).Current.ExpandCollapseState } catch { }
+                  if ($ecState -ne 'Expanded') {
+                    try { $he.SetFocus() } catch { }
+                    Start-Sleep -Milliseconds 400
+                    [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}")
+                    Start-Sleep -Milliseconds 1200
+                    Wait-TreeLoaded $he 30
+                  }
+                }
+              } catch { }
             }
             Start-Sleep -Seconds 2
             $item = Find-ElWait @{ controlType = 'TreeItem'; name = (Tpl $s.prefix) } $ctxFindT $mainRoot

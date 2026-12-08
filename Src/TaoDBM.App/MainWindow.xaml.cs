@@ -979,6 +979,9 @@ public partial class MainWindow : Window
         if (!wasPlaceholder) return;
         node.Children.Clear();
         info.Loaded = true;
+        // 修红四轮（run 48016939626 定谳）：装载期 UIA 可观测信号——节点 ItemStatus=Loading，装载完成即清；
+        // 自动化与读屏可据此等待，不再靠固定睡眠猜装载窗
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(node, "Loading");
         try
         {
             switch (info.Kind)
@@ -1148,10 +1151,12 @@ public partial class MainWindow : Window
                     break;
             }
             MetaRetryBar.IsOpen = false;   // s2：装载成功收重试条
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(node, "");   // 修红四轮：装载完成清信号
         }
         catch (Exception ex)
         {
             info.Loaded = false;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(node, "");   // 修红四轮：装载失败同样清信号，不留悬挂 Loading
             node.Children.Clear();
             node.Children.Add(new TreeViewNode { Content = "⚠ " + HumanError.Say(ex, "刷新") + "（点击刷新重试）" });
             if (info.Kind == NodeKind.Connection) { info.ConnState = "Failed"; SetNodeStateDot(node, info); }   // 格18：展开失败置红点
