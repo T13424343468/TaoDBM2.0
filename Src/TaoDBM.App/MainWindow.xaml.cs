@@ -476,7 +476,10 @@ public partial class MainWindow : Window
     /// 对等强制时还未实现化，单次 UpdateLayout 不够，对等强制跑早了。改为有界等待：轮询 UpdateLayout 直至
     /// 子树容器全实现化（150ms×20＝3 秒上限）再统一建对等；并改 await 后置——装载完成行延到对等强制收账之后落，
     /// 执行器等信号放行时容器与对等必然就位。超时不停装载主链路，诊断行落 containers=实到/应到 与 waited，
-    /// 差额账直接分辨容器缺（虚拟化未实现化）还是对等缺（peer 未建）。</summary>
+    /// 差额账直接分辨容器缺（虚拟化未实现化）还是对等缺（peer 未建）。
+    /// 修红九轮（run 49017917662 定谳）：八轮诊断行 containers=2/3 复核——缺的 1 是「…」瞬态占位节点不是 main，
+    /// conn+main 容器均已实现化，「容器永不实现化」假设不成立；诊断行升格 mix= 逐容器对等 ControlType 分布，
+    /// 下一层「对等类型漂移致枚举不可见」假说由此行直接验证。</summary>
     private async Task ForceTreeUiaPeersAsync(TreeViewNode root, NodeInfo info)
     {
         try
@@ -514,7 +517,28 @@ public partial class MainWindow : Window
             BuildPeers(root);
             if (Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(ConnTree) is { } treePeer)
                 treePeer.RaiseAutomationEvent(Microsoft.UI.Xaml.Automation.Peers.AutomationEvents.StructureChanged);
-            Core.AppLog.Write($"[对象树] UIA对等 kind={info.Kind} name={info.Name} containers={containers}/{total} peers={peers} waited={waited}ms");
+            // 修红九轮（run 49017917662 定谳）：诊断行升格落子树容器对等 ControlType 分布——八轮 containers=2/3
+            // 定谳「缺的是瞬态占位不是 main」后，下一层疑点是对等类型漂移（容器在但对等非 TreeItem 致枚举不可见），
+            // 逐容器落对等类型账直接验证；无容器落 no-container
+            string PeerMix()
+            {
+                var mix = new System.Text.StringBuilder();
+                void WalkMix(TreeViewNode n)
+                {
+                    if (ConnTree.ContainerFromNode(n) is TreeViewItem mi)
+                    {
+                        var p = Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(mi);
+                        mix.Append(p is null ? "null" : p.GetAutomationControlType().ToString());
+                    }
+                    else { mix.Append("no-container"); }
+                    mix.Append(',');
+                    foreach (var c in n.Children) WalkMix(c);
+                }
+                WalkMix(root);
+                if (mix.Length > 0) mix.Length--;
+                return mix.ToString();
+            }
+            Core.AppLog.Write($"[对象树] UIA对等 kind={info.Kind} name={info.Name} containers={containers}/{total} peers={peers} waited={waited}ms mix={PeerMix()}");
         }
         catch (Exception ex)
         {
@@ -1036,6 +1060,10 @@ public partial class MainWindow : Window
     {
         var node = args.Node;
         var info = _nodeMap.GetValueOrDefault(node);
+        // 修红九轮（run 49017917662 定谳）：展开事件入口必落一行——分辨「事件没到产品侧」与「到了但早退」
+        // （info 空／已装载／非占位三种早退各有字段账）；S96ay「产品侧零库展开行」定谳由此行复核
+        bool phEntry = node.Children.Count == 1 && !_nodeMap.ContainsKey(node.Children[0]);
+        Core.AppLog.Write($"[对象树] 展开事件 kind={(info is null ? "" : info.Kind.ToString())} name={(info is null ? "" : info.Name)} loaded={(info is null ? "" : info.Loaded.ToString())} placeholder={phEntry} children={node.Children.Count}");
         if (info is null || info.Loaded) return;
 
         // 占位子节点 → 清空并懒加载

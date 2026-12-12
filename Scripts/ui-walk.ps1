@@ -795,24 +795,30 @@ function Find-TreeItemBestOnce([string]$prefix, $scope, $connEl) {
   # S96ax/S96ay/S96u 全部误中 conn2（12:47:56 连接展开实为 conn2、12:50:08 库展开 children=0 实为 conn2 空
   # main——taodbm-ui-2.db 从不播种、12:51:19 批量清理执行 no such table: orders，三账齐）。
   # 改 best-match：精确名 > 前缀起手 > 包含，同类取最短名；connEl 给出时只在连接子树内找（同名 main 消歧）。
+  # 修红九轮（run 49017917662 定谳）：改双通道——第一通道限 TreeItem（原口径）全 miss 时走第二通道不限
+  # ControlType（七轮定谳：动态挂载节点元素在屏、枚举可及但 ControlType 非 TreeItem，Expand/Select 打上
+  # 却静默无效）；第二通道只收精确名>前缀起手两档，包含档在非 TreeItem 元素上误中面太宽不放开。
   $roots = @()
   if ($null -ne $connEl) { $roots += $connEl } else { $roots += $scope }
+  $batches = @()
   foreach ($root in $roots) {
     if ($null -eq $root) { continue }
-    try {
-      $allEls = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-    } catch { continue }
-    $best = $null; $bestRank = 99; $bestLen = [int]::MaxValue
-    foreach ($e in $allEls) {
-      try { if ($e.Current.ControlType.ProgrammaticName -ne 'ControlType.TreeItem') { continue } } catch { continue }
-      $nm = $e.Current.Name
-      if ([string]::IsNullOrEmpty($nm)) { continue }
-      $rank = $null
-      if ($nm -eq $prefix) { $rank = 0 } elseif ($nm.StartsWith($prefix)) { $rank = 1 } elseif ($nm.Contains($prefix)) { $rank = 2 } 
-      if ($null -eq $rank) { continue }
-      if ($rank -lt $bestRank -or ($rank -eq $bestRank -and $nm.Length -lt $bestLen)) { $best = $e; $bestRank = $rank; $bestLen = $nm.Length }
+    try { $batches += ,@($root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) } catch { continue }
+  }
+  foreach ($onlyTreeItem in @($true, $false)) {
+    foreach ($allEls in $batches) {
+      $best = $null; $bestRank = 99; $bestLen = [int]::MaxValue
+      foreach ($e in $allEls) {
+        try { if ($onlyTreeItem -and $e.Current.ControlType.ProgrammaticName -ne 'ControlType.TreeItem') { continue } } catch { continue }
+        $nm = $e.Current.Name
+        if ([string]::IsNullOrEmpty($nm)) { continue }
+        $rank = $null
+        if ($nm -eq $prefix) { $rank = 0 } elseif ($nm.StartsWith($prefix)) { $rank = 1 } elseif ($onlyTreeItem -and $nm.Contains($prefix)) { $rank = 2 }
+        if ($null -eq $rank) { continue }
+        if ($rank -lt $bestRank -or ($rank -eq $bestRank -and $nm.Length -lt $bestLen)) { $best = $e; $bestRank = $rank; $bestLen = $nm.Length }
+      }
+      if ($null -ne $best) { return $best }
     }
-    if ($null -ne $best) { return $best }
   }
   return $null
 }
@@ -2568,9 +2574,10 @@ exit 0
                 $pxScope = $null
                 if ($null -ne $connScopeEl -and (Tpl ([string]$px)) -ne (Tpl ([string]$s.connScope))) { $pxScope = $connScopeEl }
                 # 修红六轮：展开前记日志长度，展开后等装载完成信号（Expand-TreeItem 自带展开态核实＋键盘兜底）
+                # 修红九轮：heal 重展时节点 info.Loaded 已为 true，产品侧不再落装载完成行，30 秒死等必超时空转——改 8 秒有界等
                 $hePreLen = Get-TreeLogLen
                 $he = Expand-TreeItem (Tpl ([string]$px)) 15 $pxScope
-                Wait-TreeLoaded $he 30 (Tpl ([string]$px)) $healConnName $hePreLen
+                Wait-TreeLoaded $he 8 (Tpl ([string]$px)) $healConnName $hePreLen
               } catch { }
             }
             Start-Sleep -Seconds 2
