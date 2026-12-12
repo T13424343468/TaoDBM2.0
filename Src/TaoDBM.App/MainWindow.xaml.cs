@@ -371,7 +371,7 @@ public partial class MainWindow : Window
         {
             var gInfo = new NodeInfo { Kind = NodeKind.Category, Name = $"group:{name}" };
             var gNode = new TreeViewNode { IsExpanded = false, Content = NodeIconText("group", name) };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(gNode, $"ConnGroup_{name}");
+            SetTreeAutomation(gNode, name, $"ConnGroup_{name}");   // 修红七轮：显式 Name 补齐（AutomationId 沿用原口径）
             _nodeMap[gNode] = gInfo;
             ConnTree.RootNodes.Add(gNode);
             groupNodes[name] = gNode;
@@ -389,6 +389,7 @@ public partial class MainWindow : Window
             var info = new NodeInfo { Kind = NodeKind.Connection, Profile = p, Name = p.DisplayName, ConnState = states.GetValueOrDefault(p.Id, "") };
             var node = new TreeViewNode { IsExpanded = false };
             SetNodeContent(node, info);   // 格18：状态点着色（绿=Connected / 红=Failed），无状态保持纯文本
+            SetTreeAutomation(node, info.Profile.DisplayName, $"TreeConn_{p.Id}");   // 修红七轮：连接节点显式 Name/AutomationId
             node.Children.Add(new TreeViewNode { Content = "…" }); // 占位，展开时填充
             _nodeMap[node] = info;
             if (p.Hidden) { hiddenList.Add((node, info)); continue; }   // E②：隐藏连接进「已隐藏」组
@@ -401,7 +402,7 @@ public partial class MainWindow : Window
         {
             var hInfo = new NodeInfo { Kind = NodeKind.Category, Name = "hidden" };
             var hNode = new TreeViewNode { IsExpanded = false, Content = NodeIconText("group", $"已隐藏（{hiddenList.Count}）") };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(hNode, "ConnHidden");
+            SetTreeAutomation(hNode, $"已隐藏（{hiddenList.Count}）", "ConnHidden");   // 修红七轮：显式 Name 补齐（AutomationId 沿用原口径）
             _nodeMap[hNode] = hInfo;
             foreach (var (hn, _) in hiddenList) hNode.Children.Add(hn);
             ConnTree.RootNodes.Add(hNode);
@@ -457,6 +458,46 @@ public partial class MainWindow : Window
         host.Children.Add(new FontIcon { Glyph = NodeGlyphs[glyphKey], FontFamily = IconFont, FontSize = AntTokens.FontMinor, VerticalAlignment = VerticalAlignment.Center, Foreground = Ant.TextSub });
         host.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
         return host;
+    }
+
+    /// <summary>修红七轮（run 48984730770 定谳）：动态挂载节点显式自动化命名——OnNodeExpanding await 后动态挂载的
+    /// 库级/表级节点，WinUI 未按 TreeViewItem 建对等（元素在屏、枚举可及但 ControlType 非 TreeItem、Expand 静默无效）。
+    /// Name/AutomationId 落在 TreeViewNode 数据模型上（不随容器虚拟化丢失，#286 口径），与对等强制配套使用。</summary>
+    private static void SetTreeAutomation(TreeViewNode node, string name, string automationId)
+    {
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(node, name);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(node, automationId);
+    }
+
+    /// <summary>修红七轮：装载完成后对整棵子树强制建 UIA 对等并广播结构变更——UpdateLayout 先让容器实现化，
+    /// 逐节点 ContainerFromNode 取 TreeViewItem 容器、CreatePeerForElement 显式建对等（动态挂载节点 WinUI 不自动建），
+    /// 最后对树根对等 RaiseAutomationEvent(StructureChanged) 让自动化客户端即时重查树。
+    /// 诊断行落 containers/peers 计数：下轮再红可直接分辨「容器缺（虚拟化未实现化）还是对等缺（peer 未建）」。</summary>
+    private void ForceTreeUiaPeers(TreeViewNode root, NodeInfo info)
+    {
+        try
+        {
+            ConnTree.UpdateLayout();
+            int containers = 0, peers = 0;
+            void Walk(TreeViewNode n)
+            {
+                if (ConnTree.ContainerFromNode(n) is TreeViewItem item)
+                {
+                    containers++;
+                    if (Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(item) is not null) peers++;
+                }
+                foreach (var c in n.Children) Walk(c);
+            }
+            Walk(root);
+            if (Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(ConnTree) is { } treePeer)
+                treePeer.RaiseAutomationEvent(Microsoft.UI.Xaml.Automation.Peers.AutomationEvents.StructureChanged);
+            Core.AppLog.Write($"[对象树] UIA对等 kind={info.Kind} name={info.Name} containers={containers} peers={peers}");
+        }
+        catch (Exception ex)
+        {
+            // 对等强制是可观测性兜底，自身失败不连累装载主链路，落行留证即可
+            Core.AppLog.Write($"[对象树] UIA对等异常 kind={info.Kind} name={info.Name} {ex.GetType().Name}: {ex.Message}");
+        }
     }
 
     private static void SetNodeContent(TreeViewNode node, NodeInfo info)
@@ -1003,6 +1044,7 @@ public partial class MainWindow : Window
                             Profile = info.Profile, Provider = info.Provider, Name = db, Db = db,
                         };
                         var childNode = new TreeViewNode { Content = NodeIconText("group", db) };
+                        SetTreeAutomation(childNode, db, $"TreeDb_{info.Profile.Id}_{db}");   // 修红七轮：库级节点显式命名（动态挂载对等缺陷配套）
                         childNode.Children.Add(new TreeViewNode { Content = "…" });
                         _nodeMap[childNode] = childInfo;
                         node.Children.Add(childNode);
@@ -1016,7 +1058,7 @@ public partial class MainWindow : Window
                         var bInfo = new NodeInfo { Kind = NodeKind.BackupHistory, Profile = info.Profile, Provider = info.Provider, Name = "备份" };
                         var bNode = new TreeViewNode { Content = NodeIconText("backup", "备份") };
                         bNode.Children.Add(new TreeViewNode { Content = "…" });
-                        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(bNode, $"ConnBackup_{info.Profile.Id}");
+                        SetTreeAutomation(bNode, "备份", $"ConnBackup_{info.Profile.Id}");   // 修红七轮：显式 Name 补齐（AutomationId 沿用原口径）
                         _nodeMap[bNode] = bInfo;
                         node.Children.Add(bNode);
                     }
@@ -1036,6 +1078,7 @@ public partial class MainWindow : Window
                             Profile = info.Profile, Provider = prov, Name = c, Db = info.Db,
                         };
                         var cNode = new TreeViewNode { Content = NodeIconText("table", c) };
+                        SetTreeAutomation(cNode, c, $"TreeTable_{info.Db}_{c}");   // 修红七轮：表级节点显式命名（动态挂载对等缺陷配套）
                         // D-10 修红（2026-11-22 老板令）：关系库表节点下挂列子节点占位，展开即见字段（对齐 Navicat/DBeaver）
                         if (!prov.IsNoSql) cNode.Children.Add(new TreeViewNode { Content = "…" });
                         _nodeMap[cNode] = cInfo;
@@ -1050,6 +1093,7 @@ public partial class MainWindow : Window
                         {
                             var catInfo = new NodeInfo { Kind = NodeKind.Category, Category = cat, Profile = info.Profile, Provider = prov, Name = label, Db = info.Db };
                             var catNode = new TreeViewNode { Content = "▸ " + label };
+                            SetTreeAutomation(catNode, label, $"TreeCat_{info.Db}_{info.Category}");   // 修红七轮：目录节点显式命名
                             catNode.Children.Add(new TreeViewNode { Content = "…" });
                             _nodeMap[catNode] = catInfo;
                             node.Children.Add(catNode);
@@ -1083,6 +1127,7 @@ public partial class MainWindow : Window
                                 RowText = string.Join("  |  ", row.Where(v => v is not null).Select(v => v!.ToString())),
                             };
                             var oNode = new TreeViewNode { Content = "▪ " + objName };
+                            SetTreeAutomation(oNode, objName, $"TreeObj_{info.Db}_{info.Category}_{objCount}_{objName}");   // 修红七轮：目录对象节点显式命名
                             _nodeMap[oNode] = oInfo;
                             node.Children.Add(oNode);
                         }
@@ -1102,6 +1147,7 @@ public partial class MainWindow : Window
                             string label = $"{e.Db} · {UiBatchB.BackupEntryLabel(e, exists)}";
                             var eInfo = new NodeInfo { Kind = NodeKind.BackupEntry, Profile = info.Profile, Provider = info.Provider, Name = e.File, Db = e.Db, BackupEntry = e };
                             var eNode = new TreeViewNode { Content = NodeIconText("table", label) };
+                            SetTreeAutomation(eNode, label, $"TreeBackup_{info.Profile.Id}_{n}_{e.Db}");   // 修红七轮：备份条目节点显式命名
                             if (!exists)
                             {
                                 var host = eNode.Content as StackPanel;
@@ -1142,6 +1188,7 @@ public partial class MainWindow : Window
                                     RowText = colType,
                                 };
                                 var colNode = new TreeViewNode { Content = "▪ " + colName + (colType.Length > 0 ? "  " + colType : "") };
+                                SetTreeAutomation(colNode, colName, $"TreeCol_{info.Db}_{info.Name}_{colCount}_{colName}");   // 修红七轮：列节点显式命名
                                 _nodeMap[colNode] = colInfo;
                                 node.Children.Add(colNode);
                             }
@@ -1152,6 +1199,7 @@ public partial class MainWindow : Window
             }
             MetaRetryBar.IsOpen = false;   // s2：装载成功收重试条
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(node, "");   // 修红四轮：装载完成清信号
+            ForceTreeUiaPeers(node, info);   // 修红七轮：对等强制（动态挂载节点 WinUI 不自动建 UIA 对等，run 48984730770 定谳）
             // 修红六轮·治根（12-12 老板令「产品侧补装载完成信号」）：装载完成通知落日志——子节点已全部挂树后才落行，
             // 执行器按行等待（UIA 树装载期不可读，文件通道恒可读）；装载失败同口径落行，等待方 fail loud 不空转。
             // conn= 连接名随行（两连接同名 main 时执行器按 conn 字段精确消歧，子串误中根除）
