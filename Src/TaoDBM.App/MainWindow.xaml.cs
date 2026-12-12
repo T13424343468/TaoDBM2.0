@@ -472,26 +472,49 @@ public partial class MainWindow : Window
     /// <summary>修红七轮：装载完成后对整棵子树强制建 UIA 对等并广播结构变更——UpdateLayout 先让容器实现化，
     /// 逐节点 ContainerFromNode 取 TreeViewItem 容器、CreatePeerForElement 显式建对等（动态挂载节点 WinUI 不自动建），
     /// 最后对树根对等 RaiseAutomationEvent(StructureChanged) 让自动化客户端即时重查树。
-    /// 诊断行落 containers/peers 计数：下轮再红可直接分辨「容器缺（虚拟化未实现化）还是对等缺（peer 未建）」。</summary>
-    private void ForceTreeUiaPeers(TreeViewNode root, NodeInfo info)
+    /// 修红八轮（run 49002113594 定谳）：七轮诊断行 containers=1（子树应到 2）＝容器缺——展开后子节点容器在
+    /// 对等强制时还未实现化，单次 UpdateLayout 不够，对等强制跑早了。改为有界等待：轮询 UpdateLayout 直至
+    /// 子树容器全实现化（150ms×20＝3 秒上限）再统一建对等；并改 await 后置——装载完成行延到对等强制收账之后落，
+    /// 执行器等信号放行时容器与对等必然就位。超时不停装载主链路，诊断行落 containers=实到/应到 与 waited，
+    /// 差额账直接分辨容器缺（虚拟化未实现化）还是对等缺（peer 未建）。</summary>
+    private async Task ForceTreeUiaPeersAsync(TreeViewNode root, NodeInfo info)
     {
         try
         {
-            ConnTree.UpdateLayout();
-            int containers = 0, peers = 0;
-            void Walk(TreeViewNode n)
+            int CountTotal() { int t = 0; void Walk(TreeViewNode n) { t++; foreach (var c in n.Children) Walk(c); } Walk(root); return t; }
+            int CountRealized()
             {
-                if (ConnTree.ContainerFromNode(n) is TreeViewItem item)
+                int c = 0;
+                void Walk(TreeViewNode n)
                 {
-                    containers++;
-                    if (Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(item) is not null) peers++;
+                    if (ConnTree.ContainerFromNode(n) is TreeViewItem) c++;
+                    foreach (var ch in n.Children) Walk(ch);
                 }
-                foreach (var c in n.Children) Walk(c);
+                Walk(root);
+                return c;
             }
-            Walk(root);
+            int total = CountTotal();
+            int containers = 0;
+            long waited = 0;
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                ConnTree.UpdateLayout();
+                containers = CountRealized();
+                if (containers >= total) break;
+                await Task.Delay(150);   // 等下一轮布局周期让子节点容器实现化（UI 线程上下文内让出）
+                waited += 150;
+            }
+            int peers = 0;
+            void BuildPeers(TreeViewNode n)
+            {
+                if (ConnTree.ContainerFromNode(n) is TreeViewItem item &&
+                    Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(item) is not null) peers++;
+                foreach (var c in n.Children) BuildPeers(c);
+            }
+            BuildPeers(root);
             if (Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(ConnTree) is { } treePeer)
                 treePeer.RaiseAutomationEvent(Microsoft.UI.Xaml.Automation.Peers.AutomationEvents.StructureChanged);
-            Core.AppLog.Write($"[对象树] UIA对等 kind={info.Kind} name={info.Name} containers={containers} peers={peers}");
+            Core.AppLog.Write($"[对象树] UIA对等 kind={info.Kind} name={info.Name} containers={containers}/{total} peers={peers} waited={waited}ms");
         }
         catch (Exception ex)
         {
@@ -1199,7 +1222,7 @@ public partial class MainWindow : Window
             }
             MetaRetryBar.IsOpen = false;   // s2：装载成功收重试条
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(node, "");   // 修红四轮：装载完成清信号
-            ForceTreeUiaPeers(node, info);   // 修红七轮：对等强制（动态挂载节点 WinUI 不自动建 UIA 对等，run 48984730770 定谳）
+            await ForceTreeUiaPeersAsync(node, info);   // 修红八轮：对等强制 await 后置（等容器实现化再建对等，装载完成行延后落，执行器放行时必然就位）
             // 修红六轮·治根（12-12 老板令「产品侧补装载完成信号」）：装载完成通知落日志——子节点已全部挂树后才落行，
             // 执行器按行等待（UIA 树装载期不可读，文件通道恒可读）；装载失败同口径落行，等待方 fail loud 不空转。
             // conn= 连接名随行（两连接同名 main 时执行器按 conn 字段精确消歧，子串误中根除）
