@@ -1152,6 +1152,10 @@ public partial class MainWindow : Window
             }
             MetaRetryBar.IsOpen = false;   // s2：装载成功收重试条
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(node, "");   // 修红四轮：装载完成清信号
+            // 修红六轮·治根（12-12 老板令「产品侧补装载完成信号」）：装载完成通知落日志——子节点已全部挂树后才落行，
+            // 执行器按行等待（UIA 树装载期不可读，文件通道恒可读）；装载失败同口径落行，等待方 fail loud 不空转。
+            // conn= 连接名随行（两连接同名 main 时执行器按 conn 字段精确消歧，子串误中根除）
+            Core.AppLog.Write($"[对象树] 装载完成 kind={info.Kind} name={info.Name} db={info.Db} conn={info.Profile?.DisplayName ?? ""} nodes={node.Children.Count}");
         }
         catch (Exception ex)
         {
@@ -1162,7 +1166,8 @@ public partial class MainWindow : Window
             if (info.Kind == NodeKind.Connection) { info.ConnState = "Failed"; SetNodeStateDot(node, info); }   // 格18：展开失败置红点
             UpdateConnCount();
             // #154 S09 取证先行：装载异常此前静默吞掉（应用日志零行），红账无法分辨「查询异常 vs 未触发」
-            Core.AppLog.Write($"[对象树] 装载异常 kind={info.Kind} name={info.Name} db={info.Db} {ex.GetType().Name}: {ex.Message}");
+            // 修红六轮：装载失败行＝执行器等待的确定性失败信号（装载完成/失败二选一必落一行，字段口径与完成行一致）
+            Core.AppLog.Write($"[对象树] 装载失败 kind={info.Kind} name={info.Name} db={info.Db} conn={info.Profile?.DisplayName ?? ""} nodes={node.Children.Count} {ex.GetType().Name}: {ex.Message}");
             SetStatus(HumanError.Say(ex, "加载失败"));
             // s2 失败重试条：元数据加载失败时顶部亮重试条，点重试即重载该节点
             _metaRetryNode = node;

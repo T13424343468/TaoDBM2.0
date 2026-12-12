@@ -835,7 +835,19 @@ function Expand-TreeItem([string]$prefix, [int]$seconds, $connEl = $null) {
     $e = Find-TreeItemBestOnce $prefix $scope $connEl
     if ($null -ne $e) {
       try { ($e.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)).Expand() } catch { }
-      Push-Evidence "expand-ok $prefix"
+      Start-Sleep -Milliseconds 400   # 展开事件入队后留传播窗，状态读取不再抢跑
+      # 修红六轮·做完善：展开核实——UIA Expand 对库子节点静默无效（expand-keyboard 定谳，连接根节点同款却成功），
+      # 状态未 Expanded 补键盘展开兜底（Select/SetFocus＋{RIGHT}，已验证通道）；核实结果落证据
+      $ecState = 'no-pattern'
+      try { $ecState = ($e.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)).Current.ExpandCollapseState } catch { }
+      if ($ecState -ne 'Expanded') {
+        try { $e.SetFocus() } catch { }
+        Start-Sleep -Milliseconds 400
+        try { [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}") } catch { }
+        Start-Sleep -Milliseconds 1200
+        try { $ecState = ($e.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)).Current.ExpandCollapseState } catch { }
+      }
+      Push-Evidence "expand-ok $prefix state=$ecState"
       return $e
     }
     Assert-AppAlive "expand $prefix"
@@ -860,32 +872,57 @@ function Select-TreeItem([string]$prefix, [int]$seconds, $connEl = $null) {
   }
   return $null
 }
-function Wait-TreeLoaded($el, [int]$seconds) {
-  # 修红四轮（run 48016939626 定谳）：库展开装载期 UIA 树短时不可读——产品侧已落装载信号
-  # （节点 ItemStatus=Loading，装载完成清空；applog 同步落 [对象树] 库展开/连接展开 行）。
-  # 本 helper 等信号：ItemStatus 非 Loading 或 applog 出现新装载行即过；状态读不到按无信号口径立即放行不挡。
-  if ($null -eq $el) { return }
+function Get-TreeLogLen {
   $logPath = 'D:\TaoDBMData\TaoDBM\logs\taodbm.log'
   if (-not (Test-Path $logPath)) { $logPath = Join-Path $env:LOCALAPPDATA 'TaoDBM\logs\taodbm.log' }
-  $startLen = 0
-  try { if (Test-Path $logPath) { $startLen = (Get-Item $logPath).Length } } catch { }
+  try { if (Test-Path $logPath) { return [long](Get-Item $logPath).Length } } catch { }
+  return 0
+}
+function Wait-TreeLoaded($el, [int]$seconds, [string]$expect = '', [string]$connExpect = '', [long]$startLen = -1) {
+  # 修红六轮·治根（12-12 老板令「产品侧补装载完成信号」）：产品侧装载完成/失败必落一行——
+  # [对象树] 装载完成 kind=… name=… db=… conn=… nodes=… ／ [对象树] 装载失败 …（子节点挂树后才落完成行）。
+  # 本 helper 等信号：①主通道＝日志新增装载完成行（expect 按 name 字段精确匹配、connExpect 按 conn 字段精确
+  # 匹配——两连接同名 main 消歧，子串误中已根除）；②辅通道＝ItemStatus 可读且非 Loading；
+  # ③装载失败行＝立即 fail loud 带根因。修红六轮修正：旧版「状态读不到立即放行」在装载期 UIA 不可读时
+  # 形同虚设——读不到一律等日志主通道到超时，不再空放。
+  if ($startLen -lt 0) { $startLen = Get-TreeLogLen }
+  $logPath = 'D:\TaoDBMData\TaoDBM\logs\taodbm.log'
+  if (-not (Test-Path $logPath)) { $logPath = Join-Path $env:LOCALAPPDATA 'TaoDBM\logs\taodbm.log' }
+  $sw = (Get-Date)
   $deadline = (Get-Date).AddSeconds([Math]::Max($seconds, 5))
   while ((Get-Date) -lt $deadline) {
+    $failLine = ''
     try {
-      $st = $el.Current.ItemStatus
-      if ([string]::IsNullOrWhiteSpace($st) -or $st -ne 'Loading') { return }
-    } catch { return }   # 读不到状态＝该元素无信号口径，放行
-    try {
-      if ((Test-Path $logPath)) {
+      if (Test-Path $logPath) {
         $len = (Get-Item $logPath).Length
         if ($len -gt $startLen) {
-          $tail = @(Get-Content $logPath -Tail 8 | Where-Object { $_ -match '\[对象树\] (库展开|连接展开)' })
-          if ($tail.Count -gt 0) { return }
+          $tail = @(Get-Content $logPath -Tail 40 | Where-Object { $_ -match '\[对象树\] 装载(完成|失败)' })
+          foreach ($ln in $tail) {
+            $lnName = ''; $lnConn = ''
+            if ($ln -match ' name=(.*?) db=') { $lnName = $Matches[1] }
+            if ($ln -match ' conn=(.*) nodes=') { $lnConn = $Matches[1] }
+            if ($ln -match '\[对象树\] 装载失败') {
+              if (($expect -eq '' -or $lnName -eq $expect) -and ($connExpect -eq '' -or $lnConn -eq $connExpect)) { $failLine = $ln }
+              continue
+            }
+            if (($expect -eq '' -or $lnName -eq $expect) -and ($connExpect -eq '' -or $lnConn -eq $connExpect)) { return }
+          }
         }
       }
-    } catch { }
+    } catch { }   # 日志读瞬态失败不挡等待，下一轮重读
+    if ($failLine) { throw "tree load failed: $failLine" }
+    if ($null -ne $el) {
+      # 辅通道加 1.5 秒宽限：展开事件处理器置 Loading 前信号短暂读空，立即放行会漏等（竞态防护）
+      if (((Get-Date) - $sw).TotalMilliseconds -gt 1500) {
+        try {
+          $st = $el.Current.ItemStatus
+          if ([string]::IsNullOrWhiteSpace($st) -or $st -ne 'Loading') { return }
+        } catch { }   # 读不到＝装载期 UIA 不可读，等日志主通道，不再立即放行
+      }
+    }
     Start-Sleep -Milliseconds 400
   }
+  Push-Evidence "load-wait-timeout expect=$expect conn=$connExpect"
 }
 function New-DlgScope {
   try {
@@ -1138,16 +1175,20 @@ foreach ($s in $plan.steps) {
       'expand' {
         # 修红五轮：可选 connScope——先定位连接节点，库级展开限缩其子树（S96ay 不再误展 conn2 空 main）
         $expScopeEl = $null
+        $expConnName = ''
         if ($s.PSObject.Properties['connScope'] -and $s.connScope) {
-          $expScopeEl = Find-TreeItemBest (Tpl ([string]$s.connScope)) 15 $mainRoot $null
-          if ($null -eq $expScopeEl) { throw "conn scope item not found: $(Tpl $s.connScope)" }
+          $expConnName = Tpl ([string]$s.connScope)
+          $expScopeEl = Find-TreeItemBest $expConnName 15 $mainRoot $null
+          if ($null -eq $expScopeEl) { throw "conn scope item not found: $expConnName" }
         }
+        # 修红六轮：展开前先记日志长度——装载完成行以展开前偏移为界，避免装载先于等待完成而漏读
+        $preLen = Get-TreeLogLen
         $el = Expand-TreeItem (Tpl $s.prefix) 15 $expScopeEl
         if ($null -eq $el) { throw "tree item not found: $(Tpl $s.prefix)" }
-        # 修红四轮：展开后等装载信号（ItemStatus 清空或 applog 装载行），不再盲睡猜窗
+        # 修红六轮：等装载完成信号（日志装载行按 name/conn 精确匹配为主通道，ItemStatus 为辅），不再盲睡猜窗
         $loadT = 30
         if ($s.loadTimeout) { $loadT = [int]$s.loadTimeout }
-        Wait-TreeLoaded $el $loadT
+        Wait-TreeLoaded $el $loadT (Tpl $s.prefix) $expConnName $preLen
         $sleepSec = 3
         if ($s.sleepAfter) { $sleepSec = [int]$s.sleepAfter }
         Start-Sleep -Seconds $sleepSec
@@ -2517,6 +2558,8 @@ exit 0
         # 节点未实现化（seg1/3/4a/4b tree item not found: main；seg2 节点在而 BoundingRectangle 空）——
         # 可选 ensureExpanded 祖先链自愈：未命中时逐个重展祖先再重找，共两轮；findTimeout 拉长单轮等待窗
         if ($null -eq $item -and $s.PSObject.Properties['ensureExpanded']) {
+          $healConnName = ''
+          if ($null -ne $connScopeEl) { $healConnName = Tpl ([string]$s.connScope) }
           for ($heal = 1; $heal -le 2 -and $null -eq $item; $heal++) {
             Log ("ctx heal {0}: re-expand ancestors attempt {1}" -f (Tpl $s.prefix), $heal)
             foreach ($px in @($s.ensureExpanded)) {
@@ -2524,21 +2567,10 @@ exit 0
                 # 修红五轮：祖先链除 connScope 本体外一律限缩连接子树展开（main 不再全树误展 conn2 空库）
                 $pxScope = $null
                 if ($null -ne $connScopeEl -and (Tpl ([string]$px)) -ne (Tpl ([string]$s.connScope))) { $pxScope = $connScopeEl }
+                # 修红六轮：展开前记日志长度，展开后等装载完成信号（Expand-TreeItem 自带展开态核实＋键盘兜底）
+                $hePreLen = Get-TreeLogLen
                 $he = Expand-TreeItem (Tpl ([string]$px)) 15 $pxScope
-                Wait-TreeLoaded $he 30
-                # expand-keyboard 定谳：UIA Expand 对库子节点静默无效（连接根节点同款却成功）——
-                # 状态仍 Collapsed 时补键盘展开兜底（Select/SetFocus＋{RIGHT}，已验证通道）
-                if ($he) {
-                  $ecState = 'no-pattern'
-                  try { $ecState = ($he.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)).Current.ExpandCollapseState } catch { }
-                  if ($ecState -ne 'Expanded') {
-                    try { $he.SetFocus() } catch { }
-                    Start-Sleep -Milliseconds 400
-                    [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}")
-                    Start-Sleep -Milliseconds 1200
-                    Wait-TreeLoaded $he 30
-                  }
-                }
+                Wait-TreeLoaded $he 30 (Tpl ([string]$px)) $healConnName $hePreLen
               } catch { }
             }
             Start-Sleep -Seconds 2
