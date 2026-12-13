@@ -104,13 +104,13 @@ internal sealed class SyntheticTreeNodePeer : AutomationPeer, IExpandCollapsePro
     }
 
     protected override object GetPatternCore(PatternInterface patternInterface)
-        => patternInterface == PatternInterface.ExpandCollapsePattern ? this : null!;
+        => patternInterface == PatternInterface.ExpandCollapse ? this : null!;
 
     public ExpandCollapseState ExpandCollapseState
     {
         get
         {
-            if (_node.Children.Count == 0) return ExpandCollapseState.Leaf;
+            if (_node.Children.Count == 0) return ExpandCollapseState.LeafNode;
             return _node.IsExpanded ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed;
         }
     }
