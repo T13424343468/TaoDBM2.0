@@ -457,6 +457,9 @@ function Get-TreeUiaDump {
   # 靠登录态作业日志核验（接口 403）。树相关步骤红场当场落账，只读不干预任何 UIA 状态：
   # ①主窗 UIA 全量实况——元素总数＋ControlType 分布＋逐容器子元类型账（执行器侧对等实况，与产品侧
   #   mix= 账对照分辨「容器缺/对等缺/枚举缺」）；②产品侧 [对象树] 诊断行尾窗——virt= 状态随行带出。
+  # 修红十二轮·诊断再升格：TreeItem 子元逐个累计 Name（每父桶≤14 个、单名截 40 字符、空名落 <empty>），
+  #   容器行尾 names=——十一轮定谳 UIA 扁平（单容器 11 个直接 TreeItem 子元），下轮转储直接核验
+  #   产品侧自定义嵌套对等是否让 main 成为 conn 的 UIA 后代（父桶应从 Tree/ListControl 变为 conn 的 TreeItem）。
   # 行数≤7、单行≤2900 字符，注解预算（每步 10 条）内。
   $out = New-Object System.Collections.Generic.List[string]
   try {
@@ -468,6 +471,7 @@ function Get-TreeUiaDump {
     $maxScan = [Math]::Min($n, 800)
     $ctCount = @{}
     $byParent = @{}
+    $itemNames = @{}
     for ($i = 0; $i -lt $maxScan; $i++) {
       try {
         $e = $all[$i]
@@ -483,6 +487,13 @@ function Get-TreeUiaDump {
         if (-not $byParent.ContainsKey($pk)) { $byParent[$pk] = @{} }
         if (-not $byParent[$pk].ContainsKey($ct)) { $byParent[$pk][$ct] = 0 }
         $byParent[$pk][$ct]++
+        if ($ct -eq 'TreeItem') {
+          $nm = '<empty>'
+          try { $nm0 = $e.Current.Name; if (-not [string]::IsNullOrWhiteSpace($nm0)) { $nm = $nm0 } } catch { }
+          if ($nm.Length -gt 40) { $nm = $nm.Substring(0, 40) }
+          if (-not $itemNames.ContainsKey($pk)) { $itemNames[$pk] = New-Object System.Collections.Generic.List[string] }
+          if ($itemNames[$pk].Count -lt 14) { [void]$itemNames[$pk].Add($nm) }
+        }
       } catch { }
     }
     $ctAcc = ($ctCount.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "{0}x{1}" -f $_.Key, $_.Value }) -join ','
@@ -492,7 +503,11 @@ function Get-TreeUiaDump {
       if ($rank -ge 4) { break }
       $childSum = ($kv.Value.Values | Measure-Object -Sum).Sum
       $acc = ($kv.Value.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "{0}x{1}" -f $_.Key, $_.Value }) -join ','
-      $out.Add(("treeuia container {0} children={1} types={2}" -f ($kv.Key -replace '\|', '/'), $childSum, $acc))
+      $namesAcc = ''
+      if ($itemNames.ContainsKey($kv.Key) -and $itemNames[$kv.Key].Count -gt 0) { $namesAcc = (' names=' + ($itemNames[$kv.Key] -join ',')) }
+      $line = ("treeuia container {0} children={1} types={2}{3}" -f ($kv.Key -replace '\|', '/'), $childSum, $acc, $namesAcc)
+      if ($line.Length -gt 2900) { $line = $line.Substring(0, 2900) }
+      $out.Add($line)
       $rank++
     }
   } catch { $out.Add("treeuia enum failed: $($_.Exception.Message)") }

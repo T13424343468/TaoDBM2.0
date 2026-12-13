@@ -556,24 +556,50 @@ public partial class MainWindow : Window
     /// UIA 枚举可及但无容器无对等，执行器双通道必空。治根＝关树虚拟化：内部 TreeViewList 的 ItemsPanel
     /// 换非虚拟化 StackPanel，子项入列即实现化容器，ForceTreeUiaPeersAsync 的建对等与 StructureChanged
     /// 广播随之生效。代价：展开多少节点即 realize 多少容器（万级节点全展开才有感），对象树主导航场景可接受。
-    /// 列表未挂树（模板未应用）时不置位，下次展开事件重试；失败落异常行不连累装载。</summary>
+    /// 列表未挂树（模板未应用）时不置位，下次展开事件重试；失败落异常行不连累装载。
+    /// 修红十二轮（run 49073924715 终账定谳）：十轮只换了 FindDescendantOfType 命中的首个 TreeViewList
+    /// （外层根列表），WinUI TreeViewItem 模板内层还有各自的下级列表——十一轮 virt=off 已落行而 db 子节点
+    /// 仍 no-container×14 即实证。改为全量换：递归收集全部 TreeViewList 逐个换面板（已换的按实例记账幂等），
+    /// 并在装载完成后重跑（展开入口时下级容器/列表尚未挂树，漏网的装载后补换）。</summary>
+    private readonly HashSet<TreeViewList> _virtSwappedLists = new();
+
     private void DisableTreeVirtualization()
     {
-        if (_treeVirtState == "off") return;
         try
         {
-            var list = FindDescendantOfType<Microsoft.UI.Xaml.Controls.TreeViewList>(ConnTree);
-            if (list is null) return;   // 模板未应用：不置位，下次展开事件重试
-            list.ItemsPanel = (ItemsPanelTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load(
-                "<ItemsPanelTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">"
-                + "<StackPanel Orientation=\"Vertical\"/></ItemsPanelTemplate>");
+            var lists = new List<TreeViewList>();
+            CollectTreeViewLists(ConnTree, lists);
+            int fresh = 0;
+            foreach (var list in lists)
+            {
+                if (!_virtSwappedLists.Add(list)) continue;
+                list.ItemsPanel = (ItemsPanelTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load(
+                    "<ItemsPanelTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">"
+                    + "<StackPanel Orientation=\"Vertical\"/></ItemsPanelTemplate>");
+                fresh++;
+            }
+            if (fresh == 0) return;
+            bool first = _treeVirtState == "on";
             _treeVirtState = "off";
-            Core.AppLog.Write("[对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根）");
+            Core.AppLog.Write(first
+                ? "[对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根）"
+                : $"[对象树] 虚拟化关闭 内层列表 x{fresh}（修红十二轮治根：十轮只换首个列表，嵌套内层仍虚拟化）");
         }
         catch (Exception ex)
         {
             // 治根动作自身失败不连累装载主链路，落行留证，下轮展开事件重试
             Core.AppLog.Write($"[对象树] 虚拟化关闭异常 {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+    private static void CollectTreeViewLists(Microsoft.UI.Xaml.DependencyObject root, List<TreeViewList> acc)
+    {
+        int n = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < n; i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is TreeViewList list) { acc.Add(list); CollectTreeViewLists(list, acc); }
+            else CollectTreeViewLists(child, acc);
         }
     }
 
@@ -1294,6 +1320,7 @@ public partial class MainWindow : Window
             }
             MetaRetryBar.IsOpen = false;   // s2：装载成功收重试条
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(node, "");   // 修红四轮：装载完成清信号
+            DisableTreeVirtualization();   // 修红十二轮：装载完成后重跑全量换面板（展开入口时下级容器/内层列表尚未挂树，漏网的这里补换）
             await ForceTreeUiaPeersAsync(node, info);   // 修红八轮：对等强制 await 后置（等容器实现化再建对等，装载完成行延后落，执行器放行时必然就位）
             // 修红六轮·治根（12-12 老板令「产品侧补装载完成信号」）：装载完成通知落日志——子节点已全部挂树后才落行，
             // 执行器按行等待（UIA 树装载期不可读，文件通道恒可读）；装载失败同口径落行，等待方 fail loud 不空转。

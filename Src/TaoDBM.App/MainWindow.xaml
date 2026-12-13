@@ -3,6 +3,7 @@
     x:Class="TaoDBM.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:TaoDBM"
     Title="TaoDBM">
 
     <Grid Background="{ThemeResource AntBg}">
@@ -144,7 +145,7 @@
                     <TextBox x:Name="ConnFilter" Grid.Row="1" AutomationProperties.AutomationId="ConnFilter"
                              PlaceholderText="筛选连接（名称 / 主机）" Margin="4,4,4,0" TextChanged="OnConnFilterChanged"/>
                     <!-- C①：树占满剩余高度内部滚动生效；滚动条常显（超高可发现） -->
-                    <TreeView x:Name="ConnTree" Grid.Row="2" AutomationProperties.AutomationId="ConnTree"
+                    <app:AutomationTreeView x:Name="ConnTree" Grid.Row="2" AutomationProperties.AutomationId="ConnTree"
                               Expanding="OnNodeExpanding"
                               SelectionChanged="OnTreeSelection"
                               RightTapped="OnTreeRightTapped"
