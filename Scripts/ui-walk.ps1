@@ -452,6 +452,63 @@ function Get-WalkDiagnostics {
   }
   return $out
 }
+function Get-TreeUiaDump {
+  # 修红十一轮·纯诊断升格（12-13 定，十轮治根代码零改动）：S96 族七轮未收，virt=off 生效与否此前只能
+  # 靠登录态作业日志核验（接口 403）。树相关步骤红场当场落账，只读不干预任何 UIA 状态：
+  # ①主窗 UIA 全量实况——元素总数＋ControlType 分布＋逐容器子元类型账（执行器侧对等实况，与产品侧
+  #   mix= 账对照分辨「容器缺/对等缺/枚举缺」）；②产品侧 [对象树] 诊断行尾窗——virt= 状态随行带出。
+  # 行数≤7、单行≤2900 字符，注解预算（每步 10 条）内。
+  $out = New-Object System.Collections.Generic.List[string]
+  try {
+    $scopeRoot = $null
+    try { if ($script:mainRoot) { $scopeRoot = $script:mainRoot } } catch { }
+    if ($null -eq $scopeRoot) { $scopeRoot = $desktop }
+    $all = $scopeRoot.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+    $n = $all.Count
+    $maxScan = [Math]::Min($n, 800)
+    $ctCount = @{}
+    $byParent = @{}
+    for ($i = 0; $i -lt $maxScan; $i++) {
+      try {
+        $e = $all[$i]
+        $ct = '?'
+        try { $ct = $e.Current.ControlType.ProgrammaticName -replace '^ControlType\.', '' } catch { }
+        if (-not $ctCount.ContainsKey($ct)) { $ctCount[$ct] = 0 }
+        $ctCount[$ct]++
+        $pk = '(root)'
+        try {
+          $par = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($e)
+          if ($null -ne $par) { $pk = ('{0}|{1}' -f ($par.Current.ControlType.ProgrammaticName -replace '^ControlType\.', ''), $par.Current.AutomationId) }
+        } catch { $pk = '(unreadable)' }
+        if (-not $byParent.ContainsKey($pk)) { $byParent[$pk] = @{} }
+        if (-not $byParent[$pk].ContainsKey($ct)) { $byParent[$pk][$ct] = 0 }
+        $byParent[$pk][$ct]++
+      } catch { }
+    }
+    $ctAcc = ($ctCount.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "{0}x{1}" -f $_.Key, $_.Value }) -join ','
+    $out.Add(("treeuia elements={0} scanned={1} types={2}" -f $n, $maxScan, $ctAcc))
+    $rank = 0
+    foreach ($kv in ($byParent.GetEnumerator() | Sort-Object { ($_.Value.Values | Measure-Object -Sum).Sum } -Descending)) {
+      if ($rank -ge 4) { break }
+      $childSum = ($kv.Value.Values | Measure-Object -Sum).Sum
+      $acc = ($kv.Value.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "{0}x{1}" -f $_.Key, $_.Value }) -join ','
+      $out.Add(("treeuia container {0} children={1} types={2}" -f ($kv.Key -replace '\|', '/'), $childSum, $acc))
+      $rank++
+    }
+  } catch { $out.Add("treeuia enum failed: $($_.Exception.Message)") }
+  foreach ($lg in @('D:\TaoDBMData\TaoDBM\logs\taodbm.log', (Join-Path $env:LOCALAPPDATA 'TaoDBM\logs\taodbm.log'))) {
+    try {
+      if (Test-Path $lg) {
+        $treeLines = @(Get-Content $lg -Tail 400 | Where-Object { $_ -match '\[对象树\]' } | Select-Object -Last 6)
+        $joined = ($treeLines -join ' || ')
+        if ($joined.Length -gt 2700) { $joined = $joined.Substring($joined.Length - 2700) }
+        if ($joined.Length -gt 0) { $out.Add("treeuia applog: $joined") }
+        break
+      }
+    } catch { $out.Add("treeuia applog read failed: $($_.Exception.Message)") }
+  }
+  return $out
+}
 function Close-ExtraWindows($mainHwnd) {
   # #250 定谳: 桌面级 UIA FindAll 是进程级 COM 崩溃点(#201 同类), seg4b/c2b x2 软页步同点死亡(#222/#248/#249/#250 四轮);
   # 热点路径零 UIA: 纯 user32 FindWindowExW 顶层游走 + WM_CLOSE 关外来窗口, 切记跳过自身进程窗口
@@ -2870,6 +2927,13 @@ exit 0
     if ($outcome -eq 'fail' -and $critical) {
       $hardFail = $true
       Write-Host "::error::step $id $feature failed: $($_.Exception.Message)"
+      # 修红十一轮·纯诊断升格（12-13 定，十轮治根代码零改动）：S96 族七轮未收，十轮 virt=off 是否生效
+      # 注解不可见（作业日志接口 403 需登录态）。树相关步骤红场当场把连接树 UIA 全量实况＋virt= 状态
+      # 落进注解可见日志（只读不干预，行数长度有界，注解预算内）；排 Get-WalkDiagnostics 之前保预算
+      if ($_.Exception.Message -match 'tree item not found|tree text missing|tree load failed|conn scope item not found') {
+        foreach ($l in (Get-TreeUiaDump)) { Log ("TREEUIA " + $l); Write-Host ("::error::" + $l) }
+        Push-Evidence "treeuia $id"
+      }
       # 红场当场取证为注解：登录侧与 runner 回收都动不了它（#77 教训）
       foreach ($d in (Get-WalkDiagnostics)) { Write-Host ("::error::" + $d) }
     }
