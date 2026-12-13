@@ -538,13 +538,56 @@ public partial class MainWindow : Window
                 if (mix.Length > 0) mix.Length--;
                 return mix.ToString();
             }
-            Core.AppLog.Write($"[对象树] UIA对等 kind={info.Kind} name={info.Name} containers={containers}/{total} peers={peers} waited={waited}ms mix={PeerMix()}");
+            Core.AppLog.Write($"[对象树] UIA对等 kind={info.Kind} name={info.Name} containers={containers}/{total} peers={peers} waited={waited}ms virt={_treeVirtState} mix={PeerMix()}");
         }
         catch (Exception ex)
         {
             // 对等强制是可观测性兜底，自身失败不连累装载主链路，落行留证即可
             Core.AppLog.Write($"[对象树] UIA对等异常 kind={info.Kind} name={info.Name} {ex.GetType().Name}: {ex.Message}");
         }
+    }
+
+    // 修红十轮：树虚拟化状态账——off＝内部列表已换非虚拟化面板；UIA对等诊断行带出 virt= 供云测证据直接核验治根是否生效
+    private string _treeVirtState = "on";
+
+    /// <summary>修红十轮（run 49036143975 终账定谳）：库节点子节点容器永不实现化治根——九轮 mix 账
+    /// mix=TreeItem,no-container×14：3 秒轮询 UpdateLayout 后 db 子节点 ContainerFromNode 仍全部为空，
+    /// 不是时机问题（八轮 3 秒有界等待已排除）而是内部 TreeViewList 虚拟化把动态挂载子项挡在 realized 区外，
+    /// UIA 枚举可及但无容器无对等，执行器双通道必空。治根＝关树虚拟化：内部 TreeViewList 的 ItemsPanel
+    /// 换非虚拟化 StackPanel，子项入列即实现化容器，ForceTreeUiaPeersAsync 的建对等与 StructureChanged
+    /// 广播随之生效。代价：展开多少节点即 realize 多少容器（万级节点全展开才有感），对象树主导航场景可接受。
+    /// 列表未挂树（模板未应用）时不置位，下次展开事件重试；失败落异常行不连累装载。</summary>
+    private void DisableTreeVirtualization()
+    {
+        if (_treeVirtState == "off") return;
+        try
+        {
+            var list = FindDescendantOfType<Microsoft.UI.Xaml.Controls.TreeViewList>(ConnTree);
+            if (list is null) return;   // 模板未应用：不置位，下次展开事件重试
+            list.ItemsPanel = (ItemsPanelTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load(
+                "<ItemsPanelTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">"
+                + "<StackPanel Orientation=\"Vertical\"/></ItemsPanelTemplate>");
+            _treeVirtState = "off";
+            Core.AppLog.Write("[对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根）");
+        }
+        catch (Exception ex)
+        {
+            // 治根动作自身失败不连累装载主链路，落行留证，下轮展开事件重试
+            Core.AppLog.Write($"[对象树] 虚拟化关闭异常 {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+    private static T? FindDescendantOfType<T>(Microsoft.UI.Xaml.DependencyObject root) where T : Microsoft.UI.Xaml.DependencyObject
+    {
+        int n = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < n; i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is T hit) return hit;
+            var deep = FindDescendantOfType<T>(child);
+            if (deep is not null) return deep;
+        }
+        return null;
     }
 
     private static void SetNodeContent(TreeViewNode node, NodeInfo info)
@@ -1064,6 +1107,7 @@ public partial class MainWindow : Window
         // （info 空／已装载／非占位三种早退各有字段账）；S96ay「产品侧零库展开行」定谳由此行复核
         bool phEntry = node.Children.Count == 1 && !_nodeMap.ContainsKey(node.Children[0]);
         Core.AppLog.Write($"[对象树] 展开事件 kind={(info is null ? "" : info.Kind.ToString())} name={(info is null ? "" : info.Name)} loaded={(info is null ? "" : info.Loaded.ToString())} placeholder={phEntry} children={node.Children.Count}");
+        DisableTreeVirtualization();   // 修红十轮：展开事件入口即关树虚拟化（治根 db 子节点容器不实现化，见方法注；幂等可重试）
         if (info is null || info.Loaded) return;
 
         // 占位子节点 → 清空并懒加载
