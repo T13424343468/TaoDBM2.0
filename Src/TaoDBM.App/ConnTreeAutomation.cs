@@ -91,7 +91,7 @@ internal sealed class TreeNodePeer : AutomationPeer, IExpandCollapseProvider
 
     protected override bool IsContentElementCore() => true;
 
-    protected override Rect GetBoundingRectangleCore()
+    protected override Windows.Foundation.Rect GetBoundingRectangleCore()
     {
         var c = RealizedContainer();
         if (c is null) return default;
