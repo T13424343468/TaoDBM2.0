@@ -1,71 +1,71 @@
 hermetic: removed D:\TaoDBMData\TaoDBM\connections.json
 probe quiet-watch start (10s, no UIA)
 probe quiet-watch done
-shot shot-01-start.png 42252 bytes
+shot shot-01-start.png 42237 bytes
 coverage: 31 named elements in main window
-shot ux-u000-evidence.png 42252 bytes
-shot sweep-U000.png 42252 bytes
+shot ux-u000-evidence.png 42237 bytes
+shot sweep-U000.png 42237 bytes
 coverage-func U000 巡检-主窗口初始态（欢迎页） => pass
 step U000a 覆盖补充-欢迎页引导关闭 => miss : target not found
 coverage-func U000a 覆盖补充-欢迎页引导关闭 => miss
-shot sweep-U000a2.png 42219 bytes
+shot sweep-U000a2.png 42260 bytes
 coverage-func U000a2 覆盖补充-引导关闭落账 => pass
 step U000b 覆盖补充-欢迎页星标直达 => miss : target not found
 coverage-func U000b 覆盖补充-欢迎页星标直达 => miss
-step U000b2 覆盖补充-星标直达落账 => miss : applog anchor missing: [欢迎页] open starred id= got-tail=[aoDBM\Assets\TaoDBM.ico | 2026-12-13 14:10:06.616 托盘: 消息托管到主窗 hwnd=0x50146 | 2026-12-13 14:10:06.626 托盘: 向系统注册成功 | 2026-12-13 14:10:06.648 [连接树] filter= shown=0 groups=0 hidden=0 | 2026-12-13 14:10:06.648 [启动] 树就绪 | 2026-12-13 14:10:06.797 [启动] 首帧 | 2026-12-13 14:10:06.838 布局分档切换: Compact @ 1008 DIP]
+step U000b2 覆盖补充-星标直达落账 => miss : applog anchor missing: [欢迎页] open starred id= got-tail=[aoDBM\Assets\TaoDBM.ico | 2026-12-13 16:55:05.750 托盘: 消息托管到主窗 hwnd=0x40182 | 2026-12-13 16:55:05.758 托盘: 向系统注册成功 | 2026-12-13 16:55:05.771 [连接树] filter= shown=0 groups=0 hidden=0 | 2026-12-13 16:55:05.771 [启动] 树就绪 | 2026-12-13 16:55:05.861 [启动] 首帧 | 2026-12-13 16:55:06.051 布局分档切换: Compact @ 1008 DIP]
 coverage-func U000b2 覆盖补充-星标直达落账 => miss
 step U000c 覆盖补充-欢迎页最近直达 => miss : target not found
 coverage-func U000c 覆盖补充-欢迎页最近直达 => miss
-step U000c2 覆盖补充-最近直达落账 => miss : applog anchor missing: [欢迎页] reopen mode= got-tail=[aoDBM\Assets\TaoDBM.ico | 2026-12-13 14:10:06.616 托盘: 消息托管到主窗 hwnd=0x50146 | 2026-12-13 14:10:06.626 托盘: 向系统注册成功 | 2026-12-13 14:10:06.648 [连接树] filter= shown=0 groups=0 hidden=0 | 2026-12-13 14:10:06.648 [启动] 树就绪 | 2026-12-13 14:10:06.797 [启动] 首帧 | 2026-12-13 14:10:06.838 布局分档切换: Compact @ 1008 DIP]
+step U000c2 覆盖补充-最近直达落账 => miss : applog anchor missing: [欢迎页] reopen mode= got-tail=[aoDBM\Assets\TaoDBM.ico | 2026-12-13 16:55:05.750 托盘: 消息托管到主窗 hwnd=0x40182 | 2026-12-13 16:55:05.758 托盘: 向系统注册成功 | 2026-12-13 16:55:05.771 [连接树] filter= shown=0 groups=0 hidden=0 | 2026-12-13 16:55:05.771 [启动] 树就绪 | 2026-12-13 16:55:05.861 [启动] 首帧 | 2026-12-13 16:55:06.051 布局分档切换: Compact @ 1008 DIP]
 coverage-func U000c2 覆盖补充-最近直达落账 => miss
-shot sweep-U001.png 61427 bytes
+shot sweep-U001.png 61462 bytes
 coverage-func U001 巡检-新建连接对话框 => pass
-shot sweep-U002.png 61261 bytes
+shot sweep-U002.png 61304 bytes
 coverage-func U002 巡检-连接对话框引擎切换MySQL => pass
-shot sweep-U003.png 61381 bytes
+shot sweep-U003.png 61422 bytes
 coverage-func U003 巡检-连接对话框引擎切换PostgreSQL => pass
-shot sweep-U004.png 61253 bytes
+shot sweep-U004.png 61295 bytes
 coverage-func U004 巡检-连接对话框引擎切换SQLServer => pass
-shot sweep-U005.png 61335 bytes
+shot sweep-U005.png 61377 bytes
 coverage-func U005 巡检-连接对话框引擎切换MongoDB => pass
-shot sweep-U006.png 61157 bytes
+shot sweep-U006.png 61191 bytes
 coverage-func U006 巡检-连接对话框引擎切换Redis => pass
-shot sweep-U007.png 42386 bytes
+shot sweep-U007.png 42424 bytes
 coverage-func U007 巡检-连接对话框收场 => pass
-shot sweep-U007a.png 61439 bytes
+shot sweep-U007a.png 61471 bytes
 coverage-func U007a 巡检-新建连接对话框（建连） => pass
-shot sweep-U007b.png 62744 bytes
+shot sweep-U007b.png 62719 bytes
 coverage-func U007b 巡检-连接选择SQLite引擎 => pass
-shot sweep-U007c.png 62847 bytes
+shot sweep-U007c.png 62818 bytes
 coverage-func U007c 巡检-连接填写名称 => pass
-shot sweep-U007d.png 64912 bytes
+shot sweep-U007d.png 64885 bytes
 coverage-func U007d 巡检-连接填写数据库文件 => pass
-shot sweep-U007e.png 42776 bytes
+shot sweep-U007e.png 42750 bytes
 coverage-func U007e 巡检-连接保存 => pass
-shot sweep-U010.png 42757 bytes
+shot sweep-U010.png 42743 bytes
 coverage-func U010 巡检-展开连接 => pass
-shot sweep-U011.png 47378 bytes
+shot sweep-U011.png 47396 bytes
 coverage-func U011 巡检-展开数据库 => pass
 step U012 巡检-选中表节点 => fail : tree item not found: orders
-TREEUIA treeuia elements=60 scanned=60 types=Textx29,Buttonx19,Panex6,TreeItemx1,Tabx1,Editx1,Treex1,Listx1,TabItemx1
-TREEUIA treeuia container Pane/ children=42 types=Textx19,Buttonx18,Panex2,Editx1,Tabx1,Treex1
-TREEUIA treeuia container Tab/WorkTabs children=3 types=Buttonx1,Panex1,Listx1
+TREEUIA treeuia elements=60 scanned=60 types=Textx29,Buttonx19,Panex6,Tabx1,TabItemx1,Listx1,Editx1,Treex1,TreeItemx1
+TREEUIA treeuia container Pane/ children=42 types=Textx19,Buttonx18,Panex2,Tabx1,Editx1,Treex1
 TREEUIA treeuia container Window/ children=3 types=Panex3
+TREEUIA treeuia container Tab/WorkTabs children=3 types=Listx1,Buttonx1,Panex1
 TREEUIA treeuia container Button/BtnRefresh children=1 types=Textx1
-TREEUIA treeuia applog: 2026-12-13 14:16:44.396 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=True children=1 || 2026-12-13 14:16:44.398 [对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根） || 2026-12-13 14:16:44.398 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=False children=0 || 2026-12-13 14:16:44.424 [对象树] 连接展开 engine=SQLite dbs=1 [main] || 2026-12-13 14:16:47.497 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=1/3 peers=1 waited=3000ms virt=off mix=TreeItem,no-container,no-container || 2026-12-13 14:16:47.498 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1
-shot ev-shot-fail-U012.png 47394 bytes
+TREEUIA treeuia applog: 2026-12-13 17:01:40.362 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=True children=1 || 2026-12-13 17:01:40.365 [对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根） || 2026-12-13 17:01:40.365 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=False children=0 || 2026-12-13 17:01:40.385 [对象树] 连接展开 engine=SQLite dbs=1 [main] || 2026-12-13 17:01:43.481 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=1/3 peers=1 waited=3000ms virt=off mix=TreeItem,no-container,no-container || 2026-12-13 17:01:43.482 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1
+shot ev-shot-fail-U012.png 47384 bytes
 coverage-func U012 巡检-选中表节点 => fail
 step U013 巡检-查看数据页签 => fail : tree item not found: orders
-TREEUIA treeuia elements=60 scanned=60 types=Textx29,Buttonx19,Panex6,TreeItemx1,Tabx1,Editx1,Treex1,Listx1,TabItemx1
-TREEUIA treeuia container Pane/ children=42 types=Textx19,Buttonx18,Panex2,Editx1,Tabx1,Treex1
-TREEUIA treeuia container Tab/WorkTabs children=3 types=Buttonx1,Panex1,Listx1
+TREEUIA treeuia elements=60 scanned=60 types=Textx29,Buttonx19,Panex6,Tabx1,TabItemx1,Listx1,Editx1,Treex1,TreeItemx1
+TREEUIA treeuia container Pane/ children=42 types=Textx19,Buttonx18,Panex2,Tabx1,Editx1,Treex1
 TREEUIA treeuia container Window/ children=3 types=Panex3
+TREEUIA treeuia container Tab/WorkTabs children=3 types=Listx1,Buttonx1,Panex1
 TREEUIA treeuia container Button/BtnRefresh children=1 types=Textx1
-TREEUIA treeuia applog: 2026-12-13 14:16:44.396 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=True children=1 || 2026-12-13 14:16:44.398 [对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根） || 2026-12-13 14:16:44.398 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=False children=0 || 2026-12-13 14:16:44.424 [对象树] 连接展开 engine=SQLite dbs=1 [main] || 2026-12-13 14:16:47.497 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=1/3 peers=1 waited=3000ms virt=off mix=TreeItem,no-container,no-container || 2026-12-13 14:16:47.498 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1
-shot ev-shot-fail-U013.png 47394 bytes
+TREEUIA treeuia applog: 2026-12-13 17:01:40.362 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=True children=1 || 2026-12-13 17:01:40.365 [对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根） || 2026-12-13 17:01:40.365 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=False children=0 || 2026-12-13 17:01:40.385 [对象树] 连接展开 engine=SQLite dbs=1 [main] || 2026-12-13 17:01:43.481 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=1/3 peers=1 waited=3000ms virt=off mix=TreeItem,no-container,no-container || 2026-12-13 17:01:43.482 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1
+shot ev-shot-fail-U013.png 47384 bytes
 coverage-func U013 巡检-查看数据页签 => fail
-shot ux-u014-evidence.png 47396 bytes
-shot sweep-U014.png 47396 bytes
+shot ux-u014-evidence.png 47383 bytes
+shot sweep-U014.png 47383 bytes
 coverage-func U014 巡检-表数据页签工具栏 => pass
 step U014a 巡检-数据网格右键打开菜单 => miss : mouse target not found
 coverage-func U014a 巡检-数据网格右键打开菜单 => miss
@@ -73,120 +73,110 @@ step U014b 巡检-就地编辑打开行编辑器 => miss : menu item not found: 
 coverage-func U014b 巡检-就地编辑打开行编辑器 => miss
 step U014b2 巡检-行编辑器弹窗兜底（新增行） => miss : target not found
 coverage-func U014b2 巡检-行编辑器弹窗兜底（新增行） => miss
-shot ux-u014c-evidence.png 47376 bytes
-shot sweep-U014c.png 47376 bytes
+shot ux-u014c-evidence.png 47395 bytes
+shot sweep-U014c.png 47395 bytes
 coverage-func U014c 巡检-行编辑器弹窗留证 => pass
 step U014d 巡检-编辑大字段按钮 => miss : target not found
 coverage-func U014d 巡检-编辑大字段按钮 => miss
-shot ux-u014e-evidence.png 47370 bytes
-shot sweep-U014e.png 47370 bytes
+shot ux-u014e-evidence.png 47382 bytes
+shot sweep-U014e.png 47382 bytes
 coverage-func U014e 巡检-BLOB编辑器弹窗留证 => pass
-shot sweep-U014f.png 47384 bytes
+shot sweep-U014f.png 47409 bytes
 coverage-func U014f 巡检-BLOB编辑器收场 => pass
-shot sweep-U014g.png 47384 bytes
+shot sweep-U014g.png 47409 bytes
 coverage-func U014g 巡检-行编辑器收场 => pass
 step U015 巡检-表结构按钮 => miss : target not found
 coverage-func U015 巡检-表结构按钮 => miss
-shot sweep-U016.png 47380 bytes
+shot sweep-U016.png 47412 bytes
 coverage-func U016 巡检-表结构收场 => pass
 step U017a 巡检-更多菜单展开（B⑥ 低频收组） => miss : target not found
 coverage-func U017a 巡检-更多菜单展开（B⑥ 低频收组） => miss
 step U017 巡检-表单视图按钮 => miss : target not found
 coverage-func U017 巡检-表单视图按钮 => miss
-shot sweep-U018.png 47411 bytes
+shot sweep-U018.png 47337 bytes
 coverage-func U018 巡检-表单视图收场 => pass
 step U019 巡检-拟真数据按钮 => miss : tree item not found: orders
 coverage-func U019 巡检-拟真数据按钮 => miss
-shot sweep-U020.png 47391 bytes
+shot sweep-U020.png 47372 bytes
 coverage-func U020 巡检-拟真数据收场 => pass
 step U021a 巡检-更多菜单展开（B⑥ 低频收组） => miss : target not found
 coverage-func U021a 巡检-更多菜单展开（B⑥ 低频收组） => miss
 step U021 巡检-粘贴数据按钮 => miss : target not found
 coverage-func U021 巡检-粘贴数据按钮 => miss
-shot sweep-U022.png 47416 bytes
+shot sweep-U022.png 47353 bytes
 coverage-func U022 巡检-粘贴数据收场 => pass
 step U023 巡检-表设计器（列） => fail : tree item not found: orders
-TREEUIA treeuia elements=60 scanned=60 types=Textx29,Buttonx19,Panex6,TreeItemx1,Tabx1,Editx1,Treex1,Listx1,TabItemx1
-TREEUIA treeuia container Pane/ children=42 types=Textx19,Buttonx18,Panex2,Editx1,Tabx1,Treex1
-TREEUIA treeuia container Tab/WorkTabs children=3 types=Buttonx1,Panex1,Listx1
+TREEUIA treeuia elements=60 scanned=60 types=Textx29,Buttonx19,Panex6,Tabx1,TabItemx1,Listx1,Editx1,Treex1,TreeItemx1
+TREEUIA treeuia container Pane/ children=42 types=Textx19,Buttonx18,Panex2,Tabx1,Editx1,Treex1
 TREEUIA treeuia container Window/ children=3 types=Panex3
+TREEUIA treeuia container Tab/WorkTabs children=3 types=Listx1,Buttonx1,Panex1
 TREEUIA treeuia container Button/BtnRefresh children=1 types=Textx1
-TREEUIA treeuia applog: 2026-12-13 14:16:44.396 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=True children=1 || 2026-12-13 14:16:44.398 [对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根） || 2026-12-13 14:16:44.398 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=False children=0 || 2026-12-13 14:16:44.424 [对象树] 连接展开 engine=SQLite dbs=1 [main] || 2026-12-13 14:16:47.497 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=1/3 peers=1 waited=3000ms virt=off mix=TreeItem,no-container,no-container || 2026-12-13 14:16:47.498 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1
-shot ev-shot-fail-U023.png 47416 bytes
+TREEUIA treeuia applog: 2026-12-13 17:01:40.362 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=True children=1 || 2026-12-13 17:01:40.365 [对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根） || 2026-12-13 17:01:40.365 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=False children=0 || 2026-12-13 17:01:40.385 [对象树] 连接展开 engine=SQLite dbs=1 [main] || 2026-12-13 17:01:43.481 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=1/3 peers=1 waited=3000ms virt=off mix=TreeItem,no-container,no-container || 2026-12-13 17:01:43.482 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1
+shot ev-shot-fail-U023.png 47353 bytes
 coverage-func U023 巡检-表设计器（列） => fail
-shot sweep-U024.png 47415 bytes
+shot sweep-U024.png 47336 bytes
 coverage-func U024 巡检-表设计器收场 => pass
-shot sweep-U030.png 46549 bytes
+shot sweep-U030.png 46541 bytes
 coverage-func U030 巡检-新建查询页签 => pass
-shot sweep-U030c.png 42403 bytes
+shot sweep-U030c.png 42391 bytes
 coverage-func U030c 巡检-详情栏折叠（工具栏取证前置） => pass
-shot ux-u031-evidence.png 42403 bytes
-shot sweep-U031.png 42403 bytes
+shot ux-u031-evidence.png 42391 bytes
+shot sweep-U031.png 42368 bytes
 coverage-func U031 巡检-查询页工具栏全貌 => pass
-shot sweep-U031c.png 46465 bytes
+shot sweep-U031c.png 46441 bytes
 coverage-func U031c 巡检-详情栏恢复 => pass
-shot sweep-U032open.png 53232 bytes
+shot sweep-U032open.png 53217 bytes
 coverage-func U032open 巡检-导出菜单展开（D⑤ 收一个菜单） => pass
-shot sweep-U032.png 46567 bytes
+shot sweep-U032.png 46545 bytes
 coverage-func U032 巡检-导出CSV按钮 => pass
-shot sweep-U033.png 46594 bytes
+shot sweep-U033.png 46574 bytes
 coverage-func U033 巡检-导出CSV收场 => pass
-shot sweep-U034a.png 55713 bytes
+shot sweep-U034a.png 55691 bytes
 coverage-func U034a 巡检-更多菜单展开（B⑥ 低频收组） => pass
-shot sweep-U034open.png 53255 bytes
+shot sweep-U034open.png 53239 bytes
 coverage-func U034open 巡检-导出菜单展开（D⑤ 收一个菜单） => pass
-shot sweep-U034.png 46594 bytes
+shot sweep-U034.png 46574 bytes
 coverage-func U034 巡检-导出INSERT按钮 => pass
-shot sweep-U035.png 46582 bytes
+shot sweep-U035.png 46581 bytes
 coverage-func U035 巡检-导出INSERT收场 => pass
 shot sweep-U036.png 53246 bytes
 coverage-func U036 巡检-导出更多菜单 => pass
-shot sweep-U037.png 46582 bytes
+shot sweep-U037.png 46581 bytes
 coverage-func U037 巡检-导出更多收场 => pass
-shot sweep-U038a.png 55696 bytes
+shot sweep-U038a.png 55700 bytes
 coverage-func U038a 巡检-更多菜单展开（B⑥ 低频收组） => pass
-shot sweep-U038.png 46670 bytes
+shot sweep-U038.png 46660 bytes
 coverage-func U038 巡检-查询收藏 => pass
-shot sweep-U039.png 46670 bytes
+shot sweep-U039.png 46660 bytes
 coverage-func U039 巡检-收藏收场 => pass
-shot sweep-U040a.png 55712 bytes
+shot sweep-U040a.png 55700 bytes
 coverage-func U040a 巡检-更多菜单展开（B⑥ 低频收组） => pass
-shot sweep-U040.png 46685 bytes
+shot sweep-U040.png 46631 bytes
 coverage-func U040 巡检-查询历史 => pass
-shot sweep-U041.png 46685 bytes
+shot sweep-U041.png 46631 bytes
 coverage-func U041 巡检-历史收场 => pass
-shot sweep-U042a.png 55730 bytes
+shot sweep-U042a.png 55673 bytes
 coverage-func U042a 巡检-更多菜单展开（B⑥ 低频收组） => pass
-shot sweep-U042.png 46685 bytes
+shot sweep-U042.png 46631 bytes
 coverage-func U042 巡检-报表 => pass
-shot sweep-U043.png 46672 bytes
+shot sweep-U043.png 46658 bytes
 coverage-func U043 巡检-报表收场 => pass
 step U044 巡检-设计辅助 => miss : tree item not found: orders
 coverage-func U044 巡检-设计辅助 => miss
-shot sweep-U045.png 46684 bytes
+shot sweep-U045.png 46648 bytes
 coverage-func U045 巡检-设计辅助收场 => pass
-shot sweep-U045a.png 46608 bytes
+shot sweep-U045a.png 46572 bytes
 coverage-func U045a 巡检-执行查询填充结果网格 => pass
-shot ux-u045b-evidence.png 46608 bytes
-shot sweep-U045b.png 46614 bytes
+shot ux-u045b-evidence.png 46572 bytes
+shot sweep-U045b.png 46558 bytes
 coverage-func U045b 巡检-结果网格就绪留证 => pass
-shot sweep-U046a.png 58005 bytes
+shot sweep-U046a.png 57956 bytes
 coverage-func U046a 巡检-编辑器右键打开菜单 => pass
-shot sweep-U046.png 46698 bytes
+shot sweep-U046.png 46639 bytes
 coverage-func U046 巡检-编辑器右键菜单 => pass
-shot sweep-U047.png 46675 bytes
+shot sweep-U047.png 46623 bytes
 coverage-func U047 巡检-右键菜单收场 => pass
-shot sweep-U047a.png 57983 bytes
+shot sweep-U047a.png 57940 bytes
 coverage-func U047a 巡检-编辑器右键再开菜单 => pass
-shot sweep-U047b.png 59533 bytes
+shot sweep-U047b.png 59485 bytes
 coverage-func U047b 巡检-查找替换对话框 => pass
-shot sweep-U047c.png 46656 bytes
-coverage-func U047c 巡检-查找替换收场 => pass
-step U046b 巡检-结果网格右键打开菜单 => miss : mouse target not found
-coverage-func U046b 巡检-结果网格右键打开菜单 => miss
-step U046c 巡检-结果网格右键菜单 => miss : menu item not found: { } 复制为 JSON
-coverage-func U046c 巡检-结果网格右键菜单 => miss
-shot sweep-U046d.png 46650 bytes
-coverage-func U046d 巡检-结果网格右键收场 => pass
-shot tour-conn-01.png 42375 bytes
-shot tour-conn-02.png 41933 bytes

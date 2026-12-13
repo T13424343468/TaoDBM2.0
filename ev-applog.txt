@@ -1,86 +1,83 @@
-2026-12-13 12:54:28.126 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
-2026-12-13 12:54:28.247 TaoDBM 启动 TaoDBM v2.0.0
-2026-12-13 12:54:28.316 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
-2026-12-13 12:54:28.316 托盘: 消息托管到主窗 hwnd=0x2015E
-2026-12-13 12:54:28.327 托盘: 向系统注册成功
-2026-12-13 12:54:28.352 [连接树] filter= shown=0 groups=0 hidden=0
-2026-12-13 12:54:28.353 [启动] 树就绪
-2026-12-13 12:54:28.717 [启动] 首帧
-2026-12-13 12:55:29.115 [欢迎页] guide dismissed
-2026-12-13 13:00:21.581 [连接树] filter= shown=1 groups=0 hidden=0
-2026-12-13 13:00:30.721 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=True children=1
-2026-12-13 13:00:30.724 [对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根）
-2026-12-13 13:00:30.724 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=False children=0
-2026-12-13 13:00:30.752 [对象树] 连接展开 engine=SQLite dbs=1 [main]
-2026-12-13 13:00:33.802 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=1/3 peers=1 waited=3000ms virt=off mix=TreeItem,no-container,no-container
-2026-12-13 13:00:33.802 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1
-2026-12-13 13:14:08.779 [Flyout] opening
-2026-12-13 13:14:25.789 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
-2026-12-13 13:14:25.812 [新建查询] worktab built db=main
-2026-12-13 13:14:25.825 [新建查询] tab selected
-2026-12-13 13:14:25.831 [库下拉] 已加载 1 个库
-2026-12-13 13:14:46.906 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-2026-12-13 13:15:25.089 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-2026-12-13 13:18:16.944 [气泡] open id=bubble-fav-empty
-2026-12-13 13:19:08.188 [气泡] open id=bubble-hist-empty
-2026-12-13 13:21:33.319 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
-2026-12-13 13:25:29.544 [Flyout] opening
-2026-12-13 13:25:50.285 [Flyout] opening
-2026-12-13 13:26:10.914 [Flyout] opening
-2026-12-13 13:26:31.485 [Flyout] opening
-2026-12-13 13:26:52.102 [Flyout] opening
-2026-12-13 13:27:12.740 [Flyout] opening
-2026-12-13 13:27:33.548 [Flyout] opening
-2026-12-13 13:28:49.382 [操作栏] click key=taskcenter kind=Connection name=ui-auto-sqlite
-2026-12-13 13:45:55.010 [Flyout] opening
-2026-12-13 13:47:22.025 [Flyout] opening
-2026-12-13 13:48:51.884 [Flyout] opening
-2026-12-13 13:51:24.993 [Flyout] opening
-2026-12-13 14:00:26.930 [Flyout] opening
-2026-12-13 14:02:13.803 [气泡] open id=bubble-about
-2026-12-13 14:03:13.650 [域导航] click key=backup
-2026-12-13 14:03:25.599 [域导航] click key=taskcenter
-2026-12-13 14:03:37.884 [域导航] click key=erd
-2026-12-13 14:03:50.269 [域导航] click key=query
-2026-12-13 14:03:50.269 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
-2026-12-13 14:03:50.275 [新建查询] worktab built db=main
-2026-12-13 14:03:50.282 [新建查询] tab selected
-2026-12-13 14:03:50.283 [库下拉] 已加载 1 个库
-2026-12-13 14:04:00.243 [域导航] click key=tables
-2026-12-13 14:04:10.280 [Flyout] opening
-2026-12-13 14:04:57.935 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
-2026-12-13 14:04:57.942 [新建查询] worktab built db=main
-2026-12-13 14:04:57.947 [新建查询] tab selected
-2026-12-13 14:04:57.951 [库下拉] 已加载 1 个库
-2026-12-13 14:05:38.194 [Flyout] opening
-2026-12-13 14:06:35.464 [Flyout] opening
-2026-12-13 14:07:32.836 [Flyout] opening
-2026-12-13 14:08:29.238 [Flyout] opening
-2026-12-13 14:10:06.441 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
-2026-12-13 14:10:06.549 TaoDBM 启动 TaoDBM v2.0.0
-2026-12-13 14:10:06.615 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
-2026-12-13 14:10:06.616 托盘: 消息托管到主窗 hwnd=0x50146
-2026-12-13 14:10:06.626 托盘: 向系统注册成功
-2026-12-13 14:10:06.648 [连接树] filter= shown=0 groups=0 hidden=0
-2026-12-13 14:10:06.648 [启动] 树就绪
-2026-12-13 14:10:06.797 [启动] 首帧
-2026-12-13 14:10:06.838 布局分档切换: Compact @ 1008 DIP
-2026-12-13 14:16:34.754 [连接树] filter= shown=1 groups=0 hidden=0
-2026-12-13 14:16:44.396 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=True children=1
-2026-12-13 14:16:44.398 [对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根）
-2026-12-13 14:16:44.398 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=False children=0
-2026-12-13 14:16:44.424 [对象树] 连接展开 engine=SQLite dbs=1 [main]
-2026-12-13 14:16:47.497 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=1/3 peers=1 waited=3000ms virt=off mix=TreeItem,no-container,no-container
-2026-12-13 14:16:47.498 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1
-2026-12-13 14:30:48.639 [Flyout] opening
-2026-12-13 14:31:06.406 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
-2026-12-13 14:31:06.430 [新建查询] worktab built db=main
-2026-12-13 14:31:06.439 [新建查询] tab selected
-2026-12-13 14:31:06.444 [库下拉] 已加载 1 个库
-2026-12-13 14:31:28.190 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-2026-12-13 14:32:08.889 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
-2026-12-13 14:35:09.131 [气泡] open id=bubble-fav-empty
-2026-12-13 14:36:01.703 [气泡] open id=bubble-hist-empty
-2026-12-13 14:38:30.140 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
-2026-12-13 14:42:39.350 [Flyout] opening
-2026-12-13 14:43:01.041 [Flyout] opening
+2026-12-13 15:36:42.859 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
+2026-12-13 15:36:42.960 TaoDBM 启动 TaoDBM v2.0.0
+2026-12-13 15:36:43.005 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
+2026-12-13 15:36:43.005 托盘: 消息托管到主窗 hwnd=0x20186
+2026-12-13 15:36:43.014 托盘: 向系统注册成功
+2026-12-13 15:36:43.029 [连接树] filter= shown=0 groups=0 hidden=0
+2026-12-13 15:36:43.029 [启动] 树就绪
+2026-12-13 15:36:43.291 [启动] 首帧
+2026-12-13 15:36:43.583 布局分档切换: Compact @ 1008 DIP
+2026-12-13 15:37:43.390 [欢迎页] guide dismissed
+2026-12-13 15:42:40.450 [连接树] filter= shown=1 groups=0 hidden=0
+2026-12-13 15:42:50.407 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=True children=1
+2026-12-13 15:42:50.410 [对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根）
+2026-12-13 15:42:50.410 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=False children=0
+2026-12-13 15:42:50.430 [对象树] 连接展开 engine=SQLite dbs=1 [main]
+2026-12-13 15:42:53.510 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=1/3 peers=1 waited=3000ms virt=off mix=TreeItem,no-container,no-container
+2026-12-13 15:42:53.510 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1
+2026-12-13 15:56:41.232 [Flyout] opening
+2026-12-13 15:56:58.069 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-13 15:56:58.098 [新建查询] worktab built db=main
+2026-12-13 15:56:58.166 [新建查询] tab selected
+2026-12-13 15:56:58.171 [库下拉] 已加载 1 个库
+2026-12-13 15:57:19.866 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+2026-12-13 15:57:59.351 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+2026-12-13 16:00:54.289 [气泡] open id=bubble-fav-empty
+2026-12-13 16:01:47.452 [气泡] open id=bubble-hist-empty
+2026-12-13 16:04:15.397 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
+2026-12-13 16:08:16.419 [Flyout] opening
+2026-12-13 16:08:36.903 [Flyout] opening
+2026-12-13 16:08:57.667 [Flyout] opening
+2026-12-13 16:09:18.221 [Flyout] opening
+2026-12-13 16:09:39.007 [Flyout] opening
+2026-12-13 16:13:25.786 [操作栏] click key=taskcenter kind=Connection name=ui-auto-sqlite
+2026-12-13 16:30:55.559 [Flyout] opening
+2026-12-13 16:32:24.461 [Flyout] opening
+2026-12-13 16:33:53.683 [Flyout] opening
+2026-12-13 16:36:29.261 [Flyout] opening
+2026-12-13 16:45:32.210 [Flyout] opening
+2026-12-13 16:47:18.437 [气泡] open id=bubble-about
+2026-12-13 16:48:18.639 [域导航] click key=backup
+2026-12-13 16:48:30.483 [域导航] click key=taskcenter
+2026-12-13 16:48:42.153 [域导航] click key=erd
+2026-12-13 16:48:54.035 [域导航] click key=query
+2026-12-13 16:48:54.035 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-13 16:48:54.040 [新建查询] worktab built db=main
+2026-12-13 16:48:54.044 [新建查询] tab selected
+2026-12-13 16:48:54.044 [库下拉] 已加载 1 个库
+2026-12-13 16:49:03.484 [域导航] click key=tables
+2026-12-13 16:49:13.013 [Flyout] opening
+2026-12-13 16:49:59.541 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-13 16:49:59.547 [新建查询] worktab built db=main
+2026-12-13 16:49:59.552 [新建查询] tab selected
+2026-12-13 16:49:59.555 [库下拉] 已加载 1 个库
+2026-12-13 16:50:39.112 [Flyout] opening
+2026-12-13 16:51:35.081 [Flyout] opening
+2026-12-13 16:52:31.504 [Flyout] opening
+2026-12-13 16:53:28.650 [Flyout] opening
+2026-12-13 16:55:05.630 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
+2026-12-13 16:55:05.707 TaoDBM 启动 TaoDBM v2.0.0
+2026-12-13 16:55:05.749 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
+2026-12-13 16:55:05.750 托盘: 消息托管到主窗 hwnd=0x40182
+2026-12-13 16:55:05.758 托盘: 向系统注册成功
+2026-12-13 16:55:05.771 [连接树] filter= shown=0 groups=0 hidden=0
+2026-12-13 16:55:05.771 [启动] 树就绪
+2026-12-13 16:55:05.861 [启动] 首帧
+2026-12-13 16:55:06.051 布局分档切换: Compact @ 1008 DIP
+2026-12-13 17:01:30.554 [连接树] filter= shown=1 groups=0 hidden=0
+2026-12-13 17:01:40.362 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=True children=1
+2026-12-13 17:01:40.365 [对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根）
+2026-12-13 17:01:40.365 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=False children=0
+2026-12-13 17:01:40.385 [对象树] 连接展开 engine=SQLite dbs=1 [main]
+2026-12-13 17:01:43.481 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=1/3 peers=1 waited=3000ms virt=off mix=TreeItem,no-container,no-container
+2026-12-13 17:01:43.482 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1
+2026-12-13 17:15:52.198 [Flyout] opening
+2026-12-13 17:16:09.744 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-13 17:16:09.761 [新建查询] worktab built db=main
+2026-12-13 17:16:09.791 [新建查询] tab selected
+2026-12-13 17:16:09.794 [库下拉] 已加载 1 个库
+2026-12-13 17:16:31.792 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+2026-12-13 17:17:12.740 窗口状态保存失败: .NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).
+2026-12-13 17:20:10.432 [气泡] open id=bubble-fav-empty
+2026-12-13 17:21:02.231 [气泡] open id=bubble-hist-empty
+2026-12-13 17:23:30.284 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
