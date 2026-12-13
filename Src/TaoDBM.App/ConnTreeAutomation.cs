@@ -13,7 +13,13 @@ namespace TaoDBM;
 /// 全量实现化、合成嵌套路径永远走不到。第四枪改为对等结构全量按数据模型输出：树对等只出根节点对等，
 /// 每个节点统一落 TreeNodePeer（子元＝模型子代递归），真实容器只作属性委托源——Name/AutomationId/
 /// 矩形/SelectionItem 优先取真实容器（既有绿场选中、坐标点击行为不变），展开态与子代结构随数据模型。
-/// UIA 层级恢复嵌套，connScope（conn 子树 Descendants）结构性修复，读屏层级同步受益。</summary>
+/// UIA 层级恢复嵌套，connScope（conn 子树 Descendants）结构性修复，读屏层级同步受益。
+/// 第五枪（十五轮 run 49110944551 终账定谳，12-12 自决令）：第四枪嵌套第二层仍未被 UIA 编组——
+/// S96f 四段同签名红（tree text missing: ui-auto-sqlite-2）、newuser seg2 N09 与 mssql a S09（tree text
+/// missing: orders），applog 模型子代在而 treeuia 全窗仅根 TreeItem。定谳：裸对等（直接继承
+/// AutomationPeer、不挂元素）默认无父链，UIA 片段按父子链路编组，深度 1 因树对等是元素对等而侥幸可达，
+/// 深度 2 起断链不可达。治法＝对等挂接：每处创建 TreeNodePeer 后立即 SetParent(父对等)，显式补全
+/// UIA 父子链路（WinRT 系无 GetRuntimeIdCore 可覆写，SetParent 为官方父链挂接口）。</summary>
 public sealed class AutomationTreeView : TreeView
 {
     protected override AutomationPeer OnCreateAutomationPeer() => new ConnTreeAutomationPeer(this);
@@ -30,7 +36,12 @@ public sealed class ConnTreeAutomationPeer : FrameworkElementAutomationPeer
     {
         var acc = new List<AutomationPeer>();
         if (Owner is not AutomationTreeView tree) return acc;
-        foreach (var root in tree.RootNodes) acc.Add(new TreeNodePeer(tree, root));
+        foreach (var root in tree.RootNodes)
+        {
+            var peer = new TreeNodePeer(tree, root);
+            peer.SetParent(this);
+            acc.Add(peer);
+        }
         return acc;
     }
 }
@@ -106,7 +117,12 @@ internal sealed class TreeNodePeer : AutomationPeer, IExpandCollapseProvider
     {
         var acc = new List<AutomationPeer>();
         if (_node.IsExpanded)
-            foreach (var child in _node.Children) acc.Add(new TreeNodePeer(_tree, child));
+            foreach (var child in _node.Children)
+            {
+                var peer = new TreeNodePeer(_tree, child);
+                peer.SetParent(this);
+                acc.Add(peer);
+            }
         return acc;
     }
 
