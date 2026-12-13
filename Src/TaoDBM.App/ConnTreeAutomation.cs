@@ -6,20 +6,20 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace TaoDBM;
 
-/// <summary>治根第三枪（run 49073924715 终账定谳，12-12 自决令）：WinUI TreeView 的 UIA 树是扁平的——
-/// 全部可见节点都是 TreeViewList 的直接 TreeItem 子元（十一轮 treeuia 转储实证：单一容器下 11 个直接
-/// TreeItem 子元，按 UIA 父节点分桶无嵌套层）。执行器 connScope 按「连接子树 Descendants」找库/表节点
-/// 结构性必空（库节点是连接节点的 UIA 兄弟而非后代），S96 族连红七轮根因；此前七轮治根全在容器实现化
-/// 层打转，方向错位。子类化 TreeView 换自定义对等：GetChildrenCore 按数据模型（RootNodes 递归）输出
-/// 嵌套 TreeItem 对等——已实现化节点直接委托真实容器对等（保留全部既有模式与矩形，S07/S08 等既有绿场
-/// 行为不变），未实现化节点落合成对等（Name/AutomationId/TreeItem 类型/展开态随数据模型）。UIA 层级
-/// 恢复嵌套，connScope 结构性修复，读屏层级同步受益。</summary>
+/// <summary>治根第四枪（十三轮 run 49096306548 终账定谳，12-12 自决令）：第三枪嵌套仍未生效的两处结构缺陷——
+/// ①树对等 GetChildrenCore 把全部后代递归塞进同一扁平列表（十三轮 seg4b 转储 Tree/ConnTree 桶直接平列
+/// 11 个 TreeItem 含 main，与十轮前扁平形态同构）；②已实现化节点委托真实容器对等，而 WinUI 真对等的
+/// 子元是模板 Text 非模型子代（seg4a 转储 TreeItem/ 桶 children=11 types=Textx11 实证），virt=off 后
+/// 全量实现化、合成嵌套路径永远走不到。第四枪改为对等结构全量按数据模型输出：树对等只出根节点对等，
+/// 每个节点统一落 TreeNodePeer（子元＝模型子代递归），真实容器只作属性委托源——Name/AutomationId/
+/// 矩形/SelectionItem 优先取真实容器（既有绿场选中、坐标点击行为不变），展开态与子代结构随数据模型。
+/// UIA 层级恢复嵌套，connScope（conn 子树 Descendants）结构性修复，读屏层级同步受益。</summary>
 public sealed class AutomationTreeView : TreeView
 {
     protected override AutomationPeer OnCreateAutomationPeer() => new ConnTreeAutomationPeer(this);
 }
 
-/// <summary>对象树自定义对等：子元＝数据模型嵌套树（真实容器对等优先，未实现化落合成对等）。</summary>
+/// <summary>对象树自定义对等：子元＝根节点的模型对等（嵌套由 TreeNodePeer 逐级按数据模型输出）。</summary>
 public sealed class ConnTreeAutomationPeer : FrameworkElementAutomationPeer
 {
     public ConnTreeAutomationPeer(AutomationTreeView owner) : base(owner) { }
@@ -28,33 +28,10 @@ public sealed class ConnTreeAutomationPeer : FrameworkElementAutomationPeer
 
     protected override IList<AutomationPeer> GetChildrenCore()
     {
-        var tree = (AutomationTreeView)Owner;
         var acc = new List<AutomationPeer>();
-        if (tree is null) return acc;
-        foreach (var root in tree.RootNodes) CollectNodePeers(tree, root, acc, ancestorSynthetic: false);
+        if (Owner is not AutomationTreeView tree) return acc;
+        foreach (var root in tree.RootNodes) acc.Add(new TreeNodePeer(tree, root));
         return acc;
-    }
-
-    /// <summary>递归收集：真实容器对等优先；祖先未实现化（容器缺）时其后代容器必然也缺，整条子链落
-    /// 合成对等，避免半嵌套混淆。</summary>
-    internal static void CollectNodePeers(AutomationTreeView tree, TreeViewNode node, List<AutomationPeer> acc, bool ancestorSynthetic)
-    {
-        AutomationPeer peer;
-        var synthetic = ancestorSynthetic;
-        var container = ancestorSynthetic ? null : tree.ContainerFromNode(node) as TreeViewItem;
-        if (container is not null &&
-            FrameworkElementAutomationPeer.CreatePeerForElement(container) is { } real)
-        {
-            peer = real;
-        }
-        else
-        {
-            peer = new SyntheticTreeNodePeer(tree, node);
-            synthetic = true;
-        }
-        acc.Add(peer);
-        if (!node.IsExpanded) return;
-        foreach (var child in node.Children) CollectNodePeers(tree, child, acc, synthetic);
     }
 }
 
@@ -68,24 +45,43 @@ internal static class TreeNodePeerFactory
     }
 }
 
-/// <summary>未实现化节点的合成对等：名字/AutomationId/TreeItem 类型/展开态随数据模型，只读兜底；
-/// 矩形不落（基类空矩形）——可点击目标一律以真实容器对等为准（修红十二轮换全量非虚拟化面板后，
-/// 可见节点容器应全部实现化，合成对等只兜枚举可见性）。Expand 走容器 IsExpanded（有容器才动，
-/// 无容器静默跳过不造假状态）。</summary>
-internal sealed class SyntheticTreeNodePeer : AutomationPeer, IExpandCollapseProvider
+/// <summary>模型驱动节点对等（已实现化/未实现化统一）：结构（TreeItem 类型/展开态/子代）随数据模型，
+/// 属性（Name/AutomationId/矩形/SelectionItem）优先委托真实容器——可见节点容器在全量非虚拟化面板下
+/// 必然实现化，委托保住既有绿场的名字账、坐标点击与选中行为；未实现化节点矩形落空（基类空矩形），
+/// 只兜枚举可见性。Expand 走容器 IsExpanded（有容器才动，无容器静默跳过不造假状态）。</summary>
+internal sealed class TreeNodePeer : AutomationPeer, IExpandCollapseProvider
 {
     private readonly AutomationTreeView _tree;
     private readonly TreeViewNode _node;
 
-    internal SyntheticTreeNodePeer(AutomationTreeView tree, TreeViewNode node)
+    internal TreeNodePeer(AutomationTreeView tree, TreeViewNode node)
     {
         _tree = tree;
         _node = node;
     }
 
-    protected override string GetNameCore() => TreeNodePeerFactory.NodeName(_node);
+    private TreeViewItem? RealizedContainer() => _tree.ContainerFromNode(_node) as TreeViewItem;
 
-    protected override string GetAutomationIdCore() => AutomationProperties.GetAutomationId(_node) ?? "";
+    protected override string GetNameCore()
+    {
+        var named = AutomationProperties.GetName(_node);
+        if (!string.IsNullOrEmpty(named)) return named;
+        var c = RealizedContainer();
+        if (c is not null)
+        {
+            var n = FrameworkElementAutomationPeer.CreatePeerForElement(c)?.GetName();
+            if (!string.IsNullOrEmpty(n)) return n;
+        }
+        return TreeNodePeerFactory.NodeName(_node);
+    }
+
+    protected override string GetAutomationIdCore()
+    {
+        var named = AutomationProperties.GetAutomationId(_node);
+        if (!string.IsNullOrEmpty(named)) return named;
+        var c = RealizedContainer();
+        return c is null ? "" : AutomationProperties.GetAutomationId(c) ?? "";
+    }
 
     protected override string GetClassNameCore() => "TaoDBMTreeNode";
 
@@ -95,16 +91,40 @@ internal sealed class SyntheticTreeNodePeer : AutomationPeer, IExpandCollapsePro
 
     protected override bool IsContentElementCore() => true;
 
+    protected override Rect GetBoundingRectangleCore()
+    {
+        var c = RealizedContainer();
+        if (c is null) return default;
+        try
+        {
+            return FrameworkElementAutomationPeer.CreatePeerForElement(c)?.GetBoundingRectangle() ?? default;
+        }
+        catch { return default; }
+    }
+
     protected override IList<AutomationPeer> GetChildrenCore()
     {
         var acc = new List<AutomationPeer>();
         if (_node.IsExpanded)
-            foreach (var child in _node.Children) ConnTreeAutomationPeer.CollectNodePeers(_tree, child, acc, ancestorSynthetic: true);
+            foreach (var child in _node.Children) acc.Add(new TreeNodePeer(_tree, child));
         return acc;
     }
 
     protected override object GetPatternCore(PatternInterface patternInterface)
-        => patternInterface == PatternInterface.ExpandCollapse ? this : null!;
+    {
+        if (patternInterface == PatternInterface.ExpandCollapse) return this;
+        if (patternInterface == PatternInterface.SelectionItem)
+        {
+            var c = RealizedContainer();
+            if (c is not null &&
+                FrameworkElementAutomationPeer.CreatePeerForElement(c) is { } real &&
+                real.GetPattern(PatternInterface.SelectionItem) is ISelectionItemProvider sel)
+            {
+                return sel;
+            }
+        }
+        return null!;
+    }
 
     public ExpandCollapseState ExpandCollapseState
     {
