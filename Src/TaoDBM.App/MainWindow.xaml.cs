@@ -455,6 +455,10 @@ public partial class MainWindow : Window
     private static StackPanel NodeIconText(string glyphKey, string text)
     {
         var host = new NodePanel { NodeName = text, Orientation = Orientation.Horizontal, Spacing = 5 };
+        // A 方案（12-14 自决令）：模板根元素挂 AutomationProperties.Name=节点全文——UIA 经模板内真实控件
+        // 天然暴露文本与层级，不再依赖合成对等链（ConnTreeAutomation.cs 口径）；容器对等名仍取
+        // Content.ToString()（#288 定谳），此处为模板通道双保险。
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(host, text);
         host.Children.Add(new FontIcon { Glyph = NodeGlyphs[glyphKey], FontFamily = IconFont, FontSize = AntTokens.FontMinor, VerticalAlignment = VerticalAlignment.Center, Foreground = Ant.TextSub });
         host.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
         return host;
