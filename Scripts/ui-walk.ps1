@@ -498,17 +498,28 @@ function Get-TreeUiaDump {
     }
     $ctAcc = ($ctCount.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "{0}x{1}" -f $_.Key, $_.Value }) -join ','
     $out.Add(("treeuia elements={0} scanned={1} types={2}" -f $n, $maxScan, $ctAcc))
-    $rank = 0
-    foreach ($kv in ($byParent.GetEnumerator() | Sort-Object { ($_.Value.Values | Measure-Object -Sum).Sum } -Descending)) {
-      if ($rank -ge 4) { break }
+    # 修红十三轮：Tree 父桶必现——十九轮 Tree 桶与 List 桶同 11 子元，计分排序把 Tree 挤出前四，
+    # 转储缺树桶名账＝红场盲区。改 top-3 计分＋Tree 桶强制兜底占第四，总容器行数不超预算。
+    function Format-TreeUiaBucket($kv) {
       $childSum = ($kv.Value.Values | Measure-Object -Sum).Sum
       $acc = ($kv.Value.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "{0}x{1}" -f $_.Key, $_.Value }) -join ','
       $namesAcc = ''
       if ($itemNames.ContainsKey($kv.Key) -and $itemNames[$kv.Key].Count -gt 0) { $namesAcc = (' names=' + ($itemNames[$kv.Key] -join ',')) }
       $line = ("treeuia container {0} children={1} types={2}{3}" -f ($kv.Key -replace '\|', '/'), $childSum, $acc, $namesAcc)
       if ($line.Length -gt 2900) { $line = $line.Substring(0, 2900) }
-      $out.Add($line)
+      return $line
+    }
+    $rank = 0
+    $treeEmitted = $false
+    foreach ($kv in ($byParent.GetEnumerator() | Sort-Object { ($_.Value.Values | Measure-Object -Sum).Sum } -Descending)) {
+      if ($rank -ge 3) { break }
+      if ($kv.Key -like 'Tree|*') { $treeEmitted = $true }
+      $out.Add((Format-TreeUiaBucket $kv))
       $rank++
+    }
+    if (-not $treeEmitted) {
+      $treeBuckets = @($byParent.GetEnumerator() | Where-Object { $_.Key -like 'Tree|*' } | Sort-Object { ($_.Value.Values | Measure-Object -Sum).Sum } -Descending)
+      if ($treeBuckets.Count -gt 0) { $out.Add((Format-TreeUiaBucket $treeBuckets[0])) }
     }
   } catch { $out.Add("treeuia enum failed: $($_.Exception.Message)") }
   foreach ($lg in @('D:\TaoDBMData\TaoDBM\logs\taodbm.log', (Join-Path $env:LOCALAPPDATA 'TaoDBM\logs\taodbm.log'))) {
@@ -872,15 +883,21 @@ function Find-TreeItemBestOnce([string]$prefix, $scope, $connEl) {
   # 却静默无效）；第二通道只收精确名>前缀起手两档，包含档在非 TreeItem 元素上误中面太宽不放开。
   # A 方案定谳（十八轮 run 49240558777 终账）：原生 UIA 树平铺——Tree 控件直接子元即全部 TreeItem
   # （names=走查分组,conn,main,orders…全平级，dump 实证），连接子树 Descendants 恒空＝S96u 五段同签名
-  # 「tree item not found: main」根因。connEl 给出时改几何切片：连接项之后、X 坐标回到连接项水平
-  # （缩进即层级）为止的连续项＝其子树；RuntimeId 定位连接项、名字同值兜底；切片为空退回 Descendants
+  # 「tree item not found: main」根因。
+  # 修红十三轮（十九轮 run 49269599745 终账定谳）：几何切片证伪——WinUI TreeView（TreeViewList 扁平 UIA）
+  # 的 TreeViewItem 控行件整行同 X（缩进画在行内 gutter，不抬元素原点；BoundingRectangle 且可为空），
+  # 切片首项 X==connX 必 break、切片恒空＝十九轮四段同签名根因。改序切片：FindAll 序即视觉 DFS 序
+  # （dump names 序实证 conn1 后紧跟 main…触发器、conn2 在尾），连接子树＝锚点之后到下一连接节点之间
+  # 的连续项；边界＝名字同值或锚名去「（引擎）」尾缀后的同基变体（conn2「ui-auto-sqlite-2（SQLite）」命中
+  # conn1 基名「ui-auto-sqlite」前缀；main/orders/▸视图/走查分组不命中）。切片为空退回 Descendants
   # （兼容嵌套实现）。真实元素真实名字真实模式不变，仅作用域解析随原生 UIA 形态。
   $batches = @()
   if ($null -ne $connEl) {
     try {
-      $connX = $connEl.Current.BoundingRectangle.X
       $connRid = ''; try { $connRid = ($connEl.Current.RuntimeId) -join ',' } catch { }
       $connNm = ''; try { $connNm = $connEl.Current.Name } catch { }
+      $connBase = ''
+      if ($connNm -ne '') { $connBase = $connNm -replace '（[^）]*）$', '' }
       $tiCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::TreeItem)
       $scanRoot = $script:mainRoot
       if ($null -eq $scanRoot) { $scanRoot = $scope }
@@ -888,16 +905,14 @@ function Find-TreeItemBestOnce([string]$prefix, $scope, $connEl) {
       $inScope = New-Object System.Collections.Generic.List[object]
       $started = $false
       foreach ($e in $all) {
+        $nm2 = ''; try { $nm2 = $e.Current.Name } catch { }
         if (-not $started) {
           $rid = ''; try { $rid = ($e.Current.RuntimeId) -join ',' } catch { }
-          if ($connRid -ne '' -and $rid -eq $connRid) { $started = $true; continue }
-          $nm2 = ''; try { $nm2 = $e.Current.Name } catch { }
-          if ($connNm -ne '' -and $nm2 -eq $connNm) { $started = $true; continue }
+          if (($connRid -ne '' -and $rid -eq $connRid) -or ($connNm -ne '' -and $nm2 -eq $connNm)) { $started = $true; continue }
           continue
         }
-        $x = $connX
-        try { $x = $e.Current.BoundingRectangle.X } catch { }
-        if ($x -le $connX) { break }
+        if ($connNm -ne '' -and $nm2 -eq $connNm) { break }
+        if ($connBase -ne '' -and $nm2.StartsWith($connBase) -and $nm2 -ne $connNm) { break }
         $inScope.Add($e)
       }
       if ($started -and $inScope.Count -gt 0) { $batches += ,@($inScope.ToArray()) }
