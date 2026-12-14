@@ -870,12 +870,45 @@ function Find-TreeItemBestOnce([string]$prefix, $scope, $connEl) {
   # 修红九轮（run 49017917662 定谳）：改双通道——第一通道限 TreeItem（原口径）全 miss 时走第二通道不限
   # ControlType（七轮定谳：动态挂载节点元素在屏、枚举可及但 ControlType 非 TreeItem，Expand/Select 打上
   # 却静默无效）；第二通道只收精确名>前缀起手两档，包含档在非 TreeItem 元素上误中面太宽不放开。
-  $roots = @()
-  if ($null -ne $connEl) { $roots += $connEl } else { $roots += $scope }
+  # A 方案定谳（十八轮 run 49240558777 终账）：原生 UIA 树平铺——Tree 控件直接子元即全部 TreeItem
+  # （names=走查分组,conn,main,orders…全平级，dump 实证），连接子树 Descendants 恒空＝S96u 五段同签名
+  # 「tree item not found: main」根因。connEl 给出时改几何切片：连接项之后、X 坐标回到连接项水平
+  # （缩进即层级）为止的连续项＝其子树；RuntimeId 定位连接项、名字同值兜底；切片为空退回 Descendants
+  # （兼容嵌套实现）。真实元素真实名字真实模式不变，仅作用域解析随原生 UIA 形态。
   $batches = @()
-  foreach ($root in $roots) {
-    if ($null -eq $root) { continue }
-    try { $batches += ,@($root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) } catch { continue }
+  if ($null -ne $connEl) {
+    try {
+      $connX = $connEl.Current.BoundingRectangle.X
+      $connRid = ''; try { $connRid = ($connEl.Current.RuntimeId) -join ',' } catch { }
+      $connNm = ''; try { $connNm = $connEl.Current.Name } catch { }
+      $tiCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::TreeItem)
+      $scanRoot = $script:mainRoot
+      if ($null -eq $scanRoot) { $scanRoot = $scope }
+      $all = $scanRoot.FindAll([System.Windows.Automation.TreeScope]::Descendants, $tiCond)
+      $inScope = New-Object System.Collections.Generic.List[object]
+      $started = $false
+      foreach ($e in $all) {
+        if (-not $started) {
+          $rid = ''; try { $rid = ($e.Current.RuntimeId) -join ',' } catch { }
+          if ($connRid -ne '' -and $rid -eq $connRid) { $started = $true; continue }
+          $nm2 = ''; try { $nm2 = $e.Current.Name } catch { }
+          if ($connNm -ne '' -and $nm2 -eq $connNm) { $started = $true; continue }
+          continue
+        }
+        $x = $connX
+        try { $x = $e.Current.BoundingRectangle.X } catch { }
+        if ($x -le $connX) { break }
+        $inScope.Add($e)
+      }
+      if ($started -and $inScope.Count -gt 0) { $batches += ,@($inScope.ToArray()) }
+    } catch { }
+    if ($batches.Count -eq 0) {
+      try { $batches += ,@($connEl.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) } catch { }
+    }
+  } else {
+    if ($null -ne $scope) {
+      try { $batches += ,@($scope.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) } catch { }
+    }
   }
   foreach ($onlyTreeItem in @($true, $false)) {
     foreach ($allEls in $batches) {
