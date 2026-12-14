@@ -33,6 +33,24 @@ function Stop-Rec($rec) {
 }
 
 $code = 1
+# 修红十四轮（二十轮 run 49300135587 终账定谳）：红段重跑协议补库还原——批量清理（S96u）等步骤
+# 真实改库（seg2 实账 [清理] 批=1/5 rows=1000），首跑红后重跑落在被改动库上，S12/S13/S16 级联红
+# （实测 4000 vs 期望 5000）被误记产品红，「重跑绿=环境波动」分账口径失效。首跑前备份 -DbFile 库文件，
+# 重跑前还原（含 wal/shm 侧车清理）；无 DbFile 的真库段（mysql/mssql 走服务器库）自然跳过。
+$rerunDbFile = $null
+for ($i = 0; $i -lt $args.Count; $i++) {
+  if ($args[$i] -match '^(?:-|—)?DbFile$' -and $i + 1 -lt $args.Count) { $rerunDbFile = $args[$i + 1]; break }
+}
+if ($rerunDbFile -and (Test-Path $rerunDbFile)) {
+  $rerunBak = "$rerunDbFile.first-run.bak"
+  try {
+    Copy-Item $rerunDbFile $rerunBak -Force
+    Write-Host "[RERUN-GUARD] db backup saved: $rerunBak"
+  } catch { Write-Host "[RERUN-GUARD] db backup failed: $($_.Exception.Message) (rerun will run on mutated db)" }
+} else {
+  $rerunBak = $null
+  Write-Host "[RERUN-GUARD] no -DbFile file to back up (server-db walk), restore skipped"
+}
 try {
   $rec = Start-Rec
   try {
@@ -44,6 +62,14 @@ try {
 if ($code -ne 0) {
   # ── 首跑红：留证后重跑一次，环境波动与真红分账 ──
   Write-Host "[RERUN] first run exited $code, keeping evidence and rerunning once"
+  if ($rerunBak -and (Test-Path $rerunBak)) {
+    try {
+      Copy-Item $rerunBak $rerunDbFile -Force
+      if ((Test-Path "$rerunDbFile-wal")) { Remove-Item "$rerunDbFile-wal" -Force }
+      if ((Test-Path "$rerunDbFile-shm")) { Remove-Item "$rerunDbFile-shm" -Force }
+      Write-Host "[RERUN-GUARD] db restored from backup before rerun"
+    } catch { Write-Host "[RERUN-GUARD] db restore failed: $($_.Exception.Message)" }
+  }
   if (Test-Path walk-recording.mp4) { Move-Item walk-recording.mp4 walk-recording-first.mp4 -Force }
   "first-run time=$(Get-Date -Format o) exit=$code (rerun follows; rerun-green=environment flake, rerun-red=real product red)" |
     Set-Content first-run-red.txt -Encoding utf8

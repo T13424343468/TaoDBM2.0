@@ -1801,9 +1801,15 @@
     },
     {
       "id": "S96an-pre",
-      "feature": "覆盖补充-导入-前置查询页签",
-      "action": "open-query-tab",
-      "note": "run48016939626 定谳：work-import 只在查询页签工具栏，设计辅助面板收场后直接导入必红——前置开查询页签再导入"
+      "feature": "覆盖补充-导入-前置表数据页签",
+      "action": "tree-context",
+      "prefix": "__TBL1__",
+      "itemName": "查看数据",
+      "critical": true,
+      "findTimeout": 60,
+      "connScope": "__CONN_NAME__",
+      "ensureExpanded": ["__CONN_NAME__", "__DBNAME__"],
+      "note": "二十轮 run 49300135587 终账定谳（修红十四轮）：导入入口只在表数据页签工具栏（WorkTab.cs 仅 WorkMode.TableData 分支加入 _importBtn，AutomationId 已改锚 ImportXlsx），查询页签工具栏与「更多」菜单均无导入——旧定谳 run48016939626「work-import 只在查询页签工具栏」已被批次四格1 与 B⑥/D⑤ 工具栏收窄取代，前置改开 __TBL1__ 表数据页签（与 S96ad 同通道）"
     },
     {
       "id": "S96an",

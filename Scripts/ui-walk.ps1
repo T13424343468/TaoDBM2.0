@@ -2056,18 +2056,24 @@ exit 0
       'open-query-tab' {
         # 修红四轮（run 48016939626 定谳）：work-import 只在查询页签工具栏——导入步前置开一个查询页签，
         # 否则 S96an 在设计辅助面板收场后找不到 work-import 直接红
+        # （修红十四轮注：该定谳已被批次四格1 取代——导入入口现只在表数据页签工具栏、锚点 ImportXlsx，
+        #   S96an-pre 已改 tree-context 查看数据；本 action 保留作通用查询页签前置能力）
         $fresh = Open-FreshQueryTab $mainRoot
         if ($null -eq $fresh) { throw "open-query-tab: fresh tab not opened" }
         Start-Sleep -Seconds 1
       }
       'import-csv' {
         # 覆盖补充批（2026-12-07 穷极覆盖令，断言清单第5项）：导入智慧匹配实效——
-        # 点 work-import 开文件对话框 → Win32 句柄直取填 S17 导出的 ui-export-orders.csv → IDOK，
+        # 点导入钮开文件对话框 → Win32 句柄直取填 S17 导出的 ui-export-orders.csv → IDOK，
         # 复用 export-csv 定谳的零焦点通道（UIA SetFocus 对该对话框必现 1.2s 循环失败，11-19 定谳）；
         # 句柄摸不到回退键盘导航；仍不行 allowMiss 弃步记 miss 续链
-        $impBtn = Find-ElWait @{ automationId = 'work-import' } 6 $mainRoot
+        # 修红十四轮（二十轮 run 49300135587 终账定谳）：导入入口现行锚点＝ImportXlsx（批次四格1 改锚，
+        # WorkTab.cs 675 行覆盖 362 行旧值 work-import），且按钮只在表数据页签工具栏（WorkMode.TableData
+        # 分支 449 行）——S96an-pre 已改开 __TBL1__ 表数据页签；查找顺序 ImportXlsx → 名「导入」→ work-import（旧锚兼容）
+        $impBtn = Find-ElWait @{ automationId = 'ImportXlsx' } 6 $mainRoot
         if ($null -eq $impBtn) { $impBtn = Find-ElWait @{ name = '导入' } 4 $mainRoot }
-        if ($null -eq $impBtn) { throw "work-import not found" }
+        if ($null -eq $impBtn) { $impBtn = Find-ElWait @{ automationId = 'work-import' } 4 $mainRoot }
+        if ($null -eq $impBtn) { throw "import button not found (ImportXlsx/导入/work-import)" }
         Invoke-El $impBtn
         Push-Evidence "import-btn-invoked"
         Start-Sleep -Seconds 2
