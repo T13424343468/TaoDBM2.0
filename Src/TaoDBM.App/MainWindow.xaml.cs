@@ -455,6 +455,10 @@ public partial class MainWindow : Window
     private static StackPanel NodeIconText(string glyphKey, string text)
     {
         var host = new NodePanel { NodeName = text, Orientation = Orientation.Horizontal, Spacing = 5 };
+        // A 方案（12-14 自决令）：模板根元素挂 AutomationProperties.Name=节点全文——UIA 经模板内真实控件
+        // 天然暴露文本与层级，不再依赖合成对等链（ConnTreeAutomation.cs 口径）；容器对等名仍取
+        // Content.ToString()（#288 定谳），此处为模板通道双保险。
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(host, text);
         host.Children.Add(new FontIcon { Glyph = NodeGlyphs[glyphKey], FontFamily = IconFont, FontSize = AntTokens.FontMinor, VerticalAlignment = VerticalAlignment.Center, Foreground = Ant.TextSub });
         host.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
         return host;
@@ -472,32 +476,148 @@ public partial class MainWindow : Window
     /// <summary>修红七轮：装载完成后对整棵子树强制建 UIA 对等并广播结构变更——UpdateLayout 先让容器实现化，
     /// 逐节点 ContainerFromNode 取 TreeViewItem 容器、CreatePeerForElement 显式建对等（动态挂载节点 WinUI 不自动建），
     /// 最后对树根对等 RaiseAutomationEvent(StructureChanged) 让自动化客户端即时重查树。
-    /// 诊断行落 containers/peers 计数：下轮再红可直接分辨「容器缺（虚拟化未实现化）还是对等缺（peer 未建）」。</summary>
-    private void ForceTreeUiaPeers(TreeViewNode root, NodeInfo info)
+    /// 修红八轮（run 49002113594 定谳）：七轮诊断行 containers=1（子树应到 2）＝容器缺——展开后子节点容器在
+    /// 对等强制时还未实现化，单次 UpdateLayout 不够，对等强制跑早了。改为有界等待：轮询 UpdateLayout 直至
+    /// 子树容器全实现化（150ms×20＝3 秒上限）再统一建对等；并改 await 后置——装载完成行延到对等强制收账之后落，
+    /// 执行器等信号放行时容器与对等必然就位。超时不停装载主链路，诊断行落 containers=实到/应到 与 waited，
+    /// 差额账直接分辨容器缺（虚拟化未实现化）还是对等缺（peer 未建）。
+    /// 修红九轮（run 49017917662 定谳）：八轮诊断行 containers=2/3 复核——缺的 1 是「…」瞬态占位节点不是 main，
+    /// conn+main 容器均已实现化，「容器永不实现化」假设不成立；诊断行升格 mix= 逐容器对等 ControlType 分布，
+    /// 下一层「对等类型漂移致枚举不可见」假说由此行直接验证。</summary>
+    private async Task ForceTreeUiaPeersAsync(TreeViewNode root, NodeInfo info)
     {
         try
         {
-            ConnTree.UpdateLayout();
-            int containers = 0, peers = 0;
-            void Walk(TreeViewNode n)
+            int CountTotal() { int t = 0; void Walk(TreeViewNode n) { t++; foreach (var c in n.Children) Walk(c); } Walk(root); return t; }
+            int CountRealized()
             {
-                if (ConnTree.ContainerFromNode(n) is TreeViewItem item)
+                int c = 0;
+                void Walk(TreeViewNode n)
                 {
-                    containers++;
-                    if (Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(item) is not null) peers++;
+                    if (ConnTree.ContainerFromNode(n) is TreeViewItem) c++;
+                    foreach (var ch in n.Children) Walk(ch);
                 }
-                foreach (var c in n.Children) Walk(c);
+                Walk(root);
+                return c;
             }
-            Walk(root);
+            int total = CountTotal();
+            int containers = 0;
+            long waited = 0;
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                ConnTree.UpdateLayout();
+                containers = CountRealized();
+                if (containers >= total) break;
+                await Task.Delay(150);   // 等下一轮布局周期让子节点容器实现化（UI 线程上下文内让出）
+                waited += 150;
+            }
+            int peers = 0;
+            void BuildPeers(TreeViewNode n)
+            {
+                if (ConnTree.ContainerFromNode(n) is TreeViewItem item &&
+                    Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(item) is not null) peers++;
+                foreach (var c in n.Children) BuildPeers(c);
+            }
+            BuildPeers(root);
             if (Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(ConnTree) is { } treePeer)
                 treePeer.RaiseAutomationEvent(Microsoft.UI.Xaml.Automation.Peers.AutomationEvents.StructureChanged);
-            Core.AppLog.Write($"[对象树] UIA对等 kind={info.Kind} name={info.Name} containers={containers} peers={peers}");
+            // 修红九轮（run 49017917662 定谳）：诊断行升格落子树容器对等 ControlType 分布——八轮 containers=2/3
+            // 定谳「缺的是瞬态占位不是 main」后，下一层疑点是对等类型漂移（容器在但对等非 TreeItem 致枚举不可见），
+            // 逐容器落对等类型账直接验证；无容器落 no-container
+            string PeerMix()
+            {
+                var mix = new System.Text.StringBuilder();
+                void WalkMix(TreeViewNode n)
+                {
+                    if (ConnTree.ContainerFromNode(n) is TreeViewItem mi)
+                    {
+                        var p = Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(mi);
+                        mix.Append(p is null ? "null" : p.GetAutomationControlType().ToString());
+                    }
+                    else { mix.Append("no-container"); }
+                    mix.Append(',');
+                    foreach (var c in n.Children) WalkMix(c);
+                }
+                WalkMix(root);
+                if (mix.Length > 0) mix.Length--;
+                return mix.ToString();
+            }
+            Core.AppLog.Write($"[对象树] UIA对等 kind={info.Kind} name={info.Name} containers={containers}/{total} peers={peers} waited={waited}ms virt={_treeVirtState} mix={PeerMix()}");
         }
         catch (Exception ex)
         {
             // 对等强制是可观测性兜底，自身失败不连累装载主链路，落行留证即可
             Core.AppLog.Write($"[对象树] UIA对等异常 kind={info.Kind} name={info.Name} {ex.GetType().Name}: {ex.Message}");
         }
+    }
+
+    // 修红十轮：树虚拟化状态账——off＝内部列表已换非虚拟化面板；UIA对等诊断行带出 virt= 供云测证据直接核验治根是否生效
+    private string _treeVirtState = "on";
+
+    /// <summary>修红十轮（run 49036143975 终账定谳）：库节点子节点容器永不实现化治根——九轮 mix 账
+    /// mix=TreeItem,no-container×14：3 秒轮询 UpdateLayout 后 db 子节点 ContainerFromNode 仍全部为空，
+    /// 不是时机问题（八轮 3 秒有界等待已排除）而是内部 TreeViewList 虚拟化把动态挂载子项挡在 realized 区外，
+    /// UIA 枚举可及但无容器无对等，执行器双通道必空。治根＝关树虚拟化：内部 TreeViewList 的 ItemsPanel
+    /// 换非虚拟化 StackPanel，子项入列即实现化容器，ForceTreeUiaPeersAsync 的建对等与 StructureChanged
+    /// 广播随之生效。代价：展开多少节点即 realize 多少容器（万级节点全展开才有感），对象树主导航场景可接受。
+    /// 列表未挂树（模板未应用）时不置位，下次展开事件重试；失败落异常行不连累装载。
+    /// 修红十二轮（run 49073924715 终账定谳）：十轮只换了 FindDescendantOfType 命中的首个 TreeViewList
+    /// （外层根列表），WinUI TreeViewItem 模板内层还有各自的下级列表——十一轮 virt=off 已落行而 db 子节点
+    /// 仍 no-container×14 即实证。改为全量换：递归收集全部 TreeViewList 逐个换面板（已换的按实例记账幂等），
+    /// 并在装载完成后重跑（展开入口时下级容器/列表尚未挂树，漏网的装载后补换）。</summary>
+    private readonly HashSet<TreeViewList> _virtSwappedLists = new();
+
+    private void DisableTreeVirtualization()
+    {
+        try
+        {
+            var lists = new List<TreeViewList>();
+            CollectTreeViewLists(ConnTree, lists);
+            int fresh = 0;
+            foreach (var list in lists)
+            {
+                if (!_virtSwappedLists.Add(list)) continue;
+                list.ItemsPanel = (ItemsPanelTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load(
+                    "<ItemsPanelTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">"
+                    + "<StackPanel Orientation=\"Vertical\"/></ItemsPanelTemplate>");
+                fresh++;
+            }
+            if (fresh == 0) return;
+            bool first = _treeVirtState == "on";
+            _treeVirtState = "off";
+            Core.AppLog.Write(first
+                ? "[对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根）"
+                : $"[对象树] 虚拟化关闭 内层列表 x{fresh}（修红十二轮治根：十轮只换首个列表，嵌套内层仍虚拟化）");
+        }
+        catch (Exception ex)
+        {
+            // 治根动作自身失败不连累装载主链路，落行留证，下轮展开事件重试
+            Core.AppLog.Write($"[对象树] 虚拟化关闭异常 {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+    private static void CollectTreeViewLists(Microsoft.UI.Xaml.DependencyObject root, List<TreeViewList> acc)
+    {
+        int n = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < n; i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is TreeViewList list) { acc.Add(list); CollectTreeViewLists(list, acc); }
+            else CollectTreeViewLists(child, acc);
+        }
+    }
+
+    private static T? FindDescendantOfType<T>(Microsoft.UI.Xaml.DependencyObject root) where T : Microsoft.UI.Xaml.DependencyObject
+    {
+        int n = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < n; i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is T hit) return hit;
+            var deep = FindDescendantOfType<T>(child);
+            if (deep is not null) return deep;
+        }
+        return null;
     }
 
     private static void SetNodeContent(TreeViewNode node, NodeInfo info)
@@ -1013,6 +1133,11 @@ public partial class MainWindow : Window
     {
         var node = args.Node;
         var info = _nodeMap.GetValueOrDefault(node);
+        // 修红九轮（run 49017917662 定谳）：展开事件入口必落一行——分辨「事件没到产品侧」与「到了但早退」
+        // （info 空／已装载／非占位三种早退各有字段账）；S96ay「产品侧零库展开行」定谳由此行复核
+        bool phEntry = node.Children.Count == 1 && !_nodeMap.ContainsKey(node.Children[0]);
+        Core.AppLog.Write($"[对象树] 展开事件 kind={(info is null ? "" : info.Kind.ToString())} name={(info is null ? "" : info.Name)} loaded={(info is null ? "" : info.Loaded.ToString())} placeholder={phEntry} children={node.Children.Count}");
+        DisableTreeVirtualization();   // 修红十轮：展开事件入口即关树虚拟化（治根 db 子节点容器不实现化，见方法注；幂等可重试）
         if (info is null || info.Loaded) return;
 
         // 占位子节点 → 清空并懒加载
@@ -1199,7 +1324,8 @@ public partial class MainWindow : Window
             }
             MetaRetryBar.IsOpen = false;   // s2：装载成功收重试条
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(node, "");   // 修红四轮：装载完成清信号
-            ForceTreeUiaPeers(node, info);   // 修红七轮：对等强制（动态挂载节点 WinUI 不自动建 UIA 对等，run 48984730770 定谳）
+            DisableTreeVirtualization();   // 修红十二轮：装载完成后重跑全量换面板（展开入口时下级容器/内层列表尚未挂树，漏网的这里补换）
+            await ForceTreeUiaPeersAsync(node, info);   // 修红八轮：对等强制 await 后置（等容器实现化再建对等，装载完成行延后落，执行器放行时必然就位）
             // 修红六轮·治根（12-12 老板令「产品侧补装载完成信号」）：装载完成通知落日志——子节点已全部挂树后才落行，
             // 执行器按行等待（UIA 树装载期不可读，文件通道恒可读）；装载失败同口径落行，等待方 fail loud 不空转。
             // conn= 连接名随行（两连接同名 main 时执行器按 conn 字段精确消歧，子串误中根除）

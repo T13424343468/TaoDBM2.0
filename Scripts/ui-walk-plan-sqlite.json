@@ -1617,11 +1617,11 @@
     {
       "id": "S96ay",
       "feature": "覆盖补充-重展库节点",
-      "action": "expand",
-      "prefix": "__DBNAME__",
-      "connScope": "__CONN_NAME__",
+      "action": "expand-keyboard",
+      "selectPrefix": "__CONN_NAME__",
+      "childPrefix": "__DBNAME__",
       "sleepAfter": 8,
-      "note": "展开库节点露出表清单，S96ad 表节点可达前置（同 S08/S09 展开口径）；run48055176218 定谳：两库同名 main，conn2 空库同名先中致 children=0、no such table: orders 三账齐，加 connScope 限缩 conn1 子树；展开后仍落 8 秒沉降"
+      "note": "展开库节点露出表清单，S96ad 表节点可达前置；修红九轮（run 49017917662 定谳）：plain expand 静默失败——五段 APPLOG 均无 [对象树] 库展开行，Expand 事件没到产品侧（键盘兜底也没生效），Wait-TreeLoaded 超时仅落证不 throw，S96ay 假通过连累 S96u/ad/ai 连锁红；S08 同款 expand-keyboard 全段必过，改选中连接→键盘展开→扫库节点→有界自愈 A/B/C＋终态复核；conn2 未展开其 main 未挂树，主窗扫描无同名误中面"
     },
     {
       "id": "S96u",
@@ -1801,9 +1801,15 @@
     },
     {
       "id": "S96an-pre",
-      "feature": "覆盖补充-导入-前置查询页签",
-      "action": "open-query-tab",
-      "note": "run48016939626 定谳：work-import 只在查询页签工具栏，设计辅助面板收场后直接导入必红——前置开查询页签再导入"
+      "feature": "覆盖补充-导入-前置表数据页签",
+      "action": "tree-context",
+      "prefix": "__TBL1__",
+      "itemName": "查看数据",
+      "critical": true,
+      "findTimeout": 60,
+      "connScope": "__CONN_NAME__",
+      "ensureExpanded": ["__CONN_NAME__", "__DBNAME__"],
+      "note": "二十轮 run 49300135587 终账定谳（修红十四轮）：导入入口只在表数据页签工具栏（WorkTab.cs 仅 WorkMode.TableData 分支加入 _importBtn，AutomationId 已改锚 ImportXlsx），查询页签工具栏与「更多」菜单均无导入——旧定谳 run48016939626「work-import 只在查询页签工具栏」已被批次四格1 与 B⑥/D⑤ 工具栏收窄取代，前置改开 __TBL1__ 表数据页签（与 S96ad 同通道）"
     },
     {
       "id": "S96an",

@@ -452,6 +452,89 @@ function Get-WalkDiagnostics {
   }
   return $out
 }
+function Get-TreeUiaDump {
+  # 修红十一轮·纯诊断升格（12-13 定，十轮治根代码零改动）：S96 族七轮未收，virt=off 生效与否此前只能
+  # 靠登录态作业日志核验（接口 403）。树相关步骤红场当场落账，只读不干预任何 UIA 状态：
+  # ①主窗 UIA 全量实况——元素总数＋ControlType 分布＋逐容器子元类型账（执行器侧对等实况，与产品侧
+  #   mix= 账对照分辨「容器缺/对等缺/枚举缺」）；②产品侧 [对象树] 诊断行尾窗——virt= 状态随行带出。
+  # 修红十二轮·诊断再升格：TreeItem 子元逐个累计 Name（每父桶≤14 个、单名截 40 字符、空名落 <empty>），
+  #   容器行尾 names=——十一轮定谳 UIA 扁平（单容器 11 个直接 TreeItem 子元），下轮转储直接核验
+  #   产品侧自定义嵌套对等是否让 main 成为 conn 的 UIA 后代（父桶应从 Tree/ListControl 变为 conn 的 TreeItem）。
+  # 行数≤7、单行≤2900 字符，注解预算（每步 10 条）内。
+  $out = New-Object System.Collections.Generic.List[string]
+  try {
+    $scopeRoot = $null
+    try { if ($script:mainRoot) { $scopeRoot = $script:mainRoot } } catch { }
+    if ($null -eq $scopeRoot) { $scopeRoot = $desktop }
+    $all = $scopeRoot.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+    $n = $all.Count
+    $maxScan = [Math]::Min($n, 800)
+    $ctCount = @{}
+    $byParent = @{}
+    $itemNames = @{}
+    for ($i = 0; $i -lt $maxScan; $i++) {
+      try {
+        $e = $all[$i]
+        $ct = '?'
+        try { $ct = $e.Current.ControlType.ProgrammaticName -replace '^ControlType\.', '' } catch { }
+        if (-not $ctCount.ContainsKey($ct)) { $ctCount[$ct] = 0 }
+        $ctCount[$ct]++
+        $pk = '(root)'
+        try {
+          $par = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($e)
+          if ($null -ne $par) { $pk = ('{0}|{1}' -f ($par.Current.ControlType.ProgrammaticName -replace '^ControlType\.', ''), $par.Current.AutomationId) }
+        } catch { $pk = '(unreadable)' }
+        if (-not $byParent.ContainsKey($pk)) { $byParent[$pk] = @{} }
+        if (-not $byParent[$pk].ContainsKey($ct)) { $byParent[$pk][$ct] = 0 }
+        $byParent[$pk][$ct]++
+        if ($ct -eq 'TreeItem') {
+          $nm = '<empty>'
+          try { $nm0 = $e.Current.Name; if (-not [string]::IsNullOrWhiteSpace($nm0)) { $nm = $nm0 } } catch { }
+          if ($nm.Length -gt 40) { $nm = $nm.Substring(0, 40) }
+          if (-not $itemNames.ContainsKey($pk)) { $itemNames[$pk] = New-Object System.Collections.Generic.List[string] }
+          if ($itemNames[$pk].Count -lt 14) { [void]$itemNames[$pk].Add($nm) }
+        }
+      } catch { }
+    }
+    $ctAcc = ($ctCount.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "{0}x{1}" -f $_.Key, $_.Value }) -join ','
+    $out.Add(("treeuia elements={0} scanned={1} types={2}" -f $n, $maxScan, $ctAcc))
+    # 修红十三轮：Tree 父桶必现——十九轮 Tree 桶与 List 桶同 11 子元，计分排序把 Tree 挤出前四，
+    # 转储缺树桶名账＝红场盲区。改 top-3 计分＋Tree 桶强制兜底占第四，总容器行数不超预算。
+    function Format-TreeUiaBucket($kv) {
+      $childSum = ($kv.Value.Values | Measure-Object -Sum).Sum
+      $acc = ($kv.Value.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "{0}x{1}" -f $_.Key, $_.Value }) -join ','
+      $namesAcc = ''
+      if ($itemNames.ContainsKey($kv.Key) -and $itemNames[$kv.Key].Count -gt 0) { $namesAcc = (' names=' + ($itemNames[$kv.Key] -join ',')) }
+      $line = ("treeuia container {0} children={1} types={2}{3}" -f ($kv.Key -replace '\|', '/'), $childSum, $acc, $namesAcc)
+      if ($line.Length -gt 2900) { $line = $line.Substring(0, 2900) }
+      return $line
+    }
+    $rank = 0
+    $treeEmitted = $false
+    foreach ($kv in ($byParent.GetEnumerator() | Sort-Object { ($_.Value.Values | Measure-Object -Sum).Sum } -Descending)) {
+      if ($rank -ge 3) { break }
+      if ($kv.Key -like 'Tree|*') { $treeEmitted = $true }
+      $out.Add((Format-TreeUiaBucket $kv))
+      $rank++
+    }
+    if (-not $treeEmitted) {
+      $treeBuckets = @($byParent.GetEnumerator() | Where-Object { $_.Key -like 'Tree|*' } | Sort-Object { ($_.Value.Values | Measure-Object -Sum).Sum } -Descending)
+      if ($treeBuckets.Count -gt 0) { $out.Add((Format-TreeUiaBucket $treeBuckets[0])) }
+    }
+  } catch { $out.Add("treeuia enum failed: $($_.Exception.Message)") }
+  foreach ($lg in @('D:\TaoDBMData\TaoDBM\logs\taodbm.log', (Join-Path $env:LOCALAPPDATA 'TaoDBM\logs\taodbm.log'))) {
+    try {
+      if (Test-Path $lg) {
+        $treeLines = @(Get-Content $lg -Tail 400 | Where-Object { $_ -match '\[对象树\]' } | Select-Object -Last 6)
+        $joined = ($treeLines -join ' || ')
+        if ($joined.Length -gt 2700) { $joined = $joined.Substring($joined.Length - 2700) }
+        if ($joined.Length -gt 0) { $out.Add("treeuia applog: $joined") }
+        break
+      }
+    } catch { $out.Add("treeuia applog read failed: $($_.Exception.Message)") }
+  }
+  return $out
+}
 function Close-ExtraWindows($mainHwnd) {
   # #250 定谳: 桌面级 UIA FindAll 是进程级 COM 崩溃点(#201 同类), seg4b/c2b x2 软页步同点死亡(#222/#248/#249/#250 四轮);
   # 热点路径零 UIA: 纯 user32 FindWindowExW 顶层游走 + WM_CLOSE 关外来窗口, 切记跳过自身进程窗口
@@ -795,24 +878,67 @@ function Find-TreeItemBestOnce([string]$prefix, $scope, $connEl) {
   # S96ax/S96ay/S96u 全部误中 conn2（12:47:56 连接展开实为 conn2、12:50:08 库展开 children=0 实为 conn2 空
   # main——taodbm-ui-2.db 从不播种、12:51:19 批量清理执行 no such table: orders，三账齐）。
   # 改 best-match：精确名 > 前缀起手 > 包含，同类取最短名；connEl 给出时只在连接子树内找（同名 main 消歧）。
-  $roots = @()
-  if ($null -ne $connEl) { $roots += $connEl } else { $roots += $scope }
-  foreach ($root in $roots) {
-    if ($null -eq $root) { continue }
+  # 修红九轮（run 49017917662 定谳）：改双通道——第一通道限 TreeItem（原口径）全 miss 时走第二通道不限
+  # ControlType（七轮定谳：动态挂载节点元素在屏、枚举可及但 ControlType 非 TreeItem，Expand/Select 打上
+  # 却静默无效）；第二通道只收精确名>前缀起手两档，包含档在非 TreeItem 元素上误中面太宽不放开。
+  # A 方案定谳（十八轮 run 49240558777 终账）：原生 UIA 树平铺——Tree 控件直接子元即全部 TreeItem
+  # （names=走查分组,conn,main,orders…全平级，dump 实证），连接子树 Descendants 恒空＝S96u 五段同签名
+  # 「tree item not found: main」根因。
+  # 修红十三轮（十九轮 run 49269599745 终账定谳）：几何切片证伪——WinUI TreeView（TreeViewList 扁平 UIA）
+  # 的 TreeViewItem 控行件整行同 X（缩进画在行内 gutter，不抬元素原点；BoundingRectangle 且可为空），
+  # 切片首项 X==connX 必 break、切片恒空＝十九轮四段同签名根因。改序切片：FindAll 序即视觉 DFS 序
+  # （dump names 序实证 conn1 后紧跟 main…触发器、conn2 在尾），连接子树＝锚点之后到下一连接节点之间
+  # 的连续项；边界＝名字同值或锚名去「（引擎）」尾缀后的同基变体（conn2「ui-auto-sqlite-2（SQLite）」命中
+  # conn1 基名「ui-auto-sqlite」前缀；main/orders/▸视图/走查分组不命中）。切片为空退回 Descendants
+  # （兼容嵌套实现）。真实元素真实名字真实模式不变，仅作用域解析随原生 UIA 形态。
+  $batches = @()
+  if ($null -ne $connEl) {
     try {
-      $allEls = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-    } catch { continue }
-    $best = $null; $bestRank = 99; $bestLen = [int]::MaxValue
-    foreach ($e in $allEls) {
-      try { if ($e.Current.ControlType.ProgrammaticName -ne 'ControlType.TreeItem') { continue } } catch { continue }
-      $nm = $e.Current.Name
-      if ([string]::IsNullOrEmpty($nm)) { continue }
-      $rank = $null
-      if ($nm -eq $prefix) { $rank = 0 } elseif ($nm.StartsWith($prefix)) { $rank = 1 } elseif ($nm.Contains($prefix)) { $rank = 2 } 
-      if ($null -eq $rank) { continue }
-      if ($rank -lt $bestRank -or ($rank -eq $bestRank -and $nm.Length -lt $bestLen)) { $best = $e; $bestRank = $rank; $bestLen = $nm.Length }
+      $connRid = ''; try { $connRid = ($connEl.Current.RuntimeId) -join ',' } catch { }
+      $connNm = ''; try { $connNm = $connEl.Current.Name } catch { }
+      $connBase = ''
+      if ($connNm -ne '') { $connBase = $connNm -replace '（[^）]*）$', '' }
+      $tiCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::TreeItem)
+      $scanRoot = $script:mainRoot
+      if ($null -eq $scanRoot) { $scanRoot = $scope }
+      $all = $scanRoot.FindAll([System.Windows.Automation.TreeScope]::Descendants, $tiCond)
+      $inScope = New-Object System.Collections.Generic.List[object]
+      $started = $false
+      foreach ($e in $all) {
+        $nm2 = ''; try { $nm2 = $e.Current.Name } catch { }
+        if (-not $started) {
+          $rid = ''; try { $rid = ($e.Current.RuntimeId) -join ',' } catch { }
+          if (($connRid -ne '' -and $rid -eq $connRid) -or ($connNm -ne '' -and $nm2 -eq $connNm)) { $started = $true; continue }
+          continue
+        }
+        if ($connNm -ne '' -and $nm2 -eq $connNm) { break }
+        if ($connBase -ne '' -and $nm2.StartsWith($connBase) -and $nm2 -ne $connNm) { break }
+        $inScope.Add($e)
+      }
+      if ($started -and $inScope.Count -gt 0) { $batches += ,@($inScope.ToArray()) }
+    } catch { }
+    if ($batches.Count -eq 0) {
+      try { $batches += ,@($connEl.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) } catch { }
     }
-    if ($null -ne $best) { return $best }
+  } else {
+    if ($null -ne $scope) {
+      try { $batches += ,@($scope.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) } catch { }
+    }
+  }
+  foreach ($onlyTreeItem in @($true, $false)) {
+    foreach ($allEls in $batches) {
+      $best = $null; $bestRank = 99; $bestLen = [int]::MaxValue
+      foreach ($e in $allEls) {
+        try { if ($onlyTreeItem -and $e.Current.ControlType.ProgrammaticName -ne 'ControlType.TreeItem') { continue } } catch { continue }
+        $nm = $e.Current.Name
+        if ([string]::IsNullOrEmpty($nm)) { continue }
+        $rank = $null
+        if ($nm -eq $prefix) { $rank = 0 } elseif ($nm.StartsWith($prefix)) { $rank = 1 } elseif ($onlyTreeItem -and $nm.Contains($prefix)) { $rank = 2 }
+        if ($null -eq $rank) { continue }
+        if ($rank -lt $bestRank -or ($rank -eq $bestRank -and $nm.Length -lt $bestLen)) { $best = $e; $bestRank = $rank; $bestLen = $nm.Length }
+      }
+      if ($null -ne $best) { return $best }
+    }
   }
   return $null
 }
@@ -1930,18 +2056,24 @@ exit 0
       'open-query-tab' {
         # 修红四轮（run 48016939626 定谳）：work-import 只在查询页签工具栏——导入步前置开一个查询页签，
         # 否则 S96an 在设计辅助面板收场后找不到 work-import 直接红
+        # （修红十四轮注：该定谳已被批次四格1 取代——导入入口现只在表数据页签工具栏、锚点 ImportXlsx，
+        #   S96an-pre 已改 tree-context 查看数据；本 action 保留作通用查询页签前置能力）
         $fresh = Open-FreshQueryTab $mainRoot
         if ($null -eq $fresh) { throw "open-query-tab: fresh tab not opened" }
         Start-Sleep -Seconds 1
       }
       'import-csv' {
         # 覆盖补充批（2026-12-07 穷极覆盖令，断言清单第5项）：导入智慧匹配实效——
-        # 点 work-import 开文件对话框 → Win32 句柄直取填 S17 导出的 ui-export-orders.csv → IDOK，
+        # 点导入钮开文件对话框 → Win32 句柄直取填 S17 导出的 ui-export-orders.csv → IDOK，
         # 复用 export-csv 定谳的零焦点通道（UIA SetFocus 对该对话框必现 1.2s 循环失败，11-19 定谳）；
         # 句柄摸不到回退键盘导航；仍不行 allowMiss 弃步记 miss 续链
-        $impBtn = Find-ElWait @{ automationId = 'work-import' } 6 $mainRoot
+        # 修红十四轮（二十轮 run 49300135587 终账定谳）：导入入口现行锚点＝ImportXlsx（批次四格1 改锚，
+        # WorkTab.cs 675 行覆盖 362 行旧值 work-import），且按钮只在表数据页签工具栏（WorkMode.TableData
+        # 分支 449 行）——S96an-pre 已改开 __TBL1__ 表数据页签；查找顺序 ImportXlsx → 名「导入」→ work-import（旧锚兼容）
+        $impBtn = Find-ElWait @{ automationId = 'ImportXlsx' } 6 $mainRoot
         if ($null -eq $impBtn) { $impBtn = Find-ElWait @{ name = '导入' } 4 $mainRoot }
-        if ($null -eq $impBtn) { throw "work-import not found" }
+        if ($null -eq $impBtn) { $impBtn = Find-ElWait @{ automationId = 'work-import' } 4 $mainRoot }
+        if ($null -eq $impBtn) { throw "import button not found (ImportXlsx/导入/work-import)" }
         Invoke-El $impBtn
         Push-Evidence "import-btn-invoked"
         Start-Sleep -Seconds 2
@@ -2568,9 +2700,10 @@ exit 0
                 $pxScope = $null
                 if ($null -ne $connScopeEl -and (Tpl ([string]$px)) -ne (Tpl ([string]$s.connScope))) { $pxScope = $connScopeEl }
                 # 修红六轮：展开前记日志长度，展开后等装载完成信号（Expand-TreeItem 自带展开态核实＋键盘兜底）
+                # 修红九轮：heal 重展时节点 info.Loaded 已为 true，产品侧不再落装载完成行，30 秒死等必超时空转——改 8 秒有界等
                 $hePreLen = Get-TreeLogLen
                 $he = Expand-TreeItem (Tpl ([string]$px)) 15 $pxScope
-                Wait-TreeLoaded $he 30 (Tpl ([string]$px)) $healConnName $hePreLen
+                Wait-TreeLoaded $he 8 (Tpl ([string]$px)) $healConnName $hePreLen
               } catch { }
             }
             Start-Sleep -Seconds 2
@@ -2863,6 +2996,13 @@ exit 0
     if ($outcome -eq 'fail' -and $critical) {
       $hardFail = $true
       Write-Host "::error::step $id $feature failed: $($_.Exception.Message)"
+      # 修红十一轮·纯诊断升格（12-13 定，十轮治根代码零改动）：S96 族七轮未收，十轮 virt=off 是否生效
+      # 注解不可见（作业日志接口 403 需登录态）。树相关步骤红场当场把连接树 UIA 全量实况＋virt= 状态
+      # 落进注解可见日志（只读不干预，行数长度有界，注解预算内）；排 Get-WalkDiagnostics 之前保预算
+      if ($_.Exception.Message -match 'tree item not found|tree text missing|tree load failed|conn scope item not found') {
+        foreach ($l in (Get-TreeUiaDump)) { Log ("TREEUIA " + $l); Write-Host ("::error::" + $l) }
+        Push-Evidence "treeuia $id"
+      }
       # 红场当场取证为注解：登录侧与 runner 回收都动不了它（#77 教训）
       foreach ($d in (Get-WalkDiagnostics)) { Write-Host ("::error::" + $d) }
     }
