@@ -856,6 +856,66 @@ jobs:
           if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
           if (-not $alive) { exit 1 }
 
+  perf:
+    # 性能压测进闸（2026-12-15 老板令：性能压测也要，纳入全量轮覆盖）。
+    # 断言清单先行：projects/1875692/.tmp/性能压测断言清单-20261215.md（闸四第 1 条）。
+    # P1 大表滚动/流式渲染（PerfBaselineProbe）＋P2 导出/同步内存曲线（PerfExportSyncProbe）。
+    # 阈值：已有 12-04 基线的指标直接判红绿；无基线的首轮只记数立基线不判红，次轮起判红。
+    # 定点验证轮只跑指定段，全量作业跳过（与 kill-restart-drill 同口径）。
+    if: ${{ !contains(github.event.head_commit.message || '', '[targeted:') && (github.event.inputs.segs || '') == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build ScaleProbe
+        run: dotnet build Tests/TaoDBM.ScaleProbe -c Release -warnaserror --no-incremental
+
+      - name: P1 perf baseline (100k scroll + 50k stream, thresholds enforced)
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          dotnet run -c Release --no-build --project Tests/TaoDBM.ScaleProbe -- perf-baseline perf-baseline.db 2>&1 | Tee-Object -FilePath perf-baseline-console.log
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::perf baseline probe failed"; exit $LASTEXITCODE }
+          # 断言（12-04 基线批口径）：行数硬性；耗时阈值见断言清单，首轮立基线次轮判红。
+          $log = Get-Content perf-baseline-console.log -Raw
+          $keys = @('build_100k_rows_s','scroll_100k_total_s','stream_50k_total_s')
+          foreach ($k in $keys) {
+            if ($log -notmatch "\[perf\] $k=") { Write-Host "::error::missing [perf] $k (assertion not covered)"; exit 1 }
+          }
+          if ($log -match "\[perf\] scroll_100k_total=(\d+)" -and ([long]$Matches[1]) -ne 100000) { Write-Host "::error::scroll rows != 100000"; exit 1 }
+          if ($log -match "\[perf\] stream_50k_total=(\d+)" -and ([long]$Matches[1]) -ne 50000) { Write-Host "::error::stream rows != 50000"; exit 1 }
+          Write-Host "[OK] P1 perf baseline assertions passed"
+
+      - name: P2 export/sync memory curve (1200MB guardrail enforced)
+        shell: pwsh
+        timeout-minutes: 30
+        run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          dotnet run -c Release --no-build --project Tests/TaoDBM.ScaleProbe -- export-sync 2>&1 | Tee-Object -FilePath perf-export-sync-console.log
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::perf export/sync probe failed"; exit $LASTEXITCODE }
+          # 断言：探针内置 1200MB 护栏（超护栏 FAIL 退出码非 0）；[perf] 行缺失＝断言未覆盖。
+          $log = Get-Content perf-export-sync-console.log -Raw
+          if ($log -notmatch "\[perf\] export_peak_mb=") { Write-Host "::error::missing [perf] export_peak_mb (assertion not covered)"; exit 1 }
+          if ($log -notmatch "\[perf\] sync_peak_mb=") { Write-Host "::error::missing [perf] sync_peak_mb (assertion not covered)"; exit 1 }
+          Write-Host "[OK] P2 export/sync memory assertions passed"
+
+      - name: Upload perf evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taodbm-perf-log
+          path: |
+            perf-baseline-console.log
+            perf-export-sync-console.log
+          if-no-files-found: ignore
+
   targeted-setup:
     # 定点/整轮计划作业：解析提交信息 [targeted: ...] 或手动 inputs.segs，产出 ui-smoke 动态矩阵。
     # 整轮（无标记且无 inputs）输出全五段，行为与原静态矩阵完全一致。
