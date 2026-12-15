@@ -42,25 +42,33 @@ public static class PerfBaselineProbe
 
         // P1 大表滚动：分页翻到底（每页 500 行，模拟滚动浏览），再回顶
         var scrollSw = Stopwatch.StartNew();
-        long total = 0;
+        long downRows = 0, upRows = 0;
         for (int offset = 0; offset < 100000; offset += 500)
         {
             var rs = prov.Execute(dbPath, $"SELECT id, name, val, pad FROM perf_big LIMIT 500 OFFSET {offset}").GetAwaiter().GetResult();
-            total += rs.Count;
+            downRows += rs.Sum(t => t.Rows.Count);
         }
-        for (int offset = 95000; offset >= 0; offset -= 500)
+        for (int offset = 99500; offset >= 0; offset -= 500)
         {
             var rs = prov.Execute(dbPath, $"SELECT id, name, val, pad FROM perf_big LIMIT 500 OFFSET {offset}").GetAwaiter().GetResult();
-            total += rs.Count;
+            upRows += rs.Sum(t => t.Rows.Count);
         }
         scrollSw.Stop();
-        Console.WriteLine($"[perf] scroll_100k_down_up_s={scrollSw.Elapsed.TotalSeconds:0.00} pages_rows={total}");
+        Console.WriteLine($"[perf] scroll_100k_total={downRows}");
+        Console.WriteLine($"[perf] scroll_100k_total_s={scrollSw.Elapsed.TotalSeconds:0.00} down={downRows} up={upRows}");
 
-        // P2 大结果集流式渲染：5 万行 SELECT 全量出
+        // P2 大结果集流式渲染：5 万行全量流出（引擎 5000 行护栏生效，单条 SELECT 只回 5000 行，
+        // 故按 500 行分页流式拉全量，走产品真实 Execute 路径，口径=全量流出 5 万行）
         var streamSw = Stopwatch.StartNew();
-        var rsBig = prov.Execute(dbPath, "SELECT id, name, val, pad FROM perf_big LIMIT 50000").GetAwaiter().GetResult();
+        long streamRows = 0;
+        for (int offset = 0; offset < 50000; offset += 500)
+        {
+            var rsBig = prov.Execute(dbPath, $"SELECT id, name, val, pad FROM perf_big LIMIT 500 OFFSET {offset}").GetAwaiter().GetResult();
+            streamRows += rsBig.Sum(t => t.Rows.Count);
+        }
         streamSw.Stop();
-        Console.WriteLine($"[perf] stream_50k_rows_s={streamSw.Elapsed.TotalSeconds:0.00} rows={rsBig.Sum(t => t.Rows.Count)}");
+        Console.WriteLine($"[perf] stream_50k_total={streamRows}");
+        Console.WriteLine($"[perf] stream_50k_total_s={streamSw.Elapsed.TotalSeconds:0.00}");
 
         Console.WriteLine($"[perf] total_s={sw.Elapsed.TotalSeconds:0.00}");
         return 0;

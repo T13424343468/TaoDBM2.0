@@ -892,7 +892,7 @@ jobs:
           [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
           dotnet run -c Release --no-build --project Tests/TaoDBM.ScaleProbe -- perf-baseline perf-baseline.db 2>&1 | Tee-Object -FilePath perf-baseline-console.log
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::perf baseline probe failed"; exit $LASTEXITCODE }
-          # 断言（12-04 基线批口径）：行数硬性；耗时阈值见断言清单，首轮立基线次轮判红。
+          # 断言（12-04 基线批口径）：行数硬性；P1 耗时按断言清单 2026-12-15 阈值判红（build≤60s、scroll≤60s、stream≤30s）。
           $log = Get-Content perf-baseline-console.log -Raw
           $keys = @('build_100k_rows_s','scroll_100k_total_s','stream_50k_total_s')
           foreach ($k in $keys) {
@@ -900,6 +900,9 @@ jobs:
           }
           if ($log -match "\[perf\] scroll_100k_total=(\d+)" -and ([long]$Matches[1]) -ne 100000) { Write-Host "::error::scroll rows != 100000"; exit 1 }
           if ($log -match "\[perf\] stream_50k_total=(\d+)" -and ([long]$Matches[1]) -ne 50000) { Write-Host "::error::stream rows != 50000"; exit 1 }
+          if ($log -match "\[perf\] build_100k_rows_s=([\d.]+)" -and [double]$Matches[1] -gt 60) { Write-Host "::error::build_100k_rows_s over 60s"; exit 1 }
+          if ($log -match "\[perf\] scroll_100k_total_s=([\d.]+)" -and [double]$Matches[1] -gt 60) { Write-Host "::error::scroll_100k_total_s over 60s"; exit 1 }
+          if ($log -match "\[perf\] stream_50k_total_s=([\d.]+)" -and [double]$Matches[1] -gt 30) { Write-Host "::error::stream_50k_total_s over 30s"; exit 1 }
           Write-Host "[OK] P1 perf baseline assertions passed"
 
       - name: P2 export/sync memory curve (1200MB guardrail enforced)
