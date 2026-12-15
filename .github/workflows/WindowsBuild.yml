@@ -20,9 +20,10 @@ jobs:
   # 多开并行（2026-11-18 老板令：多开云真机，把免费额度榨干）：LogicTest Debug+Release 双档各占一台云真机同时跑
   logic-test:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    # 定点闸口径（run49564500666 定谳）：空段标记（[targeted:] 与 [targeted: ]）不算定点轮——
-    # 提交信息误带空标记时 targeted-setup 解析器兜底全段，而作业闸宽匹配会误杀 9 个全量作业（perf 首跑即中招）。
-    if: "${{ !contains(github.event.head_commit.message || '', '[targeted:') && !contains(github.event.head_commit.message || '', '[targeted: ]') && !contains(github.event.head_commit.message || '', '[targeted:]') && (github.event.inputs.segs || '') == '' }}"
+    # 定点闸口径（run49575990278 定谳，三连误跳收口）：作业闸不再读提交信息——统一以 targeted-setup 的
+    # targeted 输出为准；解析器只认消息末尾锚定的标记，正文引用标记字样的文档文本不再触发误跳或劫持解析。
+    if: ${{ needs.targeted-setup.outputs.targeted == 'false' }}
+    needs: targeted-setup
     strategy:
       fail-fast: false
       matrix:
@@ -118,7 +119,8 @@ jobs:
   # 后续波次按库型各起独立 job（PG/Mongo/Redis → MSSQL），老版本沿免费兼容路线
   realdb-matrix-mysql:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: "${{ !contains(github.event.head_commit.message || '', '[targeted:') && !contains(github.event.head_commit.message || '', '[targeted: ]') && !contains(github.event.head_commit.message || '', '[targeted:]') && (github.event.inputs.segs || '') == '' }}"
+    if: ${{ needs.targeted-setup.outputs.targeted == 'false' }}
+    needs: targeted-setup
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -183,7 +185,8 @@ jobs:
   # 独立 job 独立连接串，与 MySQL 互不串账；谁红修谁的，不连坐其他库型
   realdb-matrix-postgresql:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: "${{ !contains(github.event.head_commit.message || '', '[targeted:') && !contains(github.event.head_commit.message || '', '[targeted: ]') && !contains(github.event.head_commit.message || '', '[targeted:]') && (github.event.inputs.segs || '') == '' }}"
+    if: ${{ needs.targeted-setup.outputs.targeted == 'false' }}
+    needs: targeted-setup
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -235,7 +238,8 @@ jobs:
 
   realdb-matrix-mongodb:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: "${{ !contains(github.event.head_commit.message || '', '[targeted:') && !contains(github.event.head_commit.message || '', '[targeted: ]') && !contains(github.event.head_commit.message || '', '[targeted:]') && (github.event.inputs.segs || '') == '' }}"
+    if: ${{ needs.targeted-setup.outputs.targeted == 'false' }}
+    needs: targeted-setup
     # 真库矩阵·MongoDB（2026-11-20 老板令：其它全部补上）：段一 NoSQL 7 例真连真用真对比
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -282,7 +286,8 @@ jobs:
 
   realdb-matrix-redis:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: "${{ !contains(github.event.head_commit.message || '', '[targeted:') && !contains(github.event.head_commit.message || '', '[targeted: ]') && !contains(github.event.head_commit.message || '', '[targeted:]') && (github.event.inputs.segs || '') == '' }}"
+    if: ${{ needs.targeted-setup.outputs.targeted == 'false' }}
+    needs: targeted-setup
     # 真库矩阵·Redis（2026-11-20 老板令：其它全部补上）：段一 NoSQL 8 例真连真用真对比
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -329,7 +334,8 @@ jobs:
 
   realdb-matrix-mssql:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: "${{ !contains(github.event.head_commit.message || '', '[targeted:') && !contains(github.event.head_commit.message || '', '[targeted: ]') && !contains(github.event.head_commit.message || '', '[targeted:]') && (github.event.inputs.segs || '') == '' }}"
+    if: ${{ needs.targeted-setup.outputs.targeted == 'false' }}
+    needs: targeted-setup
     # 真库矩阵·SQL Server（2026-11-20 老板令：其它全部补上）：段一~四全量，装机走 ui-smoke-servers 已验证的官方介质直装流程
     runs-on: windows-latest
     timeout-minutes: 40
@@ -864,7 +870,8 @@ jobs:
     # P1 大表滚动/流式渲染（PerfBaselineProbe）＋P2 导出/同步内存曲线（PerfExportSyncProbe）。
     # 阈值：已有 12-04 基线的指标直接判红绿；无基线的首轮只记数立基线不判红，次轮起判红。
     # 定点验证轮只跑指定段，全量作业跳过（与 kill-restart-drill 同口径）。
-    if: "${{ !contains(github.event.head_commit.message || '', '[targeted:') && !contains(github.event.head_commit.message || '', '[targeted: ]') && !contains(github.event.head_commit.message || '', '[targeted:]') && (github.event.inputs.segs || '') == '' }}"
+    if: ${{ needs.targeted-setup.outputs.targeted == 'false' }}
+    needs: targeted-setup
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -940,11 +947,12 @@ jobs:
             $want = $env:INPUT_SEGS -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }
           }
           elseif ($env:HEAD_MSG) {
-            # run447定谳：-match 只取首个匹配，提交正文里解释机制的文档示例 [targeted: ...] 会劫持解析（unknown segs: ...）。
-            # 修式：取消息中最后一个标记（真实标记约定写在消息末尾），并对空段名兜底过滤。
-            $ms = [regex]::Matches($env:HEAD_MSG, '\[targeted:\s*([^\]]+)\]')
-            if ($ms.Count -gt 0) {
-              $want = $ms[$ms.Count - 1].Groups[1].Value -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' -and $_ -ne '...' }
+            # run447定谳＋run49575990278 定谳：正文里解释机制的文档示例会劫持解析（unknown segs 即红，targeted-setup 整作业翻车）。
+            # 修式：标记只在消息末尾生效——TrimEnd 后正则锚定消息尾（\]$），正文任何位置引用标记字样都不再劫持；
+            # 末尾空段标记（无段名）按 run49564500666 定谳口径＝整轮，不算定点。
+            $tail = [regex]::Match($env:HEAD_MSG.TrimEnd(), '\[targeted:\s*([^\]]*)\]$')
+            if ($tail.Success) {
+              $want = $tail.Groups[1].Value -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' -and $_ -ne '...' }
             }
           }
           if ($want.Count -eq 0) {
@@ -1176,11 +1184,11 @@ jobs:
 
   ui-smoke-servers:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: "${{ !contains(github.event.head_commit.message || '', '[targeted:') && !contains(github.event.head_commit.message || '', '[targeted: ]') && !contains(github.event.head_commit.message || '', '[targeted:]') && (github.event.inputs.segs || '') == '' }}"
+    if: ${{ needs.targeted-setup.outputs.targeted == 'false' }}
     # 真库并行走查·服务器双库（2026-11-19 老板令：抓紧真库测试）：MySQL/SQL Server 各占一台免费 runner，
     # 同一份 SQLite 数据口径（同 5000/1200 行同期望值），各库本机装机、真连接真执行真对比；
     # 矩阵隔离：谁红修谁的；装机失败红在装库分支，不连坐其他库型。
-    needs: msi
+    needs: [msi, targeted-setup]
     runs-on: windows-latest
     timeout-minutes: 110
     strategy:
@@ -1654,7 +1662,8 @@ jobs:
 
   kill-restart-drill:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: "${{ !contains(github.event.head_commit.message || '', '[targeted:') && !contains(github.event.head_commit.message || '', '[targeted: ]') && !contains(github.event.head_commit.message || '', '[targeted:]') && (github.event.inputs.segs || '') == '' }}"
+    if: ${{ needs.targeted-setup.outputs.targeted == 'false' }}
+    needs: targeted-setup
     # R2 进程级 kill/重启演练（2026-11-21 盲区补齐令）：seed 进程落状态后强杀，verify 新进程回读对账。
     # 独立短作业（Linux 便宜快），不占 Windows 真机额度；全量 LogicTest 里同批新增 INJ-* 引擎侧半场。
     runs-on: ubuntu-latest
@@ -1688,12 +1697,12 @@ jobs:
 
   ui-smoke-newuser:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: "${{ !contains(github.event.head_commit.message || '', '[targeted:') && !contains(github.event.head_commit.message || '', '[targeted: ]') && !contains(github.event.head_commit.message || '', '[targeted:]') && (github.event.inputs.segs || '') == '' }}"
+    if: ${{ needs.targeted-setup.outputs.targeted == 'false' }}
     # R10 新用户全流程走查（2026-11-21 盲区补齐令）：清空用户配置模拟全新安装，
     # 走 ui-walk-plan-newuser.json（首次启动→建连接→浏览→查询→导出），三段拆分压进免费 runner 回收窗口。
     runs-on: windows-latest
     timeout-minutes: 20
-    needs: msi
+    needs: [msi, targeted-setup]
     strategy:
       fail-fast: false
       matrix:
@@ -1793,14 +1802,14 @@ jobs:
 
   ux-sweep:
     # 云441修红（老板令）：定点验证轮只跑指定段，全量作业跳过
-    if: "${{ !contains(github.event.head_commit.message || '', '[targeted:') && !contains(github.event.head_commit.message || '', '[targeted: ]') && !contains(github.event.head_commit.message || '', '[targeted:]') && (github.event.inputs.segs || '') == '' }}"
+    if: ${{ needs.targeted-setup.outputs.targeted == 'false' }}
     # 全页面截图巡检（2026-11-24 老板令：按真机问题思路全页面走一遍，逐页截图带方案汇总）
     # 只动测试工具链：-ShotAll 每步落盘 sweep-*.png；步骤全部 critical:false（导航步除外），单步失败不拦场
     # 云519定谳：连续多轮「取消」实为 45 分钟超时墙（run46694465410 16:55:15→17:40:32 恰 45m17s 被标
     # cancelled，非玄学掉线）——补拍四项加入后全程超 45 分钟；提到 75 分钟
     # 云run47379010494（2026-12-05）：75 分钟墙再次被踩（作业 17:09:51Z 起跑，18:24:52Z 恰 75m01s 被掐，
     # 走查至 U100k 仅差末尾数步，107 pass 0 fail）——提到 110 分钟
-    needs: msi
+    needs: [msi, targeted-setup]
     runs-on: windows-latest
     timeout-minutes: 110
     steps:
