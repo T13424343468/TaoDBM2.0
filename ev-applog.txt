@@ -1,0 +1,105 @@
+2026-12-18 14:32:41.806 Toast: 当前系统不支持通知，P4 功能降级为应用内提示
+2026-12-18 14:32:41.944 TaoDBM 启动 TaoDBM v2.0.0
+2026-12-18 14:32:42.010 托盘: 图标加载成功 C:\Program Files\TaoDBM\Assets\TaoDBM.ico
+2026-12-18 14:32:42.011 托盘: 消息托管到主窗 hwnd=0x400AA
+2026-12-18 14:32:42.023 托盘: 向系统注册成功
+2026-12-18 14:32:42.047 [连接树] filter= shown=0 groups=0 hidden=0
+2026-12-18 14:32:42.047 [启动] 树就绪
+2026-12-18 14:32:42.514 [启动] 首帧
+2026-12-18 14:32:42.926 布局分档切换: Compact @ 1008 DIP
+2026-12-18 14:33:58.072 [连接树] filter= shown=1 groups=0 hidden=0
+2026-12-18 14:34:36.348 [Flyout] opening
+2026-12-18 14:34:53.714 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=null
+2026-12-18 14:34:53.736 [新建查询] worktab built db=main
+2026-12-18 14:34:53.754 [新建查询] tab selected
+2026-12-18 14:34:53.760 [库下拉] 已加载 1 个库
+2026-12-18 14:35:26.527 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
+2026-12-18 14:35:26.533 [点停账] channel=streaming cancelable=1
+2026-12-18 14:35:26.536 [点停账] run-alive: rows=0 t=0.0s
+2026-12-18 14:35:26.552 [执行账] sql=SELECT COUNT(*) AS c FROM orders;  | title=SELECT COUNT(*) AS c FROM orders rows=1 cols=c row0=5000
+2026-12-18 14:36:15.526 [Flyout] opening
+2026-12-18 14:36:15.570 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-18 14:36:15.580 [新建查询] worktab built db=main
+2026-12-18 14:36:15.586 [新建查询] tab selected
+2026-12-18 14:36:15.589 [库下拉] 已加载 1 个库
+2026-12-18 14:36:28.752 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
+2026-12-18 14:36:28.753 [点停账] channel=streaming cancelable=1
+2026-12-18 14:36:28.753 [点停账] run-alive: rows=0 t=0.0s
+2026-12-18 14:36:28.758 [执行账] sql=SELECT name FROM products WHERE id = 7;  | title=SELECT name FROM products WHERE id = 7 rows=1 cols=name row0=prod-0007
+2026-12-18 14:37:13.507 [Flyout] opening
+2026-12-18 14:37:13.550 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-18 14:37:13.556 [新建查询] worktab built db=main
+2026-12-18 14:37:13.562 [新建查询] tab selected
+2026-12-18 14:37:13.567 [库下拉] 已加载 1 个库
+2026-12-18 14:37:26.772 [点停账] run start: mode=Query engine=SQLite streamingSwitch=True
+2026-12-18 14:37:26.773 [点停账] channel=streaming cancelable=1
+2026-12-18 14:37:26.773 [点停账] run-alive: rows=0 t=0.0s
+2026-12-18 14:37:26.777 [执行账] sql=SELECT COUNT(*) AS c FROM orders WHERE note IS NULL;  | title=SELECT COUNT(*) AS c FROM orders WHERE note IS NULL rows=1 cols=c row0=454
+2026-12-18 14:38:12.335 [Flyout] opening
+2026-12-18 14:38:43.509 [看板] 钉住 pin=pin-28DF5AAE col=c
+2026-12-18 14:39:25.696 [Flyout] opening
+2026-12-18 14:39:39.253 [看板] 刷新 pin=c · SELECT COUNT(*) AS c FROM orders… summary=454（14:39:39）
+2026-12-18 14:40:40.695 [Flyout] opening
+2026-12-18 14:41:12.839 [智能工具] 回访登记 title=walk-follow-001 baselineMs=0.309
+2026-12-18 14:41:45.242 [任务中心] 终态 id=9eb8b1297c47 state=done msg=
+2026-12-18 14:41:45.247 Toast: 事件 LongTask/9eb8b1297c47 判定 global-off
+2026-12-18 14:42:44.547 [Flyout] opening
+2026-12-18 14:43:17.141 [任务中心] 终态 id=5f6958216d99 state=done msg=1 行 · 1 ms
+2026-12-18 14:43:17.144 Toast: 事件 LongTask/5f6958216d99 判定 global-off
+2026-12-18 14:44:17.423 [Flyout] opening
+2026-12-18 14:45:36.827 [Flyout] opening
+2026-12-18 14:45:36.866 [新建查询] enter kind=Connection name=ui-auto-sqlite provider=ok
+2026-12-18 14:45:36.874 [新建查询] worktab built db=main
+2026-12-18 14:45:36.878 [新建查询] tab selected
+2026-12-18 14:45:36.882 [库下拉] 已加载 1 个库
+2026-12-18 14:45:49.152 [补全] 触发 词=L caret=1 候选=3
+2026-12-18 14:45:49.155 [补全] 打开 候选=3 词=L
+2026-12-18 14:45:49.405 [补全] 触发 词=L caret=1 候选=3
+2026-12-18 14:45:49.407 [补全] 打开 候选=3 词=L
+2026-12-18 14:46:09.455 [Flyout] opening
+2026-12-18 14:47:34.643 [Flyout] opening
+2026-12-18 14:47:36.612 [仪表板] 卡=1
+2026-12-18 14:47:36.612 [DEBUG] [仪表盘] 布局读取失败回默认顺序：Could not find file 'D:\TaoDBMData\TaoDBM\dashboard-layout.json'.
+2026-12-18 14:50:42.337 [Flyout] opening
+2026-12-18 14:51:04.615 [流式偏好] 保存 阈值=100,000行 内存上限=512MB
+2026-12-18 14:54:18.091 [Flyout] opening
+2026-12-18 14:58:00.408 [Flyout] opening
+2026-12-18 14:58:01.424 [气泡] open id=bubble-move-group
+2026-12-18 14:58:26.602 [连接树] filter= shown=1 groups=1 hidden=0
+2026-12-18 14:58:26.602 [连接分组] 组=走查分组 成员=1
+2026-12-18 14:59:37.236 [连接树] filter= shown=2 groups=1 hidden=0
+2026-12-18 15:00:02.229 [对象树] 展开事件 kind=Category name=group:走查分组 loaded=False placeholder=False children=1
+2026-12-18 15:00:02.233 [对象树] 虚拟化关闭 list=TreeViewList ItemsPanel=StackPanel（修红十轮治根）
+2026-12-18 15:00:29.294 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=True children=1
+2026-12-18 15:00:29.295 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=False placeholder=False children=0
+2026-12-18 15:00:29.299 [对象树] 连接展开 engine=SQLite dbs=1 [main]
+2026-12-18 15:00:30.133 [对象树] 展开事件 kind=Connection name=ui-auto-sqlite loaded=True placeholder=False children=1
+2026-12-18 15:00:32.397 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=2/3 peers=2 waited=3000ms virt=off mix=TreeItem,TreeItem,no-container
+2026-12-18 15:00:32.398 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1
+2026-12-18 15:01:31.560 [Flyout] opening
+2026-12-18 15:07:14.330 [Flyout] opening
+2026-12-18 15:07:16.286 [报表页] 卡=0
+2026-12-18 15:09:00.306 [对象树] 展开事件 kind=Database name=main loaded=False placeholder=True children=1
+2026-12-18 15:09:00.307 [对象树] 展开事件 kind=Database name=main loaded=False placeholder=False children=0
+2026-12-18 15:09:00.309 [对象树] 库展开 db=main children=2 [orders,products]
+2026-12-18 15:09:03.381 [对象树] UIA对等 kind=Database name=main containers=1/15 peers=1 waited=3000ms virt=off mix=TreeItem,no-container,no-container,no-container,no-container,no-container,no-container,no-container,no-container,no-container,no-container,no-container,no-container,no-container,no-container
+2026-12-18 15:09:03.381 [对象树] 装载完成 kind=Database name=main db=main conn=ui-auto-sqlite nodes=7
+2026-12-18 15:09:11.887 [对象树] 展开事件 kind=Database name=main loaded=True placeholder=False children=7
+2026-12-18 15:09:58.756 [Flyout] opening
+2026-12-18 15:11:21.323 [清理] 批=1/5 rows=1000
+2026-12-18 15:12:30.229 [Flyout] opening
+2026-12-18 15:12:31.246 [点停账] run start: mode=TableData engine=SQLite streamingSwitch=True
+2026-12-18 15:12:31.257 [库下拉] 已加载 1 个库
+2026-12-18 15:12:53.016 [表单视图] 行=1
+2026-12-18 15:14:24.554 [Flyout] opening
+2026-12-18 15:16:02.267 [Flyout] opening
+2026-12-18 15:16:14.809 [导入] 对话框打开
+2026-12-18 15:16:44.814 [导入] 对话框自动关闭 WM_CLOSE cls=#32770
+2026-12-18 15:16:44.891 [导入] 对话框关闭 result=取消
+2026-12-18 15:17:16.883 [导入] 对话框打开
+2026-12-18 15:17:46.885 [导入] 对话框自动关闭 WM_CLOSE cls=#32770
+2026-12-18 15:17:46.922 [导入] 对话框关闭 result=取消
+2026-12-18 15:20:29.484 [Flyout] opening
+2026-12-18 15:20:30.526 [连接树] filter= shown=2 groups=1 hidden=1
+2026-12-18 15:20:59.284 [Flyout] opening
+2026-12-18 15:21:18.111 [Flyout] opening

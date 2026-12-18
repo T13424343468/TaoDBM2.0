@@ -1,0 +1,356 @@
+probe quiet-watch start (10s, no UIA)
+probe quiet-watch done
+shot shot-01-start.png 47294 bytes
+coverage: 34 named elements in main window
+step S00A skipped (SkipIds)
+coverage-func S00A 三档分辨率-1366x768 => skip
+shot shot-05-newconn-dialog.png 61476 bytes
+coverage-func S01 新建连接-打开对话框 => pass
+coverage-func S02 连接-选择SQLite引擎 => pass
+coverage-func S03 连接-填写名称 => pass
+coverage-func S04 连接-填写数据库文件 => pass
+shot shot-06-conn-saved.png 48112 bytes
+coverage-func S05 连接-保存 => pass
+step S06 skipped (SkipIds)
+coverage-func S06 对象树-连接节点出现 => skip
+step S06A skipped (SkipIds)
+coverage-func S06A 三档分辨率-回1920x1080 => skip
+step S07 skipped (SkipIds)
+coverage-func S07 对象树-展开连接 => skip
+step S08 skipped (SkipIds)
+coverage-func S08 对象树-展开数据库 => skip
+step S09 skipped (SkipIds)
+coverage-func S09 对象树-真实表清单 => skip
+coverage-func S10 查询-选中连接 => pass
+coverage-func S11 查询-新建查询入口 => pass
+S12 editor SetValue attempt 1 threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+shot ev-shot-result-S12.png 48469 bytes
+S12 ledger: 2026-12-18 14:35:26.552 [执行账] sql=SELECT COUNT(*) AS c FROM orders;  | title=SELECT COUNT(*) AS c FROM orders rows=1 cols=c row0=5000
+shot shot-08-count-5000.png 48469 bytes
+coverage-func S12 SQL真实执行-计数 => pass
+step S13 skipped (SkipIds)
+coverage-func S13 SQL真实执行-聚合 => skip
+step S14 skipped (SkipIds)
+coverage-func S14 SQL真实执行-空值过滤 => skip
+S15 editor SetValue attempt 1 threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+shot ev-shot-result-S15.png 49562 bytes
+S15 ledger: 2026-12-18 14:36:28.758 [执行账] sql=SELECT name FROM products WHERE id = 7;  | title=SELECT name FROM products WHERE id = 7 rows=1 cols=name row0=prod-0007
+shot shot-11-cell-value.png 49562 bytes
+coverage-func S15 SQL真实执行-取值比对 => pass
+S16 editor SetValue attempt 1 threw: Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+shot ev-shot-result-S16.png 49613 bytes
+S16 ledger: 2026-12-18 14:37:26.777 [执行账] sql=SELECT COUNT(*) AS c FROM orders WHERE note IS NULL;  | title=SELECT COUNT(*) AS c FROM orders WHERE note IS NULL rows=1 cols=c row0=454
+shot shot-12-dirty-rows.png 49613 bytes
+coverage-func S16 SQL真实执行-脏数据行 => pass
+step S17 skipped (SkipIds)
+coverage-func S17 导出CSV => skip
+step S18 skipped (SkipIds)
+coverage-func S18 主题入口可达（切换摘除） => skip
+step S19 skipped (SkipIds)
+coverage-func S19 关于页 => skip
+step S20 skipped (SkipIds)
+coverage-func S20 P0-01 停止按钮-执行中点停 => skip
+step S21 skipped (SkipIds)
+coverage-func S21 P0-03 前置-重查小结果集 => skip
+step S22 skipped (SkipIds)
+coverage-func S22 P0-03 网格-列头点击循环排序 => skip
+step S23 skipped (SkipIds)
+coverage-func S23 P0-03 排序实效断言 => skip
+step S24 skipped (SkipIds)
+coverage-func S24 P0-03 网格-右键复制该行 => skip
+step S25 skipped (SkipIds)
+coverage-func S25 P0-03 复制实效断言 => skip
+step S26 skipped (SkipIds)
+coverage-func S26 P0-03 复制落账断言 => skip
+coverage-func S27 P0-04 网格-钉住到看板 => pass
+coverage-func S28 P0-04 钉住菜单项 => pass
+coverage-func S29 P0-04 钉住确认 => pass
+coverage-func S30 P0-04 钉住落账断言 => pass
+coverage-func S31 P0-04 看板-打开管理 => pass
+shot shot-18-kanban-refresh.png 48805 bytes
+coverage-func S32 P0-04 看板-立即刷新 => pass
+coverage-func S33 P0-04 刷新实效断言 => pass
+coverage-func S33b P0-04 看板收场 => pass
+coverage-func S34 P0-05 智能工具-打开 => pass
+coverage-func S35 P0-05 回访-填标题 => pass
+coverage-func S36 P0-05 回访-填SQL => pass
+shot shot-19-followup-register.png 60771 bytes
+coverage-func S37 P0-05 回访-登记（异步不卡界面） => pass
+coverage-func S38 P0-05 登记实效断言 => pass
+coverage-func S39 P0-05 回访-并入任务中心 => pass
+coverage-func S40 P0-05 任务真执行终态断言 => pass
+coverage-func S40b P0-05 智能工具收场 => pass
+coverage-func S41 P0-05 任务中心-打开 => pass
+coverage-func S42 P0-05 任务中心-填标题 => pass
+coverage-func S43 P0-05 任务中心-填SQL => pass
+shot shot-20-taskcenter-submit.png 60663 bytes
+coverage-func S44 P0-05 任务中心-提交真执行 => pass
+coverage-func S45 P0-05 任务真执行终态断言 => pass
+coverage-func S46 P0-05 任务中心收场 => pass
+coverage-func S47 P0-06 部署向导-打开 => pass
+coverage-func S48 P0-06 部署向导-非MySQL提示 => pass
+coverage-func S52 P0-06 向导收场 => pass
+step S55 skipped (SkipIds)
+coverage-func S55 批次一-编辑器填多语句 => skip
+step S56 skipped (SkipIds)
+coverage-func S56 批次一-右键打开编辑器菜单 => skip
+step S56b skipped (SkipIds)
+coverage-func S56b 批次一-美化SQL菜单项 => skip
+step S56c skipped (SkipIds)
+coverage-func S56c 批次一-美化实效断言 => skip
+step S57 skipped (SkipIds)
+coverage-func S57 批次一-F6执行当前语句 => skip
+step S57b skipped (SkipIds)
+coverage-func S57b 批次一-执行账落账 => skip
+step S58 skipped (SkipIds)
+coverage-func S58 批次一-右键注释切换 => skip
+step S58b skipped (SkipIds)
+coverage-func S58b 批次一-注释切换菜单项 => skip
+step S58c skipped (SkipIds)
+coverage-func S58c 批次一-注释切换实效断言 => skip
+step S59 skipped (SkipIds)
+coverage-func S59 批次一-右键执行计划 => skip
+step S59b skipped (SkipIds)
+coverage-func S59b 批次一-执行计划菜单项 => skip
+step S59c skipped (SkipIds)
+coverage-func S59c 批次一-执行计划实效断言 => skip
+step S60 skipped (SkipIds)
+coverage-func S60 批次一-右键代码段 => skip
+step S60b skipped (SkipIds)
+coverage-func S60b 批次一-代码段菜单项 => skip
+step S60c skipped (SkipIds)
+coverage-func S60c 批次一-代码段弹层断言 => skip
+step S60d skipped (SkipIds)
+coverage-func S60d 批次一-代码段收场 => skip
+step S60e skipped (SkipIds)
+coverage-func S60e 批次一-全选编辑器 => skip
+step S60f skipped (SkipIds)
+coverage-func S60f 批次一-复制入堆栈 => skip
+step S61 skipped (SkipIds)
+coverage-func S61 批次一-右键剪贴板堆栈 => skip
+step S61b skipped (SkipIds)
+coverage-func S61b 批次一-堆栈菜单项 => skip
+step S61c skipped (SkipIds)
+coverage-func S61c 批次一-堆栈弹层断言 => skip
+step S61d skipped (SkipIds)
+coverage-func S61d 批次一-堆栈收场 => skip
+step S62 skipped (SkipIds)
+coverage-func S62 批次一-Ctrl+F查找替换 => skip
+step S62b skipped (SkipIds)
+coverage-func S62b 批次一-查找替换弹层断言 => skip
+step S62c skipped (SkipIds)
+coverage-func S62c 批次一-查找替换收场 => skip
+step S63a skipped (SkipIds)
+coverage-func S63a P1-01 错误横幅-执行必败SQL => skip
+step S63b skipped (SkipIds)
+coverage-func S63b P1-01 错误横幅-F6执行 => skip
+step S63c skipped (SkipIds)
+coverage-func S63c P1-01 错误横幅-横幅落账 => skip
+step S63d skipped (SkipIds)
+coverage-func S63d P1-01 错误横幅-横幅可见 => skip
+step S63e skipped (SkipIds)
+coverage-func S63e P1-01 错误横幅-改成功语句 => skip
+step S63f skipped (SkipIds)
+coverage-func S63f P1-01 错误横幅-成功执行 => skip
+step S63g skipped (SkipIds)
+coverage-func S63g P1-01 错误横幅-收起落账 => skip
+step S63h skipped (SkipIds)
+coverage-func S63h P1-01 错误横幅-横幅消失 => skip
+step S63z skipped (SkipIds)
+coverage-func S63z P1-01 引导降模态-选中连接节点 => skip
+step S64a skipped (SkipIds)
+coverage-func S64a P1-01 引导降模态-触发引导 => skip
+step S64b skipped (SkipIds)
+coverage-func S64b P1-01 引导降模态-非模态落账 => skip
+step S64c skipped (SkipIds)
+coverage-func S64c P1-01 引导降模态-状态栏可见 => skip
+step S65a skipped (SkipIds)
+coverage-func S65a P1-02 脏标记-编辑置脏 => skip
+step S65b skipped (SkipIds)
+coverage-func S65b P1-02 脏标记-标题出现● => skip
+step S65c skipped (SkipIds)
+coverage-func S65c P1-02 脏标记-Ctrl+S另存弹层 => skip
+step S65d skipped (SkipIds)
+coverage-func S65d P1-02 脏标记-取消另存 => skip
+step S65e skipped (SkipIds)
+coverage-func S65e P1-02 脏标记-取消后●保留 => skip
+step S66a skipped (SkipIds)
+coverage-func S66a P1-02 未保存保护-Ctrl+W关页签 => skip
+step S66b skipped (SkipIds)
+coverage-func S66b P1-02 未保存保护-确认框出现 => skip
+step S66c skipped (SkipIds)
+coverage-func S66c P1-02 未保存保护-点取消 => skip
+step S66d skipped (SkipIds)
+coverage-func S66d P1-02 未保存保护-取消页签保留 => skip
+step S66e skipped (SkipIds)
+coverage-func S66e P1-02 未保存保护-Ctrl+W再关页签 => skip
+step S66f skipped (SkipIds)
+coverage-func S66f P1-02 未保存保护-点不保存 => skip
+step S66g skipped (SkipIds)
+coverage-func S66g P1-02 未保存保护-页签移除 => skip
+step S68 skipped (SkipIds)
+coverage-func S68 P1-格5 表设计器-改表模式打开 => skip
+step S69 skipped (SkipIds)
+coverage-func S69 P1-格5 改表弹窗断言 => skip
+step S70 skipped (SkipIds)
+coverage-func S70 P1-格5 索引外键区可见 => skip
+step S71 skipped (SkipIds)
+coverage-func S71 P1-格5 生成SQL => skip
+step S72 skipped (SkipIds)
+coverage-func S72 P1-格5 预览断言 => skip
+step S73 skipped (SkipIds)
+coverage-func S73 P1-格5 收场 => skip
+step S74 skipped (SkipIds)
+coverage-func S74 P1-格1 补全-编辑器铺底 => skip
+S74b work-editor missing, open fresh query tab to recover
+S74b keys focus-guard: focus not on editor, mouse-click into editor
+coverage-func S74b P1-格1 补全-真键入触发自动弹层 => pass
+step S75 skipped (SkipIds)
+coverage-func S75 P1-格1 补全-Ctrl+Space触发 => skip
+step S76 skipped (SkipIds)
+coverage-func S76 P1-格1 补全-浮层落账 => skip
+step S77 skipped (SkipIds)
+coverage-func S77 P1-格1 补全-收场 => skip
+step S78 skipped (SkipIds)
+coverage-func S78 P1-格7 导出流式-真实导出 => skip
+step S79 skipped (SkipIds)
+coverage-func S79 P1-格10 备份-打开向导 => skip
+step S80 skipped (SkipIds)
+coverage-func S80 P1-格10 备份-弹窗断言 => skip
+step S81 skipped (SkipIds)
+coverage-func S81 P1-格10 备份-收场 => skip
+step S82 skipped (SkipIds)
+coverage-func S82 P1-格11 同步-打开 => skip
+step S83 skipped (SkipIds)
+coverage-func S83 P1-格11 同步-页签打开断言 => skip
+step S83b skipped (SkipIds)
+coverage-func S83b P1-格11 同步-单连接守卫断言 => skip
+step S84 skipped (SkipIds)
+coverage-func S84 P1-格11 同步-收场 => skip
+step S85 skipped (SkipIds)
+coverage-func S85 P1-格14 ERD-打开 => skip
+step S85b skipped (SkipIds)
+coverage-func S85b P1-格14 ERD-弹窗断言 => skip
+step S85c skipped (SkipIds)
+coverage-func S85c P1-格14 ERD-收场 => skip
+step S86 skipped (SkipIds)
+coverage-func S86 P1-格16 权限-打开审计 => skip
+step S86b skipped (SkipIds)
+coverage-func S86b P1-格16 权限-弹窗断言 => skip
+step S86c skipped (SkipIds)
+coverage-func S86c P1-格16 权限-收场 => skip
+coverage-func S87 覆盖补充-命令监控打开 => pass
+coverage-func S87b 覆盖补充-命令监控历史页签 => pass
+step S87c 覆盖补充-命令监控历史落账 => miss : applog anchor missing: [命令监控] 历史= got-tail=[5:36.878 [新建查询] tab selected | 2026-12-18 14:45:36.882 [库下拉] 已加载 1 个库 | 2026-12-18 14:45:49.152 [补全] 触发 词=L caret=1 候选=3 | 2026-12-18 14:45:49.155 [补全] 打开 候选=3 词=L | 2026-12-18 14:45:49.405 [补全] 触发 词=L caret=1 候选=3 | 2026-12-18 14:45:49.407 [补全] 打开 候选=3 词=L | 2026-12-18 14:46:09.455 [Flyout] opening]
+coverage-func S87c 覆盖补充-命令监控历史落账 => miss
+coverage-func S87d 覆盖补充-命令监控收场 => pass
+coverage-func S88 覆盖补充-仪表板打开 => pass
+shot shot-88-dashboard.png 49035 bytes
+coverage-func S88b 覆盖补充-仪表板留证 => pass
+coverage-func S88c 覆盖补充-仪表板收场 => pass
+step S89 覆盖补充-拟真数据打开 => miss : tree item not found: orders
+coverage-func S89 覆盖补充-拟真数据打开 => miss
+step S89b 覆盖补充-拟真预设套用 => miss : target not found
+coverage-func S89b 覆盖补充-拟真预设套用 => miss
+step S89c 覆盖补充-拟真预设落账 => miss : applog anchor missing: [模拟数据] 预设= got-tail=[ 词=L caret=1 候选=3 | 2026-12-18 14:45:49.407 [补全] 打开 候选=3 词=L | 2026-12-18 14:46:09.455 [Flyout] opening | 2026-12-18 14:47:34.643 [Flyout] opening | 2026-12-18 14:47:36.612 [仪表板] 卡=1 | 2026-12-18 14:47:36.612 [DEBUG] [仪表盘] 布局读取失败回默认顺序：Could not find file 'D:\TaoDBMData\TaoDBM\dashboard-layout.json'.]
+coverage-func S89c 覆盖补充-拟真预设落账 => miss
+coverage-func S89d 覆盖补充-拟真收场 => pass
+coverage-func S90 覆盖补充-流式开关打开 => pass
+coverage-func S90b 覆盖补充-流式恢复默认 => pass
+coverage-func S90c 覆盖补充-流式保存 => pass
+coverage-func S90d 覆盖补充-流式保存断言 => pass
+coverage-func S90e 覆盖补充-流式收场 => pass
+step S91 覆盖补充-三层模型打开 => miss : tree item not found: main
+coverage-func S91 覆盖补充-三层模型打开 => miss
+step S91b 覆盖补充-模型切层 => miss : target not found
+coverage-func S91b 覆盖补充-模型切层 => miss
+step S91c 覆盖补充-模型切层落账 => miss : applog anchor missing: [模型] 层= got-tail=[g | 2026-12-18 14:47:34.643 [Flyout] opening | 2026-12-18 14:47:36.612 [仪表板] 卡=1 | 2026-12-18 14:47:36.612 [DEBUG] [仪表盘] 布局读取失败回默认顺序：Could not find file 'D:\TaoDBMData\TaoDBM\dashboard-layout.json'. | 2026-12-18 14:50:42.337 [Flyout] opening | 2026-12-18 14:51:04.615 [流式偏好] 保存 阈值=100,000行 内存上限=512MB]
+coverage-func S91c 覆盖补充-模型切层落账 => miss
+coverage-func S91d 覆盖补充-模型收场 => pass
+coverage-func S92 覆盖补充-ER图打开 => pass
+coverage-func S92b 覆盖补充-ER图缩放 => pass
+shot shot-92-erd-zoom.png 46404 bytes
+coverage-func S92c 覆盖补充-ER图留证 => pass
+coverage-func S92d 覆盖补充-ER图收场 => pass
+step S93 覆盖补充-网格右键开菜单 => miss : mouse target not found
+coverage-func S93 覆盖补充-网格右键开菜单 => miss
+step S93b 覆盖补充-分析本列点击 => miss : menu item not found: 分析本列
+coverage-func S93b 覆盖补充-分析本列点击 => miss
+step S93c 覆盖补充-列概览断言 => miss : window text missing: 列概览 got-tail=[R 图 | 操作 ▾ | 操作 ▾ | 适应窗口 | 适应窗口 | 先生成 ER 图再适应窗口。 | Vertical | Horizontal | 详情 | » | » | 对象 | ui-auto-sqlite | 引擎 | SQLite | 主机 | 127.0.0.1 | 端口 | 暂不可用 | 状态 | 未连接 | SQLite · main 执行完成 | 1 连接 · 0 已连接 | ]
+coverage-func S93c 覆盖补充-列概览断言 => miss
+step S93d 覆盖补充-列概览收口 => miss : target not found
+coverage-func S93d 覆盖补充-列概览收口 => miss
+coverage-func S94 覆盖补充-连接右键移到分组 => pass
+coverage-func S94b 覆盖补充-分组气泡填名 => pass
+coverage-func S94c 覆盖补充-分组确定 => pass
+coverage-func S94d 覆盖补充-分组落账 => pass
+coverage-func S96a 覆盖补充-数据同步-新建第二连接 => pass
+coverage-func S96b 覆盖补充-第二连接-选SQLite => pass
+coverage-func S96c 覆盖补充-第二连接-填名称 => pass
+coverage-func S96d 覆盖补充-第二连接-填库文件 => pass
+coverage-func S96e 覆盖补充-第二连接-保存 => pass
+coverage-func S96f 覆盖补充-第二连接-树中出现 => pass
+coverage-func S96f2 覆盖补充-重展走查分组 => pass
+coverage-func S96f3 覆盖补充-重展走查连接 => pass
+coverage-func S96g 覆盖补充-数据同步-重开传输页签 => pass
+coverage-func S96h 覆盖补充-数据同步-面板完整断言 => pass
+coverage-func S96i 覆盖补充-数据同步-选目标连接 => pass
+coverage-func S96j 覆盖补充-数据同步-加载表列表 => pass
+coverage-func S96k 覆盖补充-数据同步-开始传输 => pass
+step S96l 覆盖补充-数据同步-确认传输 => miss : target not found
+coverage-func S96l 覆盖补充-数据同步-确认传输 => miss
+step S96m 覆盖补充-数据同步-完成落账 => miss : applog anchor missing: [同步] 完成 成功= got-tail=[2026-12-18 15:00:32.397 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=2/3 peers=2 waited=3000ms virt=off mix=TreeItem,TreeItem,no-container | 2026-12-18 15:00:32.398 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1 | 2026-12-18 15:01:31.560 [Flyout] opening]
+coverage-func S96m 覆盖补充-数据同步-完成落账 => miss
+coverage-func S96n 覆盖补充-数据同步-填配置名 => pass
+coverage-func S96o 覆盖补充-数据同步-另存配置 => pass
+step S96p 覆盖补充-数据同步-配置落账 => miss : applog anchor missing: [同步配置] 已保存 走查同步配置 got-tail=[2026-12-18 15:00:32.397 [对象树] UIA对等 kind=Connection name=ui-auto-sqlite containers=2/3 peers=2 waited=3000ms virt=off mix=TreeItem,TreeItem,no-container | 2026-12-18 15:00:32.398 [对象树] 装载完成 kind=Connection name=ui-auto-sqlite db= conn=ui-auto-sqlite nodes=1 | 2026-12-18 15:01:31.560 [Flyout] opening]
+coverage-func S96p 覆盖补充-数据同步-配置落账 => miss
+coverage-func S96q 覆盖补充-数据同步-收场 => pass
+coverage-func S96r 覆盖补充-报表页-打开 => pass
+coverage-func S96s 覆盖补充-报表页-面板断言 => pass
+coverage-func S96t 覆盖补充-报表页-收场 => pass
+coverage-func S96ax 覆盖补充-重展连接 => pass
+coverage-func S96ay 覆盖补充-重展库节点 => pass
+coverage-func S96u 覆盖补充-批量清理-打开 => pass
+coverage-func S96v 覆盖补充-批量清理-填表名 => pass
+coverage-func S96w 覆盖补充-批量清理-填主键 => pass
+coverage-func S96x 覆盖补充-批量清理-生成分批计划 => pass
+coverage-func S96y 覆盖补充-批量清理-计划就绪断言 => pass
+coverage-func S96z 覆盖补充-批量清理-按批执行 => pass
+coverage-func S96aa 覆盖补充-批量清理-草稿确认执行 => pass
+coverage-func S96ab 覆盖补充-批量清理-落账断言 => pass
+coverage-func S96ac 覆盖补充-批量清理-收场 => pass
+coverage-func S96ad 覆盖补充-表单视图-打开表数据 => pass
+coverage-func S96ae 覆盖补充-表单视图-开更多菜单 => pass
+coverage-func S96af 覆盖补充-表单视图-切表单 => pass
+coverage-func S96ag 覆盖补充-表单视图-提示条断言 => pass
+step S96ah 覆盖补充-表单视图-切回网格 => miss : target not found
+coverage-func S96ah 覆盖补充-表单视图-切回网格 => miss
+coverage-func S96ai 覆盖补充-血缘图-打开设计辅助 => pass
+coverage-func S96aj 覆盖补充-血缘图-粘贴语料 => pass
+coverage-func S96ak 覆盖补充-血缘图-建图 => pass
+coverage-func S96al 覆盖补充-血缘图-地图断言 => pass
+coverage-func S96am 覆盖补充-血缘图-收场 => pass
+coverage-func S96an-pre 覆盖补充-导入-前置表数据页签 => pass
+coverage-func S96an 覆盖补充-导入-选文件 => pass
+step S96ao 覆盖补充-导入-下一步到映射 => miss : target not found
+coverage-func S96ao 覆盖补充-导入-下一步到映射 => miss
+step S96ap 覆盖补充-导入-智慧匹配 => miss : target not found
+coverage-func S96ap 覆盖补充-导入-智慧匹配 => miss
+step S96aq 覆盖补充-导入-匹配落账 => miss : applog anchor missing: [导入配置] 智慧匹配命中  got-tail=[lyout] opening | 2026-12-18 15:16:14.809 [导入] 对话框打开 | 2026-12-18 15:16:44.814 [导入] 对话框自动关闭 WM_CLOSE cls=#32770 | 2026-12-18 15:16:44.891 [导入] 对话框关闭 result=取消 | 2026-12-18 15:17:16.883 [导入] 对话框打开 | 2026-12-18 15:17:46.885 [导入] 对话框自动关闭 WM_CLOSE cls=#32770 | 2026-12-18 15:17:46.922 [导入] 对话框关闭 result=取消]
+coverage-func S96aq 覆盖补充-导入-匹配落账 => miss
+step S96ar 覆盖补充-导入-下一步到模式 => miss : target not found
+coverage-func S96ar 覆盖补充-导入-下一步到模式 => miss
+coverage-func S96as 覆盖补充-导入-收口不执行 => pass
+coverage-func S96at 覆盖补充-连接隐藏-隐藏连接 => pass
+coverage-func S96au 覆盖补充-连接隐藏-已隐藏组断言 => pass
+ctx miss __CONN_NAME__ attempt 1 windows-on-screen: [TaoDBM v2.0.0] [C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent]
+ctx retry __CONN_NAME__ : select-then-rightclick
+ctx miss __CONN_NAME__ attempt 2 windows-on-screen: [TaoDBM v2.0.0] [C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent]
+ctx retry __CONN_NAME__ : shift-f10
+ctx miss __CONN_NAME__ attempt 3 windows-on-screen: [TaoDBM v2.0.0] [C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent]
+step S96av 覆盖补充-连接隐藏-取消隐藏 => miss : context item not found: 取消隐藏
+coverage-func S96av 覆盖补充-连接隐藏-取消隐藏 => miss
+coverage-func S96aw 覆盖补充-连接隐藏-恢复断言 => pass
+step S99A skipped (SkipIds)
+coverage-func S99A 三档分辨率-2560x1440 => skip
