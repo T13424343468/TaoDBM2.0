@@ -1,0 +1,242 @@
+tag=step-start S01 time=2026-12-18T14:27:37.2997146+00:00 appMem=132 MB
+tag=step-start S02 time=2026-12-18T14:27:53.5227686+00:00 appMem=153 MB
+tag=step-start S03 time=2026-12-18T14:28:05.4981043+00:00 appMem=159 MB
+tag=step-start S04 time=2026-12-18T14:28:14.7179359+00:00 appMem=160 MB
+tag=step-start S05 time=2026-12-18T14:28:24.0731412+00:00 appMem=160 MB
+tag=step-start S10 time=2026-12-18T14:28:34.7048740+00:00 appMem=160 MB
+tag=step-start S11 time=2026-12-18T14:28:44.2151195+00:00 appMem=161 MB
+tag=menu-find-start time=2026-12-18T14:28:53.0033446+00:00 appMem=161 MB
+tag=menu-button-found time=2026-12-18T14:29:01.7933406+00:00 appMem=161 MB
+tag=menu-button-invoked att=1 time=2026-12-18T14:29:11.0058982+00:00 appMem=162 MB
+tag=menu-item-found time=2026-12-18T14:29:20.0050262+00:00 appMem=163 MB
+tag=menu-item-invoked time=2026-12-18T14:29:28.7325585+00:00 appMem=167 MB
+tag=step-start S12 time=2026-12-18T14:29:40.0660067+00:00 appMem=165 MB
+tag=S12 run-invoked time=2026-12-18T14:30:00.0839920+00:00 appMem=169 MB
+tag=S12 result-shot time=2026-12-18T14:30:12.2732248+00:00 appMem=166 MB
+tag=S12 ledger-hit time=2026-12-18T14:30:22.4780274+00:00 appMem=164 MB
+tag=step-start S17 time=2026-12-18T14:30:31.6475349+00:00 appMem=162 MB
+tag=S17a start time=2026-12-18T14:30:40.5070228+00:00 appMem=159 MB
+tag=S17a btn-found=True time=2026-12-18T14:30:49.2106402+00:00 appMem=158 MB
+tag=S17b export-menu-open time=2026-12-18T14:30:58.2547871+00:00 appMem=156 MB
+tag=S17b menuitem-found=True time=2026-12-18T14:31:08.8188122+00:00 appMem=156 MB
+tag=S17b invoked time=2026-12-18T14:31:48.7813269+00:00 appMem=169 MB
+tag=S17c dialog-scan-start time=2026-12-18T14:31:59.1452126+00:00 appMem=164 MB
+tag=S17c dlg-count=0 time=2026-12-18T14:32:07.5580274+00:00 appMem=162 MB
+tag=S17d-resolved picked=False time=2026-12-18T14:32:16.2600138+00:00 appMem=161 MB
+tag=step-start S63a time=2026-12-18T14:32:26.4365436+00:00 appMem=159 MB
+tag=S63a editor-dirty, fresh tab pre-emptive time=2026-12-18T14:32:35.1751131+00:00 appMem=158 MB
+tag=S63a editor-set done time=2026-12-18T14:32:57.9716914+00:00 appMem=156 MB
+tag=step-start S63b time=2026-12-18T14:33:06.7377264+00:00 appMem=153 MB
+tag=S63b focus-guard fallback SetFocus time=2026-12-18T14:33:16.6175975+00:00 appMem=151 MB
+tag=S63b keys-sent {F6} time=2026-12-18T14:33:26.8181210+00:00 appMem=159 MB
+tag=step-start S63c time=2026-12-18T14:33:35.5688261+00:00 appMem=157 MB
+tag=S63c applog-hit [错误横幅] 执行失败 time=2026-12-18T14:33:44.7166879+00:00 appMem=155 MB
+tag=step-start S63d time=2026-12-18T14:33:53.3371781+00:00 appMem=151 MB
+tag=S63d window-hit 执行失败 time=2026-12-18T14:34:02.9784417+00:00 appMem=145 MB
+tag=step-start S63e time=2026-12-18T14:34:12.1317111+00:00 appMem=144 MB
+tag=S63e editor-set done time=2026-12-18T14:34:31.1001274+00:00 appMem=147 MB
+tag=step-start S63f time=2026-12-18T14:34:40.9458359+00:00 appMem=145 MB
+tag=S63f focus-guard fallback SetFocus time=2026-12-18T14:34:51.5623932+00:00 appMem=141 MB
+tag=S63f keys-arrival-retry time=2026-12-18T14:35:09.1495589+00:00 appMem=136 MB
+tag=S63f keys-fallback-invoke time=2026-12-18T14:35:19.1156153+00:00 appMem=134 MB
+tag=S63f keys-sent {F6} time=2026-12-18T14:35:29.0810013+00:00 appMem=137 MB
+tag=step-start S63g time=2026-12-18T14:35:38.0115095+00:00 appMem=135 MB
+tag=S63g applog-hit [错误横幅] 收起 time=2026-12-18T14:35:47.4175550+00:00 appMem=127 MB
+tag=step-start S63h time=2026-12-18T14:35:56.7090618+00:00 appMem=124 MB
+tag=S63h window-hit p1ok time=2026-12-18T14:36:06.3638170+00:00 appMem=120 MB
+tag=step-start S63z time=2026-12-18T14:36:14.8958466+00:00 appMem=116 MB
+tag=step-start S64a time=2026-12-18T14:36:24.6500191+00:00 appMem=111 MB
+tag=menu-find-start time=2026-12-18T14:36:33.3731855+00:00 appMem=109 MB
+tag=menu-button-found time=2026-12-18T14:36:41.9161351+00:00 appMem=108 MB
+tag=menu-button-invoked att=1 time=2026-12-18T14:36:51.9412645+00:00 appMem=108 MB
+tag=menu-item-found time=2026-12-18T14:37:00.6903510+00:00 appMem=111 MB
+tag=menu-item-invoked time=2026-12-18T14:37:09.3974103+00:00 appMem=113 MB
+tag=step-start S64b time=2026-12-18T14:37:21.5831530+00:00 appMem=112 MB
+tag=S64b applog-hit [引导提示] 请选中一个表 / 集合 / 键后查看数据 time=2026-12-18T14:37:30.8974711+00:00 appMem=110 MB
+tag=step-start S64c time=2026-12-18T14:37:39.7089132+00:00 appMem=109 MB
+tag=S64c window-hit 请选中一个表 / 集合 / 键后查看数据 time=2026-12-18T14:37:48.8995955+00:00 appMem=108 MB
+tag=step-start S65a time=2026-12-18T14:38:07.9369501+00:00 appMem=105 MB
+tag=S65a editor-set done time=2026-12-18T14:38:26.3691620+00:00 appMem=114 MB
+tag=step-start S65b time=2026-12-18T14:38:35.0412955+00:00 appMem=112 MB
+tag=S65b window-hit ● 查询 time=2026-12-18T14:38:43.5362625+00:00 appMem=112 MB
+tag=step-start S65c time=2026-12-18T14:38:51.8366219+00:00 appMem=112 MB
+tag=S65c focus-guard fallback SetFocus time=2026-12-18T14:39:02.1275738+00:00 appMem=111 MB
+tag=S65c keys-sent ^s time=2026-12-18T14:39:14.3218474+00:00 appMem=133 MB
+tag=step-start S65d time=2026-12-18T14:39:26.0853148+00:00 appMem=136 MB
+tag=S65d expect-open-seen time=2026-12-18T14:39:35.0330770+00:00 appMem=135 MB
+tag=S65d expect-close-seen esc=0 time=2026-12-18T14:39:43.6527877+00:00 appMem=135 MB
+tag=step-start S65e time=2026-12-18T14:40:15.1767184+00:00 appMem=130 MB
+tag=S65e window-hit ● 查询 time=2026-12-18T14:40:24.3707226+00:00 appMem=129 MB
+tag=step-start S66a time=2026-12-18T14:40:33.0809776+00:00 appMem=128 MB
+tag=S66a focus-guard fallback SetFocus time=2026-12-18T14:40:43.5956097+00:00 appMem=126 MB
+tag=S66a keys-sent ^w time=2026-12-18T14:40:53.9209666+00:00 appMem=132 MB
+tag=step-start S66b time=2026-12-18T14:41:02.7314172+00:00 appMem=130 MB
+tag=S66b window-hit 未保存的更改 time=2026-12-18T14:41:11.2815261+00:00 appMem=128 MB
+tag=step-start S66c time=2026-12-18T14:41:19.9687135+00:00 appMem=128 MB
+tag=step-start S66d time=2026-12-18T14:41:28.6680743+00:00 appMem=127 MB
+tag=S66d window-hit ● 查询 time=2026-12-18T14:41:37.7630159+00:00 appMem=124 MB
+tag=step-start S66e time=2026-12-18T14:41:46.9137788+00:00 appMem=123 MB
+tag=S66e focus-guard fallback SetFocus time=2026-12-18T14:41:58.1085180+00:00 appMem=122 MB
+tag=S66e keys-sent ^w time=2026-12-18T14:42:08.4513940+00:00 appMem=126 MB
+tag=step-start S66f time=2026-12-18T14:42:17.8991003+00:00 appMem=124 MB
+tag=step-start S66g time=2026-12-18T14:42:26.7800091+00:00 appMem=122 MB
+tag=S66g drain r=1 dirty=2 time=2026-12-18T14:42:36.2002174+00:00 appMem=123 MB
+tag=S66g drain-clean rounds=1 time=2026-12-18T14:42:49.2795767+00:00 appMem=120 MB
+tag=step-start S74b time=2026-12-18T14:42:58.0577580+00:00 appMem=118 MB
+tag=S74b editor-recover-fresh-tab time=2026-12-18T14:43:15.4611603+00:00 appMem=114 MB
+tag=S74b focus-guard fallback SetFocus time=2026-12-18T14:43:27.7985493+00:00 appMem=132 MB
+tag=S74b keys-sent {END}L time=2026-12-18T14:43:37.8359229+00:00 appMem=135 MB
+tag=step-start S78 time=2026-12-18T14:43:46.7949477+00:00 appMem=128 MB
+tag=S17a start time=2026-12-18T14:43:56.4494661+00:00 appMem=124 MB
+tag=S17a btn-found=True time=2026-12-18T14:44:05.3290346+00:00 appMem=122 MB
+tag=S17b export-menu-open time=2026-12-18T14:44:14.3686005+00:00 appMem=122 MB
+tag=S17b menuitem-found=True time=2026-12-18T14:44:24.1595052+00:00 appMem=120 MB
+tag=S17b invoked time=2026-12-18T14:44:33.5002679+00:00 appMem=119 MB
+tag=S17c dialog-scan-start time=2026-12-18T14:44:44.6876348+00:00 appMem=118 MB
+tag=S17c dlg-count=0 time=2026-12-18T14:44:53.8255142+00:00 appMem=118 MB
+tag=S17d-resolved picked=False time=2026-12-18T14:45:02.7458754+00:00 appMem=117 MB
+tag=step-start S87 time=2026-12-18T14:45:13.0627095+00:00 appMem=117 MB
+tag=step-start S87b time=2026-12-18T14:45:27.0652513+00:00 appMem=128 MB
+tag=step-start S87c time=2026-12-18T14:45:35.7810919+00:00 appMem=128 MB
+tag=step-start S87d time=2026-12-18T14:46:06.4971094+00:00 appMem=128 MB
+tag=step-start S88 time=2026-12-18T14:46:37.9117883+00:00 appMem=123 MB
+tag=step-start S88b time=2026-12-18T14:46:53.0440386+00:00 appMem=125 MB
+tag=S88b pre-close time=2026-12-18T14:47:03.2315405+00:00 appMem=124 MB
+tag=SP closed time=2026-12-18T14:47:14.0544391+00:00 appMem=123 MB
+tag=step-start S88c time=2026-12-18T14:47:22.9948300+00:00 appMem=122 MB
+tag=step-start S89 time=2026-12-18T14:47:54.0643616+00:00 appMem=115 MB
+tag=step-start S89b time=2026-12-18T14:48:14.6554561+00:00 appMem=111 MB
+tag=click-fail-buttons Minimize | Maximize | Close | 新建连接 | 主题 | 刷新 | 手册 | 关于 | 新建查询 | 备份 | 任务中心 | Close Tab | Close Tab | Close Tab | Add New Tab | » time=2026-12-18T14:48:31.4673547+00:00 appMem=108 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-18T14:48:40.1812418+00:00 appMem=107 MB
+tag=step-start S89c time=2026-12-18T14:48:50.7820013+00:00 appMem=106 MB
+tag=step-start S89d time=2026-12-18T14:49:15.9432325+00:00 appMem=99 MB
+tag=step-start S90 time=2026-12-18T14:49:47.4822609+00:00 appMem=84 MB
+tag=step-start S90b time=2026-12-18T14:50:02.2026903+00:00 appMem=119 MB
+tag=step-start S90c time=2026-12-18T14:50:11.3780047+00:00 appMem=118 MB
+tag=step-start S90d time=2026-12-18T14:50:20.8376554+00:00 appMem=120 MB
+tag=S90d window-hit 已保存：阈值 time=2026-12-18T14:50:29.4227182+00:00 appMem=120 MB
+tag=step-start S90e time=2026-12-18T14:50:37.8720005+00:00 appMem=120 MB
+tag=step-start S91 time=2026-12-18T14:51:09.3627023+00:00 appMem=119 MB
+tag=step-start S91b time=2026-12-18T14:51:30.0992696+00:00 appMem=119 MB
+tag=click-fail-buttons Minimize | Maximize | Close | 新建连接 | 主题 | 刷新 | 手册 | 关于 | 新建查询 | 备份 | 任务中心 | Close Tab | Close Tab | Close Tab | Close Tab | Add New Tab | 恢复默认 | 保存 | » time=2026-12-18T14:51:47.6485868+00:00 appMem=119 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-18T14:51:56.7323301+00:00 appMem=119 MB
+tag=step-start S91c time=2026-12-18T14:52:07.7101602+00:00 appMem=118 MB
+tag=step-start S91d time=2026-12-18T14:52:38.4547879+00:00 appMem=107 MB
+tag=step-start S92 time=2026-12-18T14:53:09.9528755+00:00 appMem=89 MB
+tag=menu-find-start time=2026-12-18T14:53:18.7465622+00:00 appMem=85 MB
+tag=menu-button-found time=2026-12-18T14:53:27.6713419+00:00 appMem=83 MB
+tag=menu-button-invoked att=1 time=2026-12-18T14:53:36.6877176+00:00 appMem=92 MB
+tag=menu-item-found time=2026-12-18T14:53:45.9407327+00:00 appMem=96 MB
+tag=menu-item-invoked time=2026-12-18T14:53:56.0920356+00:00 appMem=108 MB
+tag=step-start S92b time=2026-12-18T14:54:09.2076018+00:00 appMem=114 MB
+tag=step-start S92c time=2026-12-18T14:54:18.0583791+00:00 appMem=114 MB
+tag=S92c pre-close time=2026-12-18T14:54:28.3456750+00:00 appMem=116 MB
+tag=SP closed time=2026-12-18T14:54:38.6038912+00:00 appMem=115 MB
+tag=step-start S92d time=2026-12-18T14:54:47.3985593+00:00 appMem=114 MB
+tag=step-start S93 time=2026-12-18T14:55:18.7226146+00:00 appMem=110 MB
+tag=step-start S93b time=2026-12-18T14:55:38.8497693+00:00 appMem=110 MB
+tag=step-start S93c time=2026-12-18T14:55:59.5437446+00:00 appMem=111 MB
+tag=step-start S93d time=2026-12-18T14:56:20.1030729+00:00 appMem=110 MB
+tag=click-fail-buttons Minimize | Maximize | Close | 新建连接 | 主题 | 刷新 | 手册 | 关于 | 新建查询 | 备份 | 任务中心 | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Add New Tab | 生成 ER 图 | 操作 ▾ | 适应窗口 | » time=2026-12-18T14:56:38.2382575+00:00 appMem=101 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-18T14:56:47.0967621+00:00 appMem=99 MB
+tag=step-start S94 time=2026-12-18T14:56:57.6350214+00:00 appMem=95 MB
+tag=step-start S94b time=2026-12-18T14:57:11.0177524+00:00 appMem=113 MB
+tag=step-start S94c time=2026-12-18T14:57:20.7514328+00:00 appMem=115 MB
+tag=step-start S94d time=2026-12-18T14:57:33.7978736+00:00 appMem=115 MB
+tag=S94d applog-hit [连接分组] 组=走查分组 time=2026-12-18T14:57:46.4928167+00:00 appMem=116 MB
+tag=step-start S96a time=2026-12-18T14:57:55.2101146+00:00 appMem=116 MB
+tag=step-start S96b time=2026-12-18T14:58:04.1715036+00:00 appMem=117 MB
+tag=step-start S96c time=2026-12-18T14:58:16.0654802+00:00 appMem=130 MB
+tag=step-start S96d time=2026-12-18T14:58:25.1936705+00:00 appMem=130 MB
+tag=step-start S96e time=2026-12-18T14:58:34.4105084+00:00 appMem=130 MB
+tag=step-start S96f time=2026-12-18T14:58:47.0140025+00:00 appMem=128 MB
+tag=step-start S96f2 time=2026-12-18T14:59:02.5506617+00:00 appMem=130 MB
+tag=expand-ok 走查分组 state=Expanded time=2026-12-18T14:59:16.0875548+00:00 appMem=145 MB
+tag=step-start S96f3 time=2026-12-18T14:59:29.4720109+00:00 appMem=145 MB
+tag=expand-ok ui-auto-sqlite state=Expanded time=2026-12-18T14:59:40.1298775+00:00 appMem=148 MB
+tag=step-start S96g time=2026-12-18T14:59:53.0852933+00:00 appMem=146 MB
+tag=menu-find-start time=2026-12-18T15:00:02.2228068+00:00 appMem=146 MB
+tag=menu-button-found time=2026-12-18T15:00:11.4267945+00:00 appMem=146 MB
+tag=menu-button-invoked att=1 time=2026-12-18T15:00:20.8325818+00:00 appMem=146 MB
+tag=menu-item-found time=2026-12-18T15:00:30.1743204+00:00 appMem=145 MB
+tag=menu-item-invoked time=2026-12-18T15:00:39.7591578+00:00 appMem=146 MB
+tag=step-start S96h time=2026-12-18T15:00:52.8971838+00:00 appMem=154 MB
+tag=S96h window-hit 开始传输 time=2026-12-18T15:01:03.0091475+00:00 appMem=153 MB
+tag=step-start S96i time=2026-12-18T15:01:13.3214065+00:00 appMem=152 MB
+tag=step-start S96j time=2026-12-18T15:01:39.3136868+00:00 appMem=156 MB
+tag=step-start S96k time=2026-12-18T15:01:49.3045588+00:00 appMem=156 MB
+tag=step-start S96l time=2026-12-18T15:01:59.3722775+00:00 appMem=155 MB
+tag=click-fail-buttons Minimize | Maximize | Close | 新建连接 | 主题 | 刷新 | 手册 | 关于 | 新建查询 | 备份 | 任务中心 | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Add New Tab | 加载 | 另存 | 管理 | 挂到任务中心 | 加载表列表 | 开始传输 | 取消 | » time=2026-12-18T15:02:17.7374993+00:00 appMem=152 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-18T15:02:26.5267770+00:00 appMem=150 MB
+tag=step-start S96m time=2026-12-18T15:02:36.8475250+00:00 appMem=149 MB
+tag=step-start S96n time=2026-12-18T15:04:17.7783444+00:00 appMem=103 MB
+tag=S96n set-text ok time=2026-12-18T15:04:27.7398608+00:00 appMem=101 MB
+tag=step-start S96o time=2026-12-18T15:04:37.1603501+00:00 appMem=104 MB
+tag=step-start S96p time=2026-12-18T15:04:46.8917459+00:00 appMem=101 MB
+tag=step-start S96q time=2026-12-18T15:05:16.8272553+00:00 appMem=93 MB
+tag=step-start S96r time=2026-12-18T15:05:49.7747465+00:00 appMem=85 MB
+tag=step-start S96s time=2026-12-18T15:06:04.2875907+00:00 appMem=120 MB
+tag=S96s window-hit 报表页 time=2026-12-18T15:06:13.5444010+00:00 appMem=120 MB
+tag=step-start S96t time=2026-12-18T15:06:22.9762416+00:00 appMem=119 MB
+tag=step-start S96ax time=2026-12-18T15:06:55.6140621+00:00 appMem=118 MB
+tag=expand-ok ui-auto-sqlite state=Expanded time=2026-12-18T15:07:08.9678413+00:00 appMem=118 MB
+tag=step-start S96ay time=2026-12-18T15:07:23.5705726+00:00 appMem=118 MB
+tag=kb-tree-items Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Maximize | Close | 新建连接 | 新建连接 | 主题 | 主题 | 刷新 | 刷新 | 手册 | 手册 | 关于 | 关于 | 新建查询 | 新建查询 | 备份 | 备份 | 任务中心 time=2026-12-18T15:07:35.7503674+00:00 appMem=119 MB
+tag=kb-state main Collapsed time=2026-12-18T15:07:44.1048550+00:00 appMem=119 MB
+tag=kb-state-afterA main Collapsed time=2026-12-18T15:07:54.1530064+00:00 appMem=127 MB
+tag=kb-state-afterB main Expanded time=2026-12-18T15:08:04.7716894+00:00 appMem=128 MB
+tag=kb-tree-items-after Non Client Input Sink Window | AppWindow Custom Title Bar | Minimize | Maximize | Close | 新建连接 | 新建连接 | 主题 | 主题 | 刷新 | 刷新 | 手册 | 手册 | 关于 | 关于 | 新建表 | 新建表 | 新建查询 | 新建查询 | 备份 | 备份 | 还原 | 还原 | 筛选连接（名称 / 主机） time=2026-12-18T15:08:13.5023968+00:00 appMem=128 MB
+tag=expand-kb-ok ui-auto-sqlite child=main state=Expanded time=2026-12-18T15:08:24.2267680+00:00 appMem=128 MB
+tag=step-start S96u time=2026-12-18T15:08:41.0104502+00:00 appMem=126 MB
+tag=step-start S96v time=2026-12-18T15:08:55.6536376+00:00 appMem=133 MB
+tag=S96v set-text ok time=2026-12-18T15:09:05.3617942+00:00 appMem=133 MB
+tag=step-start S96w time=2026-12-18T15:09:15.2215757+00:00 appMem=133 MB
+tag=S96w set-text ok time=2026-12-18T15:09:24.3591271+00:00 appMem=132 MB
+tag=step-start S96x time=2026-12-18T15:09:33.1604710+00:00 appMem=132 MB
+tag=step-start S96y time=2026-12-18T15:09:41.8669080+00:00 appMem=132 MB
+tag=S96y window-hit 计划就绪 time=2026-12-18T15:09:51.1485336+00:00 appMem=133 MB
+tag=step-start S96z time=2026-12-18T15:10:02.5688007+00:00 appMem=132 MB
+tag=step-start S96aa time=2026-12-18T15:10:12.9877200+00:00 appMem=131 MB
+tag=step-start S96ab time=2026-12-18T15:10:22.2005813+00:00 appMem=136 MB
+tag=S96ab applog-hit [清理] 批=1/ time=2026-12-18T15:10:31.2264842+00:00 appMem=133 MB
+tag=step-start S96ac time=2026-12-18T15:10:40.2411227+00:00 appMem=133 MB
+tag=step-start S96ad time=2026-12-18T15:11:12.6213551+00:00 appMem=130 MB
+tag=step-start S96ae time=2026-12-18T15:11:26.2175414+00:00 appMem=265 MB
+tag=step-start S96af time=2026-12-18T15:11:34.8917860+00:00 appMem=265 MB
+tag=step-start S96ag time=2026-12-18T15:11:44.0110460+00:00 appMem=268 MB
+tag=S96ag window-hit 表单视图：宽表逐列编辑 time=2026-12-18T15:11:53.7883358+00:00 appMem=275 MB
+tag=step-start S96ah time=2026-12-18T15:12:02.7146107+00:00 appMem=275 MB
+tag=click-fail-buttons Minimize | Maximize | Close | 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Add New Tab | ▶ 执行 | ■ 停止 | 导出 ▾ | 结构 | 新增行 | 导入 | 设计表 | 更多 ▾ | ◀ 上一页 | 下一页 ▶ | 结果 | 执行计划 | 消息 | ⏮ | ◀ time=2026-12-18T15:12:19.6051088+00:00 appMem=275 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-18T15:12:29.1111841+00:00 appMem=274 MB
+tag=step-start S96ai time=2026-12-18T15:12:39.4954075+00:00 appMem=273 MB
+tag=step-start S96aj time=2026-12-18T15:12:54.8310648+00:00 appMem=273 MB
+tag=S96aj set-text ok time=2026-12-18T15:13:09.3669921+00:00 appMem=273 MB
+tag=step-start S96ak time=2026-12-18T15:13:18.7148726+00:00 appMem=273 MB
+tag=step-start S96al time=2026-12-18T15:13:48.9299772+00:00 appMem=272 MB
+tag=S96al window-hit 血缘地图（对象 → 引用） time=2026-12-18T15:13:57.8035124+00:00 appMem=275 MB
+tag=step-start S96am time=2026-12-18T15:14:07.0017408+00:00 appMem=275 MB
+tag=step-start S96an-pre time=2026-12-18T15:14:38.7699995+00:00 appMem=256 MB
+tag=step-start S96an time=2026-12-18T15:14:52.3509396+00:00 appMem=249 MB
+tag=import-btn-invoked time=2026-12-18T15:15:31.0842578+00:00 appMem=222 MB
+tag=import dlg-count=0 time=2026-12-18T15:15:41.6131200+00:00 appMem=210 MB
+tag=import kbd-nav-attempt time=2026-12-18T15:15:50.3036524+00:00 appMem=201 MB
+tag=import enter-sent time=2026-12-18T15:16:01.1622920+00:00 appMem=189 MB
+tag=import-resolved picked=True time=2026-12-18T15:16:10.5019468+00:00 appMem=188 MB
+tag=step-start S96ao time=2026-12-18T15:16:19.9312783+00:00 appMem=185 MB
+tag=click-fail-buttons Minimize | Maximize | Close | 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Add New Tab | ▶ 执行 | ■ 停止 | 导出 ▾ | 结构 | 新增行 | 导入 | 设计表 | 更多 ▾ | ◀ 上一页 | 下一页 ▶ | 结果 | 执行计划 | 消息 | ⏮ time=2026-12-18T15:16:37.5236156+00:00 appMem=174 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-18T15:16:46.9360123+00:00 appMem=171 MB
+tag=step-start S96ap time=2026-12-18T15:16:57.0829608+00:00 appMem=168 MB
+tag=click-fail-buttons Minimize | Maximize | Close | 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Add New Tab | ▶ 执行 | ■ 停止 | 导出 ▾ | 结构 | 新增行 | 导入 | 设计表 | 更多 ▾ | ◀ 上一页 | 下一页 ▶ | 结果 | 执行计划 | 消息 | ⏮ time=2026-12-18T15:17:14.0779240+00:00 appMem=167 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-18T15:17:23.1054608+00:00 appMem=167 MB
+tag=step-start S96aq time=2026-12-18T15:17:33.6504748+00:00 appMem=166 MB
+tag=step-start S96ar time=2026-12-18T15:17:59.3395712+00:00 appMem=163 MB
+tag=click-fail-buttons Minimize | Maximize | Close | 新建连接 | 主题 | 刷新 | 手册 | 关于 | 打开 | 设计 | 新建表 | ✦ AI 建表 | 导入 | 导出 | 删除 | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Close Tab | Add New Tab | ▶ 执行 | ■ 停止 | 导出 ▾ | 结构 | 新增行 | 导入 | 设计表 | 更多 ▾ | ◀ 上一页 | 下一页 ▶ | 结果 | 执行计划 | 消息 | ⏮ time=2026-12-18T15:18:16.8674802+00:00 appMem=160 MB
+tag=click-fail-windows TaoDBM v2.0.0 |  | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | Program Manager time=2026-12-18T15:18:25.7975626+00:00 appMem=158 MB
+tag=step-start S96as time=2026-12-18T15:18:36.0272419+00:00 appMem=153 MB
+tag=step-start S96at time=2026-12-18T15:19:07.8736701+00:00 appMem=132 MB
+tag=step-start S96au time=2026-12-18T15:19:22.3063124+00:00 appMem=160 MB
+tag=step-start S96av time=2026-12-18T15:19:37.8974233+00:00 appMem=150 MB
+tag=ctx-miss __CONN_NAME__ attempt 1 windows: [TaoDBM v2.0.0] [C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent] time=2026-12-18T15:19:56.9793348+00:00 appMem=149 MB
+tag=ctx-miss __CONN_NAME__ attempt 2 windows: [TaoDBM v2.0.0] [C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent] time=2026-12-18T15:20:16.8524093+00:00 appMem=150 MB
+tag=ctx-miss __CONN_NAME__ attempt 3 windows: [TaoDBM v2.0.0] [C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent] time=2026-12-18T15:20:36.3114113+00:00 appMem=148 MB
+tag=step-start S96aw time=2026-12-18T15:20:47.6743996+00:00 appMem=146 MB
