@@ -15,6 +15,7 @@ public static class PerfExportSyncProbe
         long[] tiers = [10_000, 100_000, 1_000_000, 10_000_000];
         long cap = runArgs.Length > 0 ? long.Parse(runArgs[0]) : 10_000_000;
         tiers = tiers.Where(t => t <= cap).ToArray();
+        long maxExportPeak = 0, maxSyncPeak = 0;
 
         // 行源：按需生成第 i 行，避免自身物化爆内存（内存应花在导出/同步缓冲上）
         static object?[] RowAt(long i) => new object?[] { i, (object?)(i % 100000), (object?)((i % 100000) * 0.01m), (object?)(i % 10 == 0 ? "cancelled" : "paid") };
@@ -51,6 +52,7 @@ public static class PerfExportSyncProbe
             finally
             {
                 exportPeak = PeakMb();
+                if (exportPeak > maxExportPeak) maxExportPeak = exportPeak;
                 Console.WriteLine($"{tier}\texport\t{exportPeak}\t{sw.Elapsed.TotalSeconds:0.00}");
                 try { File.Delete(exportPath); } catch { /* 清理失败不影响探测 */ }
             }
@@ -83,6 +85,7 @@ public static class PerfExportSyncProbe
             finally
             {
                 syncPeak = PeakMb();
+                if (syncPeak > maxSyncPeak) maxSyncPeak = syncPeak;
                 Console.WriteLine($"{tier}\tsync\t{syncPeak}\t{sw.Elapsed.TotalSeconds:0.00}");
                 try { File.Delete(syncPath); } catch { /* 清理失败不影响探测 */ }
             }
@@ -96,6 +99,8 @@ public static class PerfExportSyncProbe
 
         GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
         long finalPeak = PeakMb();
+        Console.WriteLine($"[perf] export_peak_mb={maxExportPeak}");
+        Console.WriteLine($"[perf] sync_peak_mb={maxSyncPeak}");
         Console.WriteLine($"FINAL\t{finalPeak}\t{(finalPeak <= 1200 ? "PASS" : "FAIL")}");
 
         return finalPeak <= 1200 ? 0 : 3;
